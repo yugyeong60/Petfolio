@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "pet_diseases")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-class PetDisease extends BaseEntity {
+public class PetDisease extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Table(name = "ai_disease_predictions")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-class AiDiseasePrediction extends BaseEntity {
+public class AiDiseasePrediction extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
