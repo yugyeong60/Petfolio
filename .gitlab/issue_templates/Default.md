@@ -4,6 +4,3 @@
 ## 📝 To-Do List
 - [ ] 세부 작업 내용 1
 - [ ] 세부 작업 내용 2
-
-/label ~"backend"
-/assign me
