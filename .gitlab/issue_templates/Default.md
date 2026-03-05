@@ -1,15 +1,9 @@
----
-title: "[Type] 설명 이슈 번호"
-labels: 태그 분류
-assignee: 담당자 지정
-milestone: 릴리즈나 기간 단위 묶음 설정
-Due Date: 마감일 지정
----
+## 📋 이슈 내용
+- 해결해야 할 문제나 구현할 기능을 명확하게 작성해 주세요.
 
-# ⚙️ ISSUE
-- 어떤 이슈인지 설명
+## 📝 To-Do List
+- [ ] 세부 작업 내용 1
+- [ ] 세부 작업 내용 2
 
-# 📄 To-Do
-- [ ] 이슈에서 세부 todo list 작성
-
-
+/label ~"backend"
+/assign me
