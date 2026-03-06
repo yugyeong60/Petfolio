@@ -26,7 +26,7 @@ public class Sticker extends BaseEntity {
 
     // 카테고리 ID
     @Column(name = "category_id", nullable = false)
-    private Byte categoryId;
+    private Integer categoryId;
 
     // A스티커 이미지 URL
     @Column(name = "image_url", columnDefinition = "TEXT", nullable = false)
