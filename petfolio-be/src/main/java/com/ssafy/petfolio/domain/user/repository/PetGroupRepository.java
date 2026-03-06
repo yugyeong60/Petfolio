@@ -1,7 +1,7 @@
 package com.ssafy.petfolio.domain.user.repository;
 
-import com.ssafy.petfolio.domain.user.entity.PetGroup;
+import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface PetGroupRepository extends JpaRepository<PetGroup, Integer> {
+public interface PetGroupRepository extends JpaRepository<UserGroup, Integer> {
 }

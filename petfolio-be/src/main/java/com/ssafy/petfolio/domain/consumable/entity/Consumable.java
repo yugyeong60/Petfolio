@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.consumable.entity;
 
-import com.ssafy.petfolio.domain.user.entity.PetGroup;
+import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -21,7 +21,7 @@ public class Consumable extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = false)
-    private PetGroup petGroup;
+    private UserGroup userGroup;
 
     @Column(length = 256, nullable = false)
     private String name;
@@ -35,6 +35,6 @@ public class Consumable extends BaseEntity {
     @Column(name = "next_purchase_date")
     private LocalDate nextPurchaseDate;
 
-    @Column(name = "purchase_url", length = 256)
+    @Column(name = "purchase_url", columnDefinition = "TEXT")
     private String purchaseUrl;
 }

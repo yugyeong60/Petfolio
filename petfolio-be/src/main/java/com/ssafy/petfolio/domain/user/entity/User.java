@@ -18,7 +18,7 @@ public class User extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = false)
-    private PetGroup petGroup;
+    private UserGroup userGroup;
 
     @Column(length = 64, nullable = false)
     private String name;

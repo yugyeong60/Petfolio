@@ -9,12 +9,12 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "`groups`") // SQL 예약어 충돌 방지
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED) // 기본 생성자는 PROTECTED가 국룰이야.
-public class PetGroup extends BaseEntity {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class UserGroup extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id; // 네가 요청한 대로 INT 타입 최적화
+    private Integer id;
 
     @Column(name = "invite_code", length = 64, nullable = false, unique = true)
     private String inviteCode; // UNIQUE 제약조건 적용

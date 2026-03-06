@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.wallet.entity;
 
-import com.ssafy.petfolio.domain.user.entity.PetGroup;
+import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -19,7 +19,7 @@ public class Account extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = false)
-    private PetGroup petGroup;
+    private UserGroup userGroup;
 
     @Column(name = "bank_name", length = 64, nullable = false)
     private String bankName;
