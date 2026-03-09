@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.ledger.service;
+package com.ssafy.petfolio.domain.transaction.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -7,24 +7,24 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class CategoryService {
+public class TransactionService {
 
     @Transactional
     public void create() {
         // TODO: 비즈니스 로직 구현
     }
 
-    public void read(Integer id) {
+    public void read(Long id) {
         // TODO: 비즈니스 로직 구현
     }
 
     @Transactional
-    public void update(Integer id) {
+    public void update(Long id) {
         // TODO: 비즈니스 로직 구현
     }
 
     @Transactional
-    public void delete(Integer id) {
+    public void delete(Long id) {
         // TODO: 비즈니스 로직 구현
     }
 }
