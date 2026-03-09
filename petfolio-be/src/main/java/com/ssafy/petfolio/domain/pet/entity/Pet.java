@@ -46,4 +46,7 @@ public class Pet extends BaseEntity {
 
     @Column(name = "is_neutered", nullable = false)
     private Boolean isNeutered;
+
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted;
 }
