@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.ledger.entity;
+package com.ssafy.petfolio.domain.transaction.entity;
 
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;

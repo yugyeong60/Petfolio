@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.wallet.service;
+package com.ssafy.petfolio.domain.transaction.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class PocketService {
+public class CategoryService {
 
     @Transactional
     public void create() {

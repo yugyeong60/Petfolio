@@ -8,14 +8,14 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/pets/{petId}/stickers")
+@RequestMapping("/api/v1/stickers")
 public class StickerController {
 
     private final StickerService stickerService;
 
     @PostMapping
-    public ApiResponse<Void> create(@PathVariable Integer petId) {
-        stickerService.create(petId);
+    public ApiResponse<Void> create() {
+        stickerService.create();
         return ApiResponse.success(GlobalSuccessCode.CREATED);
     }
 
