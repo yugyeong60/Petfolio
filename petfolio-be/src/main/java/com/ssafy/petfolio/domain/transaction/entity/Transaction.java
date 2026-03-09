@@ -22,11 +22,12 @@ public class Transaction extends BaseEntity {
     @JoinColumn(name = "category_id")
     private Category category; // AI 1차 분류 실패 시 null이 들어갈 수 있음
 
-    @Column(name = "account_id", nullable = false)
-    private Integer accountId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "account_id", nullable = false)
+    private Account account;
 
     @Column(nullable = false)
-    private Long amount; // 결제 금액 BIGINT
+    private Long amount;
 
     @Column(name = "merchant_name", length = 128)
     private String merchantName;
