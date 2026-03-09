@@ -1,6 +1,5 @@
 from enum import Enum
-from typing import List
-
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -21,24 +20,21 @@ class AnalyzeRequest(BaseModel):
     merchant_name: str
     amount: int = Field(ge=0)
 
-
 class AnalyzeResponse(BaseModel):
     transaction_id: str
-    primary_tag: TagType
-    candidate_tags: List[TagType]
-
+    is_pet: bool
+    primary_tag: TagType | None = None
+    candidate_tags: List[TagType] = Field(default_factory=list)
 
 class FeedbackTag(BaseModel):
     tag: TagType
     amount: int = Field(ge=0)
-
 
 class FeedbackRequest(BaseModel):
     transaction_id: str
     user_uuid: str
     merchant_name: str
     final_tags: List[FeedbackTag]
-
 
 class FeedbackResponse(BaseModel):
     transaction_id: str
