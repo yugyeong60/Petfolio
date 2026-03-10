@@ -1,16 +1,15 @@
-package com.ssafy.petfolio.domain.transaction.entity;
+package com.ssafy.petfolio.domain.user.entity;
 
-import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "accounts")
+@Builder
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Account extends BaseEntity {
 
     @Id
