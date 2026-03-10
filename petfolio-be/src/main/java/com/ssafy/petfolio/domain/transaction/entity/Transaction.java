@@ -1,5 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.entity;
 
+import com.ssafy.petfolio.domain.user.entity.Account;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
