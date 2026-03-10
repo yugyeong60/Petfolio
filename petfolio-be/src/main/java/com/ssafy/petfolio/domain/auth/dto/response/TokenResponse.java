@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.user.dto.response;
+package com.ssafy.petfolio.domain.auth.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

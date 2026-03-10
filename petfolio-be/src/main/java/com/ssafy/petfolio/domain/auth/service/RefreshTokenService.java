@@ -1,8 +1,8 @@
-package com.ssafy.petfolio.domain.user.service;
+package com.ssafy.petfolio.domain.auth.service;
 
-import com.ssafy.petfolio.domain.user.entity.RefreshToken;
+import com.ssafy.petfolio.domain.auth.entity.RefreshToken;
 import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.repository.RefreshTokenRepository;
+import com.ssafy.petfolio.domain.auth.repository.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

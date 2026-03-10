@@ -1,10 +1,10 @@
-package com.ssafy.petfolio.domain.user.service;
+package com.ssafy.petfolio.domain.auth.service;
 
-import com.ssafy.petfolio.domain.user.dto.request.LoginRequest;
-import com.ssafy.petfolio.domain.user.dto.request.LogoutRequest;
-import com.ssafy.petfolio.domain.user.dto.request.ReissueRequest;
-import com.ssafy.petfolio.domain.user.dto.response.LoginResponse;
-import com.ssafy.petfolio.domain.user.dto.response.TokenResponse;
+import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.LogoutRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.ReissueRequest;
+import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
+import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,6 +1,6 @@
-package com.ssafy.petfolio.domain.user.repository;
+package com.ssafy.petfolio.domain.auth.repository;
 
-import com.ssafy.petfolio.domain.user.entity.RefreshToken;
+import com.ssafy.petfolio.domain.auth.entity.RefreshToken;
 import com.ssafy.petfolio.domain.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 

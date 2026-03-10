@@ -1,11 +1,11 @@
-package com.ssafy.petfolio.domain.user.controller;
+package com.ssafy.petfolio.domain.auth.controller;
 
-import com.ssafy.petfolio.domain.user.dto.request.LoginRequest;
-import com.ssafy.petfolio.domain.user.dto.request.LogoutRequest;
-import com.ssafy.petfolio.domain.user.dto.request.ReissueRequest;
-import com.ssafy.petfolio.domain.user.dto.response.LoginResponse;
-import com.ssafy.petfolio.domain.user.dto.response.TokenResponse;
-import com.ssafy.petfolio.domain.user.service.AuthService;
+import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.LogoutRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.ReissueRequest;
+import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
+import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
+import com.ssafy.petfolio.domain.auth.service.AuthService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import lombok.RequiredArgsConstructor;
