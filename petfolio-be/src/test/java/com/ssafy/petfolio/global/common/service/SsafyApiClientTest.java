@@ -1,11 +1,7 @@
 package com.ssafy.petfolio.global.common.service;
 
-import com.ssafy.petfolio.domain.user.dto.request.SsafyAccountInquiryRequest;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyAccountInquiryResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
-import com.ssafy.petfolio.global.common.SsafyApiClient;
-import com.ssafy.petfolio.global.common.dto.SsafyHeader;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -6,7 +6,7 @@ import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.AccountRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyAccountInquiryResponse;
-import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.service.SsafyApiClient;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;

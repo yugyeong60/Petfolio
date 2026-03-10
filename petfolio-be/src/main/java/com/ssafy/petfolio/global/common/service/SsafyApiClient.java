@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.global.common;
+package com.ssafy.petfolio.global.common.service;
 
 import com.ssafy.petfolio.domain.user.dto.request.SsafyAccountInquiryRequest;
 import com.ssafy.petfolio.domain.user.dto.request.SsafyMemberCreateRequest;
