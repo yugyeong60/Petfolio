@@ -15,27 +15,27 @@ router = APIRouter()
 
 @router.post("", response_model=FeedbackResponse)
 def feedback(request: FeedbackRequest):
-    # 1차 분류용 저장 (항상 저장)
-    binary_document = build_binary_feedback_document(request)
-    binary_metadata = build_binary_feedback_metadata(request)
-    binary_embedding = embedding_service.create_embedding(binary_document)
+    saved_document: dict = {}
+    saved_metadata: dict = {}
 
-    vector_service.upsert_binary_feedback(
-        doc_id=request.transaction_id,
-        document=binary_document,
-        metadata=binary_metadata,
-        embedding=binary_embedding,
-    )
+    # 1차 분류용 저장: T-F, F-T
+    if request.predicted_is_pet != request.actual_is_pet:
+        binary_document = build_binary_feedback_document(request)
+        binary_metadata = build_binary_feedback_metadata(request)
+        binary_embedding = embedding_service.create_embedding(binary_document)
 
-    saved_metadata = {
-        "binary": binary_metadata,
-    }
-    saved_document = {
-        "binary": binary_document,
-    }
+        vector_service.upsert_binary_feedback(
+            doc_id=request.transaction_id,
+            document=binary_document,
+            metadata=binary_metadata,
+            embedding=binary_embedding,
+        )
 
-    # 2차 태깅용 저장 (pet인 경우만 저장)
-    if request.final_tags:
+        saved_document["binary"] = binary_document
+        saved_metadata["binary"] = binary_metadata
+
+    # 2차 태깅용 저장: F-T, T-T
+    if request.actual_is_pet:
         tag_document = build_tag_feedback_document(request)
         tag_metadata = build_tag_feedback_metadata(request)
         tag_embedding = embedding_service.create_embedding(tag_document)
@@ -47,12 +47,12 @@ def feedback(request: FeedbackRequest):
             embedding=tag_embedding,
         )
 
-        saved_metadata["tag"] = tag_metadata
         saved_document["tag"] = tag_document
+        saved_metadata["tag"] = tag_metadata
 
     return FeedbackResponse(
         transaction_id=request.transaction_id,
-        saved=True,
+        saved=bool(saved_document),
         document=saved_document,
         metadata=saved_metadata,
     )

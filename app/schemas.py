@@ -39,6 +39,8 @@ class FeedbackRequest(BaseModel):
     user_uuid: str
     merchant_name: str
     amount: int = Field(ge=0)
+    predicted_is_pet: bool
+    actual_is_pet: bool
     final_tags: List[FeedbackTag] = Field(default_factory=list)
 
 

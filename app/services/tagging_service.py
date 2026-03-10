@@ -6,17 +6,28 @@ from app.core.config import settings
 from app.schemas import FeedbackRequest
 
 
+def _get_case_type(predicted_is_pet: bool, actual_is_pet: bool) -> str:
+    if predicted_is_pet and actual_is_pet:
+        return "T_T"
+    if predicted_is_pet and not actual_is_pet:
+        return "T_F"
+    if not predicted_is_pet and actual_is_pet:
+        return "F_T"
+    return "F_F"
+
+
 # 1차 분류용 feedback 문서/메타데이터
 def build_binary_feedback_document(request: FeedbackRequest) -> str:
-    parts: list[str] = [request.merchant_name, str(request.amount)]
+    parts: list[str] = [
+        request.merchant_name,
+        str(request.amount),
+        "PET" if request.actual_is_pet else "NON_PET",
+    ]
 
-    if request.final_tags:
-        parts.append("PET")
+    if request.actual_is_pet:
         for item in request.final_tags:
             parts.append(item.tag.value)
             parts.append(str(item.amount))
-    else:
-        parts.append("NON_PET")
 
     return " ".join(parts)
 
@@ -27,8 +38,14 @@ def build_binary_feedback_metadata(request: FeedbackRequest) -> dict:
         "user_uuid": request.user_uuid,
         "merchant_name": request.merchant_name,
         "amount": request.amount,
-        "is_pet": bool(request.final_tags),
-        "label": "PET" if request.final_tags else "NON_PET",
+        "predicted_is_pet": request.predicted_is_pet,
+        "actual_is_pet": request.actual_is_pet,
+        "is_pet": request.actual_is_pet,
+        "label": "PET" if request.actual_is_pet else "NON_PET",
+        "case_type": _get_case_type(
+            predicted_is_pet=request.predicted_is_pet,
+            actual_is_pet=request.actual_is_pet,
+        ),
     }
 
 
@@ -55,6 +72,12 @@ def build_tag_feedback_metadata(request: FeedbackRequest) -> dict:
         "user_uuid": request.user_uuid,
         "merchant_name": request.merchant_name,
         "amount": request.amount,
+        "predicted_is_pet": request.predicted_is_pet,
+        "actual_is_pet": request.actual_is_pet,
+        "case_type": _get_case_type(
+            predicted_is_pet=request.predicted_is_pet,
+            actual_is_pet=request.actual_is_pet,
+        ),
         "primary_tag": primary_tag,
         "all_tags": all_tags,
         "tag_amounts": tag_amounts,
