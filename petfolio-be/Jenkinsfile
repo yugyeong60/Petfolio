@@ -29,9 +29,13 @@ pipeline {
         }
 
         stage('Deploy') {
+            when {
+                expression {
+                    return env.GIT_BRANCH && env.GIT_BRANCH.endsWith('develop-be')
+                }
+            }
             steps {
                 script {
-                    // 변수들을 안전하게 쉘 변수로 할당하여 사용합니다.
                     sh """
                         docker stop ${CONTAINER_NAME} || true
                         docker rm ${CONTAINER_NAME} || true
