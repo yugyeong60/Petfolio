@@ -1,0 +1,53 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'petfolio-backend'
+        CONTAINER_NAME = 'petfolio-be-server'
+
+        DB_URL = credentials('DB_URL')
+        DB_USERNAME = credentials('DB_USERNAME')
+
+        DB_PASSWORD = credentials('DB_PASSWORD_CREDENTIAL')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    dir('petfolio-be') {
+                        sh "docker build -t ${IMAGE_NAME}:latest ."
+                    }
+                }
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                branch 'develop-be'
+            }
+            steps {
+                script {
+                    sh """
+                        docker stop ${CONTAINER_NAME} || true
+                        docker rm ${CONTAINER_NAME} || true
+
+                        docker run -d --name ${CONTAINER_NAME} \
+                          --network petfolio-network \
+                          -p 8081:8080 \
+                          -e SPRING_DATASOURCE_URL=${DB_URL} \
+                          -e SPRING_DATASOURCE_USERNAME=${DB_USERNAME} \
+                          -e SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD} \
+                          ${IMAGE_NAME}:latest
+                    """
+                }
+            }
+        }
+    }
+}
