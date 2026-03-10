@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi-rag-server
+    ports:
+      - "8000:8000"
+    environment:
+      # 컨테이너 내에서 ChromaDB에 접근하기 위한 환경변수
+      # FastAPI 코드 작성 시 os.getenv('CHROMA_SERVER_HOST', 'localhost')와 같이 구성 추천
+      - CHROMA_SERVER_HOST=chromadb
+      - CHROMA_SERVER_HTTP_PORT=8000
+    depends_on:
+      - chromadb
+    networks:
+      - rag-network
+    restart: always
+
+  chromadb:
+    # ChromaDB 공식 이미지
+    image: chromadb/chroma:latest
+    container_name: chromadb-server
+    ports:
+      - "8001:8000" # 호스트의 8001 외부 포트로 접속 시
+    volumes:
+      - chroma-data:/chroma/chroma
+    networks:
+      - rag-network
+    restart: always
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  # 로컬 디스크에 영구 데이터 보존
+  chroma-data:
