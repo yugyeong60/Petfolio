@@ -39,23 +39,63 @@ def _append_unique_contexts(
 @router.post("", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
     normalized_merchant = _normalize_merchant_name(request.merchant_name)
+    query_text = f"{request.merchant_name} {request.amount}"
+    query_embedding = embedding_service.create_embedding(query_text)
 
-    # 검색용 문맥
-    exact_query_text = f"{request.merchant_name} {request.amount}"
-    context_query_text = f"{request.merchant_name} {request.amount}"
+    # 1차 검색: Pet / Non-Pet 분류용
+    binary_contexts: list[dict] = []
+    binary_seen_transaction_ids: set[str] = set()
 
-    # 1) 같은 사용자 + 같은 상호명
-    exact_embedding = embedding_service.create_embedding(exact_query_text)
-    same_merchant_result = vector_service.query_same_user_same_merchant(
+    binary_same_user_result = vector_service.query_binary_same_user(
         user_uuid=request.user_uuid,
-        merchant_name=request.merchant_name,
-        query_embedding=exact_embedding,
-        n_results=5,
+        query_embedding=query_embedding,
+        n_results=10,
+    )
+    _append_unique_contexts(
+        target=binary_contexts,
+        new_contexts=_extract_metadatas(binary_same_user_result),
+        source="binary_same_user",
+        seen_transaction_ids=binary_seen_transaction_ids,
     )
 
+    binary_global_result = vector_service.query_binary_global(
+        query_embedding=query_embedding,
+        n_results=10,
+    )
+    _append_unique_contexts(
+        target=binary_contexts,
+        new_contexts=_extract_metadatas(binary_global_result),
+        source="binary_global",
+        seen_transaction_ids=binary_seen_transaction_ids,
+    )
+
+    binary_result = tagging_service.classify_pet_or_not(
+        merchant_name=request.merchant_name,
+        amount=request.amount,
+        retrieved_contexts=binary_contexts,
+    )
+
+    is_pet = binary_result.get("is_pet", False)
+
+    if not is_pet:
+        return AnalyzeResponse(
+            transaction_id=request.transaction_id,
+            is_pet=False,
+            primary_tag=None,
+            candidate_tags=[],
+        )
+
+    # 2차 검색: 태그 추천용
     retrieved_contexts: list[dict] = []
     seen_transaction_ids: set[str] = set()
 
+    # 1) 같은 사용자 + 같은 상호명
+    same_merchant_result = vector_service.query_tag_same_user_same_merchant(
+        user_uuid=request.user_uuid,
+        merchant_name=request.merchant_name,
+        query_embedding=query_embedding,
+        n_results=5,
+    )
     _append_unique_contexts(
         target=retrieved_contexts,
         new_contexts=_extract_metadatas(same_merchant_result),
@@ -64,11 +104,9 @@ def analyze(request: AnalyzeRequest):
     )
 
     # 2) 같은 사용자 + 유사 상호명
-    # 현재 별도 merchant alias 검색이 없으므로,
-    # 같은 사용자 전체 검색 결과 중 merchant_name이 유사한 것만 후처리로 추림
-    same_user_result_for_merchant = vector_service.query_same_user(
+    same_user_result_for_merchant = vector_service.query_tag_same_user(
         user_uuid=request.user_uuid,
-        query_embedding=exact_embedding,
+        query_embedding=query_embedding,
         n_results=10,
     )
 
@@ -93,13 +131,11 @@ def analyze(request: AnalyzeRequest):
     )
 
     # 3) 같은 사용자 + 유사 소비 문맥
-    # 같은 사용자 전체에서 query embedding 기준으로 유사도 검색
-    same_user_context_result = vector_service.query_same_user(
+    same_user_context_result = vector_service.query_tag_same_user(
         user_uuid=request.user_uuid,
-        query_embedding=exact_embedding,
+        query_embedding=query_embedding,
         n_results=10,
     )
-
     _append_unique_contexts(
         target=retrieved_contexts,
         new_contexts=_extract_metadatas(same_user_context_result),
@@ -108,11 +144,10 @@ def analyze(request: AnalyzeRequest):
     )
 
     # 4) 전체 사용자 공통 패턴
-    global_result = vector_service.query_global(
-        query_embedding=exact_embedding,
+    global_result = vector_service.query_tag_global(
+        query_embedding=query_embedding,
         n_results=10,
     )
-
     _append_unique_contexts(
         target=retrieved_contexts,
         new_contexts=_extract_metadatas(global_result),
@@ -120,27 +155,17 @@ def analyze(request: AnalyzeRequest):
         seen_transaction_ids=seen_transaction_ids,
     )
 
-    gpt_result = tagging_service.analyze_transaction(
+    tag_result = tagging_service.recommend_tags(
         merchant_name=request.merchant_name,
         amount=request.amount,
         retrieved_contexts=retrieved_contexts,
     )
 
-    is_pet = gpt_result.get("is_pet", False)
-
-    if not is_pet:
-        return AnalyzeResponse(
-            transaction_id=request.transaction_id,
-            is_pet=False,
-            primary_tag=None,
-            candidate_tags=[],
-        )
-
     return AnalyzeResponse(
         transaction_id=request.transaction_id,
         is_pet=True,
-        primary_tag=TagType(gpt_result["primary_tag"]),
+        primary_tag=TagType(tag_result["primary_tag"]),
         candidate_tags=[
-            TagType(tag) for tag in gpt_result.get("candidate_tags", [])
+            TagType(tag) for tag in tag_result.get("candidate_tags", [])
         ],
     )
