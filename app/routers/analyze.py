@@ -14,7 +14,9 @@ def _normalize_merchant_name(name: str) -> str:
 
 def _extract_metadatas(result: dict) -> list[dict]:
     metadatas = result.get("metadatas", [[]])
-    return metadatas[0] if metadatas else []
+    if not metadatas or not metadatas[0]:
+        return []
+    return metadatas[0]
 
 
 def _append_unique_contexts(
