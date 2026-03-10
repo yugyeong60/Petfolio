@@ -73,15 +73,15 @@ def analyze(request: AnalyzeRequest):
     same_user_candidates = _extract_metadatas(same_user_result_for_merchant)
     similar_merchant_contexts = []
 
-    for ctx in same_user_candidates:
-        merchant = ctx.get("merchant_name", "")
+    for context in same_user_candidates:
+        merchant = context.get("merchant_name", "")
         normalized_candidate = _normalize_merchant_name(merchant)
 
         if normalized_candidate != normalized_merchant and (
             normalized_merchant in normalized_candidate
             or normalized_candidate in normalized_merchant
         ):
-            similar_merchant_contexts.append(ctx)
+            similar_merchant_contexts.append(context)
 
     _append_unique_contexts(
         target=retrieved_contexts,

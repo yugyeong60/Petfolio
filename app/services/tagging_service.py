@@ -55,12 +55,12 @@ class TaggingService:
 
         context_text = "\n".join(
             [
-                f"- source={ctx.get('source')} "
-                f"merchant_name={ctx.get('merchant_name')} "
-                f"primary_tag={ctx.get('primary_tag')} "
-                f"all_tags={ctx.get('all_tags')} "
-                f"tag_amounts={ctx.get('tag_amounts')}"
-                for ctx in retrieved_contexts
+                f"- source={context.get('source')} "
+                f"merchant_name={context.get('merchant_name')} "
+                f"primary_tag={context.get('primary_tag')} "
+                f"all_tags={context.get('all_tags')} "
+                f"tag_amounts={context.get('tag_amounts')}"
+                for context in retrieved_contexts
             ]
         )
 
