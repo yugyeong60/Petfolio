@@ -23,17 +23,33 @@ class EmbeddingService:
             "input": text,
         }
 
-        # 임베딩 api 호출 [POST]
-        response = httpx.post(self.url, headers=headers, json=payload, timeout=30.0)
-        response.raise_for_status()
+        try:
+            # 임베딩 API 호출 [POST]
+            response = httpx.post(
+                self.url,
+                headers=headers,
+                json=payload,
+                timeout=30.0,
+            )
+            response.raise_for_status()
+            data = response.json()
 
-        # API 응답 > JSON
-        data = response.json()
+        except httpx.HTTPStatusError as e:
+            raise ValueError(
+                f"Embedding API returned error status: "
+                f"{e.response.status_code}, body={e.response.text}"
+            ) from e
+
+        except httpx.RequestError as e:
+            raise ValueError(f"Embedding API request failed: {e}") from e
+
+        except ValueError as e:
+            raise ValueError("Failed to parse embedding API response as JSON") from e
 
         try:
             return data["data"][0]["embedding"]
-        except (KeyError, IndexError, TypeError):
-            raise ValueError(f"Invalid embedding response format: {data}")
-        
+        except (KeyError, IndexError, TypeError) as e:
+            raise ValueError(f"Invalid embedding response format: {data}") from e
+
 
 embedding_service = EmbeddingService()
