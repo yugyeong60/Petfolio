@@ -1,0 +1,70 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_COMPOSE_CMD = 'docker-compose'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        
+        stage('Prepare Environment') {
+            steps {
+                // Jenkins Credentials에 개별 등록된 Secret Text들을 가져와서 
+                // 워크스페이스 내에 직접 .env 파일을 작성합니다.
+                withCredentials([
+                    string(credentialsId: 'petcare-api-key', variable: 'API_KEY'),
+                    string(credentialsId: 'petcare-chat-url', variable: 'CHAT_URL'),
+                    string(credentialsId: 'petcare-embed-url', variable: 'EMBED_URL')
+                ]) {
+                    sh '''
+                        echo "APP_ENV=production" > .env
+                        echo "GMS_API_KEY=${API_KEY}" >> .env
+                        echo "GMS_CHAT_URL=${CHAT_URL}" >> .env
+                        echo "GMS_EMBEDDING_URL=${EMBED_URL}" >> .env
+                        echo "CHAT_MODEL=gpt-4o-mini" >> .env
+                        echo "EMBEDDING_MODEL=text-embedding-3-small" >> .env
+                        echo "CHROMA_MODE=server" >> .env
+                        echo "CHROMA_PATH=./chroma_data" >> .env
+                        echo "CHROMA_HOST=chromadb" >> .env
+                        echo "CHROMA_PORT=8000" >> .env
+                        echo "CHROMA_COLLECTION=petcare_transactions" >> .env
+                    '''
+                }
+                sh 'echo "젠킨스에서 동적으로 .env 파일 세팅 완료"'
+            }
+        }
+
+        stage('Docker Compose Down') {
+            steps {
+                sh "${DOCKER_COMPOSE_CMD} down"
+            }
+        }
+
+        stage('Build & Deploy') {
+            steps {
+                sh "${DOCKER_COMPOSE_CMD} up -d --build"
+            }
+        }
+        
+        stage('Health Check') {
+            steps {
+                sleep time: 15, unit: 'SECONDS'
+                sh 'curl -s -o /dev/null -w "%{http_code}" http://j14a608.p.ssafy.io:8000/health | grep 200'
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo '🚀 배포가 성공적으로 완료되었습니다!'
+        }
+        failure {
+            echo '🚨 빌드 또는 배포 과정에 오류가 발생했습니다. Jenkins 로그를 확인하세요!'
+        }
+    }
+}
