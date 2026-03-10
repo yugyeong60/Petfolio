@@ -31,6 +31,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
+                    // 변수들을 안전하게 쉘 변수로 할당하여 사용합니다.
                     sh """
                         docker stop ${CONTAINER_NAME} || true
                         docker rm ${CONTAINER_NAME} || true
@@ -38,9 +39,9 @@ pipeline {
                         docker run -d --name ${CONTAINER_NAME} \
                           --network petfolio-network \
                           -p 8081:8080 \
-                          -e SPRING_DATASOURCE_URL=${DB_URL} \
-                          -e SPRING_DATASOURCE_USERNAME=${DB_USERNAME} \
-                          -e SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD} \
+                          -e SPRING_DATASOURCE_URL="${DB_URL}" \
+                          -e SPRING_DATASOURCE_USERNAME="${DB_USERNAME}" \
+                          -e SPRING_DATASOURCE_PASSWORD="${DB_PASSWORD}" \
                           ${IMAGE_NAME}:latest
                     """
                 }
