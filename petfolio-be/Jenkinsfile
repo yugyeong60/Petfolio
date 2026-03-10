@@ -29,9 +29,6 @@ pipeline {
         }
 
         stage('Deploy') {
-//             when {
-//                 branch 'develop-be'
-//             }
             steps {
                 script {
                     sh """
