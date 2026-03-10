@@ -46,3 +46,79 @@
 - 부수 효과(Side Effect)를 발생시키는 로직은 UI 컴포넌트 외부에 순수 함수 형태로 최대한 분리한다.
 - 파생된 상태(Derived State)는 가급적 렌더링 과정에서 계산하거나 Recoil의 `selector`를 활용하여 불필요한 Effect 발생을 막는다.
 - Effect 관리를 수행할 때, 발생할 수 있는 모든 에러 상황(네트워크 에러, 파싱 에러 등)에 대한 예외 처리 로직을 명시적으로 포함한다.
+
+## 9. Folder Structure
+현재 프론트엔드(`petfolio-fe/src`)의 폴더 구조는 Feature-Sliced Design(FSD) 패턴과 도메인별 분산을 반영하여 아래와 같이 관리합니다.
+
+```text
+src/
+├── api/                  # 전역/공통 API 설정 (Instance, Interceptor 등)
+├── features/             # 도메인(비즈니스 기능)별 결합도가 높은 모듈 모음
+│   ├── auth/             # 인증 로직 (api, components, hooks)
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── hooks/
+│   ├── health/           # 건강 관련 기능
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── hooks/
+│   ├── ledger/           # 가계부 기능
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── hooks/
+│   ├── report/           # 분석 리포트
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── hooks/
+│   ├── savings/          # 저축 관련 기능
+│   │   ├── api/
+│   │   ├── components/
+│   │   └── hooks/
+│   ├── supplies/         # 용품 관리
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   └── store/
+│   └── user/             # 유저 프로필 등
+│       ├── api/
+│       ├── components/
+│       └── hooks/
+├── pages/                # Next.js 라우팅 페이지 폴더 (진입점 역할)
+│   ├── _app.tsx
+│   ├── _document.tsx
+│   ├── index.tsx
+│   ├── account/
+│   │   └── index.tsx
+│   ├── health/
+│   │   └── index.tsx
+│   ├── ledger/
+│   │   └── index.tsx
+│   ├── login/
+│   │   └── index.tsx
+│   ├── mypage/
+│   │   └── index.tsx
+│   ├── onboarding/
+│   │   └── index.tsx
+│   ├── register/
+│   │   └── index.tsx
+│   ├── report/
+│   │   └── index.tsx
+│   ├── savings/
+│   │   └── index.tsx
+│   └── supplies/
+│       └── index.tsx
+├── shared/               # 여러 도메인에서 공통으로 쓰는 앱 전역 리소스
+│   ├── assets/           # 이미지, 아이콘, 폰트 등 정적 파일
+│   ├── components/       # 공통 UI 컴포넌트
+│   │   ├── common/
+│   │   ├── layout/
+│   │   │   ├── Header.tsx
+│   │   │   └── MobileBottomNav.tsx
+│   │   └── ui/
+│   ├── hooks/            # 범용 커스텀 훅
+│   ├── store/            # 전역 상태 (Recoil 등)
+│   ├── styles/           # 전역 스타일링
+│   │   └── globals.css
+│   └── utils/            # 유틸리티 함수 모음
+└── types/                # 전역 공통 TypeScript 타입 (.d.ts 등)
+```
