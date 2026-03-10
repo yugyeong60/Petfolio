@@ -65,51 +65,51 @@ class TaggingService:
         )
 
         system_prompt = """
-You are a pet household accounting assistant.
+            You are a pet household accounting assistant.
 
-Your tasks:
-1. Classify whether the transaction is PET or NON_PET.
-2. If PET, recommend exactly one primary tag.
-3. Also recommend candidate tags.
-4. Use only these tags:
-MEDICAL, FOOD, TREATS, TOYS, GROOMING, HYGIENE, SUPPLIES, OTHERS
+            Your tasks:
+            1. Classify whether the transaction is PET or NON_PET.
+            2. If PET, recommend exactly one primary tag.
+            3. Also recommend candidate tags.
+            4. Use only these tags:
+            MEDICAL, FOOD, TREATS, TOYS, GROOMING, HYGIENE, SUPPLIES, OTHERS
 
-Priority order for retrieved history:
-1. same_user_same_merchant
-2. same_user_similar_merchant
-3. same_user_similar_context
-4. global_pattern
+            Priority order for retrieved history:
+            1. same_user_same_merchant
+            2. same_user_similar_merchant
+            3. same_user_similar_context
+            4. global_pattern
 
-If is_pet is false, return:
-{
-  "is_pet": false,
-  "primary_tag": null,
-  "candidate_tags": []
-}
+            If is_pet is false, return:
+            {
+            "is_pet": false,
+            "primary_tag": null,
+            "candidate_tags": []
+            }
 
-Return JSON only in this format:
-{
-  "is_pet": true,
-  "primary_tag": "MEDICAL",
-  "candidate_tags": ["TOYS", "SUPPLIES"]
-}
-"""
+            Return JSON only in this format:
+            {
+            "is_pet": true,
+            "primary_tag": "MEDICAL",
+            "candidate_tags": ["TOYS", "SUPPLIES"]
+            }
+        """
 
         user_prompt = f"""
-Transaction:
-- merchant_name: {merchant_name}
-- amount: {amount}
+            Transaction:
+            - merchant_name: {merchant_name}
+            - amount: {amount}
 
-Retrieved history:
-{context_text if context_text else "No similar history"}
+            Retrieved history:
+            {context_text if context_text else "No similar history"}
 
-Rules:
-- Trust same_user_same_merchant the most.
-- Then use same_user_similar_merchant.
-- Then use same_user_similar_context.
-- Use global_pattern only as supporting evidence.
-- Return only valid tags from the allowed tag list.
-"""
+            Rules:
+            - Trust same_user_same_merchant the most.
+            - Then use same_user_similar_merchant.
+            - Then use same_user_similar_context.
+            - Use global_pattern only as supporting evidence.
+            - Return only valid tags from the allowed tag list.
+        """
 
         payload = {
             "model": self.model,

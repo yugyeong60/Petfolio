@@ -11,6 +11,7 @@ class VectorService:
         self.client = self._create_client()
         self.collection = self._get_or_create_collection()
 
+    # 설정값에 따라 서버 모드 또는 로컬 저장 모드의 클라이언트를 생성
     def _create_client(self):
         if settings.chroma_mode == "server":
             return chromadb.HttpClient(
@@ -19,6 +20,7 @@ class VectorService:
             )
         return chromadb.PersistentClient(path=settings.chroma_path)
 
+    # 저장할 컬렉션 조회 > 없으면 새로 생성
     def _get_or_create_collection(self) -> Collection:
         return self.client.get_or_create_collection(
             name=settings.chroma_collection,
@@ -42,6 +44,7 @@ class VectorService:
             embeddings=[embedding],
         )
 
+    # 조건에 맞게 검색
     def query_similar(
         self,
         query_embedding: list[float],
@@ -61,6 +64,7 @@ class VectorService:
 
         return self.collection.query(**payload)
 
+    # 1. 동일 사용자 + 동일 가맹점
     def query_same_user_same_merchant(
         self,
         user_uuid: str,
@@ -79,6 +83,7 @@ class VectorService:
             },
         )
 
+    # 2. 동일 사용자
     def query_same_user(
         self,
         user_uuid: str,
@@ -91,6 +96,7 @@ class VectorService:
             where={"user_uuid": user_uuid},
         )
 
+    # 3. 전체 문서
     def query_global(
         self,
         query_embedding: list[float],
@@ -101,6 +107,7 @@ class VectorService:
             n_results=n_results,
         )
 
+    # debug 조회
     def get_all(self) -> dict[str, Any]:
         return self.collection.get(include=["documents", "metadatas", "embeddings"])
 
