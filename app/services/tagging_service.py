@@ -4,7 +4,9 @@ import httpx
 from app.core.config import settings
 from app.schemas import FeedbackRequest
 
+# 결과를 바탕으로 태그 추천
 
+# 임베딩용 문서 생성
 def build_feedback_document(request: FeedbackRequest) -> str:
     parts: list[str] = [request.merchant_name]
 
@@ -14,7 +16,7 @@ def build_feedback_document(request: FeedbackRequest) -> str:
 
     return " ".join(parts)
 
-
+# 메타데이터 생성
 def build_feedback_metadata(request: FeedbackRequest) -> dict:
     primary_tag = request.final_tags[0].tag.value if request.final_tags else "OTHERS"
     all_tags = ",".join(item.tag.value for item in request.final_tags)
@@ -53,45 +55,61 @@ class TaggingService:
 
         context_text = "\n".join(
             [
-                f"- merchant_name={ctx.get('merchant_name')} "
-                f"primary_tag={ctx.get('primary_tag')} "
-                f"all_tags={ctx.get('all_tags')} "
-                f"tag_amounts={ctx.get('tag_amounts')}"
-                for ctx in retrieved_contexts
+                f"- source={context.get('source')} "
+                f"merchant_name={context.get('merchant_name')} "
+                f"primary_tag={context.get('primary_tag')} "
+                f"all_tags={context.get('all_tags')} "
+                f"tag_amounts={context.get('tag_amounts')}"
+                for context in retrieved_contexts
             ]
         )
 
         system_prompt = """
-You are a pet household accounting assistant.
+            You are a pet household accounting assistant.
 
-Your tasks:
-1. Classify whether the transaction is PET or NON_PET.
-2. If PET, recommend exactly one primary tag.
-3. Also recommend candidate tags.
-4. Use only these tags:
-MEDICAL, FOOD, TREATS, TOYS, GROOMING, HYGIENE, SUPPLIES, OTHERS
+            Your tasks:
+            1. Classify whether the transaction is PET or NON_PET.
+            2. If PET, recommend exactly one primary tag.
+            3. Also recommend candidate tags.
+            4. Use only these tags:
+            MEDICAL, FOOD, TREATS, TOYS, GROOMING, HYGIENE, SUPPLIES, OTHERS
 
-Return JSON only in this format:
-{
-  "is_pet": true,
-  "primary_tag": "MEDICAL",
-  "candidate_tags": ["TOYS", "SUPPLIES"]
-}
-"""
+            Priority order for retrieved history:
+            1. same_user_same_merchant
+            2. same_user_similar_merchant
+            3. same_user_similar_context
+            4. global_pattern
+
+            If is_pet is false, return:
+            {
+            "is_pet": false,
+            "primary_tag": null,
+            "candidate_tags": []
+            }
+
+            Return JSON only in this format:
+            {
+            "is_pet": true,
+            "primary_tag": "MEDICAL",
+            "candidate_tags": ["TOYS", "SUPPLIES"]
+            }
+        """
 
         user_prompt = f"""
-Transaction:
-- merchant_name: {merchant_name}
-- amount: {amount}
+            Transaction:
+            - merchant_name: {merchant_name}
+            - amount: {amount}
 
-Retrieved user history:
-{context_text if context_text else "No similar history"}
+            Retrieved history:
+            {context_text if context_text else "No similar history"}
 
-Rules:
-- First, prioritize similar records from the same merchant.
-- If same-merchant records are not enough, use other similar records from the same user.
-- Return only valid tags from the allowed tag list.
-"""
+            Rules:
+            - Trust same_user_same_merchant the most.
+            - Then use same_user_similar_merchant.
+            - Then use same_user_similar_context.
+            - Use global_pattern only as supporting evidence.
+            - Return only valid tags from the allowed tag list.
+        """
 
         payload = {
             "model": self.model,
