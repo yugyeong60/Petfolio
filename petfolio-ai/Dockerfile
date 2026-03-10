@@ -15,5 +15,4 @@ COPY ./app ./app
 # FastAPI 포트 노출
 EXPOSE 8000
 
-# 컨테이너 실행 시 uvicorn 서버 구동
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
