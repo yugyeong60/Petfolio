@@ -34,9 +34,8 @@ spring:
             enable: true
 
 jwt:
-  secret: ${JWT_SECRET:local_development_secret_key_32_chars_long_minimum}
-  access-token-expiration: 3600000 # 1시간
-  refresh-token-expiration: 1209600000 # 14일
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
 
 logging:
   level:
