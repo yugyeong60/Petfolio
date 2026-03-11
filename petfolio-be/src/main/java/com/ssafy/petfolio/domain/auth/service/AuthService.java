@@ -50,8 +50,7 @@ public class AuthService {
 
         return new RegisterResponse(
                 savedUser.getId(),
-                savedUser.getEmail(),
-                savedUser.getNickname()
+                savedUser.getEmail()
         );
     }
 
