@@ -16,7 +16,7 @@ public enum GlobalSuccessCode implements SuccessCode {
     // pet
 
     // account
-    ACCOUNT_LINK_SUCCESS(200, "계좌 연동에 성공하였습니다.");
+    CARD_LINK_SUCCESS(200, "카드 연동에 성공하였습니다.");
     // ..
 
     private final int status;

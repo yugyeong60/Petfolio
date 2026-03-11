@@ -5,9 +5,12 @@ spring:
     username: ${PROD_DB_USER}
     password: ${PROD_DB_PASS}
 
+  flyway:
+    enabled: false
+
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: update
     properties:
       hibernate:
         show_sql: false

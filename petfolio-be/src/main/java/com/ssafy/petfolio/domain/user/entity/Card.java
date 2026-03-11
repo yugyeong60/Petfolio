@@ -1,0 +1,37 @@
+package com.ssafy.petfolio.domain.user.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "cards")
+@Getter
+@Builder
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Card {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "card_no", nullable = false)
+    private String cardNo;
+
+    @Column(name = "cvc", nullable = false)
+    private String cvc;
+
+    @Column(name = "card_name")
+    private String cardName;
+
+    @Column(name = "card_issuer_name")
+    private String cardIssuerName; // ex) 신한카드, 롯데카드
+
+    @Column(name = "card_unique_no")
+    private String cardUniqueNo; // SSAFY 카드 식별자
+
+}

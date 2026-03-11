@@ -3,22 +3,20 @@ package com.ssafy.petfolio.domain.user.dto.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
+import java.util.List;
 
 @Getter
-@ToString
 @NoArgsConstructor
-public class SsafyAccountInquiryResponse {
+public class SsafyCardListResponse {
 
     @JsonProperty("Header")
     private Header header;
 
     @JsonProperty("REC")
-    private Rec rec;
+    private List<Rec> rec; // 리스트 형태
 
     @Getter
     @NoArgsConstructor
-    @ToString
     public static class Header {
         private String responseCode;
         private String responseMessage;
@@ -26,15 +24,12 @@ public class SsafyAccountInquiryResponse {
 
     @Getter
     @NoArgsConstructor
-    @ToString
     public static class Rec {
-        private String bankCode;
-        private String bankName;
-        private String userName;
-        private String accountNo;
-        private String accountName;
-        private String accountBalance;
-        private String currency;
+        private String cardNo;
+        private String cvc;
+        private String cardUniqueNo;
+        private String cardIssuerCode;
+        private String cardIssuerName;
+        private String cardName;
     }
-
 }

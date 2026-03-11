@@ -7,10 +7,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class SsafyAccountInquiryRequest {
-
+public class SsafyCardListRequest {
     @JsonProperty("Header")
     private SsafyHeader header;
-
-    private String accountNo;
 }

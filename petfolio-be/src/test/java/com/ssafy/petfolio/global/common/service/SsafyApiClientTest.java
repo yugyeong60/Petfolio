@@ -1,6 +1,5 @@
 package com.ssafy.petfolio.global.common.service;
 
-import com.ssafy.petfolio.domain.user.dto.response.SsafyAccountInquiryResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,21 +29,4 @@ class SsafyApiClientTest {
         assertThat(response.getUserId()).isEqualTo(testEmail);
     }
 
-    @Test
-    @DisplayName("SSAFY 금융망 API - 수시입출금 계좌 단건 조회 테스트 (응답 JSON 확인용)")
-    void inquireDemandDepositAccount_Success() {
-        String userKey = "80223044-edd8-4ec8-9d32-38c417b123ed";
-
-        String accountNo = "0016251994402601";
-
-        // when
-        SsafyAccountInquiryResponse responseJson = ssafyApiClient.inquireDemandDepositAccount(userKey, accountNo);
-
-        // then
-        System.out.println("====== [SSAFY API 응답 날것의 JSON] ======");
-        System.out.println(responseJson);
-        System.out.println("==========================================");
-
-        assertThat(responseJson).isNotNull();
-    }
 }
