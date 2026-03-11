@@ -1,0 +1,93 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_COMPOSE_CMD = 'docker-compose'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'echo "BRANCH_NAME=$BRANCH_NAME"'
+            }
+        }
+
+        stage('Build Test') {
+            when {
+                expression {
+                    return env.BRANCH_NAME?.startsWith('ai/') || env.BRANCH_NAME == 'develop-ai'
+                }
+            }
+            steps {
+                dir('petfolio-ai') {
+                    sh 'docker build -t petfolio-ai-test .'
+                }
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                expression {
+                    return env.BRANCH_NAME == 'develop-ai'
+                }
+            }
+            steps {
+                dir('petfolio-ai') {
+                    script {
+                        withCredentials([
+                            string(credentialsId: 'petcare-api-key', variable: 'API_KEY'),
+                            string(credentialsId: 'petcare-chat-url', variable: 'CHAT_URL'),
+                            string(credentialsId: 'petcare-embed-url', variable: 'EMBED_URL')
+                        ]) {
+                            sh '''
+                                echo "APP_ENV=production" > .env
+                                echo "GMS_API_KEY=${API_KEY}" >> .env
+                                echo "GMS_CHAT_URL=${CHAT_URL}" >> .env
+                                echo "GMS_EMBEDDING_URL=${EMBED_URL}" >> .env
+                                echo "CHAT_MODEL=gpt-4o-mini" >> .env
+                                echo "EMBEDDING_MODEL=text-embedding-3-small" >> .env
+                                echo "CHROMA_MODE=server" >> .env
+                                echo "CHROMA_PATH=./chroma_data" >> .env
+                                echo "CHROMA_HOST=chromadb" >> .env
+                                echo "CHROMA_PORT=8000" >> .env
+                                echo "CHROMA_COLLECTION=petcare_transactions" >> .env
+                            '''
+                        }
+
+                        sh """
+                            ${DOCKER_COMPOSE_CMD} down || true
+                            ${DOCKER_COMPOSE_CMD} up -d --build
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Health Check') {
+            when {
+                expression {
+                    return env.BRANCH_NAME == 'develop-ai'
+                }
+            }
+            steps {
+                sleep time: 15, unit: 'SECONDS'
+                sh 'curl -s -o /dev/null -w "%{http_code}" http://j14a608.p.ssafy.io:8000/health | grep 200'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '빌드/배포가 성공적으로 완료되었습니다.'
+        }
+        failure {
+            echo '빌드 또는 배포 과정에 오류가 발생했습니다. Jenkins 로그를 확인하세요.'
+        }
+        always {
+            dir('petfolio-ai') {
+                sh 'rm -f .env || true'
+            }
+        }
+    }
+}
