@@ -11,6 +11,7 @@ interface BadgeProps {
   children: React.ReactNode;
   className?: string;
   fullWidth?: boolean;
+  maxLength?: number;
 }
 
 const sizeStyles: Record<BadgeSize, string> = {
@@ -46,15 +47,16 @@ export const Badge = ({
   children,
   className = '',
   fullWidth = false,
+  maxLength = 5,
 }: BadgeProps) => {
   const baseStyles = 'inline-flex items-center justify-center rounded-[0.3em] transition-all whitespace-nowrap';
   const widthStyle = fullWidth ? 'w-full' : 'w-fit';
   const selectedSize = sizeStyles[size];
   const selectedColor = colorStyles[color][variant];
-  const displayChildren = 
-    typeof children === 'string' && children.length > 5
-    ? `${children.substring(0, 5)}...`
-    : children;
+  const displayChildren =
+    typeof children === 'string' && children.length > maxLength
+      ? `${children.substring(0, maxLength)}...`
+      : children;
 
   return (
     <span className={`${baseStyles} ${selectedSize} ${selectedColor} ${widthStyle} ${className}`}>

@@ -1,4 +1,5 @@
 import React, { ReactNode } from 'react';
+import { adaptive, ui } from '@/shared/styles/colors';
 
 // ============================================================
 // 1. Interfaces (컴포넌트 Props 타입 정의)
@@ -80,11 +81,11 @@ const TabItem = ({ children, selected, redBean = false, onClick }: TabItemProps)
 
         // 선택 여부에 따라 하단 border 표시
         borderBottom: selected
-          ? '0.125em solid #333'
+          ? `0.125em solid ${ui.tabText}`
           : '0.125em solid transparent',
 
         // 선택 상태에 따른 텍스트 색상
-        color: selected ? '#333' : '#8B95A1',
+        color: selected ? ui.tabText : ui.tabInactive,
 
         // 선택 시 bold
         fontWeight: selected ? 'bold' : 'normal',
@@ -120,7 +121,7 @@ const TabItem = ({ children, selected, redBean = false, onClick }: TabItemProps)
             width: '0.3em',
             height: '0.3em',
 
-            backgroundColor: '#FF3B30',
+            backgroundColor: ui.redBean,
             borderRadius: '50%',
           }}
         />
@@ -190,7 +191,7 @@ const Tab = ({
         width: '100%',
 
         // 탭 컨테이너 하단 구분선
-        borderBottom: '0.0625em solid #E5E8EB',
+        borderBottom: `0.0625em solid ${adaptive.grey200}`,
 
         // size에 따른 스타일 적용
         ...sizeStyles[size],

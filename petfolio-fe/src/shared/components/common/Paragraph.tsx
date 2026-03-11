@@ -123,18 +123,15 @@ export interface ParagraphBadgeProps {
   htmlStyle?: CSSProperties;
   children: React.ReactNode;
   typography?: TypographyType;
-  // 기존 스크린샷 코드와 제공해주신 표의 속성명이 달라서, 둘 다 호환되도록 여러 개를 열어두었습니다.
-  style?: "fill" | "weak";
   variant?: "fill" | "weak";
-  type?: "blue" | "teal" | "green" | "red" | "yellow" | "elephant";
   color?: "blue" | "teal" | "green" | "red" | "yellow" | "elephant";
 }
 
-const Badge: React.FC<ParagraphBadgeProps> = ({ id, className, htmlStyle, children, typography, style, variant, type, color }) => {
+const Badge: React.FC<ParagraphBadgeProps> = ({ id, className, htmlStyle, children, typography, variant = 'fill', color = 'blue' }) => {
   const context = useContext(ParagraphContext);
   const currentTypography = typography || context?.typography || 't5';
-  const badgeVariant = variant || style || 'fill';
-  const badgeColor = color || type || 'blue';
+  const badgeVariant = variant;
+  const badgeColor = color;
 
   const baseStyle: CSSProperties = {
     display: 'inline-flex',

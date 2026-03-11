@@ -1,4 +1,5 @@
 import React, { ReactNode } from 'react';
+import { adaptive } from '@/shared/styles/colors';
 
 // ==========================================
 // 1. 공통 타입 및 유틸리티 함수 정의
@@ -123,7 +124,7 @@ const UpperAssetContent: React.FC<TopUpperAssetContentProps> = ({ content }) => 
 
 // 타이틀: 명세에 따라 role="heading"과 aria-level={1}을 부여하여 스크린 리더기가 메인 제목으로 인식하게 합니다.
 const TitleParagraph: React.FC<TopTitleParagraphProps> = ({ 
-  size = 22, color = 'adaptive.grey800', typography = 't3', fontWeight = 'bold', children, ...props 
+  size = 22, color = adaptive.grey800, typography = 't3', fontWeight = 'bold', children, ...props 
 }) => (
   <h1 
     role="heading" 
@@ -137,7 +138,7 @@ const TitleParagraph: React.FC<TopTitleParagraphProps> = ({
 
 // 셀렉터: 팝업 메뉴가 열린다는 것을 알리기 위해 aria-haspopup="listbox"를 추가합니다.
 const TitleSelector: React.FC<TopTitleSelectorProps> = ({ 
-  color = 'adaptive.grey800', typography = 't3', fontWeight = 'bold', children, ...props 
+  color = adaptive.grey800, typography = 't3', fontWeight = 'bold', children, ...props 
 }) => (
   <button 
     aria-haspopup="listbox" 
@@ -149,14 +150,14 @@ const TitleSelector: React.FC<TopTitleSelectorProps> = ({
 );
 
 const TitleTextButton: React.FC<TopTitleTextButtonProps> = ({ 
-  size = 'xlarge', color = 'adaptive.grey800', variant, children, ...props 
+  size = 'xlarge', color = adaptive.grey800, variant, children, ...props 
 }) => (
   <button style={{ color }} {...props}>{children}</button>
 );
 
 // 서브타이틀: 메인 제목 다음 계층임을 알리기 위해 role="heading"과 aria-level={2}를 부여합니다.
 const SubtitleParagraph: React.FC<TopSubtitleParagraphProps> = ({ 
-  size = 17, color = 'adaptive.grey700', typography = 't5', fontWeight = 'medium', children, ...props 
+  size = 17, color = adaptive.grey700, typography = 't5', fontWeight = 'medium', children, ...props 
 }) => (
   <h2 
     role="heading" 
@@ -169,7 +170,7 @@ const SubtitleParagraph: React.FC<TopSubtitleParagraphProps> = ({
 );
 
 const SubtitleSelector: React.FC<TopSubtitleSelectorProps> = ({ 
-  size = 17, color = 'adaptive.grey700', typography = 't5', fontWeight = 'medium', children, ...props 
+  size = 17, color = adaptive.grey700, typography = 't5', fontWeight = 'medium', children, ...props 
 }) => (
   <button 
     aria-haspopup="listbox" 
@@ -181,7 +182,7 @@ const SubtitleSelector: React.FC<TopSubtitleSelectorProps> = ({
 );
 
 const SubtitleTextButton: React.FC<TopSubtitleTextButtonProps> = ({
-  size = 'medium', variant = 'arrow', color = 'adaptive.grey700', children, ...props
+  size = 'medium', variant = 'arrow', color = adaptive.grey700, children, ...props
 }) => (
   <button style={{ color }} {...props}>{children}</button>
 );

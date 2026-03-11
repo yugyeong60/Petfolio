@@ -1,4 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useState, useRef } from 'react';
+import { ui } from '@/shared/styles/colors';
 
 // ==========================================
 // 1. Interfaces
@@ -378,7 +379,7 @@ const Loader = ({
   const getShapeStyle = (): React.CSSProperties => {
 
     const baseStyle: React.CSSProperties = {
-      backgroundColor: '#f0f0f0',
+      backgroundColor: ui.skeleton,
       animation: 'pulse 1.5s infinite ease-in-out',
     };
 
@@ -435,7 +436,7 @@ const Loader = ({
         >
           <div
             style={{
-              backgroundColor: '#f0f0f0',
+              backgroundColor: ui.skeleton,
               height: '1.25em',
               width: '60%',
               borderRadius: '0.25em',
@@ -445,7 +446,7 @@ const Loader = ({
 
           <div
             style={{
-              backgroundColor: '#f0f0f0',
+              backgroundColor: ui.skeleton,
               height: '1em',
               width: '40%',
               borderRadius: '0.25em',
