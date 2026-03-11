@@ -4,49 +4,59 @@ pipeline {
     environment {
         IMAGE_NAME = 'petfolio-backend'
         CONTAINER_NAME = 'petfolio-be-server'
+        APP_DIR = 'petfolio-be'
+        PORT = '8081'
 
         DB_URL = credentials('DB_URL')
         DB_USERNAME = credentials('DB_USERNAME')
-
         DB_PASSWORD = credentials('DB_PASSWORD_CREDENTIAL')
+        SSAFY_API_KEY = credentials('SSAFY_API_KEY')
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Build Docker Image') {
-            steps {
-                script {
-                    dir('petfolio-be') {
-                        sh "docker build -t ${IMAGE_NAME}:latest ."
+        stage('Checkout & Info') {
+                    steps {
+                        checkout scm
+                        sh "echo '🚀 Current Branch: ${env.BRANCH_NAME ?: 'Unknown'}'"
                     }
                 }
-            }
-        }
+
+        stage('Build Test') {
+                    when {
+                        expression {
+                            return env.BRANCH_NAME?.startsWith('be/') || env.BRANCH_NAME == 'develop-be'
+                        }
+                    }
+                    steps {
+                        dir("${env.APP_DIR}") {
+                            sh "echo '🔨 Starting Build Test for ${env.BRANCH_NAME}...'"
+                            sh "docker build -t ${env.IMAGE_NAME}:latest ."
+                        }
+                    }
+                }
+
+
 
         stage('Deploy') {
             when {
                 expression {
-                    return env.GIT_BRANCH && env.GIT_BRANCH.endsWith('develop-be')
+                    return env.BRANCH_NAME == 'develop-be'
                 }
             }
             steps {
                 script {
                     sh """
-                        docker stop ${CONTAINER_NAME} || true
-                        docker rm ${CONTAINER_NAME} || true
+                        docker stop ${env.CONTAINER_NAME} || true
+                        docker rm ${env.CONTAINER_NAME} || true
 
-                        docker run -d --name ${CONTAINER_NAME} \
+                        docker run -d --name ${env.CONTAINER_NAME} \
                           --network petfolio-network \
-                          -p 8081:8080 \
-                          -e SPRING_DATASOURCE_URL="${DB_URL}" \
-                          -e SPRING_DATASOURCE_USERNAME="${DB_USERNAME}" \
-                          -e SPRING_DATASOURCE_PASSWORD="${DB_PASSWORD}" \
-                          ${IMAGE_NAME}:latest
+                          -p ${env.PORT}:8080 \
+                          -e SPRING_DATASOURCE_URL="${env.DB_URL}" \
+                          -e SPRING_DATASOURCE_USERNAME="${env.DB_USERNAME}" \
+                          -e SPRING_DATASOURCE_PASSWORD="${env.DB_PASSWORD}" \
+                          -e SSAFY_API_KEY="${env.SSAFY_API_KEY}" \
+                          ${env.IMAGE_NAME}:latest
                     """
                 }
             }
