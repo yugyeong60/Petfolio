@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { adaptive, colors, ui } from '@/shared/styles/colors';
 
 /**
  * [1단계: 데이터 약속 (Interface)]
@@ -23,6 +24,10 @@ export interface NavigationBarOptions {
   onBackClick?: () => void;           // 뒤로가기 누르면 뭐 할까?
   onHomeClick?: () => void;           // 홈 누르면 뭐 할까?
   onAccessoryClick?: (id: string) => void; // 우측 버튼 누르면 뭐 할까?
+  backIcon?: React.ReactNode;         // 뒤로가기 아이콘 (기본: <)
+  homeIcon?: React.ReactNode;         // 홈 아이콘 (기본: 🏠)
+  moreIcon?: React.ReactNode;         // 더보기 아이콘 (기본: ···)
+  closeIcon?: React.ReactNode;        // 닫기 아이콘 (기본: ✕)
 }
 
 /**
@@ -37,6 +42,10 @@ const NavigationBar: React.FC<NavigationBarOptions> = ({
   onBackClick,
   onHomeClick,
   onAccessoryClick,
+  backIcon = <span style={styles.iconPlaceholder}>&lt;</span>,
+  homeIcon = <span style={styles.iconPlaceholder}>🏠</span>,
+  moreIcon = <span>···</span>,
+  closeIcon = <span>✕</span>,
 }) => {
   
   // 외부(토스 앱 등)와 통신하거나 특수한 이벤트를 감시할 때 사용하는 기능
@@ -53,12 +62,12 @@ const NavigationBar: React.FC<NavigationBarOptions> = ({
       <div style={styles.leftSection}>
         {withBackButton && (
           <button style={styles.iconButton} onClick={onBackClick}>
-            <span style={styles.iconPlaceholder}>&lt;</span> 
+            {backIcon}
           </button>
         )}
         {withHomeButton && (
           <button style={styles.iconButton} onClick={onHomeClick}>
-            <span style={styles.iconPlaceholder}>🏠</span>
+            {homeIcon}
           </button>
         )}
       </div>
@@ -81,8 +90,8 @@ const NavigationBar: React.FC<NavigationBarOptions> = ({
         
         {/* 모든 페이지에 공통으로 들어가는 토스 기본 컨트롤 */}
         <div style={styles.defaultControls}>
-          <button style={styles.iconButton}>···</button>
-          <button style={styles.iconButton}>✕</button>
+          <button style={styles.iconButton}>{moreIcon}</button>
+          <button style={styles.iconButton}>{closeIcon}</button>
         </div>
       </div>
     </nav>
@@ -101,8 +110,8 @@ const styles: { [key: string]: React.CSSProperties } = {
     width: '100%',
     height: '3.5em',                // 기준 폰트의 3.5배 높이
     padding: '0 1em',
-    backgroundColor: '#ffffff',
-    borderBottom: '0.0625em solid #e5e8eb', // 얇은 구분선
+    backgroundColor: colors.white,
+    borderBottom: `0.0625em solid ${adaptive.grey200}`, // 얇은 구분선
     boxSizing: 'border-box',
     position: 'sticky',             // 스크롤 내려도 상단에 고정
     top: 0,
@@ -113,7 +122,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   titleText: {
     fontSize: '1.125em',            // 제목은 조금 더 크게
     fontWeight: 600,                // 굵게
-    color: '#333D4B',               // 토스 전용 어두운 회색
+    color: adaptive.grey700,               // 토스 전용 어두운 회색
   },
   rightSection: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.75em', flex: 1 },
   iconButton: {
@@ -122,12 +131,12 @@ const styles: { [key: string]: React.CSSProperties } = {
     cursor: 'pointer',
     display: 'flex',
     fontSize: '1.25em',             // 아이콘 크기
-    color: '#8B95A1',               // 가이드에 따른 모노톤(회색) 적용
+    color: ui.tabInactive,               // 가이드에 따른 모노톤(회색) 적용
   },
   defaultControls: {
     display: 'flex',
     paddingLeft: '0.5em',
-    borderLeft: '0.0625em solid #e5e8eb', // 기본 버튼들은 왼쪽 선으로 구분
+    borderLeft: `0.0625em solid ${adaptive.grey200}`, // 기본 버튼들은 왼쪽 선으로 구분
   }
 };
 

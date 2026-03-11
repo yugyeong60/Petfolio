@@ -1,4 +1,5 @@
 import React, { ElementType, ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react';
+import { adaptive, colors } from '@/shared/styles/colors';
 
 // 1. 인터페이스 정의 (명세서 내용 완벽 반영)
 export interface BaseButtonProps {
@@ -26,6 +27,20 @@ export type ButtonProps = BaseButtonProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseButtonProps> &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonProps>;
 
+// --- 스타일 맵핑 ---
+const sizeStyles: Record<string, React.CSSProperties> = {
+  small: { padding: '0 12px', height: '32px', fontSize: '14px', borderRadius: '6px' },
+  medium: { padding: '0 16px', height: '40px', fontSize: '15px', borderRadius: '8px' },
+  large: { padding: '0 20px', height: '48px', fontSize: '16px', borderRadius: '12px' },
+  xlarge: { padding: '0 24px', height: '56px', fontSize: '17px', borderRadius: '16px' },
+};
+
+const displayStyles: Record<string, React.CSSProperties> = {
+  inline: { display: 'inline-flex', width: 'auto' },
+  block: { display: 'flex', width: '100%' },
+  full: { display: 'flex', width: '100%', borderRadius: '0' }, // full은 보통 모서리 둥글기가 없음
+};
+
 export const Button = React.forwardRef<HTMLElement, ButtonProps>(
   (
     {
@@ -48,37 +63,23 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
   ) => {
     const Component = as as ElementType;
 
-    // --- 스타일 맵핑 ---
-    const sizeStyles: Record<string, React.CSSProperties> = {
-      small: { padding: '0 12px', height: '32px', fontSize: '14px', borderRadius: '6px' },
-      medium: { padding: '0 16px', height: '40px', fontSize: '15px', borderRadius: '8px' },
-      large: { padding: '0 20px', height: '48px', fontSize: '16px', borderRadius: '12px' },
-      xlarge: { padding: '0 24px', height: '56px', fontSize: '17px', borderRadius: '16px' },
-    };
-
-    const displayStyles: Record<string, React.CSSProperties> = {
-      inline: { display: 'inline-flex', width: 'auto' },
-      block: { display: 'flex', width: '100%' },
-      full: { display: 'flex', width: '100%', borderRadius: '0' }, // full은 보통 모서리 둥글기가 없음
-    };
-
     // 토스 컬러 팔레트 기반 근사치 설정 (CSS 변수로 덮어쓰기 가능하도록 설계)
     const getThemeStyles = (): React.CSSProperties => {
       let baseStyle: React.CSSProperties = {};
       
       if (variant === 'fill') {
         switch (color) {
-          case 'primary': baseStyle = { '--button-background-color': '#3182F6', '--button-color': '#FFFFFF' } as React.CSSProperties; break;
-          case 'danger': baseStyle = { '--button-background-color': '#F04452', '--button-color': '#FFFFFF' } as React.CSSProperties; break;
-          case 'dark': baseStyle = { '--button-background-color': '#333D4B', '--button-color': '#FFFFFF' } as React.CSSProperties; break;
-          case 'light': baseStyle = { '--button-background-color': '#FFFFFF', '--button-color': '#4E5968' } as React.CSSProperties; break;
+          case 'primary': baseStyle = { '--button-background-color': colors.blue500, '--button-color': colors.white } as React.CSSProperties; break;
+          case 'danger': baseStyle = { '--button-background-color': colors.red500, '--button-color': colors.white } as React.CSSProperties; break;
+          case 'dark': baseStyle = { '--button-background-color': adaptive.grey700, '--button-color': colors.white } as React.CSSProperties; break;
+          case 'light': baseStyle = { '--button-background-color': colors.white, '--button-color': adaptive.grey600 } as React.CSSProperties; break;
         }
       } else if (variant === 'weak') {
         switch (color) {
-          case 'primary': baseStyle = { '--button-background-color': '#E8F3FF', '--button-color': '#1B64DA' } as React.CSSProperties; break;
-          case 'danger': baseStyle = { '--button-background-color': '#FCECEE', '--button-color': '#DE3643' } as React.CSSProperties; break;
-          case 'dark': baseStyle = { '--button-background-color': '#F2F4F6', '--button-color': '#4E5968' } as React.CSSProperties; break;
-          case 'light': baseStyle = { '--button-background-color': 'rgba(255, 255, 255, 0.15)', '--button-color': '#FFFFFF' } as React.CSSProperties; break;
+          case 'primary': baseStyle = { '--button-background-color': colors.blue100, '--button-color': colors.blue600 } as React.CSSProperties; break;
+          case 'danger': baseStyle = { '--button-background-color': colors.red100, '--button-color': colors.red600 } as React.CSSProperties; break;
+          case 'dark': baseStyle = { '--button-background-color': adaptive.grey100, '--button-color': adaptive.grey600 } as React.CSSProperties; break;
+          case 'light': baseStyle = { '--button-background-color': 'rgba(255, 255, 255, 0.15)', '--button-color': colors.white } as React.CSSProperties; break;
         }
       }
       return baseStyle;
