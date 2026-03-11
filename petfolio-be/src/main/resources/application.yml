@@ -3,3 +3,6 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:local}
   application:
     name: petfolio-be
+
+jwt:
+  secret: ${JWT_SECRET:default_secret_key_at_least_32_characters_long}

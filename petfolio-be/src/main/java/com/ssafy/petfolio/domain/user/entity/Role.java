@@ -1,5 +1,5 @@
 package com.ssafy.petfolio.domain.user.entity;
 
 public enum Role {
-    HOST, GUEST
+    HOST, MEMBER, GUEST
 }

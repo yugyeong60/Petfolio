@@ -18,6 +18,28 @@ spring:
         use_sql_comments: true
         default_batch_fetch_size: 1000
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        debug: true
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+jwt:
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
+
 logging:
   level:
     org.hibernate.SQL: debug
