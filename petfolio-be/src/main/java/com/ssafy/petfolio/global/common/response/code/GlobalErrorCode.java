@@ -15,8 +15,8 @@ public enum GlobalErrorCode implements ErrorCode {
     USER_NOT_FOUND(404, "존재하지 않는 유저입니다."),
     // pet
 
-    // account
-    INVALID_ACCOUNT(400, "유효하지 않은 계좌번호입니다.");
+    // card
+    INVALID_CARD_INFO(400, "유효하지 않은 카드 정보입니다.");
 
     // ..
 

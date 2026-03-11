@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.entity;
 
-import com.ssafy.petfolio.domain.user.entity.Account;
+import com.ssafy.petfolio.domain.user.entity.Card;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -24,8 +24,8 @@ public class Transaction extends BaseEntity {
     private Category category; // AI 1차 분류 실패 시 null이 들어갈 수 있음
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "account_id", nullable = false)
-    private Account account;
+    @JoinColumn(name = "card_id", nullable = false)
+    private Card card;
 
     @Column(nullable = false)
     private Long amount;
