@@ -7,29 +7,13 @@ import com.ssafy.petfolio.domain.auth.dto.request.ReissueRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
-import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
-import com.ssafy.petfolio.domain.user.entity.Provider;
-import com.ssafy.petfolio.domain.user.entity.Role;
-import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.entity.UserStatus;
-import com.ssafy.petfolio.domain.user.repository.UserRepository;
-import com.ssafy.petfolio.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class AuthService {
 
-    private final UserRepository userRepository;
-    private final RefreshTokenStore refreshTokenStore;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtTokenProvider jwtTokenProvider;
-
-    @Transactional
     public RegisterResponse signup(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
@@ -54,17 +38,14 @@ public class AuthService {
         );
     }
 
-    @Transactional
     public LoginResponse login(LoginRequest request) {
         return null;
     }
 
-    @Transactional
     public TokenResponse reissue(ReissueRequest request) {
         return null;
     }
 
-    @Transactional
     public void logout(LogoutRequest request) {
     }
 }
