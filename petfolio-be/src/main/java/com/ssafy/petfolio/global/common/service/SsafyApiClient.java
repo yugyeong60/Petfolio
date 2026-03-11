@@ -1,8 +1,8 @@
 package com.ssafy.petfolio.global.common.service;
 
-import com.ssafy.petfolio.domain.user.dto.request.SsafyAccountInquiryRequest;
+import com.ssafy.petfolio.domain.user.dto.request.SsafyCardListRequest;
 import com.ssafy.petfolio.domain.user.dto.request.SsafyMemberCreateRequest;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyAccountInquiryResponse;
+import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import com.ssafy.petfolio.global.common.dto.SsafyHeader;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
@@ -45,20 +45,19 @@ public class SsafyApiClient {
     }
 
     /**
-     * SSAFY 수시입출금 계좌 단건 조회 (DEMAND_DEPOSIT_05)
+     * SSAFY 카드 목록 조회 (CREDIT_CARD_07)
      */
-    public SsafyAccountInquiryResponse inquireDemandDepositAccount(String userKey, String accountNo) {
-        String apiName = "inquireDemandDepositAccount";
+    public SsafyCardListResponse inquireSignUpCreditCardList(String userKey) {
+        String apiName = "inquireSignUpCreditCardList";
 
-        SsafyAccountInquiryRequest requestPayload = SsafyAccountInquiryRequest.builder()
+        SsafyCardListRequest requestPayload = SsafyCardListRequest.builder()
                 .header(SsafyHeader.create(apiName, apiKey, userKey))
-                .accountNo(accountNo)
                 .build();
 
-        log.info("SSAFY 계좌 단건 조회 API 호출. Target Account: {}", accountNo);
+        log.info("SSAFY 카드 목록 조회 API 호출. Target UserKey: {}", userKey);
 
         return ssafyRestClient.post()
-                .uri("edu/demandDeposit/inquireDemandDepositAccount")
+                .uri("edu/creditCard/inquireSignUpCreditCardList")
                 .body(requestPayload)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, response) -> {
@@ -66,7 +65,7 @@ public class SsafyApiClient {
                     log.error("SSAFY API Error Status: {}, Body: {}", response.getStatusCode(), errorBody);
                     throw new BusinessException(GlobalErrorCode.INTERNAL_SERVER_ERROR);
                 })
-                .body(SsafyAccountInquiryResponse.class); // DTO로 매핑!
+                .body(SsafyCardListResponse.class);
     }
 
 }

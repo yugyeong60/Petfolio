@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/petfolio_test
+    username: testuser
+    password: testpassword
+  jpa:
+    hibernate:
+    ddl-auto: create-drop # 테스트용이니까 맘대로 껐다 켜도 되게
+
+ssafy:
+  api:
+  key: dummy-api-key-for-test # 가짜 API 키
+
