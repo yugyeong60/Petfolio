@@ -4,6 +4,7 @@ import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -47,6 +48,24 @@ public class Pet extends BaseEntity {
     @Column(name = "is_neutered", nullable = false)
     private Boolean isNeutered;
 
-    @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PetStatus status;
+
+    private String memo;
+
+    @Builder
+    public Pet(Breed breed, UserGroup userGroup, String name, LocalDate birthdate,
+               Gender gender, BigDecimal weight, String imageUrl, Boolean isNeutered, String memo) {
+        this.breed = breed;
+        this.userGroup = userGroup;
+        this.name = name;
+        this.birthdate = birthdate;
+        this.gender = gender;
+        this.weight = weight;
+        this.imageUrl = imageUrl;
+        this.isNeutered = isNeutered;
+        this.memo = memo;
+        this.status = PetStatus.ACTIVE;
+    }
 }
