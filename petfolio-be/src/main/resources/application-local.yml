@@ -9,6 +9,7 @@ spring:
     enabled: false
 
   jpa:
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     properties:
@@ -17,6 +18,11 @@ spring:
         format_sql: true
         use_sql_comments: true
         default_batch_fetch_size: 1000
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:db/data/data.sql, classpath:db/data/dummy-local.sql
 
   data:
     redis:
