@@ -14,12 +14,14 @@ import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserStatus;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
-import com.ssafy.petfolio.global.common.service.SsafyApiClient;
+import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -61,7 +63,27 @@ public class AuthService {
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        return null;
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다."));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.");
+        }
+
+        String accessToken = jwtTokenProvider.createAccessToken(user.getId());
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
+        LocalDateTime refreshTokenExpiresAt = jwtTokenProvider.getExpiration(refreshToken);
+
+        refreshTokenStore.deleteByUser(user);
+        refreshTokenStore.save(user, refreshToken, refreshTokenExpiresAt);
+
+        return new LoginResponse(
+                accessToken,
+                refreshToken,
+                user.getId(),
+                user.getEmail(),
+                user.getNickname()
+        );
     }
 
     @Transactional

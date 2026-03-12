@@ -13,27 +13,4 @@ public class PetGroupController {
 
     private final PetGroupService petGroupService;
 
-    @PostMapping
-    public ApiResponse<Void> create() {
-        petGroupService.create();
-        return ApiResponse.success(GlobalSuccessCode.CREATED);
-    }
-
-    @GetMapping("/{id}")
-    public ApiResponse<Void> read(@PathVariable Integer id) {
-        petGroupService.read(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
-
-    @PatchMapping("/{id}")
-    public ApiResponse<Void> update(@PathVariable Integer id) {
-        petGroupService.update(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
-
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> delete(@PathVariable Integer id) {
-        petGroupService.delete(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
 }

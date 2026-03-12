@@ -13,27 +13,4 @@ public class UserController {
 
     private final UserService userService;
 
-    @PostMapping
-    public ApiResponse<Void> create() {
-        userService.create();
-        return ApiResponse.success(GlobalSuccessCode.CREATED);
-    }
-
-    @GetMapping("/{id}")
-    public ApiResponse<Void> read(@PathVariable Integer id) {
-        userService.read(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
-
-    @PatchMapping("/{id}")
-    public ApiResponse<Void> update(@PathVariable Integer id) {
-        userService.update(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
-
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> delete(@PathVariable Integer id) {
-        userService.delete(id);
-        return ApiResponse.success(GlobalSuccessCode.SUCCESS);
-    }
 }
