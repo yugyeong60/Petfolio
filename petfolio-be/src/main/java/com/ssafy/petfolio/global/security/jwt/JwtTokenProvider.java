@@ -3,6 +3,7 @@ package com.ssafy.petfolio.global.security.jwt;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,7 @@ import java.time.ZoneId;
 import java.util.Date;
 
 @Component
+@RequiredArgsConstructor
 public class JwtTokenProvider {
 
     @Value("${jwt.secret}")
@@ -54,6 +56,16 @@ public class JwtTokenProvider {
         return Integer.parseInt(claims.getSubject());
     }
 
+    public String getRole(String token) {
+        Claims claims = parseClaims(token);
+        return claims.get("role", String.class);
+    }
+
+    public String getTokenType(String token) {
+        Claims claims = parseClaims(token);
+        return claims.get("type", String.class);
+    }
+
     public LocalDateTime getExpiration(String token) {
         Claims claims = parseClaims(token);
         return claims.getExpiration()
@@ -67,6 +79,16 @@ public class JwtTokenProvider {
             return parseClaims(token).getExpiration().before(new Date());
         } catch (Exception e) {
             return true;
+        }
+    }
+
+    public boolean isValidAccessToken(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            String type = claims.get("type", String.class);
+            return "access".equals(type) && !claims.getExpiration().before(new Date());
+        } catch (Exception e) {
+            return false;
         }
     }
 
