@@ -3,10 +3,14 @@ package com.ssafy.petfolio.global.security.jwt;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
@@ -24,6 +28,13 @@ public class JwtTokenProvider {
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpireMs;
 
+    private Key key;
+
+    @PostConstruct
+    protected void init() {
+        this.key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
+    }
+
     public String createAccessToken(Integer userId, String role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + accessTokenExpireMs);
@@ -34,7 +45,7 @@ public class JwtTokenProvider {
                 .claim("role", role)
                 .setIssuedAt(now)
                 .setExpiration(expiry)
-                .signWith(SignatureAlgorithm.HS256, secretKey)
+                .signWith(key)
                 .compact();
     }
 
@@ -47,7 +58,7 @@ public class JwtTokenProvider {
                 .claim("type", "refresh")
                 .setIssuedAt(now)
                 .setExpiration(expiry)
-                .signWith(SignatureAlgorithm.HS256, secretKey)
+                .signWith(key)
                 .compact();
     }
 
@@ -61,25 +72,12 @@ public class JwtTokenProvider {
         return claims.get("role", String.class);
     }
 
-    public String getTokenType(String token) {
-        Claims claims = parseClaims(token);
-        return claims.get("type", String.class);
-    }
-
     public LocalDateTime getExpiration(String token) {
         Claims claims = parseClaims(token);
         return claims.getExpiration()
                 .toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
-    }
-
-    public boolean isExpired(String token) {
-        try {
-            return parseClaims(token).getExpiration().before(new Date());
-        } catch (Exception e) {
-            return true;
-        }
     }
 
     public boolean isValidAccessToken(String token) {
@@ -93,8 +91,9 @@ public class JwtTokenProvider {
     }
 
     private Claims parseClaims(String token) {
-        return Jwts.parser()
-                .setSigningKey(secretKey)
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
                 .parseClaimsJws(token)
                 .getBody();
     }
