@@ -14,6 +14,9 @@ public enum GlobalSuccessCode implements SuccessCode {
     // user
 
     // pet
+    PET_CREATE_SUCCESS(201, "펫 등록에 성공하였습니다."),
+    PET_INFO_READ_SUCCESS(200, "펫 목록 조회에 성공하였습니다."),
+    PET_INFO_DETAIL_READ_SUCCESS(200, "펫 상세 조회에 성공하였습니다."),
 
     // card
     CARD_LINK_SUCCESS(200, "카드 연동에 성공하였습니다."),
