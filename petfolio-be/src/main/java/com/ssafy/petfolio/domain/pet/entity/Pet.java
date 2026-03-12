@@ -68,4 +68,32 @@ public class Pet extends BaseEntity {
         this.memo = memo;
         this.status = PetStatus.ACTIVE;
     }
+
+    public void update(Breed breed, String name, Gender gender, LocalDate birthdate,
+                       BigDecimal weight, Boolean isNeutered, String memo) {
+        if (breed != null) {
+            this.breed = breed;
+        }
+        if (name != null && !name.isBlank()) {
+            this.name = name;
+        }
+        if (gender != null) {
+            this.gender = gender;
+        }
+        if (birthdate != null) {
+            this.birthdate = birthdate;
+        }
+        if (weight != null) {
+            this.weight = weight;
+        }
+        if (isNeutered != null) {
+            this.isNeutered = isNeutered;
+        }
+        if (memo != null) {
+            this.memo = memo;
+        }
+    }
+    public void delete() {
+        this.status = PetStatus.INACTIVE;
+    }
 }

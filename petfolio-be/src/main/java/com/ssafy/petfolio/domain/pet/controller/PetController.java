@@ -1,6 +1,7 @@
 package com.ssafy.petfolio.domain.pet.controller;
 
 import com.ssafy.petfolio.domain.pet.dto.Request.PetRegisterRequest;
+import com.ssafy.petfolio.domain.pet.dto.Request.PetUpdateRequest;
 import com.ssafy.petfolio.domain.pet.dto.Response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.Response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.service.PetService;
@@ -45,5 +46,27 @@ public class PetController {
         PetDetailResponse pet = petService.getPetDetail(petId, userId);
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_READ_SUCCESS, pet));
+    }
+
+    @PatchMapping("/{petId}")
+    public ResponseEntity<ApiResponse<Void>> updatePetDetail(
+            @PathVariable Integer petId,
+            @RequestBody PetUpdateRequest request,
+            @RequestParam Integer userId
+            ) {
+
+        petService.updatePetDetail(request, petId, userId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_UPDATE_SUCCESS));
+    }
+
+    @DeleteMapping("/{petId}")
+    public ResponseEntity<ApiResponse<Void>> deletePet(
+            @PathVariable Integer petId,
+            @RequestParam Integer userId
+    ) {
+        petService.deletePet(petId, userId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_DELETE_SUCCESS));
     }
 }

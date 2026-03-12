@@ -1,11 +1,13 @@
 package com.ssafy.petfolio.domain.pet.service;
 
 import com.ssafy.petfolio.domain.pet.dto.Request.PetRegisterRequest;
+import com.ssafy.petfolio.domain.pet.dto.Request.PetUpdateRequest;
 import com.ssafy.petfolio.domain.pet.dto.Response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.Response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.entity.Breed;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.entity.PetStatus;
+import com.ssafy.petfolio.domain.pet.entity.Species;
 import com.ssafy.petfolio.domain.pet.repository.BreedRepository;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
@@ -30,8 +32,6 @@ public class PetService {
     private final PetRepository petRepository;
     private final BreedRepository breedRepository;
     private final UserRepository userRepository;
-    private final UserGroupRepository userGroupRepository;
-
 
     @Transactional
     public void registerPet(PetRegisterRequest request, Integer userId) {
@@ -94,12 +94,49 @@ public class PetService {
     }
 
     @Transactional
-    public void update(Integer id) {
-        // TODO: 비즈니스 로직 구현
+    public void updatePetDetail(PetUpdateRequest request, Integer id, Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        Pet pet = petRepository.findByIdAndStatus(id, PetStatus.ACTIVE)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_PET));
+
+        if (user.getUserGroup() == null || !user.getUserGroup().getId().equals(pet.getUserGroup().getId())) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN_ACCESS);
+        }
+
+        Breed newBreed = null;
+        if (request.getSpecies() != null || request.getBreed() != null) {
+            Species targetSpecies = request.getSpecies() != null ? request.getSpecies() : pet.getBreed().getSpecies();
+            String targetBreedName = request.getBreed() != null ? request.getBreed() : pet.getBreed().getName();
+
+            newBreed = breedRepository.findBySpeciesAndName(targetSpecies, targetBreedName)
+                    .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_BREED));
+        }
+
+        pet.update(
+                newBreed,
+                request.getName(),
+                request.getGender(),
+                request.getBirthdate(),
+                request.getWeight(),
+                request.getIsNeutered(),
+                request.getMemo()
+        );
+
     }
 
     @Transactional
-    public void delete(Integer id) {
-        // TODO: 비즈니스 로직 구현
+    public void deletePet(Integer id, Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        Pet pet = petRepository.findByIdAndStatus(id, PetStatus.ACTIVE)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_PET));
+
+        if (user.getUserGroup() == null || !user.getUserGroup().getId().equals(pet.getUserGroup().getId())) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN_ACCESS);
+        }
+        pet.delete();
     }
 }
