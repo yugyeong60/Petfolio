@@ -22,13 +22,14 @@ public class JwtTokenProvider {
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpireMs;
 
-    public String createAccessToken(Integer userId) {
+    public String createAccessToken(Integer userId, String role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + accessTokenExpireMs);
 
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
                 .claim("type", "access")
+                .claim("role", role)
                 .setIssuedAt(now)
                 .setExpiration(expiry)
                 .signWith(SignatureAlgorithm.HS256, secretKey)
