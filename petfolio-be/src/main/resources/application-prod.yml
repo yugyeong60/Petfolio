@@ -9,12 +9,18 @@ spring:
     enabled: false
 
   jpa:
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     properties:
       hibernate:
         show_sql: false
         format_sql: false
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:db/data/data.sql
 
 logging:
   level:
