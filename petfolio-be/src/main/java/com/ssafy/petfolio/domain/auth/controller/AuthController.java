@@ -10,7 +10,6 @@ import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.service.AuthService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.AuthSuccessCode;
-import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
