@@ -9,6 +9,7 @@ public enum GlobalErrorCode implements ErrorCode {
     // common
     INTERNAL_SERVER_ERROR(500, "서버 내부 오류가 발생했습니다."),
     INVALID_INPUT_VALUE(400, "잘못된 입력값입니다."),
+    NOT_FOUND(404, "해당 리소스가 존재하지 않습니다."),
     METHOD_NOT_ALLOWED(405, "지원하지 않는 HTTP 메서드입니다."),
 
     // user

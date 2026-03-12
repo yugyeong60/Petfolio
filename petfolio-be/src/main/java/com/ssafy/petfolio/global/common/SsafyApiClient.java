@@ -1,9 +1,9 @@
-package com.ssafy.petfolio.global.common.service;
+package com.ssafy.petfolio.global.common;
 
-import com.ssafy.petfolio.domain.user.dto.request.SsafyCardListRequest;
-import com.ssafy.petfolio.domain.user.dto.request.SsafyMemberCreateRequest;
+import com.ssafy.petfolio.domain.user.dto.request.*;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
+import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.global.common.dto.SsafyHeader;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
@@ -68,4 +68,54 @@ public class SsafyApiClient {
                 .body(SsafyCardListResponse.class);
     }
 
+    public void createMerchant(String merchantName) {
+        String apiName = "createMerchant";
+        SsafyMerchantRequest request = SsafyMerchantRequest.builder()
+                .header(SsafyHeader.create(apiName, apiKey, ""))
+                .categoryId("CG-9ca85f66311a23d") // 카테고리 고정 (생활)
+                .merchantName(merchantName)
+                .build();
+    }
+
+    /**
+     * 신용카드 결제 생성 (CREDIT_CARD_04)
+     */
+    public void createCreditCardTransaction(String userKey, String cardNo, String cvc, String merchantId, int paymentBalance) {
+        String apiName = "createCreditCardTransaction";
+
+        SsafyTransactionRequest request = SsafyTransactionRequest.builder()
+                .header(SsafyHeader.create(apiName, apiKey, userKey))
+                .cardNo(cardNo)
+                .cvc(cvc)
+                .merchantId(merchantId)
+                .paymentBalance(String.valueOf(paymentBalance)) // 금액은 String으로 쏴야 해
+                .build();
+
+        ssafyRestClient.post()
+                .uri("edu/creditCard/createCreditCardTransaction")
+                .body(request)
+                .retrieve()
+                .body(Void.class);
+    }
+
+    /**
+     * 신용카드 승인내역 조회 (CREDIT_CARD_06 등)
+     */
+    public SsafyTransactionHistoryResponse getTransactionHistory(String userKey, String cardNo, String cvc, String startDate, String endDate) {
+        String apiName = "inquireCreditCardTransactionList";
+
+        SsafyTransactionHistoryRequest request = SsafyTransactionHistoryRequest.builder()
+                .header(SsafyHeader.create(apiName, apiKey, userKey))
+                .cardNo(cardNo)
+                .cvc(cvc)
+                .startDate(startDate)
+                .endDate(endDate)
+                .build();
+
+        return ssafyRestClient.post()
+                .uri("edu/creditCard/inquireCreditCardTransactionList")
+                .body(request)
+                .retrieve()
+                .body(SsafyTransactionHistoryResponse.class);
+    }
 }

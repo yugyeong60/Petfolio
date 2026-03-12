@@ -3,15 +3,15 @@ package com.ssafy.petfolio.domain.transaction.entity;
 import com.ssafy.petfolio.domain.user.entity.Card;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "transactions")
 @Getter
+@Builder
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Transaction extends BaseEntity {
 
@@ -26,9 +26,12 @@ public class Transaction extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "card_id", nullable = false)
     private Card card;
-
+    
     @Column(nullable = false)
     private Long amount;
+
+    @Column(name = "transaction_unique_no", unique = true, nullable = false)
+    private String transactionUniqueNo; // 멱등성 검사를 위한 고유 결제 번호
 
     @Column(name = "merchant_name", length = 128)
     private String merchantName;

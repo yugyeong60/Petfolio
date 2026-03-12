@@ -14,7 +14,7 @@ import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserStatus;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
-import com.ssafy.petfolio.global.common.service.SsafyApiClient;
+import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;

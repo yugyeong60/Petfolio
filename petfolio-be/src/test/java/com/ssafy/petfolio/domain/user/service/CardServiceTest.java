@@ -6,7 +6,7 @@ import com.ssafy.petfolio.domain.user.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
-import com.ssafy.petfolio.global.common.service.SsafyApiClient;
+import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
