@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_COMPOSE_CMD = 'docker-compose'
+        DOCKER_COMPOSE_CMD = 'docker compose'
     }
 
     stages {
@@ -48,7 +48,6 @@ pipeline {
                                 echo "CHAT_MODEL=gpt-4o-mini" >> .env
                                 echo "EMBEDDING_MODEL=text-embedding-3-small" >> .env
                                 echo "CHROMA_MODE=server" >> .env
-                                echo "CHROMA_PATH=./chroma_data" >> .env
                                 echo "CHROMA_HOST=chromadb" >> .env
                                 echo "CHROMA_PORT=8000" >> .env
                                 echo "CHROMA_COLLECTION=petcare_transactions" >> .env
@@ -72,7 +71,7 @@ pipeline {
             }
             steps {
                 sleep time: 15, unit: 'SECONDS'
-                sh 'curl -s -o /dev/null -w "%{http_code}" http://j14a608.p.ssafy.io:8000/health | grep 200'
+                sh 'curl -f http://localhost:8000/health'
             }
         }
     }
