@@ -1,6 +1,5 @@
 package com.ssafy.petfolio.domain.user.service;
 
-import com.ssafy.petfolio.domain.user.dto.response.MyInfoResponse;
 import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
