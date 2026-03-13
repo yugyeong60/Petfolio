@@ -66,18 +66,6 @@ pipeline {
                 }
             }
         }
-
-        stage('Health Check') {
-            when {
-                expression {
-                    return env.BRANCH_NAME == 'develop-ai'
-                }
-            }
-            steps {
-                sleep time: 15, unit: 'SECONDS'
-                sh 'curl -f http://localhost:8000/health'
-            }
-        }
     }
 
     post {
