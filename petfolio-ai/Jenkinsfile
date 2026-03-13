@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_COMPOSE_CMD = 'docker compose'
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -52,12 +48,20 @@ pipeline {
                                 echo "CHROMA_PORT=8000" >> .env
                                 echo "CHROMA_COLLECTION=petcare_transactions" >> .env
                             '''
-                        }
 
-                        sh """
-                            ${DOCKER_COMPOSE_CMD} down || true
-                            ${DOCKER_COMPOSE_CMD} up -d --build
-                        """
+                            sh '''
+                                if [ ! -f "docker-compose" ]; then
+                                    echo "⬇️ docker-compose 다운로드 중..."
+                                    curl -SL https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-linux-x86_64 -o docker-compose
+                                    chmod +x docker-compose
+                                fi
+                            '''
+
+                            sh '''
+                                ./docker-compose down || true
+                                ./docker-compose up -d --build
+                            '''
+                        }
                     }
                 }
             }
@@ -85,7 +89,7 @@ pipeline {
         }
         always {
             dir('petfolio-ai') {
-                sh 'rm -f .env || true'
+                sh 'rm -f .env docker-compose || true'
             }
         }
     }
