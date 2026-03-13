@@ -1,16 +1,31 @@
 package com.ssafy.petfolio.domain.user.controller;
 
+import com.ssafy.petfolio.domain.user.dto.request.CreateGroupRequest;
+import com.ssafy.petfolio.domain.user.dto.response.CreateGroupResponse;
 import com.ssafy.petfolio.domain.user.service.UserGroupService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/user-groups")
 public class UserGroupController {
-
     private final UserGroupService userGroupService;
 
+    @PostMapping
+    public ResponseEntity<ApiResponse<CreateGroupResponse>> createGroup(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody CreateGroupRequest request
+    ) {
+        CreateGroupResponse response = userGroupService.createGroup(userDetails.getUserId(), request);
+
+        return ResponseEntity.status(GlobalSuccessCode.GROUP_CREATE_SUCCESS.getStatus())
+                .body(ApiResponse.success(GlobalSuccessCode.GROUP_CREATE_SUCCESS, response));
+    }
 }
