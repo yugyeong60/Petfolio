@@ -8,11 +8,21 @@ import lombok.RequiredArgsConstructor;
 public enum GlobalSuccessCode implements SuccessCode {
     // common
     SUCCESS(200, "요청이 성공적으로 수행되었습니다."),
+
     CREATED(201, "리소스가 성공적으로 생성되었습니다."),
 
+    // auth
+    LOGIN_SUCCESS(200, "로그인에 성공했습니다."),
+    REISSUE_SUCCESS(200, "토큰 재발급에 성공했습니다."),
+    LOGOUT_SUCCESS(200, "로그아웃에 성공했습니다."),
+    SIGNUP_SUCCESS(201, "회원가입에 성공했습니다."),
 
     // user
-
+    GET_MY_INFO_SUCCESS(200, "내 계정 정보 조회에 성공했습니다."),
+    UPDATE_NICKNAME_SUCCESS(200, "닉네임 수정에 성공했습니다."),
+    UPDATE_PASSWORD_SUCCESS(200, "비밀번호 변경에 성공했습니다."),
+    UPDATE_PROFILE_IMAGE_SUCCESS(200, "프로필 이미지 수정에 성공했습니다."),
+    DELETE_USER_SUCCESS(200, "회원탈퇴에 성공했습니다."),
     // pet
     PET_CREATE_SUCCESS(201, "펫 등록에 성공하였습니다."),
     PET_INFO_READ_SUCCESS(200, "펫 목록 조회에 성공하였습니다."),
