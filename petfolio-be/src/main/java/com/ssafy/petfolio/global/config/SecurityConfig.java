@@ -21,7 +21,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/dev/mock/**",
-                                "/api/v1/transactions/**" // 임시 허용
+                                "/api/v1/transactions/**", // 임시 허용,
+                                "/api/v1/pets/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );
