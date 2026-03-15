@@ -30,7 +30,7 @@ public class SwaggerConfig {
                                         .scheme("bearer")
                                         .bearerFormat("JWT")))
                 .servers(List.of(
-                        new Server().url("http://localhost:8081").description("Local 환경"),
+                        new Server().url("http://localhost:8080").description("Local 환경"),
                         new Server().url("https://j14a608.p.ssafy.io").description("Prod 환경")
                 ));
     }
