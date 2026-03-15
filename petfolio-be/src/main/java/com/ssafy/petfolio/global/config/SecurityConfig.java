@@ -29,12 +29,11 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**",
+                                "/api/swagger-ui/**",
+                                "/api/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/dev/mock/**",
-                                "/api/v1/transactions/**", // 임시 허용,
-                                "/api/v1/pets/**"
+                                "/api/v1/transactions/**" // 임시 허용
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
