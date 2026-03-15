@@ -1,3 +1,12 @@
+springdoc:
+  swagger-ui:
+    path: /api/swagger
+    enabled: true
+  api-docs:
+    path: /api/v3/api-docs
+    enabled: true
+
+
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
