@@ -49,4 +49,18 @@ public class User extends BaseEntity {
 
     @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
+
+    public void assignGroup(UserGroup userGroup, Role role) {
+        this.userGroup = userGroup;
+        this.role = role;
+    }
+
+    public void leaveGroup() {
+        this.userGroup = null;
+        this.role = Role.GUEST;
+    }
+
+    public void changeRole(Role role) {
+        this.role = role;
+    }
 }

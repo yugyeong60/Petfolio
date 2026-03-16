@@ -96,4 +96,11 @@ public class Pet extends BaseEntity {
     public void delete() {
         this.status = PetStatus.INACTIVE;
     }
+
+    public boolean isOwnedBy(UserGroup targetGroup) {
+        if (this.userGroup == null || targetGroup == null) {
+            return false;
+        }
+        return this.userGroup.getId().equals(targetGroup.getId());
+    }
 }

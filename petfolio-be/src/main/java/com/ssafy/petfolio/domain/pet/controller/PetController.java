@@ -7,8 +7,10 @@ import com.ssafy.petfolio.domain.pet.dto.Response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.service.PetService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,27 +25,28 @@ public class PetController {
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> createPet(
             @RequestBody PetRegisterRequest request,
-            @RequestParam Integer userId) {
+            @AuthenticationPrincipal CustomUserDetails user) {
 
-        petService.registerPet(request, userId); // TODO: security 이후 변경
+        petService.registerPet(request, user.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS));
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<PetInfoResponse>>> getPets(@RequestParam Integer userId) {
+    public ResponseEntity<ApiResponse<List<PetInfoResponse>>> getPets(
+            @AuthenticationPrincipal CustomUserDetails user) {
 
-        List<PetInfoResponse> pets = petService.getPetsByUserId(userId);
+        List<PetInfoResponse> pets = petService.getPetsByUserId(user.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_READ_SUCCESS, pets));
     }
 
     @GetMapping("/{petId}")
     public ResponseEntity<ApiResponse<PetDetailResponse>> getPetDetail(
-            @RequestParam Integer userId,
+            @AuthenticationPrincipal CustomUserDetails user,
             @PathVariable Integer petId
     ) {
-        PetDetailResponse pet = petService.getPetDetail(petId, userId);
+        PetDetailResponse pet = petService.getPetDetail(petId, user.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_READ_SUCCESS, pet));
     }
@@ -52,10 +55,10 @@ public class PetController {
     public ResponseEntity<ApiResponse<Void>> updatePetDetail(
             @PathVariable Integer petId,
             @RequestBody PetUpdateRequest request,
-            @RequestParam Integer userId
+            @AuthenticationPrincipal CustomUserDetails user
             ) {
 
-        petService.updatePetDetail(request, petId, userId);
+        petService.updatePetDetail(request, petId, user.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_UPDATE_SUCCESS));
     }
@@ -63,9 +66,9 @@ public class PetController {
     @DeleteMapping("/{petId}")
     public ResponseEntity<ApiResponse<Void>> deletePet(
             @PathVariable Integer petId,
-            @RequestParam Integer userId
+            @AuthenticationPrincipal CustomUserDetails user
     ) {
-        petService.deletePet(petId, userId);
+        petService.deletePet(petId, user.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_DELETE_SUCCESS));
     }

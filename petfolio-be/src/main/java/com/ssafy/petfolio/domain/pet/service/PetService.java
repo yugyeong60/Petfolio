@@ -36,14 +36,7 @@ public class PetService {
     @Transactional
     public void registerPet(PetRegisterRequest request, Integer userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
-
-        UserGroup userGroup = user.getUserGroup();
-        if (userGroup == null) {
-            throw new BusinessException(GlobalErrorCode.NOT_FOUND_GROUP);
-        }
-
+        UserGroup userGroup = getUserGroup(userId);
         Breed breed = breedRepository.findBySpeciesAndName(request.getSpecies(), request.getBreed())
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_BREED));
 
@@ -63,13 +56,9 @@ public class PetService {
     }
 
     @Transactional(readOnly = true)
-    public List<PetInfoResponse> getPetsByUserId(Integer id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+    public List<PetInfoResponse> getPetsByUserId(Integer userId) {
 
-        UserGroup userGroup = user.getUserGroup();
-        if (userGroup == null) {
-            throw new BusinessException(GlobalErrorCode.NOT_FOUND_GROUP);
-        }
+        UserGroup userGroup = getUserGroup(userId);
         List<Pet> pets = petRepository.findByUserGroupAndStatus(userGroup, PetStatus.ACTIVE);
 
         return pets.stream()
@@ -78,41 +67,20 @@ public class PetService {
     }
 
     @Transactional(readOnly = true)
-    public PetDetailResponse getPetDetail(Integer id, Integer userId) {
+    public PetDetailResponse getPetDetail(Integer petId, Integer userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
-
-        Pet pet = petRepository.findByIdAndStatus(id, PetStatus.ACTIVE)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_PET));
-
-        if (user.getUserGroup() == null || !user.getUserGroup().getId().equals(pet.getUserGroup().getId())) {
-            throw new BusinessException(GlobalErrorCode.FORBIDDEN_ACCESS);
-        }
+        UserGroup userGroup = getUserGroup(userId);
+        Pet pet = getAuthorizedPet(petId, userGroup);
 
         return PetDetailResponse.from(pet);
     }
 
     @Transactional
-    public void updatePetDetail(PetUpdateRequest request, Integer id, Integer userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+    public void updatePetDetail(PetUpdateRequest request, Integer petId, Integer userId) {
 
-        Pet pet = petRepository.findByIdAndStatus(id, PetStatus.ACTIVE)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_PET));
-
-        if (user.getUserGroup() == null || !user.getUserGroup().getId().equals(pet.getUserGroup().getId())) {
-            throw new BusinessException(GlobalErrorCode.FORBIDDEN_ACCESS);
-        }
-
-        Breed newBreed = null;
-        if (request.getSpecies() != null || request.getBreed() != null) {
-            Species targetSpecies = request.getSpecies() != null ? request.getSpecies() : pet.getBreed().getSpecies();
-            String targetBreedName = request.getBreed() != null ? request.getBreed() : pet.getBreed().getName();
-
-            newBreed = breedRepository.findBySpeciesAndName(targetSpecies, targetBreedName)
-                    .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_BREED));
-        }
+        UserGroup userGroup = getUserGroup(userId);
+        Pet pet = getAuthorizedPet(petId, userGroup);
+        Breed newBreed = getNewIfHasBreed(request, pet);
 
         pet.update(
                 newBreed,
@@ -127,16 +95,46 @@ public class PetService {
     }
 
     @Transactional
-    public void deletePet(Integer id, Integer userId) {
+    public void deletePet(Integer petId, Integer userId) {
+
+        UserGroup userGroup = getUserGroup(userId);
+        Pet pet = getAuthorizedPet(petId, userGroup);
+
+        pet.delete();
+    }
+
+    public UserGroup getUserGroup(int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
-        Pet pet = petRepository.findByIdAndStatus(id, PetStatus.ACTIVE)
+        UserGroup userGroup = user.getUserGroup();
+
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.NOT_FOUND_GROUP);
+        }
+
+        return userGroup;
+    }
+
+    private Pet getAuthorizedPet(Integer petId, UserGroup userGroup) {
+        Pet pet = petRepository.findByIdAndStatus(petId, PetStatus.ACTIVE)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_PET));
 
-        if (user.getUserGroup() == null || !user.getUserGroup().getId().equals(pet.getUserGroup().getId())) {
+        if (!pet.isOwnedBy(userGroup)) {
             throw new BusinessException(GlobalErrorCode.FORBIDDEN_ACCESS);
         }
-        pet.delete();
+        return pet;
+    }
+
+    private Breed getNewIfHasBreed(PetUpdateRequest request, Pet currentPet) {
+
+        if (request.getSpecies() == null && request.getBreed() == null) {
+            return null;
+        }
+        Species targetSpecies = request.getSpecies() != null ? request.getSpecies() : currentPet.getBreed().getSpecies();
+        String targetBreedName = request.getBreed() != null ? request.getBreed() : currentPet.getBreed().getName();
+
+        return breedRepository.findBySpeciesAndName(targetSpecies, targetBreedName)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND_BREED));
     }
 }

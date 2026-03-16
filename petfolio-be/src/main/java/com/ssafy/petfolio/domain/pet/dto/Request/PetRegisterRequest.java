@@ -26,7 +26,7 @@ public class PetRegisterRequest {
     private BigDecimal weight;
 
     @JsonProperty("is_neutered")
-    private boolean isNeutered;
+    private boolean neutered;
 
     private String memo;
 }

@@ -15,7 +15,9 @@ public enum GlobalErrorCode implements ErrorCode {
 
     // user
     USER_NOT_FOUND(404, "존재하지 않는 유저입니다."),
-
+    ALREADY_IN_GROUP(400, "이미 그룹에 속한 사용자입니다."),
+    EMAIL_ALREADY_EXISTS(400, "이미 사용 중인 이메일입니다."),
+    INVALID_LOGIN(401, "이메일 또는 비밀번호가 올바르지 않습니다."),
     // group
     NOT_FOUND_GROUP(404, "존재하지 않는 그룹 입니다."),
 
