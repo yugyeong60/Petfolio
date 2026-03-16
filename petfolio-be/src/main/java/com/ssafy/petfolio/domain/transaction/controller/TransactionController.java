@@ -3,9 +3,7 @@ package com.ssafy.petfolio.domain.transaction.controller;
 import com.ssafy.petfolio.domain.transaction.service.TransactionService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
-import com.ssafy.petfolio.global.common.response.code.SuccessCode;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
