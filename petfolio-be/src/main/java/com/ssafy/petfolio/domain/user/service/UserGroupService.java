@@ -1,5 +1,6 @@
 package com.ssafy.petfolio.domain.user.service;
 
+import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
 import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
@@ -70,5 +71,21 @@ public class UserGroupService {
         } while (userGroupRepository.existsByInviteCode(inviteCode));
 
         return inviteCode;
+    }
+
+    @Transactional(readOnly = true)
+    public InviteCodeResponse getMyInviteCode(Integer userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        UserGroup userGroup = user.getUserGroup();
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
+        }
+
+        return InviteCodeResponse.builder()
+                .inviteCode(userGroup.getInviteCode())
+                .build();
     }
 }

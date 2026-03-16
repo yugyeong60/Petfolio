@@ -2,6 +2,7 @@ package com.ssafy.petfolio.domain.user.controller;
 
 import com.ssafy.petfolio.domain.user.dto.request.CreateGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.response.CreateGroupResponse;
+import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
 import com.ssafy.petfolio.domain.user.service.UserGroupService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -29,5 +30,16 @@ public class UserGroupController {
 
         return ResponseEntity.status(GlobalSuccessCode.GROUP_CREATE_SUCCESS.getStatus())
                 .body(ApiResponse.success(GlobalSuccessCode.GROUP_CREATE_SUCCESS, response));
+    }
+
+    @GetMapping("/me/invite-code")
+    public ResponseEntity<ApiResponse<InviteCodeResponse>> getMyInviteCode(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        InviteCodeResponse response = userGroupService.getMyInviteCode(userDetails.getUserId());
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_INVITE_CODE_READ_SUCCESS, response)
+        );
     }
 }
