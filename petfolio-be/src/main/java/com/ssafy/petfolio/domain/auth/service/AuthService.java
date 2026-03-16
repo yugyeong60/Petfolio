@@ -88,6 +88,7 @@ public class AuthService {
                 .userId(user.getId())
                 .email(user.getEmail())
                 .nickname(user.getNickname())
+                .imageUrl(user.getImageUrl())
                 .build();
     }
 

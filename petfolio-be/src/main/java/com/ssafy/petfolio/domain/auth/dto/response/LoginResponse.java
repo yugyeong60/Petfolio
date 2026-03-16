@@ -13,4 +13,5 @@ public class LoginResponse {
     private Integer userId;
     private String email;
     private String nickname;
+    private String imageUrl;
 }
