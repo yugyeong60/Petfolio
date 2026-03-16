@@ -10,5 +10,17 @@ export { Joystick } from './Joystick';
 export { PopcornIcon } from './PopcornIcon';
 export { CheckCircle } from './CheckCircle';
 
+// 레이아웃용 아이콘
+export { Home } from './Home';
+export { Wallet } from './Wallet';
+export { Heart } from './Heart';
+export { PiggyBank } from './PiggyBank';
+export { Package } from './Package';
+export { User } from './User';
+export { Menu } from './Menu';
+export { Book } from './Book';
+export { Activity } from './Activity';
+export { BarChart } from './BarChart';
+
 // SvgFrame과 IconProps도 re-export (새 아이콘 만들 때 편의용)
 export { SvgFrame, type IconProps } from '@/shared/components/common/Assets';
