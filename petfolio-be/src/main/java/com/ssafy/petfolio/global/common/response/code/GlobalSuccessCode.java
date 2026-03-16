@@ -37,7 +37,8 @@ public enum GlobalSuccessCode implements SuccessCode {
     CARD_LINK_SUCCESS(200, "카드 연동에 성공하였습니다."),
 
     // transaction
-    TRASACTION_SYNC_SUCCESS(200, "거래 내역 동기화에 성공하였습니다.");
+    TRANSACTION_SYNC_SUCCESS(200, "거래 내역 동기화에 성공하였습니다."),
+    TRANSACTION_DETAIL_CREATED(201, "거래 내역 분류에 성공하였습니다.");
 
     // ..
 
