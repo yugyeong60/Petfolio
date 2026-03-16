@@ -81,6 +81,8 @@ pipeline {
                     """
 
                     sh """
+                        docker rm -f petfolio-be-server || true
+                        docker rm -f be_redis || true
                         ./docker-compose down || true
                         ./docker-compose up -d --build
                     """
