@@ -51,7 +51,7 @@ pipeline {
         stage('Deploy') {
             when {
                 expression {
-                    return env.BRANCH_NAME == 'be/feat/#34-redisConfig'
+                    return env.BRANCH_NAME == 'develop-be'
                 }
             }
             steps {
