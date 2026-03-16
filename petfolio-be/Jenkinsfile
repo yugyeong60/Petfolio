@@ -57,6 +57,15 @@ pipeline {
 
                     dir("${env.APP_DIR}") {
 
+                    sh '''
+                        if [ ! -f "docker-compose" ]; then
+                            echo "⬇️ docker-compose 다운로드 중..."
+                            curl -SL https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-linux-x86_64 -o docker-compose
+                            chmod +x docker-compose
+                        fi
+                    '''
+
+
                     sh """
                         echo "PORT=${env.PORT}" > .env
                         echo "DB_URL=${env.DB_URL}" >> .env
