@@ -60,11 +60,6 @@ logging:
     org.hibernate.SQL: debug
     org.hibernate.orm.jdbc.bind: trace
 
-ssafy:
-  api:
-    base-url: https://finopenapi.ssafy.io/ssafy/api/v1/
-    key: ${SSAFY_API_KEY}
-
 mock:
   merchants:
     pet: 17232, 17233, 17234, 17237, 17238, 17240
