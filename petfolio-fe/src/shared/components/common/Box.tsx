@@ -1,4 +1,3 @@
-import React from 'react';
 import { adaptive } from '@/shared/styles/colors';
 
 // ==========================================
@@ -41,11 +40,11 @@ type FlexAlign = 'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space
  *   xlarge  = 32px = 2em
  */
 const SPACING_MAP: Record<SpacingSize, string> = {
-  none:   '0',
+  none: '0',
   xsmall: '0.25em',
-  small:  '0.5em',
+  small: '0.5em',
   medium: '1em',
-  large:  '1.5em',
+  large: '1.5em',
   xlarge: '2em',
 };
 
@@ -53,10 +52,10 @@ const SPACING_MAP: Record<SpacingSize, string> = {
  * RadiusSize → em 값 매핑
  */
 const RADIUS_MAP: Record<RadiusSize, string> = {
-  none:   '0',
-  small:  '0.375em',   // 6px
+  none: '0',
+  small: '0.375em',   // 6px
   medium: '0.75em',    // 12px
-  large:  '1em',       // 16px
+  large: '1em',       // 16px
   circle: '9999px',    // 완전한 원
 };
 
@@ -65,8 +64,8 @@ const RADIUS_MAP: Record<RadiusSize, string> = {
  * 디자인 시스템의 `adaptive` 팔레트를 재사용합니다.
  */
 const BACKGROUND_MAP: Record<BoxBackground, string> = {
-  white:       '#FFFFFF',
-  grey:        adaptive.grey100,
+  white: '#FFFFFF',
+  grey: adaptive.grey100,
   transparent: 'transparent',
 };
 
@@ -183,27 +182,27 @@ export interface BoxProps {
 export const Box: React.FC<BoxProps> = ({
   children,
 
-  padding        = 'none',
+  padding = 'none',
   paddingVertical,
   paddingHorizontal,
 
-  margin         = 'none',
+  margin = 'none',
   marginVertical,
   marginHorizontal,
 
-  background     = 'transparent',
-  withBorder     = false,
-  radius         = 'none',
+  background = 'transparent',
+  withBorder = false,
+  radius = 'none',
 
-  direction      = 'column',
+  direction = 'column',
   alignItems,
   justifyContent,
-  wrap           = false,
+  wrap = false,
   gap,
-  fullWidth      = false,
+  fullWidth = false,
 
   htmlStyle,
-  className      = '',
+  className = '',
   onClick,
   role,
   'aria-label': ariaLabel,
@@ -211,30 +210,30 @@ export const Box: React.FC<BoxProps> = ({
 
   // ---- 패딩 계산 ----
   // paddingVertical / paddingHorizontal이 지정된 경우 개별 적용합니다.
-  const paddingTop    = paddingVertical    ? SPACING_MAP[paddingVertical]    : SPACING_MAP[padding];
-  const paddingBottom = paddingVertical    ? SPACING_MAP[paddingVertical]    : SPACING_MAP[padding];
-  const paddingLeft   = paddingHorizontal  ? SPACING_MAP[paddingHorizontal]  : SPACING_MAP[padding];
-  const paddingRight  = paddingHorizontal  ? SPACING_MAP[paddingHorizontal]  : SPACING_MAP[padding];
+  const paddingTop = paddingVertical ? SPACING_MAP[paddingVertical] : SPACING_MAP[padding];
+  const paddingBottom = paddingVertical ? SPACING_MAP[paddingVertical] : SPACING_MAP[padding];
+  const paddingLeft = paddingHorizontal ? SPACING_MAP[paddingHorizontal] : SPACING_MAP[padding];
+  const paddingRight = paddingHorizontal ? SPACING_MAP[paddingHorizontal] : SPACING_MAP[padding];
 
   // ---- 마진 계산 ----
-  const marginTop    = marginVertical    ? SPACING_MAP[marginVertical]    : SPACING_MAP[margin];
-  const marginBottom = marginVertical    ? SPACING_MAP[marginVertical]    : SPACING_MAP[margin];
-  const marginLeft   = marginHorizontal  ? SPACING_MAP[marginHorizontal]  : SPACING_MAP[margin];
-  const marginRight  = marginHorizontal  ? SPACING_MAP[marginHorizontal]  : SPACING_MAP[margin];
+  const marginTop = marginVertical ? SPACING_MAP[marginVertical] : SPACING_MAP[margin];
+  const marginBottom = marginVertical ? SPACING_MAP[marginVertical] : SPACING_MAP[margin];
+  const marginLeft = marginHorizontal ? SPACING_MAP[marginHorizontal] : SPACING_MAP[margin];
+  const marginRight = marginHorizontal ? SPACING_MAP[marginHorizontal] : SPACING_MAP[margin];
 
   // ---- 최종 스타일 합성 ----
   const containerStyle: React.CSSProperties = {
     // 박스 기본 레이아웃 (항상 flex 컨테이너로 동작)
-    display:        'flex',
-    flexDirection:  direction,
-    flexWrap:       wrap ? 'wrap' : 'nowrap',
-    alignItems:     alignItems,
+    display: 'flex',
+    flexDirection: direction,
+    flexWrap: wrap ? 'wrap' : 'nowrap',
+    alignItems: alignItems,
     justifyContent: justifyContent,
-    gap:            gap ? SPACING_MAP[gap] : undefined,
+    gap: gap ? SPACING_MAP[gap] : undefined,
 
     // 크기
-    width:          fullWidth ? '100%' : undefined,
-    boxSizing:      'border-box',
+    width: fullWidth ? '100%' : undefined,
+    boxSizing: 'border-box',
 
     // 간격
     paddingTop,
@@ -248,7 +247,7 @@ export const Box: React.FC<BoxProps> = ({
 
     // 외형
     backgroundColor: BACKGROUND_MAP[background],
-    borderRadius:    RADIUS_MAP[radius],
+    borderRadius: RADIUS_MAP[radius],
 
     // 테두리: Border.tsx의 lineStyle과 동일한 grey200 색상 사용
     border: withBorder
