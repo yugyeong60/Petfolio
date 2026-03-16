@@ -33,6 +33,12 @@ spring:
       mode: always
       data-locations: classpath:db/data/data.sql
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+
 logging:
   level:
     root: info
