@@ -62,12 +62,6 @@ pipeline {
                         chmod +x docker-compose
                     fi
                     '''
-                sh '''
-                    if [ ! -f "${COMPOSE_FILE}" ]; then
-                        echo "❌ docker-compose.yml not found"
-                        exit 1
-                    fi
-                   '''
 
                 sh """
                     echo "PORT=${env.PORT}" > .env
@@ -84,8 +78,8 @@ pipeline {
                 """
 
                 sh """
-                    docker-compose down || true
-                    docker-compose up -d --build
+                    ./docker-compose down || true
+                    ./docker-compose up -d --build
                 """
 
                 sh "rm -f .env"
