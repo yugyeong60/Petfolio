@@ -7,7 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "breeds")
+@Table(name = "breeds", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"species", "name"})
+})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Breed extends BaseEntity {

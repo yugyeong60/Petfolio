@@ -1,5 +1,6 @@
 package com.ssafy.petfolio.global.config;
 
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -16,6 +17,7 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI openAPI() {
         String securitySchemeName = "bearerAuth";
+        SecurityRequirement securityRequirement = new SecurityRequirement().addList(securitySchemeName);
 
         return new OpenAPI()
                 .info(new Info()
@@ -29,6 +31,7 @@ public class SwaggerConfig {
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")))
+                .addSecurityItem(securityRequirement)
                 .servers(List.of(
                         new Server().url("http://localhost:8080").description("Local 환경"),
                         new Server().url("https://j14a608.p.ssafy.io").description("Prod 환경")
