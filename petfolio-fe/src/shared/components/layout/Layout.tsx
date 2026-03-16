@@ -13,10 +13,10 @@ export default function Layout({ children }: LayoutProps) {
     const closeSidebar = () => setIsSidebarOpen(false);
 
     return (
-        <div className="min-h-screen" style={{ backgroundColor: '#FFFAF5' }}>
+        <div className="min-h-screen pt-14 bg-[var(--color-pet-layout-bg)] transition-colors duration-300">
             <Header onToggle={toggleSidebar} />
             <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} onToggle={toggleSidebar} />
-            <div className={`transition-all duration-300 ${isSidebarOpen ? 'ml-56' : 'ml-[4rem]'}`}>
+            <div className={`transition-all duration-300 ${isSidebarOpen ? 'ml-60' : 'ml-16'}`}>
                 <main className="p-4">
                     {children}
                 </main>
