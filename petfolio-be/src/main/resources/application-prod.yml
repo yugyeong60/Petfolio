@@ -12,9 +12,9 @@ server:
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: ${PROD_DB_URL}
-    username: ${PROD_DB_USER}
-    password: ${PROD_DB_PASS}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   flyway:
     enabled: false
@@ -33,6 +33,16 @@ spring:
       mode: always
       data-locations: classpath:db/data/data.sql
 
+  data:
+    redis:
+      host: myredis
+      port: 6379
+
+
 logging:
   level:
     root: info
+
+jwt:
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
