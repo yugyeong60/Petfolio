@@ -33,21 +33,33 @@ public class UserGroupService {
         }
 
         String inviteCode = generateUniqueInviteCode();
+        String groupName = resolveGroupName(request.getName(), user);
 
         UserGroup userGroup = UserGroup.builder()
-                .name(request.getName())
+                .name(groupName)
                 .inviteCode(inviteCode)
                 .build();
 
         userGroupRepository.save(userGroup);
-
         user.assignGroup(userGroup, Role.HOST);
 
-        return new CreateGroupResponse(
-                userGroup.getId(),
-                userGroup.getName(),
-                userGroup.getInviteCode()
-        );
+        return CreateGroupResponse.builder()
+                .groupId(userGroup.getId())
+                .name(userGroup.getName())
+                .inviteCode(userGroup.getInviteCode())
+                .build();
+    }
+
+    // group 이름이 null 혹은 공란으로 들어올 경우 기본값 부여
+    private String resolveGroupName(String name, User user) {
+        if (name != null && !name.isBlank()) {
+            return name.trim();
+        }
+
+        String nickname = user.getNickname();
+        if (nickname != null && !nickname.isBlank()) return user.getNickname().trim() + "의 그룹";
+        return user.getName().trim() + "의 그룹";
+
     }
 
     private String generateUniqueInviteCode() {

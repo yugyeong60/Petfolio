@@ -19,12 +19,12 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
-        return new MyInfoResponse(
-                user.getId(),
-                user.getEmail(),
-                user.getNickname(),
-                user.getRole(),
-                user.getUserGroup() != null ? user.getUserGroup().getId() : null
-        );
+        return MyInfoResponse.builder()
+                .userId(user.getId())
+                .email(user.getEmail())
+                .nickname(user.getNickname())
+                .role(user.getRole())
+                .groupId(user.getUserGroup() != null ? user.getUserGroup().getId() : null)
+                .build();
     }
 }

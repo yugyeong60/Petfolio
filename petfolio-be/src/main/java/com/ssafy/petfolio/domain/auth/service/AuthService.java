@@ -57,10 +57,10 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        return new RegisterResponse(
-                savedUser.getId(),
-                savedUser.getEmail()
-        );
+        return RegisterResponse.builder()
+                .userId(savedUser.getId())
+                .email(savedUser.getEmail())
+                .build();
     }
 
     @Transactional
@@ -82,13 +82,13 @@ public class AuthService {
         refreshTokenStore.deleteByUser(user);
         refreshTokenStore.save(user, refreshToken, refreshTokenExpiresAt);
 
-        return new LoginResponse(
-                accessToken,
-                refreshToken,
-                user.getId(),
-                user.getEmail(),
-                user.getNickname()
-        );
+        return LoginResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .userId(user.getId())
+                .email(user.getEmail())
+                .nickname(user.getNickname())
+                .build();
     }
 
     @Transactional
