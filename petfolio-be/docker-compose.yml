@@ -11,7 +11,7 @@ services:
     environment:
       - DB_URL=${DB_URL}
       - DB_USERNAME=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD_CREDENTIAL}
+      - DB_PASSWORD=${DB_PASSWORD}
 
       - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
       - AWS_SECRET_KEY=${AWS_SECRET_KEY}
