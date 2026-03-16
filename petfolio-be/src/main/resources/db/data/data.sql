@@ -15,7 +15,7 @@ INSERT IGNORE INTO categories (name, created_at, updated_at) VALUES
 -- ==========================================
 -- 2. 품종 초기 데이터
 -- ==========================================
-INSERT INTO breeds (species, name, created_at, updated_at) VALUES
+INSERT IGNORE INTO breeds (species, name, created_at, updated_at) VALUES
                                                                ('DOG', '말티즈', NOW(), NOW()),
                                                                ('DOG', '푸들', NOW(), NOW()),
                                                                ('DOG', '믹스견', NOW(), NOW()),
@@ -47,7 +47,7 @@ INSERT INTO breeds (species, name, created_at, updated_at) VALUES
                                                                ('DOG', '제주개', NOW(), NOW()),
                                                                ('DOG', '풍산개', NOW(), NOW());
 
-INSERT INTO breeds (species, name, created_at, updated_at) VALUES
+INSERT IGNORE INTO breeds (species, name, created_at, updated_at) VALUES
                                                                ('CAT', '코리안숏헤어', NOW(), NOW()),
                                                                ('CAT', '아메리칸숏헤어', NOW(), NOW()),
                                                                ('CAT', '러시안블루', NOW(), NOW()),
