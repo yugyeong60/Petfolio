@@ -47,13 +47,13 @@ INSERT IGNORE INTO breeds (id, species, name, created_at, updated_at) VALUES
                                                                           (29, 'DOG', '제주개', NOW(), NOW()),
                                                                           (30, 'DOG', '풍산개', NOW(), NOW());
 
-INSERT INTO breeds (species, name, created_at, updated_at) VALUES
-                                                               ('CAT', '코리안숏헤어', NOW(), NOW()),
-                                                               ('CAT', '아메리칸숏헤어', NOW(), NOW()),
-                                                               ('CAT', '러시안블루', NOW(), NOW()),
-                                                               ('CAT', '페르시안', NOW(), NOW()),
-                                                               ('CAT', '스코티쉬폴드', NOW(), NOW()),
-                                                               ('CAT', '샴', NOW(), NOW()),
-                                                               ('CAT', '터키쉬앙고라', NOW(), NOW()),
-                                                               ('CAT', '노르웨이숲', NOW(), NOW()),
-                                                               ('CAT', '랙돌', NOW(), NOW());
+INSERT IGNORE INTO breeds (id, species, name, created_at, updated_at) VALUES
+                                                                   (31, 'CAT', '코리안숏헤어', NOW(), NOW()),
+                                                                   (32, 'CAT', '아메리칸숏헤어', NOW(), NOW()),
+                                                                   (33, 'CAT', '러시안블루', NOW(), NOW()),
+                                                                   (34, 'CAT', '페르시안', NOW(), NOW()),
+                                                                   (35, 'CAT', '스코티쉬폴드', NOW(), NOW()),
+                                                                   (36, 'CAT', '샴', NOW(), NOW()),
+                                                                   (37, 'CAT', '터키쉬앙고라', NOW(), NOW()),
+                                                                   (38, 'CAT', '노르웨이숲', NOW(), NOW()),
+                                                                   (39, 'CAT', '랙돌', NOW(), NOW());
