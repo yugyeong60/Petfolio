@@ -42,3 +42,7 @@ spring:
 logging:
   level:
     root: info
+
+jwt:
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
