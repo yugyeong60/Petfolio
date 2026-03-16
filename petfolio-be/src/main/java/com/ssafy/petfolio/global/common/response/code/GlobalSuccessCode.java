@@ -23,6 +23,9 @@ public enum GlobalSuccessCode implements SuccessCode {
     UPDATE_PASSWORD_SUCCESS(200, "비밀번호 변경에 성공했습니다."),
     UPDATE_PROFILE_IMAGE_SUCCESS(200, "프로필 이미지 수정에 성공했습니다."),
     DELETE_USER_SUCCESS(200, "회원탈퇴에 성공했습니다."),
+
+    // userGroup
+    GROUP_CREATE_SUCCESS(201, "그룹 생성에 성공했습니다."),
     // pet
     PET_CREATE_SUCCESS(201, "펫 등록에 성공하였습니다."),
     PET_INFO_READ_SUCCESS(200, "펫 목록 조회에 성공하였습니다."),
