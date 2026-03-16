@@ -11,3 +11,8 @@ ssafy:
   api:
     base-url: https://finopenapi.ssafy.io/ssafy/api/v1/
     key: ${SSAFY_API_KEY}
+
+mock:
+  merchants:
+    pet: 17232, 17233, 17234, 17237, 17238, 17240
+    general: 17244, 17245, 17246, 17247, 17248, 17249, 17250, 17261, 17259
