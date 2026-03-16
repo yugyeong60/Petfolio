@@ -15,6 +15,8 @@ import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserStatus;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
+import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,7 +39,7 @@ public class AuthService {
     @Transactional
     public RegisterResponse signup(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
+            throw new BusinessException(GlobalErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         SsafyMemberCreateResponse ssafyResponse = ssafyApiClient.createSsafyAccount(request.getEmail());
@@ -64,10 +66,10 @@ public class AuthService {
     @Transactional
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다."));
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_LOGIN));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.");
+            throw new BusinessException(GlobalErrorCode.INVALID_LOGIN);
         }
 
         String accessToken = jwtTokenProvider.createAccessToken(

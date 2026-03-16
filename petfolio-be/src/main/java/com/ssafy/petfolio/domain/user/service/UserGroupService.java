@@ -8,6 +8,8 @@ import com.ssafy.petfolio.domain.user.dto.request.CreateGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.response.CreateGroupResponse;
 import com.ssafy.petfolio.domain.user.repository.UserGroupRepository;
 import com.ssafy.petfolio.domain.user.util.InviteCodeGenerator;
+import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
+import com.ssafy.petfolio.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +26,10 @@ public class UserGroupService {
     @Transactional
     public CreateGroupResponse createGroup(Integer userId, CreateGroupRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
         if (user.getUserGroup() != null) {
-            throw new IllegalArgumentException("이미 그룹에 속한 사용자입니다.");
+            throw new BusinessException(GlobalErrorCode.ALREADY_IN_GROUP);
         }
 
         String inviteCode = generateUniqueInviteCode();
