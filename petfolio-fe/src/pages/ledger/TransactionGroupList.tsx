@@ -1,72 +1,38 @@
-import React, { useEffect, useRef } from 'react';
-import { adaptive, colors, ui } from '@/shared/styles/colors';
+import React, { useState } from 'react';
+import { adaptive, colors } from '@/shared/styles/colors';
 import { Badge } from '@/shared/components/common/Badge';
 import { Border } from '@/shared/components/common/Border';
 import { Paragraph } from '@/shared/components/common/Paragraph';
+import { Button } from '@/shared/components/common/Button';
 
 // ==========================================
 // 1. TypeScript 인터페이스 정의
 // ==========================================
 
-/**
- * 개별 거래 내역 데이터 구조
- * ListRow.tsx의 prop 패턴에 맞춰 필드명을 설계했습니다.
- */
 export interface Transaction {
-  /** 거래 고유 ID */
   id: string;
-  /** 거래 날짜 (ISO 형식 또는 'YYYY-MM-DD 권장) */
-  date: string;
-  /** 가게/상호명 */
-  store: string;
-  /** 지출 금액 (양수) */
-  amount: number;
-  /** 카테고리 레이블 */
-  category: string;
-  /** 거래 시각 (예: '14:30') */
-  time: string;
-  /** 반려동물 관련 지출 여부 */
-  isPet: boolean;
-  /** 관련 반려동물 이름 목록 */
-  pets: string[];
+  date: string;       // 'YYYY-MM-DD' 권장
+  store: string;      // 가게/상호명
+  amount: number;     // 지출 금액 (양수)
+  category: string;   // 카테고리 레이블
+  time: string;       // 거래 시각 (예: '14:30')
+  isPet: boolean;     // 반려동물 관련 지출 여부
+  pets: string[];     // 관련 반려동물 이름 목록
 }
 
-/**
- * 날짜별 그룹핑된 거래 데이터 구조
- */
 export interface TransactionGroup {
-  /** 헤더에 표시할 날짜 문자열 (예: '12.01') */
   dateLabel: string;
-  /** 해당 날짜의 거래 목록 */
   transactions: Transaction[];
 }
 
-/**
- * TransactionGroupList 컴포넌트 Props
- */
+export type TxFilter = '전체' | '펫 사용' | '일반 사용';
+
 export interface TransactionGroupListProps {
-  /**
-   * 거래 목록 데이터.
-   * 플랫 배열(Transaction[])을 전달하면 date 기준으로 자동 그룹핑됩니다.
-   * 이미 그룹핑된 배열(TransactionGroup[])을 직접 전달할 수도 있습니다.
-   */
   data: Transaction[] | TransactionGroup[];
-
-  /**
-   * 데이터가 없을 때 보여줄 메시지 (@default '거래 내역이 없습니다')
-   */
+  showFilter?: boolean;
   emptyMessage?: string;
-
-  /**
-   * 입장 애니메이션 사용 여부 (@default true)
-   * motion/react 미설치 환경이므로 CSS @keyframes + animationDelay로 구현합니다.
-   */
   animated?: boolean;
-
-  /** 추가 인라인 스타일 */
   htmlStyle?: React.CSSProperties;
-
-  /** 추가 className */
   className?: string;
 }
 
@@ -74,31 +40,19 @@ export interface TransactionGroupListProps {
 // 2. 헬퍼 함수
 // ==========================================
 
-/**
- * Transaction[] 인지 TransactionGroup[] 인지 판별하는 타입 가드.
- * 첫 번째 원소에 'dateLabel' 필드가 있으면 이미 그룹핑된 것으로 간주합니다.
- */
 const isGrouped = (
   data: Transaction[] | TransactionGroup[]
 ): data is TransactionGroup[] =>
   data.length > 0 && 'dateLabel' in data[0];
 
-/**
- * ISO 날짜 문자열을 'MM.DD' 형식으로 변환합니다.
- * 예: '2024-12-01' → '12.01'
- */
 const toDateLabel = (dateStr: string): string => {
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return dateStr; // 파싱 실패 시 원본 반환
+  if (isNaN(d.getTime())) return dateStr;
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${mm}.${dd}`;
 };
 
-/**
- * Transaction[]을 날짜 기준으로 그룹핑합니다.
- * 날짜 오름차순 → 같은 날짜끼리 묶음.
- */
 const groupByDate = (transactions: Transaction[]): TransactionGroup[] => {
   const map = new Map<string, Transaction[]>();
   for (const tx of transactions) {
@@ -112,29 +66,19 @@ const groupByDate = (transactions: Transaction[]): TransactionGroup[] => {
   }));
 };
 
-/**
- * 금액을 한국 원화 형식으로 포맷합니다.
- * 예: 50000 → '-50,000원'
- */
 const formatAmount = (amount: number): string =>
-  `-${new Intl.NumberFormat('ko-KR').format(amount)}원`;
+  `-${new Intl.NumberFormat('ko-KR').format(amount)} 원`;
 
 // ==========================================
-// 3. 서브 컴포넌트: 거래 행(Row)
+// 3. 서브 컴포넌트: 거래 행(Row) - ListRow 적용
 // ==========================================
 
-/**
- * TransactionRow
- *
- * 개별 거래 항목을 ListRow.tsx의 3단 레이아웃으로 렌더링합니다.
- *   [좌: 아이콘] [중앙: 상호/시간·뱃지] [우: 금액]
- *
- * motion/react 미설치로 인해 CSS animationDelay를 통한
- * staggered 입장 애니메이션을 적용합니다.
- */
+import { ListRow } from '@/shared/components/common/ListRow';
+import { ListHeader } from '@/shared/components/common/ListHeader';
+
 interface TransactionRowProps {
   transaction: Transaction;
-  index: number;         // stagger delay 계산용
+  index: number;
   animated: boolean;
 }
 
@@ -143,188 +87,133 @@ const TransactionRow: React.FC<TransactionRowProps> = ({
   index,
   animated,
 }) => {
-  const { store, amount, category, time, isPet, pets } = transaction;
+  const { store, amount, category, time, isPet } = transaction;
 
-  // ---- staggered 지연 시간 계산 ----
-  // motion/react의 staggerChildren과 동일한 효과를
-  // animationDelay 로 구현합니다. (index * 60ms)
   const delay = animated ? `${index * 0.06}s` : '0s';
+  const iconBg = isPet ? '#F6F1EC' : adaptive.grey100; // beige
+  const iconColor = isPet ? '#C3B9A0' : adaptive.grey400; // brown-gold
 
-  // ---- 아이콘 배경색 ----
-  // 반려동물 관련 지출: colors.blue100 (≒ var(--app-primary-light))
-  // 일반 지출: adaptive.grey100
-  const iconBg = isPet ? colors.blue100 : adaptive.grey100;
-  const iconColor = isPet ? colors.blue500 : adaptive.grey400;
-
-  return (
+  // ---- 좌측 영역(Left): 아이콘 ----
+  const iconNode = (
     <div
       style={{
-        display:    'flex',
+        width: '50px',
+        height: '50px',
+        borderRadius: '50%',
+        backgroundColor: iconBg,
+        display: 'flex',
         alignItems: 'center',
-        padding:    '0.875em 1.5em',    // ListRow의 기본 패딩
-        gap:        '0.75em',
-        background: colors.white,
-        // ---- 입장 애니메이션: fade-in + slide-up ----
-        animation: animated
-          ? `txFadeSlide 0.35s ease both`
-          : 'none',
+        justifyContent: 'center',
+        color: iconColor,
+        animation: animated ? `txFadeSlide 0.35s ease both` : 'none',
         animationDelay: delay,
-        opacity: animated ? 0 : 1,      // 초기 숨김 → 애니메이션 후 표시
+      }}
+      aria-hidden
+    >
+      {isPet ? (
+        <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <rect width="14" height="18" x="5" y="3" rx="2" strokeWidth="1.5" />
+          <path d="M12 9v6M10 10.5c0-.83.67-1.5 1.5-1.5h1c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-1c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h1c.83 0 1.5-.67 1.5-1.5" strokeWidth="1.5" />
+        </svg>
+      ) : (
+        <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="7" y1="17" x2="17" y2="7" />
+          <polyline points="7 7 17 7 17 17" />
+        </svg>
+      )}
+    </div>
+  );
+
+  // ---- 중앙 영역(Contents): 상호명 + 뱃지 + 정보 ----
+  const contentsNode = (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '4px',
+        animation: animated ? `txFadeSlide 0.35s ease both` : 'none',
+        animationDelay: delay,
       }}
     >
-      {/* ---- 좌측: 아이콘 ---- */}
-      <div
-        style={{
-          width:           '2.5em',
-          height:          '2.5em',
-          borderRadius:    '50%',
-          backgroundColor: iconBg,
-          display:         'flex',
-          alignItems:      'center',
-          justifyContent:  'center',
-          flexShrink:      0,
-          color:           iconColor,
-        }}
-        aria-hidden
-      >
-        {isPet ? (
-          // 반려동물 아이콘 (발바닥) — Assets.tsx의 SvgFrame 패턴
-          <svg
-            width="1.25em"
-            height="1.25em"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {/* 발바닥 도형 */}
-            <ellipse cx="12" cy="17" rx="4" ry="3" />
-            <ellipse cx="7.5" cy="11.5" rx="1.5" ry="2" />
-            <ellipse cx="16.5" cy="11.5" rx="1.5" ry="2" />
-            <ellipse cx="9.5" cy="7.5" rx="1.5" ry="2" />
-            <ellipse cx="14.5" cy="7.5" rx="1.5" ry="2" />
-          </svg>
-        ) : (
-          // 일반 영수증 아이콘
-          <svg
-            width="1.25em"
-            height="1.25em"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 4v16l4-2 4 2 4-2 4 2V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" />
-            <line x1="8" y1="10" x2="16" y2="10" />
-            <line x1="8" y1="14" x2="12" y2="14" />
-          </svg>
-        )}
-      </div>
-
-      {/* ---- 중앙: 상호명 + 시간/카테고리 뱃지 ---- */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        {/* 상호명 */}
-        <Paragraph typography="t5" fontWeight="medium" color={adaptive.grey800}>
-          <Paragraph.Text
-            style={{
-              overflow:     'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace:   'nowrap',
-            }}
-          >
+      {/* 1행: 이름 + 뱃지들 */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <Paragraph typography="t5" fontWeight="bold" color={adaptive.grey800}>
+          <Paragraph.Text style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {store}
           </Paragraph.Text>
         </Paragraph>
-
-        {/* 시간 + 카테고리 뱃지 + 반려동물 뱃지 */}
-        <div
-          style={{
-            display:    'flex',
-            alignItems: 'center',
-            gap:        '0.375em',
-            marginTop:  '0.25em',
-            flexWrap:   'wrap',
-          }}
-        >
-          {/* 시간 — Nunito 폰트 (핀테크 숫자 일관성) */}
-          <span
-            style={{
-              fontFamily: "'Nunito', 'Noto Sans KR', sans-serif",
-              fontSize:   '0.75em',
-              color:      adaptive.grey500,
-              fontWeight: 400,
-            }}
-          >
-            {time}
+        {isPet && (
+          <span style={{ backgroundColor: '#F6F1EC', color: '#BBAE9A', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold' }}>
+            펫
           </span>
-
-          {/* 카테고리 뱃지 */}
-          <Badge color="grey" size="small">
-            {category}
-          </Badge>
-
-          {/* 반려동물 이름 뱃지 (isPet이 true이고 pets 배열이 있을 경우) */}
-          {isPet &&
-            pets.slice(0, 2).map((pet) => (
-              <Badge key={pet} color="blue" size="small">
-                {pet}
-              </Badge>
-            ))}
-        </div>
+        )}
+        <Badge color={isPet ? 'green' : 'grey'} size="xsmall">
+          {isPet ? '등록됨' : '추가'}
+        </Badge>
       </div>
 
-      {/* ---- 우측: 금액 ---- */}
-      <span
-        style={{
-          fontFamily: "'Nunito', 'Noto Sans KR', sans-serif",
-          fontSize:   '0.9375em',  // t5 기준
-          fontWeight: 600,
-          color:      adaptive.grey800,
-          flexShrink: 0,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {formatAmount(amount)}
-      </span>
+      {/* 2행: 시간 및 카테고리 */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: "'Nunito', 'Noto Sans KR', sans-serif", fontSize: '0.75em', color: adaptive.grey500, fontWeight: 400 }}>
+          {time}
+        </span>
+        <span style={{ fontSize: '0.75em', color: adaptive.grey400 }}>|</span>
+        <span style={{ fontSize: '0.75em', color: adaptive.grey500 }}>
+          {category}
+        </span>
+      </div>
     </div>
+  );
+
+  // ---- 우측 영역(Right): 금액 ----
+  const rightNode = (
+    <span
+      style={{
+        fontFamily: "'Nunito', 'Noto Sans KR', sans-serif",
+        fontSize: '1em',
+        fontWeight: 700,
+        color: adaptive.grey800,
+        whiteSpace: 'nowrap',
+        animation: animated ? `txFadeSlide 0.35s ease both` : 'none',
+        animationDelay: delay,
+      }}
+    >
+      {formatAmount(amount)}
+    </span>
+  );
+
+  // ListRow 공통 컴포넌트 호출
+  return (
+    <ListRow
+      left={iconNode}
+      contents={contentsNode}
+      right={rightNode}
+      verticalPadding="large"
+      withTouchEffect={true}
+      border="none" // DateHeader가 외곽선을 치므로 행간 내부 선은 제거하거나 'indented' 사용 가능 (디자인 사진은 행 사이 선이 없음)
+    />
   );
 };
 
 // ==========================================
-// 4. 서브 컴포넌트: 날짜 헤더(DateHeader)
+// 4. 서브 컴포넌트: 날짜 헤더(DateHeader) - ListHeader 적용
 // ==========================================
 
-/**
- * DateHeader
- *
- * ListHeader.tsx의 날짜 헤더 스타일을 따릅니다.
- * 날짜(MM.DD)를 좌측에 표시하는 섹션 구분 헤더입니다.
- */
 interface DateHeaderProps {
   label: string;
 }
 
 const DateHeader: React.FC<DateHeaderProps> = ({ label }) => (
-  <div
-    style={{
-      padding:         '0.625em 1.5em',  // ListHeader의 패딩
-      backgroundColor: adaptive.grey50,
-    }}
-  >
-    <Paragraph typography="t6" fontWeight="semibold" color={adaptive.grey600}>
-      <Paragraph.Text
-        style={{
-          fontFamily: "'Nunito', 'Noto Sans KR', sans-serif",
-          letterSpacing: '0.03em',
-        }}
-      >
-        {label}
-      </Paragraph.Text>
-    </Paragraph>
+  <div style={{ paddingTop: '0.5em' }}>
+    <ListHeader
+      title={
+        <ListHeader.TitleParagraph typography="t4" fontWeight="bold">
+          <span style={{ fontFamily: "'Nunito', 'Noto Sans KR', sans-serif", letterSpacing: '0.01em', fontSize: '1.1em' }}>
+            {label}
+          </span>
+        </ListHeader.TitleParagraph>
+      }
+    />
   </div>
 );
 
@@ -332,117 +221,127 @@ const DateHeader: React.FC<DateHeaderProps> = ({ label }) => (
 // 5. 메인 컴포넌트: TransactionGroupList
 // ==========================================
 
-/**
- * TransactionGroupList
- *
- * 날짜별로 그룹핑된 반려동물 관련 지출 내역을 표시하는 리스트 컴포넌트입니다.
- *
- * - 플랫 Transaction[]을 넣으면 자동 날짜 그룹핑
- * - 이미 그룹핑된 TransactionGroup[]을 넣으면 그대로 렌더링
- * - 각 날짜 그룹은 DateHeader + TransactionRow + Border로 구성
- * - 입장 애니메이션: CSS @keyframes 기반 staggered fade-in + slide-up
- *
- * @example
- * <TransactionGroupList
- *   data={[
- *     { id: '1', date: '2024-12-01', store: '포포 동물병원', amount: 30000,
- *       category: '의료', time: '14:30', isPet: true, pets: ['루나'] },
- *     { id: '2', date: '2024-12-01', store: '이마트', amount: 12000,
- *       category: '사료', time: '18:00', isPet: true, pets: ['루나', '코코'] },
- *   ]}
- * />
- */
 export const TransactionGroupList: React.FC<TransactionGroupListProps> = ({
   data,
+  showFilter   = true,
   emptyMessage = '거래 내역이 없습니다',
   animated     = true,
   htmlStyle,
   className    = '',
 }) => {
-  // ---- 데이터 정규화 ----
-  // TransactionGroup[] 또는 Transaction[]를 통일된 TransactionGroup[]으로 변환
-  const groups: TransactionGroup[] =
-    data.length === 0
-      ? []
-      : isGrouped(data)
-      ? data
-      : groupByDate(data as Transaction[]);
+  const [txFilter, setTxFilter] = useState<TxFilter>('전체');
 
-  // ---- 빈 상태 처리 ----
-  if (groups.length === 0) {
-    return (
-      <div
-        style={{
-          padding:   '3em 1.5em',
-          textAlign: 'center',
-          ...htmlStyle,
-        }}
-        className={className}
-      >
-        <Paragraph typography="t5" color={adaptive.grey400} textAlign="center">
-          <Paragraph.Text>{emptyMessage}</Paragraph.Text>
-        </Paragraph>
-      </div>
-    );
-  }
+  const allGroups: TransactionGroup[] =
+    data.length === 0 ? [] : isGrouped(data) ? data : groupByDate(data as Transaction[]);
 
-  // ---- 전체 행 인덱스 카운터 (stagger delay 계산용) ----
+  const groups: TransactionGroup[] = allGroups
+    .map((group) => ({
+      ...group,
+      transactions: group.transactions.filter((tx) => {
+        if (txFilter === '펫 사용') return tx.isPet;
+        if (txFilter === '일반 사용') return !tx.isPet;
+        return true;
+      }),
+    }))
+    .filter((group) => group.transactions.length > 0);
+
+  const FILTERS: TxFilter[] = ['전체', '펫 사용', '일반 사용'];
   let rowIndex = 0;
 
   return (
     <>
-      {/* staggered fade-in + slide-up 애니메이션 keyframes */}
       {animated && (
         <style>{`
           @keyframes txFadeSlide {
-            from {
-              opacity:   0;
-              transform: translateY(0.75em);
-            }
-            to {
-              opacity:   1;
-              transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(0.75em); }
+            to { opacity: 1; transform: translateY(0); }
           }
         `}</style>
       )}
 
+      {/* 전체 영역을 flex column으로 구성하여, 헤더/필터 버튼은 고정하고 리스트 부분만 스크롤되게 만듭니다. */}
+      {/* 부모측 높이가 제한되어 있어야 내부 스크롤(flex-1)이 정상 동작합니다. */}
       <div
         style={{
-          backgroundColor: colors.white,
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
           ...htmlStyle,
         }}
         className={className}
       >
-        {groups.map((group, groupIdx) => (
-          <div key={group.dateLabel + groupIdx}>
-            {/* ---- 날짜 헤더 ---- */}
-            <DateHeader label={group.dateLabel} />
-
-            {/* ---- 거래 행 목록 ---- */}
-            {group.transactions.map((tx, txIdx) => {
-              const currentIndex = rowIndex++;
+        {showFilter && (
+          <div style={{ display: 'flex', gap: '0.5em', padding: '0 1.5em 0.5em 1.5em', flexShrink: 0 }}>
+            {FILTERS.map((f) => {
+              const isActive = txFilter === f;
               return (
-                <React.Fragment key={tx.id}>
-                  <TransactionRow
-                    transaction={tx}
-                    index={currentIndex}
-                    animated={animated}
-                  />
-                  {/* Border.tsx: 마지막 항목 이전에만 구분선 표시 */}
-                  {txIdx < group.transactions.length - 1 && (
-                    <Border variant="padding24" />
-                  )}
-                </React.Fragment>
+                <Button
+                  key={f}
+                  size="small"
+                  display="inline"
+                  // 선택되었을 때는 기본 테마 대신 사진에 맞는 베이지/브라운/그레이 테마를 덮어씌웁니다.
+                  variant={isActive ? 'fill' : 'weak'}
+                  onClick={() => setTxFilter(f)}
+                  htmlStyle={{
+                    borderRadius: '999px', // 둥근 알약 형태
+                    fontWeight: isActive ? 600 : 400,
+                    // 커스텀 색상 테마: 선택 시 베이지/브라운(#D0A980), 미선택 시 회색/투명 테마 적용
+                    ...(isActive 
+                      ? { backgroundColor: '#D0A980', color: '#FFF' } 
+                      : { backgroundColor: 'transparent', color: '#6B7684', border: '1px solid #E5E7EB' }
+                    ),
+                  }}
+                >
+                  {f}
+                </Button>
               );
             })}
-
-            {/* 그룹 간 구분선 (마지막 그룹 제외) */}
-            {groupIdx < groups.length - 1 && (
-              <Border variant="height16" />
-            )}
           </div>
-        ))}
+        )}
+
+        {groups.length === 0 ? (
+          <div style={{ padding: '3em 1.5em', textAlign: 'center', flex: 1 }}>
+            <Paragraph typography="t5" color={adaptive.grey400} textAlign="center">
+              <Paragraph.Text>{emptyMessage}</Paragraph.Text>
+            </Paragraph>
+          </div>
+        ) : (
+          /* 거래 내역 리스트 영역 내부 스크롤 (전체 창 스크롤 방지용) */
+          <div
+            style={{
+              flex: 1,
+              overflowY: 'auto',
+              /* 스크롤바 커스텀 (필요 시) 등을 위해 Webkit 속성이나 thin 등의 속성을 줄 수 있습니다. */
+              scrollbarWidth: 'none', /* 파이어폭스 대응 */
+              msOverflowStyle: 'none', /* IE/Edge 대응 */
+            }}
+            className="hidden-scrollbar" /* 글로벌 CSS에 ::-webkit-scrollbar { display: none; } 가 있다고 가정 */
+          >
+            {groups.map((group, groupIdx) => (
+              <div key={group.dateLabel + groupIdx}>
+                {group.dateLabel && (
+                  <>
+                    <DateHeader label={group.dateLabel} />
+                    {/* 사진과 같이 DateHeader 밑에만 얇은 라인 추가 (좌우 패딩 포함) */}
+                    <div style={{ padding: '0 1.5em' }}>
+                       <Border variant="full" />
+                    </div>
+                  </>
+                )}
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {group.transactions.map((tx) => {
+                    const currentIndex = rowIndex++;
+                    return (
+                      <React.Fragment key={tx.id}>
+                        <TransactionRow transaction={tx} index={currentIndex} animated={animated} />
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
