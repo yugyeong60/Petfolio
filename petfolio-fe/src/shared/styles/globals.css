@@ -1,9 +1,201 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  /* ===== Petfolio 디자인 시스템 (기본: Warm 테마) ===== */
+
+  /* 텍스트 */
+  --color-pet-text: #5c4d3c;
+  --color-pet-text-sub: #8a7b6b;
+  --color-pet-text-muted: #9a8e80;
+  --color-pet-text-subtle: #a9a29a;
+  --color-pet-text-label: #6b5e50;
+
+  /* 액센트 */
+  --color-pet-red: #c0564e;
+  --color-pet-red-light: #fce4e4;
+
+  /* 브라운/골드 톤 */
+  --color-pet-brown: #8c7a62;
+  --color-pet-brown-dark: #9c8568;
+  --color-pet-brown-warm: #b89a78;
+  --color-pet-brown-soft: #b5a28e;
+  --color-pet-brown-badge: #c4a882;
+  --color-pet-brown-line: #9a7e5e;
+  --color-pet-brown-master: #6b5942;
+  --color-pet-paw: #c4ae94;
+
+  /* 배경/서피스 */
+  --color-pet-bg: #fcfbf9;
+  --color-pet-surface: #faf9f7;
+  --color-pet-grid: #e8e4dc;
+  --color-pet-data: #efe8da;
+  --color-pet-border: #f0ece6;
+  --color-pet-badge-bg: #f5f0e8;
+
+  /* 포디움 */
+  --color-pet-podium-1: #9c8568;
+  --color-pet-podium-2: #d6ccbe;
+  --color-pet-podium-3: #e4dace;
+  --color-pet-podium-border-2: #e8ddd0;
+  --color-pet-podium-border-3: #f0e8dc;
+
+  /* 그라데이션 */
+  --color-pet-grad-start: #f0dcc8;
+  --color-pet-grad-end: #f5e8da;
+  --color-pet-grad-right-start: #e8d5c0;
+  --color-pet-grad-right-end: #f0e4d6;
+
+  /* 헤더/사이드바 */
+  --color-pet-header-bg: #FFF8F0;
+  --color-pet-header-border: #F0E0CC;
+  --color-pet-header-text: #5C3D2E;
+  --color-pet-sidebar-icon: #8B7355;
+  --color-pet-layout-bg: #FFFAF5;
+}
 
 html, body {
   margin: 0;
-  background-color: #FFFAF5;
+  background-color: var(--color-pet-layout-bg);
   overflow-x: hidden;
+}
+
+/* ============================
+   🌊 Ocean 테마 (블루 톤)
+   ============================ */
+[data-theme="ocean"] {
+  --color-pet-text: #2c3e50;
+  --color-pet-text-sub: #5d7186;
+  --color-pet-text-muted: #7b8fa0;
+  --color-pet-text-subtle: #95a5b6;
+  --color-pet-text-label: #34495e;
+
+  --color-pet-red: #e74c3c;
+  --color-pet-red-light: #fdeaea;
+
+  --color-pet-brown: #2980b9;
+  --color-pet-brown-dark: #1a6fa0;
+  --color-pet-brown-warm: #5dade2;
+  --color-pet-brown-soft: #85c1e9;
+  --color-pet-brown-badge: #3498db;
+  --color-pet-brown-line: #2471a3;
+  --color-pet-brown-master: #1b4f72;
+  --color-pet-paw: #7fb3d8;
+
+  --color-pet-bg: #f0f6fa;
+  --color-pet-surface: #eaf2f8;
+  --color-pet-grid: #d4e6f1;
+  --color-pet-data: #d6eaf8;
+  --color-pet-border: #d5e8f3;
+  --color-pet-badge-bg: #e8f4fd;
+
+  --color-pet-podium-1: #2980b9;
+  --color-pet-podium-2: #aed6f1;
+  --color-pet-podium-3: #d4e6f1;
+  --color-pet-podium-border-2: #bfdfef;
+  --color-pet-podium-border-3: #ddeaf4;
+
+  --color-pet-grad-start: #b8d8f0;
+  --color-pet-grad-end: #d6eaf8;
+  --color-pet-grad-right-start: #a9cce3;
+  --color-pet-grad-right-end: #d0e4f2;
+
+  --color-pet-header-bg: #eaf2f8;
+  --color-pet-header-border: #c5d9e8;
+  --color-pet-header-text: #1a3c54;
+  --color-pet-sidebar-icon: #4a7fa5;
+  --color-pet-layout-bg: #f0f6fa;
+}
+
+/* ============================
+   🌿 Forest 테마 (그린 톤)
+   ============================ */
+[data-theme="forest"] {
+  --color-pet-text: #2d4a3e;
+  --color-pet-text-sub: #5e7d6e;
+  --color-pet-text-muted: #7a9688;
+  --color-pet-text-subtle: #96b0a2;
+  --color-pet-text-label: #3a5a4c;
+
+  --color-pet-red: #c0392b;
+  --color-pet-red-light: #fae5e2;
+
+  --color-pet-brown: #27ae60;
+  --color-pet-brown-dark: #1e8449;
+  --color-pet-brown-warm: #52be80;
+  --color-pet-brown-soft: #7dcea0;
+  --color-pet-brown-badge: #2ecc71;
+  --color-pet-brown-line: #239b56;
+  --color-pet-brown-master: #186a3b;
+  --color-pet-paw: #73c6a0;
+
+  --color-pet-bg: #f0f8f1;
+  --color-pet-surface: #e8f5e9;
+  --color-pet-grid: #c8e6c9;
+  --color-pet-data: #d5f0d5;
+  --color-pet-border: #d0eacd;
+  --color-pet-badge-bg: #e8f5ea;
+
+  --color-pet-podium-1: #27ae60;
+  --color-pet-podium-2: #a9dfbf;
+  --color-pet-podium-3: #d5f5e3;
+  --color-pet-podium-border-2: #b8e6cc;
+  --color-pet-podium-border-3: #ddf3e4;
+
+  --color-pet-grad-start: #a9dfbf;
+  --color-pet-grad-end: #d5f5e3;
+  --color-pet-grad-right-start: #98d4b0;
+  --color-pet-grad-right-end: #c8ecd8;
+
+  --color-pet-header-bg: #e8f5e9;
+  --color-pet-header-border: #b8d8be;
+  --color-pet-header-text: #1b3a28;
+  --color-pet-sidebar-icon: #4a8c60;
+  --color-pet-layout-bg: #f0f8f1;
+}
+
+/* ============================
+   🌸 Lavender 테마 (퍼플 톤)
+   ============================ */
+[data-theme="lavender"] {
+  --color-pet-text: #3e2f5c;
+  --color-pet-text-sub: #6b5d87;
+  --color-pet-text-muted: #8a7ea0;
+  --color-pet-text-subtle: #a89fb8;
+  --color-pet-text-label: #4a3a6b;
+
+  --color-pet-red: #c0392b;
+  --color-pet-red-light: #f5e6f0;
+
+  --color-pet-brown: #8e44ad;
+  --color-pet-brown-dark: #7d3c98;
+  --color-pet-brown-warm: #af7ac5;
+  --color-pet-brown-soft: #c39bd3;
+  --color-pet-brown-badge: #9b59b6;
+  --color-pet-brown-line: #7d3f99;
+  --color-pet-brown-master: #5b2c6f;
+  --color-pet-paw: #b794d6;
+
+  --color-pet-bg: #f8f4fc;
+  --color-pet-surface: #f3ecf9;
+  --color-pet-grid: #ddd0ee;
+  --color-pet-data: #e8ddf3;
+  --color-pet-border: #e4d8f0;
+  --color-pet-badge-bg: #f0e8f7;
+
+  --color-pet-podium-1: #8e44ad;
+  --color-pet-podium-2: #d2b4de;
+  --color-pet-podium-3: #e8daef;
+  --color-pet-podium-border-2: #dac4e8;
+  --color-pet-podium-border-3: #ede2f4;
+
+  --color-pet-grad-start: #d2b4de;
+  --color-pet-grad-end: #e8ddf3;
+  --color-pet-grad-right-start: #c9a7d8;
+  --color-pet-grad-right-end: #e0d2ec;
+
+  --color-pet-header-bg: #f3ecf9;
+  --color-pet-header-border: #d5c4e4;
+  --color-pet-header-text: #2e1f47;
+  --color-pet-sidebar-icon: #7a5a9e;
+  --color-pet-layout-bg: #f8f4fc;
 }
