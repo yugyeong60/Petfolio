@@ -1,19 +1,40 @@
-from enum import Enum
+from enum import IntEnum
 from typing import Any, List
 
 from pydantic import BaseModel, Field
 
 
-class TagType(str, Enum):
-    MEDICAL = "MEDICAL"
-    FOOD = "FOOD"
-    TREATS = "TREATS"
-    TOYS = "TOYS"
-    GROOMING = "GROOMING"
-    HYGIENE = "HYGIENE"
-    SUPPLIES = "SUPPLIES"
-    OTHERS = "OTHERS"
+class TagType(IntEnum):
+    FOOD = 1        # 사료
+    TREATS = 2      # 간식
+    MEDICAL = 3     # 병원
+    GROOMING = 4    # 미용
+    TOYS = 5        # 장난감
+    SUPPLIES = 6    # 용품
+    PET_SITTER = 7  # 펫시터
+    OTHERS = 8      # 기타
 
+TAG_CODE_TO_NAME = {
+    1: "FOOD",
+    2: "TREATS",
+    3: "MEDICAL",
+    4: "GROOMING",
+    5: "TOYS",
+    6: "SUPPLIES",
+    7: "PET_SITTER",
+    8: "OTHERS",
+}
+
+TAG_NAME_TO_CODE = {
+    "FOOD": 1,
+    "TREATS": 2,
+    "MEDICAL": 3,
+    "GROOMING": 4,
+    "TOYS": 5,
+    "SUPPLIES": 6,
+    "PET_SITTER": 7,
+    "OTHERS": 8,
+}
 
 class AnalyzeRequest(BaseModel):
     transaction_id: str
@@ -51,7 +72,6 @@ class FeedbackResponse(BaseModel):
     metadata: dict[str, Any]
 
 
-# 내부 처리용 결과 모델
 class BinaryClassificationResult(BaseModel):
     is_pet: bool
 

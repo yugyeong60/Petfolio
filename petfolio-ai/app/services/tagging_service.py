@@ -26,7 +26,7 @@ def build_binary_feedback_document(request: FeedbackRequest) -> str:
 
     if request.actual_is_pet:
         for item in request.final_tags:
-            parts.append(item.tag.value)
+            parts.append(str(item.tag.value))
             parts.append(str(item.amount))
 
     return " ".join(parts)
@@ -54,15 +54,15 @@ def build_tag_feedback_document(request: FeedbackRequest) -> str:
     parts: list[str] = [request.merchant_name, str(request.amount)]
 
     for item in request.final_tags:
-        parts.append(item.tag.value)
+        parts.append(str(item.tag.value))
         parts.append(str(item.amount))
 
     return " ".join(parts)
 
 
 def build_tag_feedback_metadata(request: FeedbackRequest) -> dict:
-    primary_tag = request.final_tags[0].tag.value if request.final_tags else "OTHERS"
-    all_tags = ",".join(item.tag.value for item in request.final_tags)
+    primary_tag = request.final_tags[0].tag.value if request.final_tags else 8
+    all_tags = ",".join(str(item.tag.value) for item in request.final_tags)
     tag_amounts = ",".join(
         f"{item.tag.value}:{item.amount}" for item in request.final_tags
     )
@@ -151,13 +151,13 @@ class TaggingService:
 
             Return format:
             {
-            "is_pet": true
+              "is_pet": true
             }
 
             or
 
             {
-            "is_pet": false
+              "is_pet": false
             }
         """
 
@@ -203,7 +203,7 @@ class TaggingService:
             2. Recommend exactly one primary tag.
             3. Also recommend candidate tags.
             4. Use only these tags:
-            MEDICAL, FOOD, TREATS, TOYS, GROOMING, HYGIENE, SUPPLIES, OTHERS
+            FOOD, TREATS, MEDICAL, GROOMING, TOYS, SUPPLIES, PET_SITTER, OTHERS
 
             Priority order for retrieved history:
             1. same_user_same_merchant
@@ -213,8 +213,8 @@ class TaggingService:
 
             Return JSON only in this format:
             {
-            "primary_tag": "MEDICAL",
-            "candidate_tags": ["TOYS", "SUPPLIES"]
+              "primary_tag": "MEDICAL",
+              "candidate_tags": ["TOYS", "SUPPLIES"]
             }
         """
 

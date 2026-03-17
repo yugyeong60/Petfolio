@@ -1,6 +1,11 @@
 from fastapi import APIRouter
 
-from app.schemas import AnalyzeRequest, AnalyzeResponse, TagType
+from app.schemas import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    TAG_NAME_TO_CODE,
+    TagType,
+)
 from app.services.embedding_service import embedding_service
 from app.services.tagging_service import tagging_service
 from app.services.vector_service import vector_service
@@ -34,6 +39,20 @@ def _append_unique_contexts(
         copied["source"] = source
         target.append(copied)
         seen_transaction_ids.add(tx_id)
+
+
+def _normalize_tag_name(tag_name: str) -> str:
+    return tag_name.strip().upper()
+
+
+def _to_tag_type(tag_name: str) -> TagType:
+    normalized = _normalize_tag_name(tag_name)
+    code = TAG_NAME_TO_CODE.get(normalized)
+
+    if code is None:
+        raise ValueError(f"Invalid tag name from LLM response: {tag_name}")
+
+    return TagType(code)
 
 
 @router.post("", response_model=AnalyzeResponse)
@@ -161,11 +180,12 @@ def analyze(request: AnalyzeRequest):
         retrieved_contexts=retrieved_contexts,
     )
 
+    primary_tag_name = tag_result.get("primary_tag", "OTHERS")
+    candidate_tag_names = tag_result.get("candidate_tags", [])
+
     return AnalyzeResponse(
         transaction_id=request.transaction_id,
         is_pet=True,
-        primary_tag=TagType(tag_result["primary_tag"]),
-        candidate_tags=[
-            TagType(tag) for tag in tag_result.get("candidate_tags", [])
-        ],
+        primary_tag=_to_tag_type(primary_tag_name),
+        candidate_tags=[_to_tag_type(tag) for tag in candidate_tag_names],
     )
