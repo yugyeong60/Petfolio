@@ -28,4 +28,18 @@ public class TransactionDetailController {
         // 생성 성공 응답 반환
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_CREATED));
     }
+
+    //  PUT: 기존 분류 수정
+    @PutMapping("/{transactionId}/details")
+    public ResponseEntity<ApiResponse<Void>> updateClassifyTransaction(
+            @RequestParam Integer userId,
+            @PathVariable Long transactionId,
+            @Valid @RequestBody TransactionBulkClassifyRequest request) {
+
+        // PUT 전용 서비스 로직 호출
+        transactionDetailService.updateClassifyTransaction(userId, transactionId, request);
+
+        // 수정 완료 응답
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_CREATED));
+    }
 }
