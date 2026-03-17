@@ -40,6 +40,6 @@ public class TransactionDetailController {
         transactionDetailService.updateClassifyTransaction(userId, transactionId, request);
 
         // 수정 완료 응답
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_CREATED));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_UPDATED));
     }
 }
