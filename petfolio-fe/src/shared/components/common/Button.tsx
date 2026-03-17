@@ -1,31 +1,6 @@
 import React, { ElementType, ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react';
 import { adaptive, colors } from '@/shared/styles/colors';
-
-// 1. 인터페이스 정의 (명세서 내용 완벽 반영)
-export interface BaseButtonProps {
-  /** 버튼의 태그를 변경할 수 있음 */
-  as?: 'button' | 'a';
-  /** 버튼의 컬러에 따라 색상이 변경됨 */
-  color?: 'primary' | 'danger' | 'light' | 'dark';
-  /** 버튼의 형태(채움, 반투명)를 결정합니다. */
-  variant?: 'fill' | 'weak';
-  /** 버튼의 표시 방식(너비, 형태)을 결정 */
-  display?: 'inline' | 'block' | 'full';
-  /** 버튼의 크기를 결정 */
-  size?: 'small' | 'medium' | 'large' | 'xlarge';
-  /** true일 경우 버튼에 로딩 스피너가 표시 */
-  loading?: boolean;
-  /** true일 경우 버튼이 비활성화 */
-  disabled?: boolean;
-  /** 기존 HTML 태그의 style 속성을 변경할 때 사용 */
-  htmlStyle?: React.CSSProperties;
-  children?: React.ReactNode;
-}
-
-// button과 a 태그의 기본 HTML 속성을 모두 지원하도록 타입 병합
-export type ButtonProps = BaseButtonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseButtonProps> &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonProps>;
+import type { BaseButtonProps, ButtonProps } from './types';
 
 // --- 스타일 맵핑 ---
 const sizeStyles: Record<string, React.CSSProperties> = {

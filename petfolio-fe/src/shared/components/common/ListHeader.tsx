@@ -1,14 +1,16 @@
 import React, { ReactNode } from 'react';
 import { adaptive, ui } from '@/shared/styles/colors';
+import type {
+  ListHeaderTypography, ListHeaderFontWeight, ListHeaderButtonSize, ListHeaderTextButtonVariant,
+  ListHeaderProps, ListHeaderTitleParagraphProps, ListHeaderTitleTextButtonProps,
+  ListHeaderTitleSelectorProps, ListHeaderDescriptionParagraphProps,
+  ListHeaderRightTextProps, ListHeaderRightArrowProps,
+} from './types';
 
-// ==========================================
-// 1. 공통 타입 정의
-// ==========================================
-
-type TypographyType = 't4' | 't5' | 't6' | 't7';
-type FontWeightType = 'bold' | 'medium' | 'regular';
-type ButtonSizeType = 'xsmall' | 'medium' | 'large';
-type TextButtonVariant = 'arrow' | 'underline' | 'clear';
+type TypographyType = ListHeaderTypography;
+type FontWeightType = ListHeaderFontWeight;
+type ButtonSizeType = ListHeaderButtonSize;
+type TextButtonVariant = ListHeaderTextButtonVariant;
 
 const getFontWeight = (weight?: FontWeightType) => {
   switch (weight) {
@@ -18,62 +20,6 @@ const getFontWeight = (weight?: FontWeightType) => {
     default: return 400;
   }
 };
-
-// ==========================================
-// 2. 메인 ListHeader Props
-// ==========================================
-
-export interface ListHeaderProps {
-  title: ReactNode;
-  description?: ReactNode;
-  descriptionPosition?: 'top' | 'bottom';
-  right?: ReactNode;
-  rightAlignment?: 'center' | 'bottom';
-}
-
-// ==========================================
-// 3. 서브 컴포넌트 Props 정의
-// ==========================================
-
-export interface ListHeaderTitleParagraphProps {
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-  color?: string;
-  children: ReactNode;
-}
-
-export interface ListHeaderTitleTextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: ButtonSizeType;
-  fontWeight?: FontWeightType;
-  color?: string;
-  variant?: TextButtonVariant;
-  children: ReactNode;
-}
-
-export interface ListHeaderTitleSelectorProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  typography?: TypographyType;
-  color?: string;
-  fontWeight?: FontWeightType;
-  children: ReactNode;
-}
-
-export interface ListHeaderDescriptionParagraphProps {
-  children: ReactNode;
-}
-
-export interface ListHeaderRightTextProps {
-  typography?: TypographyType;
-  color?: string;
-  children: ReactNode;
-}
-
-export interface ListHeaderRightArrowProps {
-  typography?: TypographyType;
-  color?: string;
-  arrowColor?: string;
-  onClick?: () => void;
-  children: ReactNode;
-}
 
 // ==========================================
 // 4. 서브 컴포넌트 구현

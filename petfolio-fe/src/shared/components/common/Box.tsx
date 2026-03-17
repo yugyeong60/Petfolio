@@ -1,44 +1,6 @@
 import { adaptive } from '@/shared/styles/colors';
+import type { SpacingSize, RadiusSize, BoxBackground, FlexAlign, BoxProps } from './types';
 
-// ==========================================
-// 1. 타입 정의
-// ==========================================
-
-/**
- * 패딩/마진 크기 단계
- * em 단위로 변환되어 반응형을 보장합니다.
- */
-type SpacingSize = 'none' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
-
-/**
- * 모서리 둥글기 단계
- */
-type RadiusSize = 'none' | 'small' | 'medium' | 'large' | 'circle';
-
-/**
- * 배경 색상 프리셋
- */
-type BoxBackground = 'white' | 'grey' | 'transparent';
-
-/**
- * Flex 정렬 제어 (align-items / justify-content 공통 적용 가능한 값 집합)
- */
-type FlexAlign = 'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'stretch';
-
-// ==========================================
-// 2. 상수: em 단위 매핑 테이블
-// ==========================================
-
-/**
- * SpacingSize → em 값 매핑
- * 16px 기준으로 환산합니다.
- *   none    = 0
- *   xsmall  = 4px  = 0.25em
- *   small   = 8px  = 0.5em
- *   medium  = 16px = 1em
- *   large   = 24px = 1.5em
- *   xlarge  = 32px = 2em
- */
 const SPACING_MAP: Record<SpacingSize, string> = {
   none: '0',
   xsmall: '0.25em',
@@ -48,104 +10,19 @@ const SPACING_MAP: Record<SpacingSize, string> = {
   xlarge: '2em',
 };
 
-/**
- * RadiusSize → em 값 매핑
- */
 const RADIUS_MAP: Record<RadiusSize, string> = {
   none: '0',
-  small: '0.375em',   // 6px
-  medium: '0.75em',    // 12px
-  large: '1em',       // 16px
-  circle: '9999px',    // 완전한 원
+  small: '0.375em',
+  medium: '0.75em',
+  large: '1em',
+  circle: '9999px',
 };
 
-/**
- * BoxBackground → 실제 배경색 값 매핑
- * 디자인 시스템의 `adaptive` 팔레트를 재사용합니다.
- */
 const BACKGROUND_MAP: Record<BoxBackground, string> = {
   white: '#FFFFFF',
   grey: adaptive.grey100,
   transparent: 'transparent',
 };
-
-// ==========================================
-// 3. BoxProps 인터페이스 정의
-// ==========================================
-
-/**
- * Box 컴포넌트의 Props
- *
- * 스타일 관련 Props는 모두 디자인 시스템 토큰(열거형 문자열)으로 받아
- * 내부에서 실제 CSS 값으로 변환합니다.
- * 세밀한 커스터마이징이 필요한 경우에만 `htmlStyle`/`className`을 사용합니다.
- */
-export interface BoxProps {
-  /** 컴포넌트 내부에 들어갈 콘텐츠 */
-  children?: React.ReactNode;
-
-  // --- 간격 ---
-  /** 상하좌우 안쪽 여백 (기본값: 'none') */
-  padding?: SpacingSize;
-  /** 상하 안쪽 여백 (padding보다 우선순위 높음) */
-  paddingVertical?: SpacingSize;
-  /** 좌우 안쪽 여백 (padding보다 우선순위 높음) */
-  paddingHorizontal?: SpacingSize;
-
-  /** 상하좌우 바깥쪽 여백 (기본값: 'none') */
-  margin?: SpacingSize;
-  /** 상하 바깥쪽 여백 (margin보다 우선순위 높음) */
-  marginVertical?: SpacingSize;
-  /** 좌우 바깥쪽 여백 (margin보다 우선순위 높음) */
-  marginHorizontal?: SpacingSize;
-
-  // --- 외형 ---
-  /** 배경색 프리셋 (기본값: 'transparent') */
-  background?: BoxBackground;
-
-  /** 얇은 테두리(1px) 표시 여부 (기본값: false) */
-  withBorder?: boolean;
-
-  /** 모서리 둥글기 (기본값: 'none') */
-  radius?: RadiusSize;
-
-  // --- 레이아웃 ---
-  /** flex 방향 (기본값: 'column') */
-  direction?: 'row' | 'column';
-
-  /** align-items 값 */
-  alignItems?: FlexAlign;
-
-  /** justify-content 값 */
-  justifyContent?: FlexAlign;
-
-  /** flex-wrap 허용 여부 (기본값: false) */
-  wrap?: boolean;
-
-  /** flex 자식 간격 */
-  gap?: SpacingSize;
-
-  /** 전체 너비를 차지할지 여부 (기본값: false) */
-  fullWidth?: boolean;
-
-  // --- 탈출구(Escape Hatch) ---
-  /** 추가 인라인 스타일 (직접 CSS 값 입력) */
-  htmlStyle?: React.CSSProperties;
-
-  /** 추가 className (Tailwind 또는 커스텀 클래스 적용 시 사용) */
-  className?: string;
-
-  // --- 이벤트 ---
-  /** 클릭 이벤트 */
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
-
-  // --- 접근성 ---
-  /** ARIA 역할 */
-  role?: React.AriaRole;
-
-  /** 접근성 레이블 */
-  'aria-label'?: string;
-}
 
 // ==========================================
 // 4. Box 메인 컴포넌트

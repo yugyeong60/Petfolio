@@ -21,6 +21,7 @@ export { Menu } from './Menu';
 export { Book } from './Book';
 export { Activity } from './Activity';
 export { BarChart } from './BarChart';
+export { PawPrint } from './PawPrint';
 
 // SvgFrame과 IconProps도 re-export (새 아이콘 만들 때 편의용)
 export { SvgFrame, type IconProps } from '@/shared/components/common/Assets';

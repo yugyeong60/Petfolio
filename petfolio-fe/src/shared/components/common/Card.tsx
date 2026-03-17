@@ -1,121 +1,14 @@
 import React from 'react';
 import { adaptive, colors } from '@/shared/styles/colors';
-import { Box, BoxProps } from '@/shared/components/common/Box';
+import { Box } from '@/shared/components/common/Box';
+import type { BoxProps, CardElevation, CardProps, CardHeaderProps, CardMediaProps, CardFooterProps } from './types';
 
-// ==========================================
-// 1. 타입 정의
-// ==========================================
-
-/**
- * 카드 그림자 수준
- * em 단위 box-shadow로 변환됩니다.
- */
-type CardElevation = 'none' | 'low' | 'medium' | 'high';
-
-// ==========================================
-// 2. 상수: 스타일 매핑 테이블
-// ==========================================
-
-/**
- * CardElevation → box-shadow 값 매핑
- * NavigationBar의 borderBottom과 동일하게 rgba 기반 그림자를 사용합니다.
- */
 const ELEVATION_MAP: Record<CardElevation, string | undefined> = {
   none:   undefined,
-  low:    '0 0.0625em 0.25em rgba(0, 0, 0, 0.06)',   // 1px 4px
-  medium: '0 0.125em 0.5em rgba(0, 0, 0, 0.10)',     // 2px 8px
-  high:   '0 0.25em 1em rgba(0, 0, 0, 0.15)',        // 4px 16px
+  low:    '0 0.0625em 0.25em rgba(0, 0, 0, 0.06)',
+  medium: '0 0.125em 0.5em rgba(0, 0, 0, 0.10)',
+  high:   '0 0.25em 1em rgba(0, 0, 0, 0.15)',
 };
-
-// ==========================================
-// 3. 인터페이스 정의
-// ==========================================
-
-/**
- * Card 메인 컴포넌트 Props
- *
- * Box의 레이아웃 속성을 BoxProps로 상속받아
- * 카드에 특화된 elevation, clickable 속성을 추가합니다.
- */
-export interface CardProps extends Omit<BoxProps, 'withBorder'> {
-  /**
-   * 카드 그림자 수준 (기본값: 'low')
-   * 'none'이면 그림자 없이 테두리만 표시합니다.
-   */
-  elevation?: CardElevation;
-
-  /**
-   * true일 경우 hover 시 시각적 피드백(opacity 변화)을 제공합니다.
-   * @default false
-   */
-  clickable?: boolean;
-
-  /**
-   * 테두리 표시 여부
-   * elevation이 'none'이면 자동으로 true가 됩니다.
-   * @default false
-   */
-  withBorder?: boolean;
-}
-
-/**
- * Card.Header 서브컴포넌트 Props
- * 카드 상단 헤더 영역 (제목 + 우측 액세서리)
- */
-export interface CardHeaderProps {
-  /** 헤더 왼쪽 — 제목, 부제 등 */
-  title: React.ReactNode;
-
-  /** 헤더 오른쪽 — 버튼, 텍스트 등 */
-  right?: React.ReactNode;
-
-  /** 추가 인라인 스타일 */
-  htmlStyle?: React.CSSProperties;
-
-  /** 추가 className */
-  className?: string;
-}
-
-/**
- * Card.Media 서브컴포넌트 Props
- * 이미지, 동영상 등 미디어 영역
- */
-export interface CardMediaProps {
-  /** 이미지 경로 또는 <video> 등 미디어 요소 */
-  src?: string;
-
-  /** img의 alt 속성 */
-  alt?: string;
-
-  /** 미디어 높이 (CSS 값 그대로 사용, 기본값: '12em') */
-  height?: string;
-
-  /** img 대신 임의의 ReactNode를 미디어 영역에 렌더링 */
-  children?: React.ReactNode;
-
-  /** 추가 인라인 스타일 */
-  htmlStyle?: React.CSSProperties;
-
-  /** 추가 className */
-  className?: string;
-}
-
-/**
- * Card.Footer 서브컴포넌트 Props
- * 카드 하단 영역 (버튼, 메타 정보 등)
- */
-export interface CardFooterProps {
-  /** 하단에 렌더링할 콘텐츠 */
-  children: React.ReactNode;
-
-  /** 추가 인라인 스타일 */
-  htmlStyle?: React.CSSProperties;
-
-  /** 추가 className */
-  className?: string;
-}
-
-// ==========================================
 // 4. 서브컴포넌트 구현
 // ==========================================
 

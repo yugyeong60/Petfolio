@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import DynamicPolygonChart from '@/features/finance/components/DynamicPolygonChart';
-import NormalDistributionChart from '@/features/finance/components/NomalDistribution';
-import StatBox from '@/features/finance/components/StatBox';
-import RankingPodium, { RankingEntry } from '@/features/finance/components/RankingPodium';
+import { DynamicPolygonChart, NormalDistributionChart, StatBox, RankingPodium } from '@/features/finance';
+import type { RankingEntry } from '@/features/finance';
 
 // 발바닥 아이콘 (사진과 동일)
 const PawIcon = () => (

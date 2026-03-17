@@ -1,115 +1,17 @@
 import React, { ReactNode } from 'react';
 import { adaptive } from '@/shared/styles/colors';
+import type {
+  TypographyType, FontWeightType, TopButtonSizeType,
+  TopProps, TopUpperAssetContentProps,
+  TopTitleParagraphProps, TopTitleSelectorProps, TopTitleTextButtonProps,
+  TopSubtitleParagraphProps, TopSubtitleSelectorProps, TopSubtitleTextButtonProps,
+  TopSubtitleBadgesProps, TopRightAssetContentProps, TopRightButtonProps,
+  TopLowerButtonProps, TopLowerCTAProps, TopLowerCTAButtonProps,
+} from './types';
 
-// ==========================================
-// 1. 공통 타입 및 유틸리티 함수 정의
-// ==========================================
-// 여러 컴포넌트에서 중복으로 사용되는 타입들을 미리 정의해 둡니다.
-// 이렇게 하면 코드가 깔끔해지고 나중에 수정할 때 한 곳만 고치면 됩니다.
-type TypographyType = "t1" | "st1" | "st2" | "st3" | "t2" | "st4" | "st5" | "st6" | "t3" | "st7" | "t4" | "st8" | "st9" | "t5" | "st10" | "t6" | "st11" | "t7" | "st12" | "st13";
-type FontWeightType = "medium" | "regular" | "semibold" | "bold";
-type ButtonSizeType = "small" | "medium" | "large" | "xlarge" | "xsmall" | "xxlarge";
+type ButtonSizeType = TopButtonSizeType;
 
-// 픽셀(px) 단위로 제공된 명세서의 수치를 요청하신 em 단위로 변환해 주는 헬퍼 함수입니다.
-// 기본 폰트 사이즈를 16px로 가정하고 계산합니다. (예: 24px -> 1.5em)
 const pxToEm = (px: number) => `${px / 16}em`;
-
-
-// ==========================================
-// 2. 컴포넌트 인터페이스 (Props) 정의
-// ==========================================
-// TypeScript를 사용하여 각 컴포넌트가 어떤 속성(Props)을 받아야 하는지 명확히 정의합니다.
-// 명세서 이미지에 나와 있는 '속성', '기본값', '타입'을 그대로 반영했습니다.
-
-// 2-1. 메인 레이아웃을 담당하는 Top 컴포넌트의 Props
-export interface TopProps {
-  title: ReactNode;
-  upperGap?: number; // 상단 여백 (기본값 24)
-  lowerGap?: number; // 하단 여백 (기본값 24)
-  upper?: ReactNode;
-  lower?: ReactNode;
-  subtitleTop?: ReactNode;
-  subtitleBottom?: ReactNode;
-  right?: ReactNode;
-  rightVerticalAlign?: "center" | "end"; // 우측 요소의 수직 정렬 상태
-}
-
-// 2-2. 상단 에셋 영역 Props
-export interface TopUpperAssetContentProps {
-  content: ReactNode;
-}
-
-// 2-3. 타이틀 영역 서브 컴포넌트들의 Props (접근성 및 스타일 속성 포함)
-export interface TopTitleParagraphProps extends React.HTMLAttributes<HTMLHeadingElement> {
-  size?: 22 | 28;
-  color?: string;
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-}
-
-export interface TopTitleSelectorProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  color?: string;
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-}
-
-export interface TopTitleTextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: ButtonSizeType;
-  color?: string;
-  variant?: "arrow" | "underline" | "clear";
-}
-
-// 2-4. 서브타이틀 영역 서브 컴포넌트들의 Props
-export interface TopSubtitleParagraphProps extends React.HTMLAttributes<HTMLHeadingElement> {
-  size?: 13 | 15 | 17;
-  color?: string;
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-}
-
-export interface TopSubtitleSelectorProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: 13 | 15 | 17;
-  color?: string;
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-}
-
-export interface TopSubtitleTextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: ButtonSizeType;
-  variant?: "arrow" | "underline" | "clear";
-  color?: string;
-}
-
-export interface TopSubtitleBadgesProps {
-  badges: {
-    text: string;
-    type?: "blue" | "teal" | "green" | "red" | "yellow" | "elephant";
-    style?: "fill" | "weak";
-  }[];
-}
-
-// 2-5. 우측 및 하단 영역 서브 컴포넌트들의 Props
-export interface TopRightAssetContentProps {
-  content: ReactNode;
-}
-
-export interface TopRightButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: "small" | "medium" | "large" | "xlarge";
-}
-
-export interface TopLowerButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: "small" | "medium" | "large" | "xlarge";
-}
-
-export interface TopLowerCTAProps {
-  type: "2-button";
-  leftButton: ReactNode;
-  rightButton: ReactNode;
-}
-
-export interface TopLowerCTAButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: "small" | "medium" | "large" | "xlarge";
-}
 
 
 // ==========================================

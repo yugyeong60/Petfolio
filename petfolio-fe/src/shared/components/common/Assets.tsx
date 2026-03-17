@@ -1,15 +1,11 @@
 import React from "react";
-
-type IconSize = 'small' | 'medium' | 'large';
+import type { IconSize, IconProps } from './types';
+export type { IconProps } from './types';
 
 const iconSizeMap: Record<IconSize, number> = {
   small: 16,
   medium: 24,
   large: 32,
-}
-
-export interface IconProps extends React.SVGProps<SVGSVGElement> {
-  size?: IconSize;
 }
 
 /**
