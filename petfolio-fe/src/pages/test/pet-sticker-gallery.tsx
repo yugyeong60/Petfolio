@@ -6,7 +6,7 @@ import { Top } from '@/shared/components/common/Top';
 
 export default function PetStickerGallery() {
   const stickerTypes = ['grooming', 'savings', 'medical', 'snacks', 'overspending', 'default'];
-  const stickerSizes = ['xs', 'sm', 'md', 'lg', 'xl'];
+  const stickerSizes = ['xs', 'sm', 'md', 'lg', 'xl', 'hero'];
 
   return (
     <Box background="grey50" direction="column" style={{ minHeight: '100vh', paddingBottom: '40px' }}>
