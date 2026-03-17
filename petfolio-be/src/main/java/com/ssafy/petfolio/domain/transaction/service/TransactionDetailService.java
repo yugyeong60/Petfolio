@@ -21,7 +21,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -64,17 +68,70 @@ public class TransactionDetailService {
         log.info("[Bulk Classify] 결제 ID: {} -> 최초 등록 완료", transactionId);
     }
 
-    // POST(최초 생성)와 PUT(수정/덮어쓰기)에서 공통으로 호출할 저장 로직
+    @Transactional
+    public void updateClassifyTransaction(Integer userId, Long transactionId, TransactionBulkClassifyRequest request) {
+        // 1. 유저, 그룹, 원본 결제 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+        UserGroup group = user.getUserGroup();
+        if (group == null) throw new BusinessException(GlobalErrorCode.GROUP_NOT_FOUND);
+
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        // 2. 분류 총액이 원본 금액을 넘는지 팩트 체크
+        if (request.getTotalClassifiedAmount() > transaction.getAmount()) {
+            throw new BusinessException(GlobalErrorCode.TRANSACTION_EXCEED);
+        }
+
+        // 3. 기존 분류 내역 싹 다 조회
+        List<TransactionDetail> existingDetails = transactionDetailRepository.findByTransactionId(transactionId);
+
+        // 4. 기존 내역이 존재하면? 전부 삭제
+        if (!existingDetails.isEmpty()) {
+            // 자식(DetailPet)부터 지우고 -> 부모(Detail)를 지워야 FK 에러 안 터짐
+            transactionDetailPetRepository.deleteByTransactionDetailIn(existingDetails);
+            transactionDetailRepository.deleteAllInBatch(existingDetails); // deleteAll 대신 Batch를 써야 쿼리 1방으로 나감
+
+            // 영속성 컨텍스트 강제 동기화
+            transactionDetailRepository.flush();
+        }
+
+        // 5. 최적화해둔 공통 저장 로직 호출
+        saveClassificationDetails(transaction, group, request);
+    }
+
+    // POST와 PUT이 공유하는 저장 로직
     private void saveClassificationDetails(Transaction transaction, UserGroup group, TransactionBulkClassifyRequest request) {
 
+        // 1. [조회 최적화] 필요한 Category ID와 Pet ID를 싹 다 추출
+        Set<Integer> categoryIds = request.classifications().stream()
+                .map(TransactionBulkClassifyRequest.ClassificationDetail::categoryId)
+                .collect(Collectors.toSet());
+
+        Set<Integer> petIds = request.classifications().stream()
+                .filter(c -> c.petAllocations() != null)
+                .flatMap(c -> c.petAllocations().stream())
+                .map(TransactionBulkClassifyRequest.PetAllocation::petId)
+                .collect(Collectors.toSet());
+
+        // 2. DB에서 한 방에(IN 쿼리) 가져와서 Map으로 변환 (O(1) 조회를 위해)
+        Map<Integer, Category> categoryMap = categoryRepository.findAllById(categoryIds).stream()
+                .collect(Collectors.toMap(Category::getId, c -> c));
+        Map<Integer, Pet> petMap = petRepository.findAllById(petIds).stream()
+                .collect(Collectors.toMap(Pet::getId, p -> p));
+
+        // 3. 저장할 엔티티들을 담을 바구니 준비
+        List<TransactionDetail> detailsToSave = new ArrayList<>();
+        List<TransactionDetailPet> detailPetsToSave = new ArrayList<>();
+
+        // 4. 반복문 돌면서 조립
         for (var classification : request.classifications()) {
-            // 내부 펫 금액 정합성 검증
             classification.validatePetMath();
 
-            Category category = categoryRepository.findById(classification.categoryId())
-                    .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+            Category category = categoryMap.get(classification.categoryId());
+            if (category == null) throw new BusinessException(GlobalErrorCode.NOT_FOUND);
 
-            // Detail 생성 및 저장
             TransactionDetail detail = TransactionDetail.builder()
                     .transaction(transaction)
                     .group(group)
@@ -82,29 +139,32 @@ public class TransactionDetailService {
                     .amount(classification.amount())
                     .memo(classification.memo())
                     .build();
-            transactionDetailRepository.save(detail);
+            detailsToSave.add(detail);
 
-            // 펫 태깅이 있으면 DetailPet 생성 및 벌크 저장
-            if (classification.petAllocations() != null && !classification.petAllocations().isEmpty()) {
-                List<TransactionDetailPet> detailPets = classification.petAllocations().stream()
-                        .map(allocation -> {
-                            Pet pet = petRepository.findById(allocation.petId())
-                                    .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+            if (classification.petAllocations() != null) {
+                for (var allocation : classification.petAllocations()) {
+                    Pet pet = petMap.get(allocation.petId());
+                    if (pet == null) throw new BusinessException(GlobalErrorCode.NOT_FOUND);
 
-                            // 남의 펫 태깅 방지
-                            if (!pet.getUserGroup().getId().equals(group.getId())) {
-                                throw new BusinessException(GlobalErrorCode.FORBIDDEN);
-                            }
+                    if (!pet.getUserGroup().getId().equals(group.getId())) {
+                        throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+                    }
 
-                            return TransactionDetailPet.builder()
-                                    .transactionDetail(detail)
-                                    .pet(pet)
-                                    .allocatedAmount(allocation.allocatedAmount())
-                                    .build();
-                        })
-                        .toList();
-                transactionDetailPetRepository.saveAll(detailPets);
+                    // 객체 참조를 엮어두면, 나중에 detail이 save될 때 JPA가 ID를 넣어준다.
+                    TransactionDetailPet detailPet = TransactionDetailPet.builder()
+                            .transactionDetail(detail)
+                            .pet(pet)
+                            .allocatedAmount(allocation.allocatedAmount())
+                            .build();
+                    detailPetsToSave.add(detailPet);
+                }
             }
+        }
+
+        // 5. 전부 모아서 한번에 Insert
+        transactionDetailRepository.saveAll(detailsToSave);
+        if (!detailPetsToSave.isEmpty()) {
+            transactionDetailPetRepository.saveAll(detailPetsToSave);
         }
     }
 }

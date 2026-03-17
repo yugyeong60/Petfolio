@@ -15,22 +15,22 @@ VALUES (1, 1, 'SSAFY 스마일카드', '1001774890743462', '513', '1001-2812dfc3
 -- 4. 더미 반려동물
 -- 1번 펫: 말티즈(breed_id: 1), 1번 그룹 소속이라 가정
 INSERT INTO pets (
-    created_at, updated_at, birthdate, gender,
+    id, created_at, updated_at, birthdate, gender,
     image_url, is_neutered, name,
     weight, breed_id, group_id
 ) VALUES (
-             NOW(), NOW(), '2023-05-10', 'MALE',
+             1, NOW(), NOW(), '2023-05-10', 'MALE',
              'https://example.com/images/maltese.jpg', b'1', '구름이',
              4.50, 1, 1
          );
 
 -- 2번 펫: 푸들(breed_id: 2), 1번 그룹 소속이라 가정
 INSERT IGNORE INTO pets (
-    created_at, updated_at, birthdate, gender,
+    id, created_at, updated_at, birthdate, gender,
     image_url, is_neutered, name,
     weight, breed_id, group_id
 ) VALUES (
-             NOW(), NOW(), '2022-11-25', 'FEMALE',
+             2, NOW(), NOW(), '2022-11-25', 'FEMALE',
              NULL, b'0', '초코',
              6.20, 2, 1
          );
