@@ -1,0 +1,51 @@
+services:
+  spring:
+    build: .
+    image: spring-app:latest
+    container_name: petfolio-be-server
+    ports:
+      - "${PORT}:8080"
+
+    env_file:
+      - .env
+    environment:
+      - DB_URL=${DB_URL}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+
+      - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
+      - AWS_SECRET_KEY=${AWS_SECRET_KEY}
+      - AWS_REGION=${AWS_REGION}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
+
+      - JWT_SECRET=${JWT_SECRET}
+      - SPRING_PROFILES_ACTIVE=prod
+      - JAVA_TOOL_OPTIONS=-Dspring.jpa.hibernate.ddl-auto=update -Djava.security.egd=file:/dev/./urandom
+
+    depends_on:
+      - myredis
+    networks:
+      - be_net
+
+    restart: unless-stopped
+
+  myredis:
+    image: redis:alpine
+    container_name: be_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - be_net
+    restart: unless-stopped
+
+networks:
+  be_net:
+    driver: bridge
+
+volumes:
+  redis_data:
+
+
+
