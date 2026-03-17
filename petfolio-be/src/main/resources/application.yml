@@ -6,3 +6,8 @@ spring:
 
 jwt:
   secret: ${JWT_SECRET:default_secret_key_at_least_32_characters_long}
+
+ssafy:
+  api:
+    base-url: https://finopenapi.ssafy.io/ssafy/api/v1/
+    key: ${SSAFY_API_KEY}
