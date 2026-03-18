@@ -1,5 +1,6 @@
 package com.ssafy.petfolio.domain.pet.controller;
 
+import com.ssafy.petfolio.domain.pet.dto.response.ImageUrlResponse;
 import com.ssafy.petfolio.domain.pet.service.PetImageService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -17,13 +18,14 @@ public class PetImageController {
     private final PetImageService petImageService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<String>> uploadPetImage(
+    public ResponseEntity<ApiResponse<ImageUrlResponse>> uploadPetImage(
             @PathVariable("petId") Integer petId,
             @RequestPart(value="file") MultipartFile file) {
 
         String imageUrl = petImageService.uploadImage(petId, file);
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.IMAGE_SUCCESS, imageUrl));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.IMAGE_SUCCESS,
+                new ImageUrlResponse(imageUrl)));
     }
 
     @DeleteMapping
