@@ -1,3 +1,5 @@
+'use client';
+
 import React, { forwardRef, useImperativeHandle, useState, useRef } from 'react';
 import { ui } from '@/shared/styles/colors';
 import type { ListRowProps, ListRowRef, ListRowLoaderProps } from './types';
@@ -68,14 +70,6 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
-   * 부모 컴포넌트에서 사용할 수 있는 메서드 노출
-   */
-  useImperativeHandle(ref, () => ({
-    shine: (duration = 2) => triggerEffect('shine', duration),
-    blink: (duration = 1.5) => triggerEffect('blink', duration),
-  }));
-
-  /**
    * 애니메이션 실행 함수
    */
   const triggerEffect = (type: 'shine' | 'blink', duration: number) => {
@@ -89,6 +83,14 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
     // duration 후 애니메이션 종료
     timerRef.current = setTimeout(() => setEffect(null), duration * 1000);
   };
+
+  /**
+   * 부모 컴포넌트에서 사용할 수 있는 메서드 노출
+   */
+  useImperativeHandle(ref, () => ({
+    shine: (duration = 2) => triggerEffect('shine', duration),
+    blink: (duration = 1.5) => triggerEffect('blink', duration),
+  }));
 
   /**
    * 클릭 가능 여부 판단
@@ -197,7 +199,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
           ${effect === 'blink' ? 'list-row-blink' : ''}
           ${effect === 'shine' ? 'list-row-shine' : ''}
           ${className}
-        `}
+        `.trim()}
         style={containerStyle}
 
         // disabled 상태면 클릭 차단
@@ -278,6 +280,8 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
     </>
   );
 });
+
+ListRowComponent.displayName = 'ListRow';
 
 // ==========================================
 // 4. Sub-component: Loader (Skeleton UI)
