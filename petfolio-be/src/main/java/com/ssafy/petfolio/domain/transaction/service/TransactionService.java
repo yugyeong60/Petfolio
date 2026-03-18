@@ -19,14 +19,13 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.print.Pageable;
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -63,7 +62,7 @@ public class TransactionService {
             return 0;
         }
 
-        // 4. DB에 이미 있는 결제 고유번호를 Set으로 가져오기 (조회 성능 최적화)
+        // 4. DB에 이미 있는 결제 고유번호를 Set으로 가져오기
         Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
 
         // 5. 중복 걸러내고 새로운 결제 내역만 엔티티로 변환
@@ -115,12 +114,11 @@ public class TransactionService {
                         t.getAmount(),
                         t.getCategory() != null ? t.getCategory().getId() : null,
                         t.getCategory() != null ? t.getCategory().getName() : null,
-                        t.getIsPetExpense(),
+                        t.getIsClassified(),
                         t.getIsPetExpense()
                 ))
                 .toList();
 
-        // 4. 프론트가 좋아하는 깔끔한 껍데기에 담아서 반환
         return SliceResponse.of(content, transactionSlice.hasNext());
     }
 
