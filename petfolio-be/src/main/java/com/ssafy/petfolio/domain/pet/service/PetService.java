@@ -32,7 +32,7 @@ public class PetService {
     private final UserRepository userRepository;
 
     @Transactional
-    public void registerPet(PetRegisterRequest request, Integer userId) {
+    public Pet registerPet(PetRegisterRequest request, Integer userId) {
 
         UserGroup userGroup = getUserGroup(userId);
         Breed breed = breedRepository.findBySpeciesAndName(request.getSpecies(), request.getBreed())
@@ -50,6 +50,8 @@ public class PetService {
                 .build();
 
         petRepository.save(pet);
+
+        return pet;
 
     }
 
