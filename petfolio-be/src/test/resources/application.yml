@@ -18,7 +18,7 @@ spring:
 ssafy:
   api:
     base-url: https://finopenapi.ssafy.io/ssafy/api/v1/
-  key: 3f0a7705b61f4b7091878c6f08f383dc
+  key: fake-api-key
 
 
 jwt:
