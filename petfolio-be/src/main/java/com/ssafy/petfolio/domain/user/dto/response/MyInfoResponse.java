@@ -14,4 +14,5 @@ public class MyInfoResponse {
     private String nickname;
     private Role role;
     private Integer groupId;
+    private String imageUrl;
 }
