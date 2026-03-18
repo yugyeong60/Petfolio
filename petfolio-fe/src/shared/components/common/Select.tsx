@@ -1,92 +1,12 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { adaptive, colors } from '@/shared/styles/colors';
+import type { SelectOption, SelectSize, SelectProps } from './types';
 
-// ==========================================
-// 1. 타입 및 보조 인터페이스 정의
-// ==========================================
-
-/**
- * 개별 옵션 데이터 구조
- * <Select options={[{ label: '개', value: 'dog' }, ...]} />
- */
-export interface SelectOption {
-  /** 사용자에게 보여지는 텍스트 */
-  label: string;
-  /** 실제로 전달되는 값 */
-  value: string;
-  /** true일 경우 선택 불가 */
-  disabled?: boolean;
-}
-
-/**
- * Select 컴포넌트 크기
- */
-type SelectSize = 'small' | 'medium' | 'large';
-
-// ==========================================
-// 2. 상수: 크기 매핑 테이블
-// ==========================================
-
-/**
- * SelectSize → 높이 / 폰트 크기 / 패딩 매핑
- * Button.tsx의 sizeStyles와 동일한 방식으로 정의합니다.
- */
 const SIZE_STYLES: Record<SelectSize, React.CSSProperties> = {
-  small:  { height: '2em',   fontSize: '0.875em', padding: '0 0.75em' },  // 32px 기준
-  medium: { height: '2.5em', fontSize: '0.9375em', padding: '0 1em' },    // 40px 기준
-  large:  { height: '3em',   fontSize: '1em',     padding: '0 1.25em' },  // 48px 기준
+  small:  { height: '2em',   fontSize: '0.875em', padding: '0 0.75em' },
+  medium: { height: '2.5em', fontSize: '0.9375em', padding: '0 1em' },
+  large:  { height: '3em',   fontSize: '1em',     padding: '0 1.25em' },
 };
-
-// ==========================================
-// 3. 메인 인터페이스 정의
-// ==========================================
-
-/**
- * Select 컴포넌트 Props
- */
-export interface SelectProps {
-  /** 드롭다운에 표시될 옵션 목록 */
-  options: SelectOption[];
-
-  /**
-   * 현재 선택된 값 (제어 컴포넌트)
-   * value를 전달하면 외부에서 상태를 완전히 제어합니다.
-   */
-  value?: string;
-
-  /**
-   * 최초 렌더링 시 선택된 값 (비제어 컴포넌트)
-   * value를 전달하지 않을 때 내부적으로 상태를 관리합니다.
-   */
-  defaultValue?: string;
-
-  /**
-   * 아무 옵션도 선택되지 않았을 때 표시할 플레이스홀더 텍스트
-   * @default '선택하세요'
-   */
-  placeholder?: string;
-
-  /**
-   * 옵션 선택 시 호출되는 콜백
-   * @param value 선택된 옵션의 value
-   */
-  onChange?: (value: string) => void;
-
-  /** 컴포넌트 크기 (@default 'medium') */
-  size?: SelectSize;
-
-  /** true일 경우 전체 너비를 차지 (@default false) */
-  fullWidth?: boolean;
-
-  /** true일 경우 비활성화 */
-  disabled?: boolean;
-
-  /** 추가 인라인 스타일 */
-  htmlStyle?: React.CSSProperties;
-
-  /** 추가 className */
-  className?: string;
-}
 
 // ==========================================
 // 4. 메인 Select 컴포넌트

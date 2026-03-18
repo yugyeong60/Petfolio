@@ -1,18 +1,6 @@
 import React from 'react';
 import { adaptive } from '@/shared/styles/colors';
-
-export interface BorderProps {
-  /**
-   * Border 컴포넌트의 형태를 결정합니다.
-   * @default 'full'
-   */
-  variant?: 'full' | 'padding24' | 'height16';
-  
-  /**
-   * variant 속성이 'height16'일 때 높이를 커스텀
-   */
-  height?: string;
-}
+import type { BorderProps } from './types';
 
 export const Border: React.FC<BorderProps> = ({
   variant = 'full',

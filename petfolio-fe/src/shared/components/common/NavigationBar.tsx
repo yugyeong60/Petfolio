@@ -1,34 +1,6 @@
 import React, { useEffect } from 'react';
 import { adaptive, colors, ui } from '@/shared/styles/colors';
-
-/**
- * [1단계: 데이터 약속 (Interface)]
- * 리액트에게 "이 버튼은 반드시 이런 정보들을 가지고 있어야 해"라고 알려주는 명세서입니다.
- */
-
-// 우측 버튼(액세서리) 하나에 들어갈 정보들
-export interface InitialAccessoryButton {
-  id: string;      // 버튼 식별자 (예: 'share', 'heart')
-  title?: string;   // 버튼 이름 (웹 접근성용)
-  icon: {
-    name: string;   // 아이콘 모양 (가이드에 따라 모노톤 사용)
-  };
-}
-
-// 내비게이션 바 전체가 가질 수 있는 옵션들 (부품의 조절 나사)
-export interface NavigationBarOptions {
-  withBackButton?: boolean;           // 뒤로가기 버튼 보여줄까? (T/F)
-  withHomeButton?: boolean;           // 홈 버튼 보여줄까? (T/F)
-  initialAccessoryButton?: InitialAccessoryButton; // 우측 버튼 정보
-  title?: string;                     // 가운데 표시할 제목
-  onBackClick?: () => void;           // 뒤로가기 누르면 뭐 할까?
-  onHomeClick?: () => void;           // 홈 누르면 뭐 할까?
-  onAccessoryClick?: (id: string) => void; // 우측 버튼 누르면 뭐 할까?
-  backIcon?: React.ReactNode;         // 뒤로가기 아이콘 (기본: <)
-  homeIcon?: React.ReactNode;         // 홈 아이콘 (기본: 🏠)
-  moreIcon?: React.ReactNode;         // 더보기 아이콘 (기본: ···)
-  closeIcon?: React.ReactNode;        // 닫기 아이콘 (기본: ✕)
-}
+import type { InitialAccessoryButton, NavigationBarOptions } from './types';
 
 /**
  * [2단계: 내비게이션 바 부품 만들기 (Component)]

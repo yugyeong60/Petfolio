@@ -1,18 +1,5 @@
 import React from 'react';
-
-type BadgeSize = 'xsmall' | 'small' | 'medium' | 'large';
-type BadgeColor = 'blue' | 'red' | 'grey' | 'green';
-type BadgeVariant = 'fill' | 'outline';
-
-interface BadgeProps {
-  size?: BadgeSize;
-  color?: BadgeColor;
-  variant?: BadgeVariant;
-  children: React.ReactNode;
-  className?: string;
-  fullWidth?: boolean;
-  maxLength?: number;
-}
+import type { BadgeSize, BadgeColor, BadgeVariant, BadgeProps } from './types';
 
 const sizeStyles: Record<BadgeSize, string> = {
   xsmall: 'text-[0.6rem] px-[0.4em] py-[0.1em] font-bold',

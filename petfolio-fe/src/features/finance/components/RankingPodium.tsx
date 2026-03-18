@@ -1,16 +1,4 @@
-import React from 'react';
-
-export interface RankingEntry {
-    rank: number;
-    name: string;
-    imageUrl: string;
-    totalAmount: number;
-    spending: number;
-}
-
-interface RankingPodiumProps {
-    entries: RankingEntry[];
-}
+import type { RankingEntry, RankingPodiumProps } from '../types';
 
 const RankingPodium = ({ entries }: RankingPodiumProps) => {
     const sorted = [...entries].sort((a, b) => a.rank - b.rank);

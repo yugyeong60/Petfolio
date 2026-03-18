@@ -1,24 +1,11 @@
 import React, { createContext, useContext, CSSProperties, ElementType } from 'react';
-
-// ==========================================
-// 1. 공통 타입 정의 및 Context 설정
-// ==========================================
-// 이 부분은 컴포넌트 전체에서 공통으로 사용할 속성(Props)들의 '종류'를 미리 정의해두는 곳입니다.
-// 오타를 방지하고, 자동완성을 지원받기 위해 TypeScript의 유니온 타입(|)을 사용했습니다.
-export type TypographyType = 
-  | "t1" | "st1" | "st2" | "st3" | "t2" | "st4" | "st5" | "st6" 
-  | "t3" | "st7" | "t4" | "st8" | "st9" | "t5" | "st10" | "t6" 
-  | "st11" | "t7" | "st12" | "st13";
-
-export type FontWeightType = "regular" | "medium" | "semibold" | "bold";
-
-export type TextAlignType = 
-  | "inherit" | "initial" | "revert" | "revert-layer" | "unset" 
-  | "center" | "end" | "justify" | "left" | "match-parent" | "right" | "start";
+import type {
+  TypographyType, FontWeightType, TextAlignType,
+  ParagraphTextProps, ParagraphIconProps, ParagraphBadgeProps,
+  ParagraphLinkProps, ParagraphProps,
+} from './types';
 
 // [핵심 로직] Context API 설정
-// 부모 컴포넌트인 <Paragraph>에 설정된 폰트 크기, 색상, 굵기를 
-// 자식 컴포넌트(<Paragraph.Text>, <Paragraph.Badge> 등)가 알아서 가져다 쓸 수 있도록 '공유 공간'을 만듭니다.
 interface ParagraphContextProps {
   typography: TypographyType;
   color?: string;
@@ -26,12 +13,6 @@ interface ParagraphContextProps {
 }
 const ParagraphContext = createContext<ParagraphContextProps | null>(null);
 
-
-// ==========================================
-// 2. 폰트 굵기 매핑 헬퍼 함수
-// ==========================================
-// 우리가 흔히 부르는 'bold', 'regular' 같은 문자열을
-// 실제 CSS에서 사용하는 숫자(700, 400)로 변환해주는 편의성 함수입니다.
 const getFontWeight = (weight?: FontWeightType) => {
   switch (weight) {
     case 'medium': return 500;
@@ -41,24 +22,6 @@ const getFontWeight = (weight?: FontWeightType) => {
     default: return 400;
   }
 };
-
-
-// ==========================================
-// 3. 하위 컴포넌트 인터페이스 & 구현
-// ==========================================
-// 여기서부터는 <Paragraph> 안에 들어갈 조각(블록)들을 하나씩 만듭니다.
-
-// --- [조각 1] Paragraph.Text ---
-// 역할: 실제 글씨를 화면에 렌더링하는 기본 컴포넌트입니다.
-export interface ParagraphTextProps {
-  id?: string;
-  style?: CSSProperties;
-  className?: string;
-  children: React.ReactNode;
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-  color?: string;
-}
 
 const Text: React.FC<ParagraphTextProps> = ({ id, style, className, children, typography, fontWeight, color }) => {
   // useContext를 사용해 부모(<Paragraph>)의 설정값을 몰래 훔쳐옵니다(?).
@@ -80,15 +43,6 @@ const Text: React.FC<ParagraphTextProps> = ({ id, style, className, children, ty
 };
 
 
-// --- [조각 2] Paragraph.Icon ---
-// 역할: 텍스트 중간에 아이콘을 넣을 때 사용합니다.
-export interface ParagraphIconProps {
-  id?: string;
-  style?: CSSProperties;
-  className?: string;
-  name: string; // 예: "heart-line"
-  typography?: TypographyType;
-}
 
 const Icon: React.FC<ParagraphIconProps> = ({ id, style, className, name, typography }) => {
   const context = useContext(ParagraphContext);
@@ -115,17 +69,6 @@ const Icon: React.FC<ParagraphIconProps> = ({ id, style, className, name, typogr
 };
 
 
-// --- [조각 3] Paragraph.Badge ---
-// 역할: 텍스트 옆에 조그마한 태그나 뱃지(예: [New], [만세])를 달아줍니다.
-export interface ParagraphBadgeProps {
-  id?: string;
-  className?: string;
-  htmlStyle?: CSSProperties;
-  children: React.ReactNode;
-  typography?: TypographyType;
-  variant?: "fill" | "weak";
-  color?: "blue" | "teal" | "green" | "red" | "yellow" | "elephant";
-}
 
 const Badge: React.FC<ParagraphBadgeProps> = ({ id, className, htmlStyle, children, typography, variant = 'fill', color = 'blue' }) => {
   const context = useContext(ParagraphContext);
@@ -165,19 +108,6 @@ const Badge: React.FC<ParagraphBadgeProps> = ({ id, className, htmlStyle, childr
 };
 
 
-// --- [조각 4] Paragraph.Link ---
-// 역할: 클릭할 수 있는 하이퍼링크 텍스트를 만듭니다.
-export interface ParagraphLinkProps {
-  as?: ElementType; // 'a' 태그 대신 'Link'(react-router-dom) 등을 쓸 수 있게 해줍니다.
-  href?: string;
-  type?: "underline" | "clear" | "none"; 
-  typography?: TypographyType;
-  fontWeight?: FontWeightType;
-  color?: string;
-  children: React.ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}
 
 const Link: React.FC<ParagraphLinkProps> = ({ as: Component = 'a', href, type = 'clear', typography, fontWeight, color, children, className, style }) => {
   const context = useContext(ParagraphContext);
@@ -200,21 +130,7 @@ const Link: React.FC<ParagraphLinkProps> = ({ as: Component = 'a', href, type = 
 };
 
 
-// ==========================================
-// 4. 메인 컴포넌트 Paragraph (대장 컴포넌트)
-// ==========================================
-// 역할: 이 모든 조각들을 감싸는 큰 틀(<p> 태그)을 렌더링하고, 하위 컴포넌트들에게 Context를 뿌려줍니다.
-export interface ParagraphProps {
-  typography: TypographyType; // 전체 텍스트 크기를 결정하는 필수값
-  display?: "block" | "inline";
-  ellipsisAfterLines?: number; // 몇 줄 뒤에 말줄임표(...)를 그릴지 결정
-  textAlign?: TextAlignType;
-  fontWeight?: FontWeightType;
-  color?: string;
-  children: React.ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}
+
 
 export const Paragraph = ({
   typography,

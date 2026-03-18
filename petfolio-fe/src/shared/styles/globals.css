@@ -51,6 +51,16 @@
   --color-pet-header-text: #5C3D2E;
   --color-pet-sidebar-icon: #8B7355;
   --color-pet-layout-bg: #FFFAF5;
+
+  /* 카테고리 색상 */
+  --color-cat-food: #8B7355;
+  --color-cat-snack: #6B8E6B;
+  --color-cat-hospital: #c0564e;
+  --color-cat-grooming: #B8860B;
+  --color-cat-toy: #5B7DB1;
+  --color-cat-supply: #7B68A0;
+  --color-cat-sitter: #D4845A;
+  --color-cat-etc: #888888;
 }
 
 html, body {
@@ -104,6 +114,16 @@ html, body {
   --color-pet-header-text: #1a3c54;
   --color-pet-sidebar-icon: #4a7fa5;
   --color-pet-layout-bg: #f0f6fa;
+
+  /* 카테고리 색상 */
+  --color-cat-food: #4a7fa5;
+  --color-cat-snack: #2e8b7a;
+  --color-cat-hospital: #e74c3c;
+  --color-cat-grooming: #2980b9;
+  --color-cat-toy: #5b6abf;
+  --color-cat-supply: #6c7bb5;
+  --color-cat-sitter: #3498db;
+  --color-cat-etc: #7b8fa0;
 }
 
 /* ============================
@@ -151,6 +171,16 @@ html, body {
   --color-pet-header-text: #1b3a28;
   --color-pet-sidebar-icon: #4a8c60;
   --color-pet-layout-bg: #f0f8f1;
+
+  /* 카테고리 색상 */
+  --color-cat-food: #6b8e5a;
+  --color-cat-snack: #4caf50;
+  --color-cat-hospital: #c0392b;
+  --color-cat-grooming: #8bc34a;
+  --color-cat-toy: #66bb6a;
+  --color-cat-supply: #558b6e;
+  --color-cat-sitter: #27ae60;
+  --color-cat-etc: #7a9688;
 }
 
 /* ============================
@@ -198,4 +228,14 @@ html, body {
   --color-pet-header-text: #2e1f47;
   --color-pet-sidebar-icon: #7a5a9e;
   --color-pet-layout-bg: #f8f4fc;
+
+  /* 카테고리 색상 */
+  --color-cat-food: #8e6aad;
+  --color-cat-snack: #7e57c2;
+  --color-cat-hospital: #c0392b;
+  --color-cat-grooming: #ab47bc;
+  --color-cat-toy: #7986cb;
+  --color-cat-supply: #9575cd;
+  --color-cat-sitter: #8e44ad;
+  --color-cat-etc: #8a7ea0;
 }

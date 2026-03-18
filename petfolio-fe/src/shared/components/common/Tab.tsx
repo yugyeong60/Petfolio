@@ -1,56 +1,6 @@
 import React, { ReactNode } from 'react';
 import { adaptive, ui } from '@/shared/styles/colors';
-
-// ============================================================
-// 1. Interfaces (컴포넌트 Props 타입 정의)
-// ============================================================
-
-/**
- * Tab 컴포넌트 Props
- * 전체 탭 컨테이너의 동작과 스타일을 제어
- */
-export interface TabProps {
-
-  // Tab.Item 컴포넌트들을 children으로 받음
-  children: ReactNode;
-
-  // 탭이 변경될 때 호출되는 이벤트
-  // index : 선택된 탭 순서
-  // key : 필요 시 key값 전달 가능
-  onChange: (index: number, key?: string | number) => void;
-
-  // 탭 사이즈
-  size?: 'large' | 'small';
-
-  // 탭이 많을 때 가로 스크롤 허용 여부
-  fluid?: boolean;
-
-  // 탭 아이템 간 간격(px 기준 → 내부에서 em 변환)
-  itemGap?: number;
-
-  // 접근성용 aria-label
-  ariaLabel?: string;
-}
-
-/**
- * Tab.Item 컴포넌트 Props
- * 각각의 개별 탭 버튼을 구성
- */
-export interface TabItemProps {
-
-  // 탭에 표시될 내용 (텍스트, 아이콘 등)
-  children: ReactNode;
-
-  // 현재 선택된 탭인지 여부
-  selected: boolean;
-
-  // redBean 표시 여부 (알림 점)
-  redBean?: boolean;
-
-  // 클릭 이벤트
-  // 부모 Tab 컴포넌트에서 자동으로 주입됨
-  onClick?: () => void;
-}
+import type { TabProps, TabItemProps } from './types';
 
 // ============================================================
 // 2. Tab.Item Component
