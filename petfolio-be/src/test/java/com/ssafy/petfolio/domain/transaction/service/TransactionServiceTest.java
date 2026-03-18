@@ -3,6 +3,7 @@ package com.ssafy.petfolio.domain.transaction.service;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.entity.Category;
+import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
@@ -150,26 +151,38 @@ class TransactionServiceTest {
     void getClassifyTransaction_Fail_TransactionNotFound() {
         // given
         Long transactionId = 1L;
-        when(transactionRepository.existsById(transactionId)).thenReturn(false);
+        Integer userId = 1;
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
 
         // when & then
-        assertThatThrownBy(() -> transactionDetailService.getClassifyTransaction(transactionId))
+        assertThatThrownBy(() -> transactionDetailService.getClassifyTransaction(transactionId, userId))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(GlobalErrorCode.NOT_FOUND);
 
-        verify(transactionRepository, times(1)).existsById(transactionId);
+        verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, never()).findByTransactionIdWithAllRelations(any());
     }
-
     @Test
     @DisplayName("거래 분류 조회 - 상세 내역이 있으면 DTO로 정상 변환된다")
     void getClassifyTransaction_Success() {
         // given
         Long transactionId = 1L;
+        Integer userId = 1;
 
-        when(transactionRepository.existsById(transactionId)).thenReturn(true);
+        // 💡 1. 여기서도 권한 검증용 객체 조립!
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        Card mockCard = Card.builder().build();
+        ReflectionTestUtils.setField(mockCard, "user", mockUser);
+        Transaction mockTransaction = Transaction.builder().build();
+        ReflectionTestUtils.setField(mockTransaction, "id", transactionId);
+        ReflectionTestUtils.setField(mockTransaction, "card", mockCard);
 
+        // 💡 2. existsById 지우고 findById로 모킹!
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
+
+        // (기존 카테고리, 펫, 상세내역 조립 로직은 그대로 둠)
         Category category = Category.builder().build();
         ReflectionTestUtils.setField(category, "id", 10);
         ReflectionTestUtils.setField(category, "name", "병원비");
@@ -192,30 +205,28 @@ class TransactionServiceTest {
                 .thenReturn(List.of(detail));
 
         // when
-        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId, userId);
 
         // then
+        // (기존 검증 로직 그대로)
         assertThat(response).isNotNull();
         assertThat(response.transactionId()).isEqualTo(transactionId);
         assertThat(response.classifications()).hasSize(1);
 
-        TransactionClassifyResponse.ClassificationDetailResponse detailResponse =
-                response.classifications().get(0);
-
+        TransactionClassifyResponse.ClassificationDetailResponse detailResponse = response.classifications().get(0);
         assertThat(detailResponse.categoryId()).isEqualTo(10);
         assertThat(detailResponse.categoryName()).isEqualTo("병원비");
         assertThat(detailResponse.amount()).isEqualTo(3000);
         assertThat(detailResponse.memo()).isEqualTo("예방접종");
         assertThat(detailResponse.petAllocations()).hasSize(1);
 
-        TransactionClassifyResponse.PetAllocationResponse petResponse =
-                detailResponse.petAllocations().get(0);
-
+        TransactionClassifyResponse.PetAllocationResponse petResponse = detailResponse.petAllocations().get(0);
         assertThat(petResponse.petId()).isEqualTo(100);
         assertThat(petResponse.petName()).isEqualTo("초코");
         assertThat(petResponse.allocatedAmount()).isEqualTo(3000);
 
-        verify(transactionRepository, times(1)).existsById(transactionId);
+        // 💡 3. 검증(verify) findById로 수정!
+        verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
     }
 
@@ -224,20 +235,32 @@ class TransactionServiceTest {
     void getClassifyTransaction_Success_EmptyDetails() {
         // given
         Long transactionId = 1L;
+        Integer userId = 1;
 
-        when(transactionRepository.existsById(transactionId)).thenReturn(true);
+        // 💡 1. 소유권 검증 프리패스를 위한 가짜 객체 조립 (User -> Card -> Transaction)
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        Card mockCard = Card.builder().build();
+        ReflectionTestUtils.setField(mockCard, "user", mockUser);
+        Transaction mockTransaction = Transaction.builder().build();
+        ReflectionTestUtils.setField(mockTransaction, "id", transactionId);
+        ReflectionTestUtils.setField(mockTransaction, "card", mockCard);
+
+        // 💡 2. existsById가 아니라 findById 모킹으로 변경!
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
         when(transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId))
                 .thenReturn(List.of());
 
         // when
-        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId, userId);
 
         // then
         assertThat(response).isNotNull();
         assertThat(response.transactionId()).isEqualTo(transactionId);
         assertThat(response.classifications()).isEmpty();
 
-        verify(transactionRepository, times(1)).existsById(transactionId);
+        // 💡 3. 검증(verify)도 findById로 수정!
+        verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
     }
 }
