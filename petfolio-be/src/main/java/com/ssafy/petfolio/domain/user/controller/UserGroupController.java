@@ -1,8 +1,10 @@
 package com.ssafy.petfolio.domain.user.controller;
 
 import com.ssafy.petfolio.domain.user.dto.request.CreateGroupRequest;
+import com.ssafy.petfolio.domain.user.dto.request.JoinGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.response.CreateGroupResponse;
 import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
+import com.ssafy.petfolio.domain.user.dto.response.JoinGroupResponse;
 import com.ssafy.petfolio.domain.user.service.UserGroupService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -17,14 +19,14 @@ import org.springframework.web.bind.annotation.*;
 @SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/user-groups")
+@RequestMapping("/api/v1/groups")
 public class UserGroupController {
     private final UserGroupService userGroupService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<CreateGroupResponse>> createGroup(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody CreateGroupRequest request
+            @RequestBody CreateGroupRequest request
     ) {
         CreateGroupResponse response = userGroupService.createGroup(userDetails.getUserId(), request);
 
@@ -40,6 +42,18 @@ public class UserGroupController {
 
         return ResponseEntity.ok(
                 ApiResponse.success(GlobalSuccessCode.GROUP_INVITE_CODE_READ_SUCCESS, response)
+        );
+    }
+
+    @PostMapping("/join")
+    public ResponseEntity<ApiResponse<JoinGroupResponse>> joinGroup(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody JoinGroupRequest request
+    ) {
+        JoinGroupResponse response = userGroupService.joinGroup(userDetails.getUserId(), request);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_JOIN_SUCCESS, response)
         );
     }
 }

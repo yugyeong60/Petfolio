@@ -1,6 +1,8 @@
 package com.ssafy.petfolio.domain.user.service;
 
+import com.ssafy.petfolio.domain.user.dto.request.JoinGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
+import com.ssafy.petfolio.domain.user.dto.response.JoinGroupResponse;
 import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
@@ -48,6 +50,27 @@ public class UserGroupService {
                 .groupId(userGroup.getId())
                 .name(userGroup.getName())
                 .inviteCode(userGroup.getInviteCode())
+                .build();
+    }
+
+    @Transactional
+    public JoinGroupResponse joinGroup(Integer userId, JoinGroupRequest request) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        if (user.getUserGroup() != null) {
+            throw new BusinessException(GlobalErrorCode.ALREADY_IN_GROUP);
+        }
+
+        UserGroup userGroup = userGroupRepository.findByInviteCode(request.getInviteCode())
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.GROUP_INVALID_INVITE_CODE));
+
+        user.assignGroup(userGroup, Role.MEMBER);
+
+        return JoinGroupResponse.builder()
+                .groupId(userGroup.getId())
+                .groupName(userGroup.getName())
                 .build();
     }
 

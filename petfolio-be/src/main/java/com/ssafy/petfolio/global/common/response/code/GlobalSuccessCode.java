@@ -13,7 +13,7 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // auth
     LOGIN_SUCCESS(200, "로그인에 성공했습니다."),
-    REISSUE_SUCCESS(200, "토큰 재발급에 성공했습니다."),
+    REFRESH_SUCCESS(200, "토큰 재발급에 성공했습니다."),
     LOGOUT_SUCCESS(200, "로그아웃에 성공했습니다."),
     SIGNUP_SUCCESS(201, "회원가입에 성공했습니다."),
 
