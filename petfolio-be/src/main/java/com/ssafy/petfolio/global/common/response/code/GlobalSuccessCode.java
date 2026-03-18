@@ -13,7 +13,7 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // auth
     LOGIN_SUCCESS(200, "로그인에 성공했습니다."),
-    REISSUE_SUCCESS(200, "토큰 재발급에 성공했습니다."),
+    REFRESH_SUCCESS(200, "토큰 재발급에 성공했습니다."),
     LOGOUT_SUCCESS(200, "로그아웃에 성공했습니다."),
     SIGNUP_SUCCESS(201, "회원가입에 성공했습니다."),
 
@@ -26,6 +26,10 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // userGroup
     GROUP_CREATE_SUCCESS(201, "그룹 생성에 성공했습니다."),
+    GROUP_INVITE_CODE_READ_SUCCESS(200, "초대 코드 조회에 성공했습니다."),
+    GROUP_INVITE_CODE_REFRESH_SUCCESS(200, "초대 코드 재생성에 성공했습니다."),
+    GROUP_JOIN_SUCCESS(200, "그룹 가입에 성공했습니다."),
+
     // pet
     PET_CREATE_SUCCESS(201, "펫 등록에 성공하였습니다."),
     PET_INFO_READ_SUCCESS(200, "펫 목록 조회에 성공하였습니다."),

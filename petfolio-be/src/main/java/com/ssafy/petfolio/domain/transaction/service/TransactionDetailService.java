@@ -1,6 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
+import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
@@ -166,5 +167,41 @@ public class TransactionDetailService {
         if (!detailPetsToSave.isEmpty()) {
             transactionDetailPetRepository.saveAll(detailPetsToSave);
         }
+    }
+
+    @Transactional(readOnly = true) // 성능 최적화 + 더티 체킹 방지
+    public TransactionClassifyResponse getClassifyTransaction(Long transactionId) {
+        // 1. 원본 결제 내역 존재 여부 체크
+        if (!transactionRepository.existsById(transactionId)) {
+            throw new BusinessException(GlobalErrorCode.NOT_FOUND);
+        }
+
+        List<TransactionDetail> details = transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId);
+
+        // 3. 엔티티 -> DTO 변환
+        List<TransactionClassifyResponse.ClassificationDetailResponse> classificationResponses = details.stream()
+                .map(detail -> {
+                    // 펫 태깅 내역 매핑
+                    List<TransactionClassifyResponse.PetAllocationResponse> petResponses = detail.getDetailPets().stream()
+                            .map(dp -> new TransactionClassifyResponse.PetAllocationResponse(
+                                    dp.getPet().getId(),
+                                    dp.getPet().getName(),
+                                    dp.getAllocatedAmount()
+                            ))
+                            .toList();
+
+                    // 부모 내역 매핑
+                    return new TransactionClassifyResponse.ClassificationDetailResponse(
+                            detail.getCategory().getId(),
+                            detail.getCategory().getName(), // Fetch Join 했으므로 N+1 발생 x
+                            detail.getAmount(),
+                            detail.getMemo(),
+                            petResponses
+                    );
+                })
+                .toList();
+
+        // 4. 최종 응답 객체 조립
+        return new TransactionClassifyResponse(transactionId, classificationResponses);
     }
 }

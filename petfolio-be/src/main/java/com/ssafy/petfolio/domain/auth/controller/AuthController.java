@@ -3,7 +3,7 @@ package com.ssafy.petfolio.domain.auth.controller;
 import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.LogoutRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
-import com.ssafy.petfolio.domain.auth.dto.request.ReissueRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.RefreshRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
@@ -28,10 +28,10 @@ public class AuthController {
                 .body(ApiResponse.success(GlobalSuccessCode.LOGIN_SUCCESS, authService.login(request)));
     }
 
-    @PostMapping("/reissue")
-    public ResponseEntity<ApiResponse<TokenResponse>> reissue(@Valid @RequestBody ReissueRequest request) {
-        return ResponseEntity.status(GlobalSuccessCode.REISSUE_SUCCESS.getStatus())
-                .body(ApiResponse.success(GlobalSuccessCode.REISSUE_SUCCESS, authService.reissue(request)));
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<TokenResponse>> refresh(@Valid @RequestBody RefreshRequest request) {
+        return ResponseEntity.status(GlobalSuccessCode.REFRESH_SUCCESS.getStatus())
+                .body(ApiResponse.success(GlobalSuccessCode.REFRESH_SUCCESS, authService.refresh(request)));
     }
 
     @PostMapping("/logout")

@@ -1,5 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
+import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
@@ -216,4 +218,79 @@ class TransactionDetailServiceTest {
         verify(transactionDetailRepository, never()).deleteAllInBatch(any());
         verify(transactionDetailRepository, never()).saveAll(any());
     }
+
+    @Test
+    @DisplayName("조회 성공 - N+1 없이 1방 쿼리로 데이터 조회 및 DTO 매핑 완벽 검증")
+    void getClassifyTransaction_Success() {
+        // given
+        Long transactionId = 100L;
+
+        // 1. Mock 카테고리 & 펫 세팅
+        Category mockCategory = Category.builder().build();
+        ReflectionTestUtils.setField(mockCategory, "id", 10);
+        ReflectionTestUtils.setField(mockCategory, "name", "사료/간식");
+
+        Pet mockPet = Pet.builder().build();
+        ReflectionTestUtils.setField(mockPet, "id", 1);
+        ReflectionTestUtils.setField(mockPet, "name", "뽀삐");
+
+        // 2. 부모 엔티티 (TransactionDetail) 세팅
+        TransactionDetail mockDetail = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(mockDetail, "id", 999L);
+        ReflectionTestUtils.setField(mockDetail, "amount", 50000L);
+        ReflectionTestUtils.setField(mockDetail, "memo", "뽀삐 간식 샀음");
+        ReflectionTestUtils.setField(mockDetail, "category", mockCategory);
+
+        // 3. 자식 엔티티 (TransactionDetailPet) 세팅
+        TransactionDetailPet mockDetailPet = TransactionDetailPet.builder()
+                .transactionDetail(mockDetail)
+                .pet(mockPet)
+                .allocatedAmount(50000L)
+                .build();
+
+        // 💡 핵심: 양방향 매핑 세팅! 이걸 해줘야 서비스의 stream() 로직에서 detail.getDetailPets()를 읽을 수 있음.
+        ReflectionTestUtils.setField(mockDetail, "detailPets", List.of(mockDetailPet));
+
+        // 4. Mocking
+        when(transactionRepository.existsById(transactionId)).thenReturn(true);
+        when(transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId))
+                .thenReturn(List.of(mockDetail));
+
+        // when
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+
+        // then
+        // 1. DTO 매핑이 정확히 되었는지 팩트 체크
+        org.assertj.core.api.Assertions.assertThat(response.transactionId()).isEqualTo(transactionId);
+        org.assertj.core.api.Assertions.assertThat(response.classifications()).hasSize(1);
+
+        var classification = response.classifications().get(0);
+        org.assertj.core.api.Assertions.assertThat(classification.categoryId()).isEqualTo(10);
+        org.assertj.core.api.Assertions.assertThat(classification.categoryName()).isEqualTo("사료/간식");
+        org.assertj.core.api.Assertions.assertThat(classification.amount()).isEqualTo(50000L);
+
+        org.assertj.core.api.Assertions.assertThat(classification.petAllocations()).hasSize(1);
+        org.assertj.core.api.Assertions.assertThat(classification.petAllocations().get(0).petName()).isEqualTo("뽀삐");
+        org.assertj.core.api.Assertions.assertThat(classification.petAllocations().get(0).allocatedAmount()).isEqualTo(50000L);
+
+        // 2. 쿼리 메서드 호출 횟수 검증
+        verify(transactionRepository, times(1)).existsById(transactionId);
+        verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
+    }
+
+    @Test
+    @DisplayName("실패 - 존재하지 않는 결제 내역 ID로 조회 시 즉시 입구 컷")
+    void getClassifyTransaction_Fail_NotFound() {
+        // given
+        Long transactionId = 999L;
+        when(transactionRepository.existsById(transactionId)).thenReturn(false);
+
+        // when & then
+        assertThatThrownBy(() -> transactionDetailService.getClassifyTransaction(transactionId))
+                .isInstanceOf(BusinessException.class);
+
+        // 예외가 터졌으니 무거운 1방 쿼리는 아예 DB로 날아가지도 않았음을 증명
+        verify(transactionDetailRepository, never()).findByTransactionIdWithAllRelations(any());
+    }
+
 }
