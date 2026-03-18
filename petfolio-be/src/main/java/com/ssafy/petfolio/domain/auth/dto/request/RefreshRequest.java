@@ -5,6 +5,6 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @NoArgsConstructor
-public class ReissueRequest {
+public class RefreshRequest {
     private String refreshToken;
 }

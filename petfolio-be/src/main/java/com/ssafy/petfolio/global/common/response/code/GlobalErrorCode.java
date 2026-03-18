@@ -16,11 +16,14 @@ public enum GlobalErrorCode implements ErrorCode {
 
     // user
     USER_NOT_FOUND(404, "존재하지 않는 유저입니다."),
+    USER_NOT_IN_GROUP(400, "그룹에 속해 있지 않은 사용자입니다."),
     ALREADY_IN_GROUP(400, "이미 그룹에 속한 사용자입니다."),
     EMAIL_ALREADY_EXISTS(400, "이미 사용 중인 이메일입니다."),
     INVALID_LOGIN(401, "이메일 또는 비밀번호가 올바르지 않습니다."),
     // group
     GROUP_NOT_FOUND(404, "존재하지 않는 모임입니다."),
+    GROUP_HOST_ONLY(403, "그룹장만 수행할 수 있습니다."),
+    GROUP_INVALID_INVITE_CODE(400, "유효하지 않은 초대 코드입니다."),
 
     // pet
     BREED_NOT_FOUND(404, "존재하지 않는 종입니다."),
