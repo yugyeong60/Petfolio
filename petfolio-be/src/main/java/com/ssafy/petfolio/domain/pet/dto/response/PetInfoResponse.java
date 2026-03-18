@@ -11,6 +11,8 @@ import java.math.BigDecimal;
 @Getter
 @Builder
 public class PetInfoResponse {
+
+    Integer id;
     String name;
     Species species;
     String breed;
@@ -19,6 +21,7 @@ public class PetInfoResponse {
 
     public static PetInfoResponse from(Pet pet) {
         return PetInfoResponse.builder()
+                .id(pet.getId())
                 .name(pet.getName())
                 .species(pet.getBreed().getSpecies())
                 .breed(pet.getBreed().getName())

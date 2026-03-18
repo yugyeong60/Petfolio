@@ -1,9 +1,12 @@
 package com.ssafy.petfolio.domain.pet.controller;
 
+
 import com.ssafy.petfolio.domain.pet.dto.request.PetRegisterRequest;
 import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
 import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
+import com.ssafy.petfolio.domain.pet.dto.response.PetRegisterResponse;
+import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.service.PetService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -23,13 +26,14 @@ public class PetController {
     private final PetService petService;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Void>> createPet(
+    public ResponseEntity<ApiResponse<PetRegisterResponse>> createPet(
             @RequestBody PetRegisterRequest request,
             @AuthenticationPrincipal CustomUserDetails user) {
 
-        petService.registerPet(request, user.getUserId());
+        Pet pet = petService.registerPet(request, user.getUserId());
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS,
+                PetRegisterResponse.from(pet)));
     }
 
     @GetMapping
@@ -38,7 +42,8 @@ public class PetController {
 
         List<PetInfoResponse> pets = petService.getPetsByUserId(user.getUserId());
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_READ_SUCCESS, pets));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_READ_SUCCESS,
+                pets));
     }
 
     @GetMapping("/{petId}")
@@ -48,7 +53,8 @@ public class PetController {
     ) {
         PetDetailResponse pet = petService.getPetDetail(petId, user.getUserId());
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_READ_SUCCESS, pet));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_READ_SUCCESS
+                , pet));
     }
 
     @PatchMapping("/{petId}")
