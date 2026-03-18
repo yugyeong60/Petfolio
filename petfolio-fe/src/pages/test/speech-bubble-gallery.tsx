@@ -63,7 +63,15 @@ export default function SpeechBubbleGallery() {
               <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-400">Anchor</div>
               <SpeechBubble className="absolute top-0 left-1/2 -translate-x-1/2">
                 <div className="flex flex-col gap-2">
-                  <Paragraph typography="st6">새로운 소식이 있습니다!</Paragraph>
+                  <Paragraph typography="st6">새로운 소식이 있습니다!<br/>
+                    영빈쿤이 드디어 예비군을 가게 되었습니다 영빈님은 예삐군을<br/>
+                    가기 싫다고 했지만<br/>
+                    국방의 의무를 다하기 위해<br/>
+                    결국 떠났습니다.<br/>
+                    유남생<br/>
+                    세이<br/>
+                    호 <br/>
+                  </Paragraph>
                   <button className="bg-blue-500 text-white text-xs px-3 py-1.5 rounded-md hover:bg-blue-600 transition-colors">
                     자세히 보기
                   </button>
