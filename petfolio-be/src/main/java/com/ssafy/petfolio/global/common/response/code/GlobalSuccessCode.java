@@ -43,7 +43,11 @@ public enum GlobalSuccessCode implements SuccessCode {
     // transaction
     TRANSACTION_SYNC_SUCCESS(200, "거래 내역 동기화에 성공하였습니다."),
     TRANSACTION_DETAIL_CREATED(201, "거래 내역 분류에 성공하였습니다."),
-    TRANSACTION_DETAIL_UPDATED(200, "거래 내역 분류 수정에 성공하였습니다."),;
+    TRANSACTION_DETAIL_UPDATED(200, "거래 내역 분류 수정에 성공하였습니다."),
+
+    // image
+    IMAGE_SUCCESS(200, "이미지 업로드에 성공하였습니다."),
+    IMAGE_DELETE_SUCCESS(200,"이미지 삭제에 성공하였습니다.");
     // ..
 
     private final int status;

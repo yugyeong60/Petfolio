@@ -1,9 +1,9 @@
 package com.ssafy.petfolio.domain.pet.service;
 
-import com.ssafy.petfolio.domain.pet.dto.Request.PetRegisterRequest;
-import com.ssafy.petfolio.domain.pet.dto.Request.PetUpdateRequest;
-import com.ssafy.petfolio.domain.pet.dto.Response.PetDetailResponse;
-import com.ssafy.petfolio.domain.pet.dto.Response.PetInfoResponse;
+import com.ssafy.petfolio.domain.pet.dto.request.PetRegisterRequest;
+import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
+import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.entity.Breed;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.entity.PetStatus;
@@ -12,7 +12,6 @@ import com.ssafy.petfolio.domain.pet.repository.BreedRepository;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
-import com.ssafy.petfolio.domain.user.repository.UserGroupRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service

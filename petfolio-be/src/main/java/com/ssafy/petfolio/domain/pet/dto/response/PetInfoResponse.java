@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.pet.dto.Response;
+package com.ssafy.petfolio.domain.pet.dto.response;
 
 import com.ssafy.petfolio.domain.pet.entity.Gender;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
