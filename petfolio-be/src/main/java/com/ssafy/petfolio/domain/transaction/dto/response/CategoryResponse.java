@@ -1,4 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.dto.response;
 
-public class CategoryResponse {
-}
+public record CategoryResponse(
+        Integer categoryId,
+        String categoryName
+) {}

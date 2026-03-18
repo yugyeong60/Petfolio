@@ -170,10 +170,15 @@ public class TransactionDetailService {
     }
 
     @Transactional(readOnly = true) // 성능 최적화 + 더티 체킹 방지
-    public TransactionClassifyResponse getClassifyTransaction(Long transactionId) {
-        // 1. 원본 결제 내역 존재 여부 체크
-        if (!transactionRepository.existsById(transactionId)) {
-            throw new BusinessException(GlobalErrorCode.NOT_FOUND);
+    public TransactionClassifyResponse getClassifyTransaction(Long transactionId, Integer userId) {
+    // 1. Transaction(원본 결제 내역) 엔티티 먼저 조회
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        // 2. 소유권 검증
+        if (!transaction.getCard().getUser().getId().equals(userId)) {
+            log.warn("데이터 접근 권한 위반 감지. UserId: {}, TransactionId: {}", userId, transactionId);
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
         }
 
         List<TransactionDetail> details = transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId);

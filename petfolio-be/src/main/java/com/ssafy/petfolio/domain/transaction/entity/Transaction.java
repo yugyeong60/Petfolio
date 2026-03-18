@@ -41,4 +41,8 @@ public class Transaction extends BaseEntity {
 
     @Column(name = "transaction_date", nullable = false)
     private LocalDateTime transactionDate;
+
+    public void updatePetExpense(boolean isPetExpense) {
+        this.isPetExpense = isPetExpense;
+    }
 }
