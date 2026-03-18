@@ -28,8 +28,8 @@ public class S3Service {
 
     // 등록
     public String uploadFile(MultipartFile file, String directory) {
-        if(file == null || file.isEmpty()) {
-            return null;
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(GlobalErrorCode.FILE_UPLOAD_FAILED);
         }
 
         String fileName = directory + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
