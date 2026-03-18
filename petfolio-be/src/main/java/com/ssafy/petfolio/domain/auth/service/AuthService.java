@@ -42,14 +42,14 @@ public class AuthService {
             throw new BusinessException(GlobalErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
-        SsafyMemberCreateResponse ssafyResponse = ssafyApiClient.createSsafyAccount(request.getEmail());
+        String userKey = ssafyApiClient.createSsafyAccount(request.getEmail());
 
         User user = User.builder()
                 .name(request.getName())
                 .nickname(request.getNickname())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .userTokens(ssafyResponse.getUserKey())
+                .userTokens(userKey)
                 .provider(Provider.LOCAL)
                 .role(Role.GUEST)
                 .status(UserStatus.ACTIVE)
