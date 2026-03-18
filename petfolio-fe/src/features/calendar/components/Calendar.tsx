@@ -51,8 +51,12 @@ const Calendar: React.FC<CalendarProps> = ({
     setCurrentMonth(now.getMonth());
   }, []);
 
+  // 선택된 날짜 포맷
+
   return (
-    <div className={`flex flex-col w-full bg-pet-surface rounded-xl border border-pet-border overflow-hidden ${className}`}>
+    <div style={{
+      background: '#ffffff', borderRadius: 20, overflow: 'hidden',
+    }}>
       <CalendarHeader
         year={currentYear}
         month={currentMonth}
@@ -74,4 +78,3 @@ const Calendar: React.FC<CalendarProps> = ({
 
 Calendar.displayName = 'Calendar';
 export default Calendar;
-

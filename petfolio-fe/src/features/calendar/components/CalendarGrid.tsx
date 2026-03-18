@@ -71,26 +71,28 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
     return map;
   }, [events]);
 
-  const getDayLabelColorClass = (index: number): string => {
-    if (index === 0) return 'text-pet-red';
-    if (index === 6) return 'text-pet-brown';
-    return 'text-pet-text-muted';
-  };
-
   return (
-    <div className="px-3 pb-3 pt-2">
-      <div className="grid grid-cols-7 text-center mb-1">
+    <div style={{ padding: '0 12px 8px' }}>
+      {/* 요일 헤더 */}
+      <div style={{
+        display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
+        textAlign: 'center', marginBottom: 4,
+      }}>
         {DAY_LABELS.map((label, idx) => (
-          <div
-            key={label}
-            className={`text-xs font-semibold py-2 ${getDayLabelColorClass(idx)}`}
-          >
+          <div key={label} style={{
+            fontSize: '0.72em', fontWeight: 600, padding: '8px 0',
+            color: idx === 0 ? '#FF3B30' : idx === 6 ? '#007AFF' : '#8e8e93',
+          }}>
             {label}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-0.5">
+      {/* 날짜 그리드 */}
+      <div style={{
+        display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
+        gap: '2px',
+      }}>
         {days.map((dayData) => (
           <CalendarDayCell
             key={dayData.dateString}
@@ -104,7 +106,6 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
             events={eventsByDate[dayData.dateString] || []}
             daySummary={daySummaries[dayData.dateString]}
             onClick={(date) => onSelectDate?.(date)}
-            className="min-h-24"
           />
         ))}
       </div>
