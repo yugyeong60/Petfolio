@@ -3,6 +3,7 @@ package com.ssafy.petfolio.global.common;
 import com.ssafy.petfolio.domain.user.dto.request.*;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
+import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberSearchResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.global.common.dto.SsafyHeader;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
@@ -24,24 +25,48 @@ public class SsafyApiClient {
     @Value("${ssafy.api.key}")
     private String apiKey;
 
-    public SsafyMemberCreateResponse createSsafyAccount(String email) {
+    public String createSsafyAccount(String email) {
         SsafyMemberCreateRequest requestPayload = SsafyMemberCreateRequest.builder()
                 .apiKey(apiKey)
                 .userId(email)
                 .build();
 
-        log.info("SSAFY 계정 생성 API 호출. Target Email: {}", email);
+        // 1. Check 기존 가입 여부 먼저 조회
+        try {
+            log.info("SSAFY 계정 조회 API 호출 (기가입 확인용). Target: {}", email);
+            SsafyMemberSearchResponse searchResponse = ssafyRestClient.post()
+                    .uri("member/search")
+                    .body(requestPayload)
+                    .retrieve()
+                    .body(SsafyMemberSearchResponse.class);
 
-        return ssafyRestClient.post()
+            if (searchResponse != null && searchResponse.userKey() != null) {
+                log.info("이미 가입된 SSAFY 계정 발견. 기존 userKey 재사용: {}", searchResponse.userKey());
+                return searchResponse.userKey();
+            }
+
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            if (e.getStatusCode().is4xxClientError()) {
+                log.info("SSAFY 계정 미가입 상태 확인 완료. 신규 생성을 진행합니다.");
+            } else {
+                log.error("SSAFY 조회 API 5xx 장애 발생. Status: {}, Body: {}", e.getStatusCode(), e.getResponseBodyAsString());
+                throw new BusinessException(GlobalErrorCode.INTERNAL_SERVER_ERROR);
+            }
+        }
+
+        log.info("SSAFY 신규 계정 생성 API 호출. Target: {}", email);
+        SsafyMemberCreateResponse createResponse = ssafyRestClient.post()
                 .uri("member/")
                 .body(requestPayload)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError, (request, response) -> {
+                .onStatus(org.springframework.http.HttpStatusCode::isError, (request, response) -> {
                     String errorBody = new java.lang.String(response.getBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-                    log.error("SSAFY API Error Status: {}, Body: {}", response.getStatusCode(), errorBody);
+                    log.error("SSAFY 생성 API Error Status: {}, Body: {}", response.getStatusCode(), errorBody);
                     throw new BusinessException(GlobalErrorCode.INTERNAL_SERVER_ERROR);
                 })
                 .body(SsafyMemberCreateResponse.class);
+
+        return createResponse.getUserKey(); // 생성 응답에서도 userKey만 뽑아서 리턴!
     }
 
     /**
