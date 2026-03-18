@@ -1,5 +1,11 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.pet.entity.Pet;
+import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
+import com.ssafy.petfolio.domain.transaction.entity.Category;
+import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
+import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.domain.user.entity.Card;
@@ -7,6 +13,8 @@ import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
+import com.ssafy.petfolio.global.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -28,6 +37,8 @@ class TransactionServiceTest {
 
     @InjectMocks
     private TransactionService transactionService;
+    @InjectMocks
+    private TransactionDetailService transactionDetailService;
 
     @Mock
     private UserRepository userRepository;
@@ -35,6 +46,9 @@ class TransactionServiceTest {
     private CardRepository cardRepository;
     @Mock
     private TransactionRepository transactionRepository;
+    @Mock
+    private TransactionDetailRepository transactionDetailRepository;
+
     @Mock
     private SsafyApiClient ssafyApiClient;
 
@@ -129,5 +143,101 @@ class TransactionServiceTest {
         // then
         assertThat(syncedCount).isEqualTo(0);
         verify(transactionRepository, never()).saveAll(any());
+    }
+
+    @Test
+    @DisplayName("거래 분류 조회 - 원본 결제 내역이 없으면 예외가 발생한다")
+    void getClassifyTransaction_Fail_TransactionNotFound() {
+        // given
+        Long transactionId = 1L;
+        when(transactionRepository.existsById(transactionId)).thenReturn(false);
+
+        // when & then
+        assertThatThrownBy(() -> transactionDetailService.getClassifyTransaction(transactionId))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode")
+                .isEqualTo(GlobalErrorCode.NOT_FOUND);
+
+        verify(transactionRepository, times(1)).existsById(transactionId);
+        verify(transactionDetailRepository, never()).findByTransactionIdWithAllRelations(any());
+    }
+
+    @Test
+    @DisplayName("거래 분류 조회 - 상세 내역이 있으면 DTO로 정상 변환된다")
+    void getClassifyTransaction_Success() {
+        // given
+        Long transactionId = 1L;
+
+        when(transactionRepository.existsById(transactionId)).thenReturn(true);
+
+        Category category = Category.builder().build();
+        ReflectionTestUtils.setField(category, "id", 10);
+        ReflectionTestUtils.setField(category, "name", "병원비");
+
+        Pet pet = Pet.builder().build();
+        ReflectionTestUtils.setField(pet, "id", 100);
+        ReflectionTestUtils.setField(pet, "name", "초코");
+
+        TransactionDetailPet detailPet = TransactionDetailPet.builder().build();
+        ReflectionTestUtils.setField(detailPet, "pet", pet);
+        ReflectionTestUtils.setField(detailPet, "allocatedAmount", 3000L);
+
+        TransactionDetail detail = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(detail, "category", category);
+        ReflectionTestUtils.setField(detail, "amount", 3000L);
+        ReflectionTestUtils.setField(detail, "memo", "예방접종");
+        ReflectionTestUtils.setField(detail, "detailPets", List.of(detailPet));
+
+        when(transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId))
+                .thenReturn(List.of(detail));
+
+        // when
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+
+        // then
+        assertThat(response).isNotNull();
+        assertThat(response.transactionId()).isEqualTo(transactionId);
+        assertThat(response.classifications()).hasSize(1);
+
+        TransactionClassifyResponse.ClassificationDetailResponse detailResponse =
+                response.classifications().get(0);
+
+        assertThat(detailResponse.categoryId()).isEqualTo(10);
+        assertThat(detailResponse.categoryName()).isEqualTo("병원비");
+        assertThat(detailResponse.amount()).isEqualTo(3000);
+        assertThat(detailResponse.memo()).isEqualTo("예방접종");
+        assertThat(detailResponse.petAllocations()).hasSize(1);
+
+        TransactionClassifyResponse.PetAllocationResponse petResponse =
+                detailResponse.petAllocations().get(0);
+
+        assertThat(petResponse.petId()).isEqualTo(100);
+        assertThat(petResponse.petName()).isEqualTo("초코");
+        assertThat(petResponse.allocatedAmount()).isEqualTo(3000);
+
+        verify(transactionRepository, times(1)).existsById(transactionId);
+        verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
+    }
+
+    @Test
+    @DisplayName("거래 분류 조회 - 상세 내역이 없으면 빈 리스트를 반환한다")
+    void getClassifyTransaction_Success_EmptyDetails() {
+        // given
+        Long transactionId = 1L;
+
+        when(transactionRepository.existsById(transactionId)).thenReturn(true);
+        when(transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId))
+                .thenReturn(List.of());
+
+        // when
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+
+        // then
+        assertThat(response).isNotNull();
+        assertThat(response.transactionId()).isEqualTo(transactionId);
+        assertThat(response.classifications()).isEmpty();
+
+        verify(transactionRepository, times(1)).existsById(transactionId);
+        verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
     }
 }
