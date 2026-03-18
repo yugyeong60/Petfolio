@@ -1,6 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.controller;
 
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
+import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.service.TransactionDetailService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -42,4 +43,13 @@ public class TransactionDetailController {
         // 수정 완료 응답
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_UPDATED));
     }
+
+    @GetMapping("/{transactionId}/details")
+    public ResponseEntity<ApiResponse<TransactionClassifyResponse>> getClassifyTransaction(
+            @PathVariable Long transactionId) {
+
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+    }
+
 }
