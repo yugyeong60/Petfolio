@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.pet.dto.Request;
+package com.ssafy.petfolio.domain.pet.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.petfolio.domain.pet.entity.Gender;

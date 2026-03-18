@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.pet.dto.Response;
+package com.ssafy.petfolio.domain.pet.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;

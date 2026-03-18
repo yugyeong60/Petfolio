@@ -1,9 +1,9 @@
 package com.ssafy.petfolio.domain.pet.controller;
 
-import com.ssafy.petfolio.domain.pet.dto.Request.PetRegisterRequest;
-import com.ssafy.petfolio.domain.pet.dto.Request.PetUpdateRequest;
-import com.ssafy.petfolio.domain.pet.dto.Response.PetDetailResponse;
-import com.ssafy.petfolio.domain.pet.dto.Response.PetInfoResponse;
+import com.ssafy.petfolio.domain.pet.dto.request.PetRegisterRequest;
+import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
+import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.service.PetService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
