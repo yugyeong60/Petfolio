@@ -103,4 +103,10 @@ public class Pet extends BaseEntity {
         }
         return this.userGroup.getId().equals(targetGroup.getId());
     }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+
 }

@@ -33,9 +33,11 @@ public enum GlobalErrorCode implements ErrorCode {
     ALREADY_CLASSIFIED(400, "이미 분류된 내역입니다."),
 
     // card
-    INVALID_CARD_INFO(400, "유효하지 않은 카드 정보입니다.");
+    INVALID_CARD_INFO(400, "유효하지 않은 카드 정보입니다."),
 
-
+    //s3
+    FILE_UPLOAD_FAILED(400, "파일 업로드 실패"),
+    FILE_DELETE_FAILED(400, "파일 삭제 실패");
 
     // ..
 

@@ -33,6 +33,17 @@ spring:
       mode: always
       data-locations: classpath:db/data/data.sql, classpath:db/data/dummy-local.sql
 
+  cloud:
+    aws:
+      s3:
+        bucket: ${S3_BUCKET_NAME}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY}
+        secret-key: ${AWS_SECRET_KEY}
+      region:
+        static: ${AWS_REGION}
+
+
   data:
     redis:
       host: localhost
