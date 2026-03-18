@@ -24,6 +24,10 @@ public enum GlobalErrorCode implements ErrorCode {
     GROUP_NOT_FOUND(404, "존재하지 않는 모임입니다."),
     GROUP_HOST_ONLY(403, "그룹장만 수행할 수 있습니다."),
     GROUP_INVALID_INVITE_CODE(400, "유효하지 않은 초대 코드입니다."),
+    CANNOT_LEAVE_AS_HOST(400, "다른 그룹원이 존재하는 경우 그룹장은 탈퇴할 수 없습니다."),
+    TARGET_USER_NOT_IN_GROUP(400, "대상 사용자가 같은 그룹에 속해 있지 않습니다."),
+    CANNOT_KICK_HOST(400, "그룹장은 강퇴할 수 없습니다."),
+    CANNOT_TRANSFER_TO_SELF(400, "자기 자신에게 HOST 권한을 위임할 수 없습니다."),
 
     // pet
     BREED_NOT_FOUND(404, "존재하지 않는 종입니다."),

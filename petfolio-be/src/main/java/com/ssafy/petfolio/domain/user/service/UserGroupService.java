@@ -1,6 +1,8 @@
 package com.ssafy.petfolio.domain.user.service;
 
 import com.ssafy.petfolio.domain.user.dto.request.JoinGroupRequest;
+import com.ssafy.petfolio.domain.user.dto.response.GroupMemberResponse;
+import com.ssafy.petfolio.domain.user.dto.response.GroupMembersResponse;
 import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
 import com.ssafy.petfolio.domain.user.dto.response.JoinGroupResponse;
 import com.ssafy.petfolio.domain.user.entity.Role;
@@ -16,6 +18,8 @@ import com.ssafy.petfolio.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -96,28 +100,6 @@ public class UserGroupService {
                 .build();
     }
 
-    // group 이름이 null 혹은 공란으로 들어올 경우 기본값 부여
-    private String resolveGroupName(String name, User user) {
-        if (name != null && !name.isBlank()) {
-            return name.trim();
-        }
-
-        String nickname = user.getNickname();
-        if (nickname != null && !nickname.isBlank()) return user.getNickname().trim() + "의 그룹";
-        return user.getName().trim() + "의 그룹";
-
-    }
-
-    private String generateUniqueInviteCode() {
-        String inviteCode;
-
-        do {
-            inviteCode = inviteCodeGenerator.generate();
-        } while (userGroupRepository.existsByInviteCode(inviteCode));
-
-        return inviteCode;
-    }
-
     @Transactional(readOnly = true)
     public InviteCodeResponse getMyInviteCode(Integer userId) {
 
@@ -133,4 +115,135 @@ public class UserGroupService {
                 .inviteCode(userGroup.getInviteCode())
                 .build();
     }
+
+    // ─── 그룹원 관리 ────────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public GroupMembersResponse getGroupMembers(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        UserGroup userGroup = user.getUserGroup();
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
+        }
+
+        List<GroupMemberResponse> members = userRepository.findAllByUserGroup(userGroup).stream()
+                .map(member -> GroupMemberResponse.builder()
+                        .userId(member.getId())
+                        .name(member.getName())
+                        .nickname(member.getNickname())
+                        .imageUrl(member.getImageUrl())
+                        .role(member.getRole().name())
+                        .build())
+                .toList();
+
+        return GroupMembersResponse.builder()
+                .members(members)
+                .build();
+    }
+
+    @Transactional
+    public void leaveGroup(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        UserGroup userGroup = user.getUserGroup();
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
+        }
+
+        // HOST인 경우: 다른 MEMBER가 존재하면 탈퇴 불가
+        if (user.getRole() == Role.HOST) {
+            boolean hasOtherMembers = userRepository.existsByUserGroupAndRoleNot(userGroup, Role.HOST);
+            if (hasOtherMembers) {
+                throw new BusinessException(GlobalErrorCode.CANNOT_LEAVE_AS_HOST);
+            }
+            // HOST 혼자 남은 경우 → 그룹 삭제 후 탈퇴
+            user.leaveGroup();
+            userGroupRepository.delete(userGroup);
+        } else {
+            user.leaveGroup();
+        }
+    }
+
+    @Transactional
+    public void kickMember(Integer userId, Integer targetUserId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        UserGroup userGroup = user.getUserGroup();
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
+        }
+
+        if (user.getRole() != Role.HOST) {
+            throw new BusinessException(GlobalErrorCode.GROUP_HOST_ONLY);
+        }
+
+        User target = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        if (target.getUserGroup() == null || !target.getUserGroup().getId().equals(userGroup.getId())) {
+            throw new BusinessException(GlobalErrorCode.TARGET_USER_NOT_IN_GROUP);
+        }
+
+        // HOST는 강퇴 불가 (자기 자신 포함)
+        if (target.getRole() == Role.HOST) {
+            throw new BusinessException(GlobalErrorCode.CANNOT_KICK_HOST);
+        }
+
+        target.leaveGroup();
+    }
+
+    @Transactional
+    public void transferHost(Integer userId, Integer targetUserId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        UserGroup userGroup = user.getUserGroup();
+        if (userGroup == null) {
+            throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
+        }
+
+        if (user.getRole() != Role.HOST) {
+            throw new BusinessException(GlobalErrorCode.GROUP_HOST_ONLY);
+        }
+
+        User target = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        if (target.getUserGroup() == null || !target.getUserGroup().getId().equals(userGroup.getId())) {
+            throw new BusinessException(GlobalErrorCode.TARGET_USER_NOT_IN_GROUP);
+        }
+
+        // 자기 자신에게 위임 불가
+        if (userId.equals(targetUserId)) {
+            throw new BusinessException(GlobalErrorCode.CANNOT_TRANSFER_TO_SELF);
+        }
+
+        // 기존 HOST → MEMBER 강등, 대상 → HOST 승격
+        user.changeRole(Role.MEMBER);
+        target.changeRole(Role.HOST);
+    }
+
+    // ─── private helpers ────────────────────────────────────────
+
+    private String resolveGroupName(String name, User user) {
+        if (name != null && !name.isBlank()) {
+            return name.trim();
+        }
+        String nickname = user.getNickname();
+        if (nickname != null && !nickname.isBlank()) return user.getNickname().trim() + "의 그룹";
+        return user.getName().trim() + "의 그룹";
+    }
+
+    private String generateUniqueInviteCode() {
+        String inviteCode;
+        do {
+            inviteCode = inviteCodeGenerator.generate();
+        } while (userGroupRepository.existsByInviteCode(inviteCode));
+        return inviteCode;
+    }
 }
+
