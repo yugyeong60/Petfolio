@@ -4,7 +4,9 @@ import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.apache.catalina.Group;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "transaction_details")
@@ -32,6 +34,10 @@ public class TransactionDetail extends BaseEntity {
 
     @Column(nullable = false)
     private Long amount;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "transactionDetail")
+    private List<TransactionDetailPet> detailPets = new ArrayList<>();
 
     @Column(length = 256)
     private String memo;
