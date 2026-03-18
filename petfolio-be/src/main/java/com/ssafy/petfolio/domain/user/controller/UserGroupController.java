@@ -56,4 +56,15 @@ public class UserGroupController {
                 ApiResponse.success(GlobalSuccessCode.GROUP_JOIN_SUCCESS, response)
         );
     }
+
+    @PostMapping("/me/invite-code/refresh")
+    public ResponseEntity<ApiResponse<InviteCodeResponse>> refreshInviteCode(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        InviteCodeResponse response = userGroupService.refreshInviteCode(userDetails.getUserId());
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_INVITE_CODE_REFRESH_SUCCESS, response)
+        );
+    }
 }
