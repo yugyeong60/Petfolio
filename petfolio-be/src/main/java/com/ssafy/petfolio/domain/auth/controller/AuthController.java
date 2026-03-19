@@ -13,6 +13,8 @@ import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.util.CookieUtil;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,9 +37,14 @@ public class AuthController {
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpirationMs;
 
-    @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다. Refresh Token은 HttpOnly Cookie로 발급됩니다.")
+    @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다. Refresh Token은 Response Body에 포함되지 않으며, HttpOnly Cookie(refresh_token)로 발급됩니다.")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "로그인 성공")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200",
+                    description = "로그인 성공. Refresh Token은 Set-Cookie 헤더(HttpOnly)로 전달됩니다.",
+                    headers = @Header(name = "Set-Cookie", description = "refresh_token=<token>; HttpOnly; Path=/; SameSite=Lax",
+                            schema = @Schema(type = "string"))
+            )
     })
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
