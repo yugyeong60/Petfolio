@@ -4,6 +4,10 @@ spring:
   application:
     name: petfolio-be
 
+app:
+  cookie:
+    secure: true
+
 jwt:
   secret: ${JWT_SECRET:default_secret_key_at_least_32_characters_long}
 

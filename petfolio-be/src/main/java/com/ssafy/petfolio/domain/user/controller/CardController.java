@@ -1,16 +1,26 @@
 package com.ssafy.petfolio.domain.user.controller;
 
 import com.ssafy.petfolio.domain.user.dto.request.CardLinkRequest;
+import com.ssafy.petfolio.domain.user.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.user.service.CardService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.common.response.code.SuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Card", description = "카드 연동 API")
 @RestController
 @RequestMapping("/api/v1/cards")
 @RequiredArgsConstructor
@@ -18,12 +28,25 @@ public class CardController {
 
     private final CardService cardService;
 
+    @Operation(summary = "카드사 연동", description = "사용자의 카드사 정보를 연동합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "연동 성공")})
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> linkCard(
-            @RequestParam Integer userId, // TODO: 나중에 JWT 시큐리티 적용되면 제거하고 @AuthenticationPrincipal로 변경
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody CardLinkRequest request) {
 
-        cardService.linkCard(userId, request);
+        cardService.linkCard(userDetails.getUserId(), request);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS));
+    }
+    @Operation(summary = "등록된 카드 목록 조회", description = "사용자가 등록한 카드 목록을 반환합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CardSimpleResponse>>> getMyCards(
+                @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+            // 시큐리티 객체에서 유저 ID 추출
+            Integer userId = userDetails.getUserId();
+
+            return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, cardService.getMyCards(userId)));
     }
 }

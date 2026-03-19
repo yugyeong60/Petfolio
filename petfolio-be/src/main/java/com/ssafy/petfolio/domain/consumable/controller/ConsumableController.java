@@ -13,9 +13,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Consumable", description = "도감(소비재) API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/consumables")

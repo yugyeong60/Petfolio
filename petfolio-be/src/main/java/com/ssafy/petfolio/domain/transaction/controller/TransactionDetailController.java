@@ -5,11 +5,18 @@ import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyRes
 import com.ssafy.petfolio.domain.transaction.service.TransactionDetailService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "TransactionDetail", description = "거래 상세분류 API")
 @RestController
 @RequestMapping("/api/v1/transactions")
 @RequiredArgsConstructor
@@ -17,38 +24,47 @@ public class TransactionDetailController {
 
     private final TransactionDetailService transactionDetailService;
 
+    @Operation(summary = "거래 분류 생성", description = "하나의 거래 내역을 여러 카테고리와 반려동물에게 분할하여 분류합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성 성공")})
     @PostMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<Void>> classifyTransaction(
-            @RequestParam Integer userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long transactionId,
             @Valid @RequestBody TransactionBulkClassifyRequest request) {
 
         // 벌크 분류 서비스 로직 호출
-        transactionDetailService.bulkClassifyTransaction(userId, transactionId, request);
+        transactionDetailService.bulkClassifyTransaction(userDetails.getUserId(), transactionId, request);
 
         // 생성 성공 응답 반환
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_CREATED));
     }
 
     //  PUT: 기존 분류 수정
+    @Operation(summary = "거래 분류 수정", description = "기존에 분류된 거래 내역의 상세 정보를 수정합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정 성공")})
     @PutMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<Void>> updateClassifyTransaction(
-            @RequestParam Integer userId,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long transactionId,
             @Valid @RequestBody TransactionBulkClassifyRequest request) {
 
         // PUT 전용 서비스 로직 호출
-        transactionDetailService.updateClassifyTransaction(userId, transactionId, request);
+        transactionDetailService.updateClassifyTransaction(userDetails.getUserId(), transactionId, request);
 
         // 수정 완료 응답
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_UPDATED));
     }
 
+    @Operation(summary = "거래 분류 조회", description = "특정 거래 내역에 대한 상세 분류 정보를 조회합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<TransactionClassifyResponse>> getClassifyTransaction(
-            @PathVariable Long transactionId) {
+            @PathVariable Long transactionId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId);
+        // 서비스로 transactionId와 함께 userId도 넘겨서 소유권 검증을 지시함
+        TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId, userDetails.getUserId());
+
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
