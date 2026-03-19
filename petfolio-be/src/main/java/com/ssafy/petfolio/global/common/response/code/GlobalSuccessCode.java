@@ -65,7 +65,11 @@ public enum GlobalSuccessCode implements SuccessCode {
     USER_IMAGE_DELETE_SUCCESS(200, "프로필 이미지 삭제에 성공했습니다."),
     USER_NICKNAME_UPDATE_SUCCESS(200, "닉네임 변경에 성공했습니다."),
     USER_PASSWORD_UPDATE_SUCCESS(200, "비밀번호 변경에 성공했습니다."),
-    USER_WITHDRAW_SUCCESS(200, "회원 탈퇴에 성공했습니다.");
+    USER_WITHDRAW_SUCCESS(200, "회원 탈퇴에 성공했습니다."),
+
+    // email
+    EMAIL_SEND_SUCCESS(200, "인증 코드가 발송되었습니다."),
+    EMAIL_VERIFY_SUCCESS(200, "이메일 인증이 완료되었습니다.");
     // ..
 
     private final int status;

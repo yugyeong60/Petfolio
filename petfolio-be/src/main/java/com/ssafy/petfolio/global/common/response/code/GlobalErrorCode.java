@@ -51,7 +51,12 @@ public enum GlobalErrorCode implements ErrorCode {
     FILE_DELETE_FAILED(400, "파일 삭제 실패"),
 
     //consumable
-    CONSUMABLE_NOT_FOUND(400, "존재하지 않은 소모품입니다.");
+    CONSUMABLE_NOT_FOUND(400, "존재하지 않은 소모품입니다."),
+
+    // email
+    EMAIL_CODE_INVALID(400, "인증 코드가 올바르지 않습니다."),
+    EMAIL_CODE_EXPIRED(400, "인증 코드가 만료되었습니다. 다시 요청해 주세요."),
+    EMAIL_SEND_FAILED(500, "이메일 발송에 실패했습니다.");
 
     // ..
 
