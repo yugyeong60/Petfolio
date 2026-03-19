@@ -12,16 +12,16 @@ import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.util.CookieUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "Auth", description = "인증(회원가입, 로그인, 로그아웃, 토큰 재발급) API")
 @RestController
@@ -44,11 +44,7 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request,
             HttpServletResponse response) {
         LoginResult result = authService.login(request);
-
-        // Refresh Token → HttpOnly Cookie 세팅 (XSS 방어)
-        long maxAgeSeconds = refreshTokenExpirationMs / 1000;
-        response.addCookie(cookieUtil.createRefreshTokenCookie(result.getRefreshToken(), maxAgeSeconds));
-
+        addRefreshTokenCookie(response, result.getRefreshToken());
         return ResponseEntity.status(GlobalSuccessCode.LOGIN_SUCCESS.getStatus())
                 .body(ApiResponse.success(GlobalSuccessCode.LOGIN_SUCCESS, result.getBody()));
     }
@@ -78,7 +74,7 @@ public class AuthController {
         if (refreshToken != null) {
             authService.logout(refreshToken);
         }
-        response.addCookie(cookieUtil.deleteRefreshTokenCookie());
+        deleteRefreshTokenCookie(response);
         return ResponseEntity.status(GlobalSuccessCode.LOGOUT_SUCCESS.getStatus())
                 .body(ApiResponse.success(GlobalSuccessCode.LOGOUT_SUCCESS));
     }
@@ -91,5 +87,18 @@ public class AuthController {
     public ResponseEntity<ApiResponse<RegisterResponse>> signup(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(GlobalSuccessCode.SIGNUP_SUCCESS.getStatus())
                 .body(ApiResponse.success(GlobalSuccessCode.SIGNUP_SUCCESS, authService.signup(request)));
+    }
+
+    // ─── private helpers ────────────────────────────────────────────────────
+
+    private void addRefreshTokenCookie(HttpServletResponse response, String token) {
+        long maxAgeSeconds = refreshTokenExpirationMs / 1000;
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                cookieUtil.createRefreshTokenCookie(token, maxAgeSeconds).toString());
+    }
+
+    private void deleteRefreshTokenCookie(HttpServletResponse response) {
+        response.addHeader(HttpHeaders.SET_COOKIE,
+                cookieUtil.deleteRefreshTokenCookie().toString());
     }
 }
