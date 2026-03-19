@@ -63,4 +63,22 @@ public class User extends BaseEntity {
     public void changeRole(Role role) {
         this.role = role;
     }
+
+    public void updateNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public void updateImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public void updatePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
+    public void withdraw() {
+        this.status = UserStatus.DELETED;
+        this.userGroup = null;
+        this.role = Role.GUEST;
+    }
 }
