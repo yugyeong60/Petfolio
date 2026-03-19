@@ -84,16 +84,20 @@ public class ConsumableService {
     public void updateConsumable(Integer userId, Integer consumableId, ConsumableUpdateRequest request) {
         UserGroup userGroup = getValidUserGroup(userId);
         Consumable consumable = getAuthorizedConsumable(consumableId, userGroup);
-        Category category = getCategory(request.getCategoryId());
+        Category category = consumable.getCategory();
         List<Integer> petIds = request.getPetIds();
 
+        if (request.getCategoryId() != null) {
+            category = getCategory(request.getCategoryId());
+        }
+
         consumable.update(
-                category,
-                request.getName(),
-                request.getPurchaseCycleDays(),
-                request.getLastPurchaseDate(),
-                request.getNextPurchaseDate(),
-                request.getPurchaseUrl()
+            category,
+            request.getName() != null ? request.getName() : consumable.getName(),
+            request.getPurchaseCycleDays() != null ? request.getPurchaseCycleDays() : consumable.getPurchaseCycleDays(),
+            request.getLastPurchaseDate() != null ? request.getLastPurchaseDate() : consumable.getLastPurchaseDate(),
+            request.getNextPurchaseDate() != null ? request.getNextPurchaseDate() : consumable.getNextPurchaseDate(),
+            request.getPurchaseUrl() != null ? request.getPurchaseUrl() : consumable.getPurchaseUrl()
         );
 
         if (petIds == null) {
