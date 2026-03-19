@@ -76,24 +76,24 @@ public class TransactionDetailController {
 
     @Operation(summary = "월간 가계부 조회", description = "선택한 그룹의 특정 연월에 대한 전체 지출 요약과 일자별 소비 금액을 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
-    @GetMapping("/groups/{groupId}/ledger/monthly/summary")
-    public ResponseEntity<ApiResponse<MonthlySummaryResponse>> getMonthlySummary(
-            @PathVariable Integer groupId,
-            @RequestParam("year") int year,
-            @RequestParam("month") int month) {
+    @GetMapping("/ledger/daily")
+    public ResponseEntity<ApiResponse<List<DailyLedgerDetailResponse>>> getDailyLedger(
+            @RequestParam("date") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(groupId, year, month);
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(userDetails.getUserId(), date);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
     @Operation(summary = "일간 가계부 상세 내역 조회", description = "선택한 그룹의 특정 일자에 대한 상세 지출 내역을 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
-    @GetMapping("/groups/{groupId}/ledger/daily")
-    public ResponseEntity<ApiResponse<List<DailyLedgerDetailResponse>>> getDailyLedger(
-            @PathVariable Integer groupId,
-            @RequestParam("date") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date) {
+    @GetMapping("/ledger/monthly/summary")
+    public ResponseEntity<ApiResponse<MonthlySummaryResponse>> getMonthlySummary(
+            @RequestParam("year") int year,
+            @RequestParam("month") int month,
+            @AuthenticationPrincipal CustomUserDetails userDetails) { // 토큰에서 유저 정보 추출
 
-        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(userDetails.getUserId(), year, month);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 }

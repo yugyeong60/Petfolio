@@ -216,7 +216,14 @@ public class TransactionDetailService {
     }
 
     @Transactional(readOnly = true)
-    public MonthlySummaryResponse getMonthlySummary(Integer groupId, int year, int month) {
+    public MonthlySummaryResponse getMonthlySummary(Integer userId, int year, int month) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+        UserGroup group = user.getUserGroup();
+
+        if (group == null) throw new BusinessException(GlobalErrorCode.GROUP_NOT_FOUND);
+        Integer groupId = group.getId();
+
 
         LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime endDate = startDate.plusMonths(1);
@@ -245,8 +252,13 @@ public class TransactionDetailService {
     }
 
     @Transactional(readOnly = true)
-    public List<DailyLedgerDetailResponse> getDailyLedger(Integer groupId, LocalDate date) {
+    public List<DailyLedgerDetailResponse> getDailyLedger(Integer userId, LocalDate date) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+        UserGroup group = user.getUserGroup();
 
+        if (group == null) throw new BusinessException(GlobalErrorCode.GROUP_NOT_FOUND);
+        Integer groupId = group.getId();
         // 1. 조회할 날짜의 00:00:00 ~ 다음 날 00:00:00 세팅
         LocalDateTime startDate = date.atStartOfDay();
         LocalDateTime endDate = date.plusDays(1).atStartOfDay();
