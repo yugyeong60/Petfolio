@@ -1,5 +1,9 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.pet.entity.Sticker;
+import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
+import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
 import com.ssafy.petfolio.domain.user.entity.Card;
@@ -25,11 +29,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -44,6 +52,7 @@ class TransactionDetailServiceTest {
     @Mock private TransactionDetailRepository transactionDetailRepository;
     @Mock private PetRepository petRepository;
     @Mock private TransactionDetailPetRepository transactionDetailPetRepository;
+    @Mock private StickerRepository stickerRepository;
 
     @Test
     @DisplayName("벌크 결제 분류 성공 (최초) - 10만원 결제를 펫 용품 6만원, 미분류(내 간식) 4만원으로 쪼개기")
@@ -297,4 +306,150 @@ class TransactionDetailServiceTest {
         verify(transactionDetailRepository, never()).findByTransactionIdWithAllRelations(any());
     }
 
+    @Test
+    @DisplayName("월별 요약 조회 - 날짜별 그룹핑 및 금액 합산이 정확히 동작한다")
+    void getMonthlySummary_Success() {
+        // given
+        Integer groupId = 1;
+        int year = 2026;
+        int month = 3;
+
+        // 1. 가짜 원본 결제 세팅 (날짜 다르게 세팅)
+        Transaction t1 = Transaction.builder().build();
+        ReflectionTestUtils.setField(t1, "transactionDate", LocalDateTime.of(2026, 3, 18, 14, 0)); // 18일
+
+        Transaction t2 = Transaction.builder().build();
+        ReflectionTestUtils.setField(t2, "transactionDate", LocalDateTime.of(2026, 3, 18, 19, 0)); // 18일 (같은 날)
+
+        Transaction t3 = Transaction.builder().build();
+        ReflectionTestUtils.setField(t3, "transactionDate", LocalDateTime.of(2026, 3, 19, 10, 0)); // 19일
+
+        // 2. 가짜 상세 내역 세팅
+        TransactionDetail td1 = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(td1, "transaction", t1);
+        ReflectionTestUtils.setField(td1, "amount", 10000L);
+
+        TransactionDetail td2 = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(td2, "transaction", t2);
+        ReflectionTestUtils.setField(td2, "amount", 5000L);
+
+        TransactionDetail td3 = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(td3, "transaction", t3);
+        ReflectionTestUtils.setField(td3, "amount", 20000L);
+
+        // 💡 18일 합계: 15,000 / 19일 합계: 20,000 / 총합: 35,000
+        when(transactionDetailRepository.findMonthlySummaryByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(td1, td2, td3));
+
+        // when
+        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(groupId, year, month);
+
+        // then
+        assertThat(response.yearMonth()).isEqualTo("2026-03");
+        assertThat(response.monthlyTotalExpense()).isEqualTo(35000L);
+        assertThat(response.days()).hasSize(2);
+
+        // 정렬 검증 (18일이 먼저 와야 함)
+        assertThat(response.days().get(0).date()).isEqualTo("2026-03-18");
+        assertThat(response.days().get(0).dailyTotal()).isEqualTo(15000L);
+
+        assertThat(response.days().get(1).date()).isEqualTo("2026-03-19");
+        assertThat(response.days().get(1).dailyTotal()).isEqualTo(20000L);
+
+        verify(transactionDetailRepository, times(1)).findMonthlySummaryByGroupId(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("일별 상세 조회 - 스티커 IN 쿼리 매핑 및 연관관계 DTO 변환이 완벽하게 동작한다")
+    void getDailyLedger_Success() {
+        // given
+        Integer groupId = 1;
+        LocalDate date = LocalDate.of(2026, 3, 18);
+
+        // 1. User -> Card -> Transaction 조립
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "name", "정승호");
+
+        Card mockCard = Card.builder().build();
+        ReflectionTestUtils.setField(mockCard, "user", mockUser);
+
+        Transaction mockTransaction = Transaction.builder().build();
+        ReflectionTestUtils.setField(mockTransaction, "merchantName", "스타벅스");
+        ReflectionTestUtils.setField(mockTransaction, "card", mockCard);
+
+        // 2. Category, Pet, TransactionDetailPet 조립
+        Category mockCategory = Category.builder().build();
+        ReflectionTestUtils.setField(mockCategory, "id", 10);
+        ReflectionTestUtils.setField(mockCategory, "name", "카페/간식");
+
+        Pet mockPet = Pet.builder().build();
+        ReflectionTestUtils.setField(mockPet, "id", 100);
+        ReflectionTestUtils.setField(mockPet, "name", "초코");
+
+        TransactionDetailPet mockDetailPet = TransactionDetailPet.builder().build();
+        ReflectionTestUtils.setField(mockDetailPet, "pet", mockPet);
+
+        // 3. 메인 타겟: TransactionDetail 조립
+        TransactionDetail mockDetail = TransactionDetail.builder().build();
+        ReflectionTestUtils.setField(mockDetail, "id", 999L);
+        ReflectionTestUtils.setField(mockDetail, "transaction", mockTransaction);
+        ReflectionTestUtils.setField(mockDetail, "category", mockCategory);
+        ReflectionTestUtils.setField(mockDetail, "amount", 6500L);
+        ReflectionTestUtils.setField(mockDetail, "memo", "초코랑 산책하다 커피");
+        ReflectionTestUtils.setField(mockDetail, "detailPets", List.of(mockDetailPet)); // 펫 태깅
+
+        // 4. 가짜 스티커 세팅
+        Sticker mockSticker = Sticker.builder().build();
+        ReflectionTestUtils.setField(mockSticker, "pet", mockPet);
+        ReflectionTestUtils.setField(mockSticker, "categoryId", 10);
+        ReflectionTestUtils.setField(mockSticker, "imageUrl", "https://s3.petfolio.com/stickers/choco-cafe.png");
+
+        // 5. Mocking
+        when(transactionDetailRepository.findDailyLedgerByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(mockDetail));
+
+        // 💡 펫 ID(100)와 카테고리 ID(10)를 조건으로 스티커 조회
+        when(stickerRepository.findByPetIdInAndCategoryIdIn(Set.of(100), Set.of(10)))
+                .thenReturn(List.of(mockSticker));
+
+        // when
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+
+        // then
+        assertThat(response).hasSize(1);
+        DailyLedgerDetailResponse detailResponse = response.get(0);
+
+        assertThat(detailResponse.merchantName()).isEqualTo("스타벅스");
+        assertThat(detailResponse.categoryName()).isEqualTo("카페/간식");
+        assertThat(detailResponse.payerName()).isEqualTo("정승호");
+        assertThat(detailResponse.amount()).isEqualTo(6500L);
+        assertThat(detailResponse.memo()).isEqualTo("초코랑 산책하다 커피");
+        assertThat(detailResponse.petNames()).containsExactly("초코");
+
+        // 💡 대망의 스티커 URL 매핑 검증!
+        assertThat(detailResponse.stickerImageUrl()).isEqualTo("https://s3.petfolio.com/stickers/choco-cafe.png");
+
+        verify(transactionDetailRepository, times(1)).findDailyLedgerByGroupId(any(), any(), any());
+        verify(stickerRepository, times(1)).findByPetIdInAndCategoryIdIn(any(), any());
+    }
+
+    @Test
+    @DisplayName("일별 상세 조회 - 결제 내역이 없으면 스티커 조회를 생략하고 빈 리스트를 반환한다")
+    void getDailyLedger_Empty() {
+        // given
+        Integer groupId = 1;
+        LocalDate date = LocalDate.of(2026, 3, 18);
+
+        when(transactionDetailRepository.findDailyLedgerByGroupId(any(), any(), any()))
+                .thenReturn(Collections.emptyList());
+
+        // when
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+
+        // then
+        assertThat(response).isEmpty();
+
+        // 💡 빈 리스트면 stickerRepository.findByPetIdInAndCategoryIdIn 가 아예 호출조차 안 되어야 함! (성능 최적화 검증)
+        verify(stickerRepository, never()).findByPetIdInAndCategoryIdIn(any(), any());
+    }
 }

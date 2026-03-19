@@ -1,6 +1,8 @@
 package com.ssafy.petfolio.domain.transaction.controller;
 
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
+import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.service.TransactionDetailService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
@@ -8,6 +10,7 @@ import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Tag(name = "TransactionDetail", description = "거래 상세분류 API")
 @RestController
@@ -68,4 +74,26 @@ public class TransactionDetailController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
+    @Operation(summary = "월간 가계부 조회", description = "선택한 그룹의 특정 연월에 대한 전체 지출 요약과 일자별 소비 금액을 조회합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
+    @GetMapping("/groups/{groupId}/ledger/monthly/summary")
+    public ResponseEntity<ApiResponse<MonthlySummaryResponse>> getMonthlySummary(
+            @PathVariable Integer groupId,
+            @RequestParam("year") int year,
+            @RequestParam("month") int month) {
+
+        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(groupId, year, month);
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+    }
+
+    @Operation(summary = "일간 가계부 상세 내역 조회", description = "선택한 그룹의 특정 일자에 대한 상세 지출 내역을 조회합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
+    @GetMapping("/groups/{groupId}/ledger/daily")
+    public ResponseEntity<ApiResponse<List<DailyLedgerDetailResponse>>> getDailyLedger(
+            @PathVariable Integer groupId,
+            @RequestParam("date") @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate date) {
+
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+    }
 }
