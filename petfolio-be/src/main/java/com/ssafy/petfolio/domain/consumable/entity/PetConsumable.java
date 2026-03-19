@@ -4,6 +4,7 @@ import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -24,4 +25,10 @@ public class PetConsumable extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_id", nullable = false)
     private Pet pet;
+
+    @Builder
+    public PetConsumable(Consumable consumable, Pet pet) {
+        this.consumable = consumable;
+        this.pet = pet;
+    }
 }

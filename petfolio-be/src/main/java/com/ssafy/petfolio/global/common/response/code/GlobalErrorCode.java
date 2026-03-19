@@ -46,7 +46,10 @@ public enum GlobalErrorCode implements ErrorCode {
 
     //s3
     FILE_UPLOAD_FAILED(400, "파일 업로드 실패"),
-    FILE_DELETE_FAILED(400, "파일 삭제 실패");
+    FILE_DELETE_FAILED(400, "파일 삭제 실패"),
+
+    //consumable
+    CONSUMABLE_NOT_FOUND(400, "존재하지 않은 소모품입니다.");
 
     // ..
 
