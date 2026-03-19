@@ -8,7 +8,6 @@ import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
 import com.ssafy.petfolio.domain.auth.store.StoredRefreshToken;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import com.ssafy.petfolio.domain.user.entity.Provider;
 import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
