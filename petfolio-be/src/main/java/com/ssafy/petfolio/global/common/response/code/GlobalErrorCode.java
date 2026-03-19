@@ -20,6 +20,8 @@ public enum GlobalErrorCode implements ErrorCode {
     ALREADY_IN_GROUP(400, "이미 그룹에 속한 사용자입니다."),
     EMAIL_ALREADY_EXISTS(400, "이미 사용 중인 이메일입니다."),
     INVALID_LOGIN(401, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    INVALID_REFRESH_TOKEN(401, "유효하지 않은 Refresh Token입니다."),
+    REFRESH_TOKEN_EXPIRED(401, "Refresh Token이 만료되었습니다. 다시 로그인해 주세요."),
     // group
     GROUP_NOT_FOUND(404, "존재하지 않는 모임입니다."),
     GROUP_HOST_ONLY(403, "그룹장만 수행할 수 있습니다."),

@@ -12,8 +12,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class LoginResponse {
     @Schema(description = "액세스 토큰", example = "eyJhbGci... (생략)")
     private String accessToken;
-    @Schema(description = "리프레시 토큰", example = "eyJhbGci... (생략)")
-    private String refreshToken;
     @Schema(description = "사용자 ID", example = "1")
     private Integer userId;
     @Schema(description = "사용자 이메일", example = "test@example.com")
