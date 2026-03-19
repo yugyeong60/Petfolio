@@ -6,17 +6,16 @@ export const handlers = [
   /**
    * 결제 상세 내역 수정 Mock API (PUT)
    */
-  http.put(`${BASE_URL}/api/v1/transactions/:transactionId/details`, async ({ params, request }) => {
+  http.put(`${BASE_URL}/api/v1/transactions/:transactionId/details`, async ({ params }) => {
     const { transactionId } = params;
-    const url = new URL(request.url);
-    const userId = url.searchParams.get('userId');
 
-    if (!userId || !transactionId) {
+    if (!transactionId) {
       return HttpResponse.json(
-        { status: 400, message: "userId and transactionId are required.", data: null },
+        { status: 400, message: "transactionId is required.", data: null },
         { status: 400 }
       );
     }
+
 
     return HttpResponse.json(
       { status: 200, message: "결제 상세 내역이 성공적으로 수정되었습니다.", data: {} },
