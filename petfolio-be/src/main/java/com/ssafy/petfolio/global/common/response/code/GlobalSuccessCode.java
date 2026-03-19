@@ -29,6 +29,10 @@ public enum GlobalSuccessCode implements SuccessCode {
     GROUP_INVITE_CODE_READ_SUCCESS(200, "초대 코드 조회에 성공했습니다."),
     GROUP_INVITE_CODE_REFRESH_SUCCESS(200, "초대 코드 재생성에 성공했습니다."),
     GROUP_JOIN_SUCCESS(200, "그룹 가입에 성공했습니다."),
+    GROUP_MEMBERS_READ_SUCCESS(200, "그룹원 목록 조회에 성공했습니다."),
+    GROUP_LEAVE_SUCCESS(200, "그룹 탈퇴에 성공했습니다."),
+    GROUP_KICK_SUCCESS(200, "그룹원 강퇴에 성공했습니다."),
+    GROUP_TRANSFER_HOST_SUCCESS(200, "그룹장 권한 위임에 성공했습니다."),
 
     // pet
     PET_CREATE_SUCCESS(201, "펫 등록에 성공하였습니다."),
