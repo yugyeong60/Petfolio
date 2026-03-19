@@ -51,7 +51,8 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                                     alt={item.label}
                                     width={28}
                                     height={28}
-                                    style={{ objectFit: 'contain', opacity: isActive ? 1 : 0.7 }}
+                                    className="object-contain"
+                                    style={{ opacity: isActive ? 1 : 0.7 }}
                                 />
                             </div>
                             {isOpen && <span className="whitespace-nowrap text-base">{item.label}</span>}

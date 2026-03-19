@@ -108,18 +108,18 @@ export default function SupplyProgressGallery() {
                 <Box background="white" radius="large" padding="none" direction="column" htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}>
                     
                     {/* Header: Year / Month */}
-                    <div style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', borderBottom: '1px solid #F0F0F0' }}>
-                        <button onClick={() => setViewDate(new Date(currentYear, currentMonth - 1, 1))} style={{ fontSize: '1.2em', cursor: 'pointer', background: 'none', border: 'none', color: '#666' }}>{'<'}</button>
-                        <h2 style={{ fontSize: '1.2em', fontWeight: 'bold', margin: 0, color: '#333' }}>{currentYear}년 {currentMonth + 1}월</h2>
-                        <button onClick={() => setViewDate(new Date(currentYear, currentMonth + 1, 1))} style={{ fontSize: '1.2em', cursor: 'pointer', background: 'none', border: 'none', color: '#666' }}>{'>'}</button>
+                    <div className="p-5 flex items-center gap-4 border-b border-[#F0F0F0]">
+                        <button onClick={() => setViewDate(new Date(currentYear, currentMonth - 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'<'}</button>
+                        <h2 className="text-[1.2em] font-bold m-0 text-[#333]">{currentYear}년 {currentMonth + 1}월</h2>
+                        <button onClick={() => setViewDate(new Date(currentYear, currentMonth + 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'>'}</button>
                     </div>
 
                     {/* Timeline Container */}
-                    <div style={{ position: 'relative', width: '100%', overflowX: 'auto' }}>
-                        <div style={{ minWidth: '800px', display: 'flex', flexDirection: 'column' }}>
+                    <div className="relative w-full overflow-x-auto">
+                        <div className="min-w-[800px] flex flex-col">
                             
                             {/* Dates Header Row */}
-                            <div style={{ display: 'flex', borderBottom: '1px solid #F0F0F0', backgroundColor: '#FAFAFA', height: '36px' }}>
+                            <div className="flex border-b border-[#F0F0F0] bg-[#FAFAFA] h-9">
                                 {dateHeaders.map((date, i) => {
                                     const isToday = date.getTime() === today.getTime();
                                     const isSunday = date.getDay() === 0;
@@ -142,10 +142,10 @@ export default function SupplyProgressGallery() {
                             </div>
 
                             {/* Timeline Body Area */}
-                            <div style={{ position: 'relative', height: '350px', backgroundColor: '#FFF' }}>
+                            <div className="relative h-[350px] bg-white">
                                 
                                 {/* Background Grid Lines */}
-                                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', pointerEvents: 'none' }}>
+                                <div className="absolute inset-0 flex pointer-events-none">
                                     {dateHeaders.map((_, i) => (
                                         <div key={i} style={{ flex: 1, borderRight: '1px dashed #F5F5F5' }} />
                                     ))}

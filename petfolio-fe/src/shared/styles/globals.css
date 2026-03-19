@@ -18,6 +18,7 @@
   --color-pet-text-warm: #a08c78;
 
   /* 액센트 */
+  --color-pet-accent: #C4956A;
   --color-pet-red: #c0564e;
   --color-pet-red-light: #fce4e4;
   --color-pet-green: #4CAF50;
@@ -188,6 +189,7 @@ html, body {
   --color-pet-text-dim: #b0c4d8;
   --color-pet-text-warm: #5d7186;
 
+  --color-pet-accent: #3498db;
   --color-pet-red: #e74c3c;
   --color-pet-red-light: #fdeaea;
   --color-pet-green: #2ecc71;
@@ -264,6 +266,7 @@ html, body {
   --color-pet-text-dim: #a8c4b4;
   --color-pet-text-warm: #5e7d6e;
 
+  --color-pet-accent: #27ae60;
   --color-pet-red: #c0392b;
   --color-pet-red-light: #fae5e2;
   --color-pet-green: #27ae60;
@@ -340,6 +343,7 @@ html, body {
   --color-pet-text-dim: #c4b8d8;
   --color-pet-text-warm: #6b5d87;
 
+  --color-pet-accent: #8e44ad;
   --color-pet-red: #c0392b;
   --color-pet-red-light: #f5e6f0;
   --color-pet-green: #9b59b6;

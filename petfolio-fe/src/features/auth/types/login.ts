@@ -1,7 +1,3 @@
-// ==========================================
-// 로그인 API 타입
-// ==========================================
-
 export interface LoginRequest {
     email: string;
     password: string;

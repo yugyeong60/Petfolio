@@ -14,38 +14,24 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   onToday,
 }) => {
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      padding: '16px 20px 12px',
-    }}>
+    <div className="flex items-center justify-between px-5 pt-4 pb-3">
       {/* 왼쪽: 이전 월 */}
       <button
         type="button"
         onClick={onPrevMonth}
-        style={{
-          background: 'none', border: 'none', fontSize: '1em',
-          color: 'var(--color-pet-text-dim)', cursor: 'pointer', padding: '4px 8px',
-        }}
+        className="bg-transparent border-none text-[1em] text-[var(--color-pet-text-dim)] cursor-pointer px-2 py-1"
         aria-label="이전 달"
       >‹</button>
 
       {/* 가운데: 월 표시 (터치하면 오늘로) */}
       <div
         onClick={onToday}
-        style={{
-          textAlign: 'center', cursor: 'pointer',
-        }}
+        className="text-center cursor-pointer"
       >
-        <div style={{
-          fontSize: '1.2em', fontWeight: 800, color: 'var(--color-pet-text-dark)',
-          letterSpacing: '-0.02em',
-        }}>
+        <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] tracking-tight">
           {MONTH_NAMES[month]}
         </div>
-        <div style={{
-          fontSize: '0.68em', color: 'var(--color-pet-text-secondary)', fontWeight: 500,
-          marginTop: '1px',
-        }}>
+        <div className="text-[0.68em] text-[var(--color-pet-text-secondary)] font-medium mt-px">
           {year}
         </div>
       </div>
@@ -54,10 +40,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
       <button
         type="button"
         onClick={onNextMonth}
-        style={{
-          background: 'none', border: 'none', fontSize: '1em',
-          color: 'var(--color-pet-text-dim)', cursor: 'pointer', padding: '4px 8px',
-        }}
+        className="bg-transparent border-none text-[1em] text-[var(--color-pet-text-dim)] cursor-pointer px-2 py-1"
         aria-label="다음 달"
       >›</button>
     </div>

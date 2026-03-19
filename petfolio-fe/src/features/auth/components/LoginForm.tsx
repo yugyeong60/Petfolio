@@ -54,7 +54,7 @@ export const LoginForm: React.FC = () => {
       await router.replace('/home');
     } catch (err) {
       if (err instanceof ApiError) {
-        setGeneralError(err.data?.message || err.message || '로그인에 실패했습니다.');
+        setGeneralError(err.getDataMessage() || err.message || '로그인에 실패했습니다.');
       } else {
         setGeneralError('네트워크 오류가 발생했습니다.');
       }

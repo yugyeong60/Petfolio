@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import CalendarDayCell from './CalendarDayCell';
-import { formatDateToString, getTodayString } from './Calendar';
+import { formatDateToString, getTodayString } from '../utils';
 import type { CalendarEvent, DaySummary, CalendarGridProps } from '../types';
 
 const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -72,27 +72,21 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   }, [events]);
 
   return (
-    <div style={{ padding: '0 12px 8px' }}>
+    <div className="px-3 pb-2">
       {/* 요일 헤더 */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
-        textAlign: 'center', marginBottom: 4,
-      }}>
+      <div className="grid grid-cols-7 text-center mb-1">
         {DAY_LABELS.map((label, idx) => (
-          <div key={label} style={{
-            fontSize: '0.72em', fontWeight: 600, padding: '8px 0',
-            color: idx === 0 ? '#FF3B30' : idx === 6 ? '#007AFF' : '#8e8e93',
-          }}>
+          <div key={label}
+            className="text-[0.72em] font-semibold py-2"
+            style={{ color: idx === 0 ? '#FF3B30' : idx === 6 ? '#007AFF' : '#8e8e93' }}
+          >
             {label}
           </div>
         ))}
       </div>
 
       {/* 날짜 그리드 */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
-        gap: '2px',
-      }}>
+      <div className="grid grid-cols-7 gap-0.5">
         {days.map((dayData) => (
           <CalendarDayCell
             key={dayData.dateString}

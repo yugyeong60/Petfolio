@@ -17,89 +17,64 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState(0);
 
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', gap: '12px',
-      maxWidth: '500px', margin: '0 auto',
-      fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-    }}>
-
+    <div className="flex flex-col gap-3 max-w-[500px] mx-auto font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
 
       {/* ── Petfolio 계좌 섹션 ── */}
-      <div style={{
-        background: 'var(--color-pet-surface)', borderRadius: '16px',
-        overflow: 'hidden',
-        border: '1px solid var(--color-pet-border)',
-        boxShadow: '0 1px 6px rgba(0,0,0,0.04)',
-      }}>
+      <div className="bg-[var(--color-pet-surface)] rounded-2xl overflow-hidden border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
         {/* 섹션 헤더 */}
         <div
           onClick={() => router.push('/ledger')}
-          style={{
-            padding: '18px 20px 14px', display: 'flex',
-            justifyContent: 'space-between', alignItems: 'center',
-            cursor: 'pointer',
-          }}
+          className="px-5 pt-[18px] pb-[14px] flex justify-between items-center cursor-pointer"
         >
-          <span style={{ fontSize: '1.05em', fontWeight: 800, color: 'var(--color-pet-text)' }}>
+          <span className="text-[1.05em] font-extrabold text-[var(--color-pet-text)]">
             Petfolio
           </span>
-          <span style={{ fontSize: '1em', color: 'var(--color-pet-text-subtle)' }}>›</span>
+          <span className="text-[1em] text-[var(--color-pet-text-subtle)]">›</span>
         </div>
 
         {/* 계좌 리스트 */}
         {ACCOUNTS.map((acc, i) => (
-          <div key={i} style={{
-            padding: '13px 20px', display: 'flex', alignItems: 'center',
-            gap: '12px',
-            borderTop: i === 0 ? '1px solid var(--color-pet-border)' : 'none',
-          }}>
+          <div
+            key={i}
+            className="px-5 py-[13px] flex items-center gap-3"
+            style={i === 0 ? { borderTop: '1px solid var(--color-pet-border)' } : undefined}
+          >
             {/* 아이콘 */}
-            <div style={{
-              width: '42px', height: '42px', borderRadius: '50%',
-              background: acc.iconBg,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '1.1em', flexShrink: 0,
-              boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
-            }}>
+            <div
+              className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-[1.1em] shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.05)]"
+              style={{ background: acc.iconBg }}
+            >
               {acc.icon}
             </div>
             {/* 정보 */}
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: '1.05em', fontWeight: 700, color: 'var(--color-pet-text)' }}>
+            <div className="flex-1">
+              <div className="text-[1.05em] font-bold text-[var(--color-pet-text)]">
                 {acc.amount}
               </div>
-              <div style={{ fontSize: '0.72em', color: 'var(--color-pet-text-sub)', marginTop: '2px' }}>
+              <div className="text-[0.72em] text-[var(--color-pet-text-sub)] mt-0.5">
                 {acc.sub}
               </div>
             </div>
             {/* 상세 버튼 */}
-            <button style={{
-              padding: '7px 14px', borderRadius: '10px',
-              background: 'var(--color-pet-badge-bg)', border: '1px solid var(--color-pet-border)',
-              fontSize: '0.76em', fontWeight: 600, color: 'var(--color-pet-brown-dark)',
-              cursor: 'pointer', fontFamily: 'inherit',
-              transition: 'all 0.15s',
-            }}>
+            <button className="px-3.5 py-[7px] rounded-[10px] bg-[var(--color-pet-badge-bg)] border border-[var(--color-pet-border)] text-[0.76em] font-semibold text-[var(--color-pet-brown-dark)] cursor-pointer font-[inherit] transition-all duration-150">
               상세
             </button>
           </div>
         ))}
 
         {/* 탭 바 */}
-        <div style={{
-          display: 'flex', borderTop: '1px solid var(--color-pet-border)',
-          padding: '0 12px', background: 'var(--color-pet-bg)',
-        }}>
+        <div className="flex border-t border-[var(--color-pet-border)] px-3 bg-[var(--color-pet-bg)]">
           {TABS.map((tab, i) => (
-            <button key={tab} onClick={() => setActiveTab(i)} style={{
-              flex: 1, padding: '12px 0',
-              background: 'none', border: 'none',
-              fontSize: '0.8em', fontWeight: activeTab === i ? 700 : 500,
-              color: activeTab === i ? 'var(--color-pet-brown-dark)' : 'var(--color-pet-text-muted)',
-              cursor: 'pointer', fontFamily: 'inherit',
-              borderBottom: activeTab === i ? '2px solid var(--color-pet-brown-dark)' : '2px solid transparent',
-              transition: 'all 0.2s',
-            }}>
+            <button
+              key={tab}
+              onClick={() => setActiveTab(i)}
+              className="flex-1 py-3 bg-transparent border-none text-[0.8em] cursor-pointer font-[inherit] transition-all duration-200"
+              style={{
+                fontWeight: activeTab === i ? 700 : 500,
+                color: activeTab === i ? 'var(--color-pet-brown-dark)' : 'var(--color-pet-text-muted)',
+                borderBottom: activeTab === i ? '2px solid var(--color-pet-brown-dark)' : '2px solid transparent',
+              }}
+            >
               {tab}
             </button>
           ))}
@@ -109,37 +84,20 @@ export default function HomePage() {
       {/* ── 이번 달 소비 카드 ── */}
       <div
         onClick={() => router.push('/ledger')}
-        style={{
-          background: 'var(--color-pet-surface)', borderRadius: '16px', padding: '18px 20px',
-          display: 'flex', alignItems: 'center', gap: '14px',
-          cursor: 'pointer',
-          transition: 'all 0.15s',
-          border: '1px solid var(--color-pet-border)',
-          boxShadow: '0 1px 6px rgba(0,0,0,0.04)',
-        }}
+        className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"
       >
-        <div style={{
-          width: '42px', height: '42px', borderRadius: '12px',
-          background: 'var(--color-pet-grad-start)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '1.1em', flexShrink: 0,
-        }}>
+        <div className="w-[42px] h-[42px] rounded-xl bg-[var(--color-pet-grad-start)] flex items-center justify-center text-[1.1em] shrink-0">
           💳
         </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '1.15em', fontWeight: 800, color: 'var(--color-pet-text)' }}>
+        <div className="flex-1">
+          <div className="text-[1.15em] font-extrabold text-[var(--color-pet-text)]">
             585,800원
           </div>
-          <div style={{ fontSize: '0.72em', color: 'var(--color-pet-text-sub)', marginTop: '2px' }}>
+          <div className="text-[0.72em] text-[var(--color-pet-text-sub)] mt-0.5">
             3월에 쓴 돈
           </div>
         </div>
-        <button style={{
-          padding: '7px 14px', borderRadius: '10px',
-          background: 'var(--color-pet-badge-bg)', border: '1px solid var(--color-pet-border)',
-          fontSize: '0.76em', fontWeight: 600, color: 'var(--color-pet-brown-dark)',
-          cursor: 'pointer', fontFamily: 'inherit',
-        }}>
+        <button className="px-3.5 py-[7px] rounded-[10px] bg-[var(--color-pet-badge-bg)] border border-[var(--color-pet-border)] text-[0.76em] font-semibold text-[var(--color-pet-brown-dark)] cursor-pointer font-[inherit]">
           내역
         </button>
       </div>
@@ -147,33 +105,17 @@ export default function HomePage() {
       {/* ── 건강 체크 카드 ── */}
       <div
         onClick={() => router.push('/health')}
-        style={{
-          background: 'var(--color-pet-surface)', borderRadius: '16px', padding: '18px 20px',
-          display: 'flex', alignItems: 'center', gap: '14px',
-          cursor: 'pointer',
-          transition: 'all 0.15s',
-          border: '1px solid var(--color-pet-border)',
-          boxShadow: '0 1px 6px rgba(0,0,0,0.04)',
-        }}
+        className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"
       >
-        <div style={{
-          width: '42px', height: '42px', borderRadius: '50%',
-          background: 'var(--color-pet-green-light)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '1.1em', flexShrink: 0,
-        }}>
+        <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-pet-green-light)] flex items-center justify-center text-[1.1em] shrink-0">
           ✅
         </div>
-        <div style={{ flex: 1 }}>
-          <span style={{ fontSize: '0.92em', fontWeight: 700, color: 'var(--color-pet-text)' }}>
+        <div className="flex-1">
+          <span className="text-[0.92em] font-bold text-[var(--color-pet-text)]">
             건강 체크
           </span>
         </div>
-        <span style={{
-          padding: '5px 12px', borderRadius: '8px',
-          background: 'var(--color-pet-red-light)', fontSize: '0.72em',
-          fontWeight: 700, color: 'var(--color-pet-red)',
-        }}>
+        <span className="px-3 py-[5px] rounded-lg bg-[var(--color-pet-red-light)] text-[0.72em] font-bold text-[var(--color-pet-red)]">
           접종 예정
         </span>
       </div>

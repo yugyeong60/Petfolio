@@ -1,7 +1,3 @@
-// ==========================================
-// 회원가입 API 타입
-// ==========================================
-
 export interface SignUpRequest {
     name: string;
     nickname: string;

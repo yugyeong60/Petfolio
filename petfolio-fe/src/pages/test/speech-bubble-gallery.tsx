@@ -17,19 +17,19 @@ export default function SpeechBubbleGallery() {
           <div className="grid grid-cols-2 gap-20 p-10 bg-white rounded-xl border border-gray-100">
             <div className="relative h-20 flex items-center justify-center border border-dashed border-gray-300 rounded">
                 <span className="text-gray-400 text-xs">Anchor</span>
-                <SpeechBubble position="top" className="absolute -top-12">Position: Top (Default)</SpeechBubble>
+                <SpeechBubble className="absolute -top-12">Position: Top (Default)</SpeechBubble>
             </div>
             <div className="relative h-20 flex items-center justify-center border border-dashed border-gray-300 rounded">
                 <span className="text-gray-400 text-xs">Anchor</span>
-                <SpeechBubble position="bottom" className="absolute -bottom-12">Position: Bottom</SpeechBubble>
+                <SpeechBubble className="absolute -bottom-12">Position: Bottom</SpeechBubble>
             </div>
             <div className="relative h-20 flex items-center justify-center border border-dashed border-gray-300 rounded">
                 <span className="text-gray-400 text-xs">Anchor</span>
-                <SpeechBubble position="left" className="absolute -left-40">Position: Left</SpeechBubble>
+                <SpeechBubble className="absolute -left-40">Position: Left</SpeechBubble>
             </div>
             <div className="relative h-20 flex items-center justify-center border border-dashed border-gray-300 rounded">
                 <span className="text-gray-400 text-xs">Anchor</span>
-                <SpeechBubble position="right" className="absolute -right-44">Position: Right</SpeechBubble>
+                <SpeechBubble className="absolute -right-44">Position: Right</SpeechBubble>
             </div>
           </div>
         </Box>
@@ -40,15 +40,15 @@ export default function SpeechBubbleGallery() {
           <div className="flex flex-col gap-12 p-10 bg-white rounded-xl border border-gray-100">
             <div className="relative border border-dashed border-gray-300 h-10 w-full rounded flex items-center px-4">
                 <span className="text-gray-400 text-xs text-center w-full">Full Width Anchor</span>
-                <SpeechBubble position="top" tailPosition="start" className="absolute -top-12 left-0">Tail: Start (Left 16px)</SpeechBubble>
+                <SpeechBubble className="absolute -top-12 left-0">Tail: Start (Left 16px)</SpeechBubble>
             </div>
             <div className="relative border border-dashed border-gray-300 h-10 w-full rounded flex items-center px-4">
                  <span className="text-gray-400 text-xs text-center w-full">Full Width Anchor</span>
-                <SpeechBubble position="top" tailPosition="center" className="absolute -top-12 left-1/2 -translate-x-1/2">Tail: Center</SpeechBubble>
+                <SpeechBubble className="absolute -top-12 left-1/2 -translate-x-1/2">Tail: Center</SpeechBubble>
             </div>
             <div className="relative border border-dashed border-gray-300 h-10 w-full rounded flex items-center px-4">
                  <span className="text-gray-400 text-xs text-center w-full">Full Width Anchor</span>
-                <SpeechBubble position="top" tailPosition="end" className="absolute -top-12 right-0">Tail: End (Right 16px)</SpeechBubble>
+                <SpeechBubble className="absolute -top-12 right-0">Tail: End (Right 16px)</SpeechBubble>
             </div>
           </div>
         </Box>

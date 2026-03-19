@@ -28,40 +28,19 @@ export default function Layout({ children }: LayoutProps) {
     const router = useRouter();
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            background: 'var(--color-pet-layout-bg)',
-            paddingBottom: '68px',
-            fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-        }}>
+        <div className="min-h-screen bg-[var(--color-pet-layout-bg)] pb-[68px] font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
             {/* 상단 헤더 — 웜 브라운 */}
-            <header style={{
-                position: 'sticky', top: 0, zIndex: 50,
-                background: 'var(--color-pet-header-bg)',
-                borderBottom: '1px solid var(--color-pet-header-border)',
-                padding: '12px 20px',
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '1.2em' }}>🐾</span>
-                    <span style={{
-                        fontSize: '1.05em', fontWeight: 800,
-                        color: 'var(--color-pet-header-text)',
-                        letterSpacing: '-0.3px',
-                    }}>
+            <header className="sticky top-0 z-50 bg-[var(--color-pet-header-bg)] border-b border-[var(--color-pet-header-border)] px-5 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <span className="text-[1.2em]">🐾</span>
+                    <span className="text-[1.05em] font-extrabold text-[var(--color-pet-header-text)] tracking-tight">
                         Petfolio
                     </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div className="flex items-center gap-3.5">
                     <button
                         onClick={() => router.push('/mypage')}
-                        style={{
-                            width: '34px', height: '34px', borderRadius: '50%',
-                            overflow: 'hidden', border: '2px solid var(--color-pet-border)',
-                            cursor: 'pointer', padding: 0, background: 'var(--color-pet-surface)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
-                        }}
+                        className="w-[34px] h-[34px] rounded-full overflow-hidden border-2 border-[var(--color-pet-border)] cursor-pointer p-0 bg-[var(--color-pet-surface)] flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.06)]"
                         type="button"
                         aria-label="마이페이지"
                     >
@@ -70,50 +49,38 @@ export default function Layout({ children }: LayoutProps) {
                             alt="프로필"
                             width={34}
                             height={34}
-                            style={{ objectFit: 'cover', borderRadius: '50%' }}
+                            className="object-cover rounded-full"
                         />
                     </button>
                 </div>
             </header>
 
             {/* 메인 컨텐츠 */}
-            <main style={{ padding: '12px 16px 16px' }}>
+            <main className="px-4 pt-3 pb-4">
                 {children}
             </main>
 
             {/* 하단 탭 — 웜 브라운 */}
-            <nav style={{
-                position: 'fixed', bottom: 0, left: 0, right: 0,
-                background: 'var(--color-pet-header-bg)',
-                borderTop: '1px solid var(--color-pet-header-border)',
-                display: 'flex', justifyContent: 'space-around',
-                alignItems: 'center',
-                height: '62px', zIndex: 50,
-            }}>
+            <nav className="fixed bottom-0 left-0 right-0 bg-[var(--color-pet-header-bg)] border-t border-[var(--color-pet-header-border)] flex justify-around items-center h-[62px] z-50">
                 {navItems.map((item) => {
                     const isActive = router.pathname === item.href;
                     return (
-                        <Link key={item.href} href={item.href} style={{
-                            display: 'flex', flexDirection: 'column', alignItems: 'center',
-                            gap: '2px', textDecoration: 'none',
-                            padding: '4px 0', minWidth: '48px',
-                        }}>
+                        <Link key={item.href} href={item.href}
+                            className="flex flex-col items-center gap-0.5 no-underline py-1 min-w-[48px]">
                             <Image
                                 src={item.pngIcon}
                                 alt={item.label}
                                 width={24}
                                 height={24}
-                                style={{
-                                    objectFit: 'contain',
-                                    opacity: isActive ? 1 : 0.4,
-                                    transition: 'opacity 0.15s',
-                                }}
+                                className="object-contain transition-opacity duration-150"
+                                style={{ opacity: isActive ? 1 : 0.4 }}
                             />
-                            <span style={{
-                                fontSize: '0.58em', fontWeight: isActive ? 700 : 500,
-                                color: isActive ? 'var(--color-pet-header-text)' : 'var(--color-pet-text-muted)',
-                                marginTop: '1px',
-                            }}>
+                            <span
+                                className="text-[0.58em] mt-px"
+                                style={{
+                                    fontWeight: isActive ? 700 : 500,
+                                    color: isActive ? 'var(--color-pet-header-text)' : 'var(--color-pet-text-muted)',
+                                }}>
                                 {item.label}
                             </span>
                         </Link>

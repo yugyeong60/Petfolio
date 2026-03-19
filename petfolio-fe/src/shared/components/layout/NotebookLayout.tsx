@@ -62,7 +62,7 @@ export const NotebookTab = ({
 
 /** 가죽 커버 SVG */
 const LeatherCover = ({ filterId = '' }: { filterId?: string }) => (
-  <svg viewBox="0 0 400 580" style={{ width: '100%', height: '100%' }}>
+  <svg viewBox="0 0 400 580" className="w-full h-full">
     <defs>
       <linearGradient id={`coverGrad${filterId}`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#c9a87c" />
@@ -100,7 +100,7 @@ const LeatherCover = ({ filterId = '' }: { filterId?: string }) => (
 
 /** 줄 노트 내지 SVG */
 const LinedPage = ({ filterId = '' }: { filterId?: string }) => (
-  <svg viewBox="0 0 400 580" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+  <svg viewBox="0 0 400 580" className="absolute inset-0 w-full h-full">
     <defs>
       <filter id={`paperTex${filterId}`}>
         <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="3" seed="8" />
@@ -337,25 +337,11 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
   };
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'linear-gradient(145deg, #f0e8dc 0%, #e8ddd0 50%, #ded2c2 100%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden',
-    }}>
-      <div style={{
-        position: 'relative',
-        width: '88vw',
-        height: '88vh',
-        maxWidth: '440px',
-        maxHeight: '640px',
-      }}>
+    <div className="fixed inset-0 flex items-center justify-center overflow-hidden" style={{ background: 'linear-gradient(145deg, #f0e8dc 0%, #e8ddd0 50%, #ded2c2 100%)' }}>
+      <div className="relative w-[88vw] h-[88vh] max-w-[440px] max-h-[640px]">
         {/* 배경 */}
         {showCoverStatic ? (
-          <div style={{ position: 'absolute', inset: 0 }}>
+          <div className="absolute inset-0">
             <LeatherCover filterId="Main" />
           </div>
         ) : showLinedPage ? (
@@ -407,12 +393,7 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
 
         {/* 커버 정적 모드 컨텐츠 */}
         {showCoverStatic && (
-          <div style={{
-            position: 'absolute', inset: 0,
-            display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center',
-            zIndex: 5,
-          }}>
+          <div className="absolute inset-0 flex flex-col items-center justify-center z-[5]">
             {coverContent || children}
           </div>
         )}

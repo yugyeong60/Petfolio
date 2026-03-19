@@ -32,16 +32,11 @@ const StepGroupChoice: React.FC<Props> = ({ onSelect }) => {
             htmlStyle={{ flex: 1, textAlign: 'center' }}
           >
             <Box direction="column" gap="small" alignItems="center">
-              <div style={{
-                width: '110px', height: '110px', borderRadius: '24px',
-                background: 'linear-gradient(135deg, #e8f0fe, #dbeafe)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                overflow: 'hidden',
-              }}>
+              <div className="w-[110px] h-[110px] rounded-3xl flex items-center justify-center overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8f0fe, #dbeafe)' }}>
                 <img
                   src="/images/onboarding-create.png"
                   alt="새 그룹 만들기"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  className="w-full h-full object-cover"
                 />
               </div>
               <Paragraph typography="t5" fontWeight="bold">
@@ -64,16 +59,11 @@ const StepGroupChoice: React.FC<Props> = ({ onSelect }) => {
             htmlStyle={{ flex: 1, textAlign: 'center' }}
           >
             <Box direction="column" gap="small" alignItems="center">
-              <div style={{
-                width: '110px', height: '110px', borderRadius: '24px',
-                background: 'linear-gradient(135deg, #e6f9ee, #d1fae5)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                overflow: 'hidden',
-              }}>
+              <div className="w-[110px] h-[110px] rounded-3xl flex items-center justify-center overflow-hidden" style={{ background: 'linear-gradient(135deg, #e6f9ee, #d1fae5)' }}>
                 <img
                   src="/images/onboarding-join.png"
                   alt="기존 그룹 참여"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  className="w-full h-full object-cover"
                 />
               </div>
               <Paragraph typography="t5" fontWeight="bold">

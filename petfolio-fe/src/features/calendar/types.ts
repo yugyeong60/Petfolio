@@ -1,5 +1,3 @@
-// ─── Calendar Feature Types ───
-
 export interface CalendarEvent {
   date: string;
   color?: string;

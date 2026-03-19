@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import Calendar from '@/features/calendar/components/Calendar';
-import type { CalendarEvent } from '@/features/calendar/components/Calendar';
+import { Calendar } from '@/features/calendar';
+import type { CalendarEvent } from '@/features/calendar';
 
 /**
  * 캘린더 페이지
@@ -17,38 +17,16 @@ export default function CalendarPage() {
     { date: '2026-03-22', color: 'var(--color-pet-red)', label: '건강검진' },
   ];
 
-  const pageStyle: React.CSSProperties = {
-    padding: '1.5em',
-    maxWidth: '480px',
-    margin: '0 auto',
-  };
-
-  const titleStyle: React.CSSProperties = {
-    fontSize: '1.25em',
-    fontWeight: 700,
-    color: 'var(--color-pet-text)',
-    marginBottom: '1em',
-  };
-
-  const infoStyle: React.CSSProperties = {
-    marginTop: '1em',
-    padding: '0.75em 1em',
-    borderRadius: '0.5em',
-    backgroundColor: 'var(--color-pet-badge-bg)',
-    color: 'var(--color-pet-text-sub)',
-    fontSize: '0.875em',
-  };
-
   return (
-    <div style={pageStyle}>
-      <h1 style={titleStyle}>📅 캘린더</h1>
+    <div className="p-6 max-w-[480px] mx-auto">
+      <h1 className="text-[1.25em] font-bold text-[var(--color-pet-text)] mb-4">📅 캘린더</h1>
       <Calendar
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
         events={sampleEvents}
       />
       {selectedDate && (
-        <div style={infoStyle}>
+        <div className="mt-4 px-4 py-3 rounded-lg bg-[var(--color-pet-badge-bg)] text-[var(--color-pet-text-sub)] text-sm">
           선택된 날짜: <strong>{selectedDate}</strong>
         </div>
       )}

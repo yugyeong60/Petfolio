@@ -1,5 +1,6 @@
 import React from 'react';
-import TransactionGroupList from '@/pages/ledger/TransactionGroupList';
+// TODO: TransactionGroupList 컴포넌트가 아직 구현되지 않았습니다.
+// import TransactionGroupList from '@/pages/ledger/TransactionGroupList';
 import { Button } from '@/shared/components/common/Button';
 
 const sampleTransactions = [
@@ -57,20 +58,20 @@ const sampleTransactions = [
 
 export default function RestoreTestPage() {
   return (
-    <div style={{ backgroundColor: '#F8F4EC', height: '100vh', boxSizing: 'border-box', overflow: 'hidden', padding: '40px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="bg-[#F8F4EC] h-screen box-border overflow-hidden p-10 flex justify-center items-center">
       {/* 부모 컴포넌트(LedgerPage 등)가 렌더링하는 White Card 시뮬레이션 */}
       {/* 카드의 최대 높이를 부모 대비 100%로 제한하여 스크롤이 무조건 내부에서 생기게 강제합니다. */}
-      <div style={{ backgroundColor: '#fff', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', width: '400px', height: '100%', maxHeight: '800px', padding: '24px 0', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] w-[400px] h-full max-h-[800px] py-6 flex flex-col overflow-hidden">
         
         {/* 가짜 헤더 영역 (고정) */}
-        <div style={{ padding: '0 24px', marginBottom: '16px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <span style={{ fontSize: '18px', fontWeight: 'bold' }}>💳 카드별 거래 내역</span>
+        <div className="px-6 mb-4 shrink-0">
+          <div className="flex justify-between items-center mb-4">
+            <span className="text-lg font-bold">💳 카드별 거래 내역</span>
             <Button size="small" variant="fill" htmlStyle={{ backgroundColor: '#F6F1EC', color: '#BBAE9A', padding: '0 12px', height: '28px', fontSize: '12px' }}>
               거래 관리
             </Button>
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="flex gap-2">
             <Button size="small" color="primary" variant="fill" htmlStyle={{ borderRadius: '20px', fontSize: '14px', height: '36px' }}>
               토스 체크카드
             </Button>
@@ -85,7 +86,10 @@ export default function RestoreTestPage() {
 
         {/* 여기서부터가 TransactionGroupList 입니다. 
             상위 flex 구조로부터 height 제약을 받아야 스크롤이 생깁니다. */}
-        <TransactionGroupList data={sampleTransactions} showFilter={true} htmlStyle={{ flex: 1, minHeight: 0 }} />
+        {/* TODO: TransactionGroupList 미구현 — 플레이스홀더 */}
+        <div className="flex-1 min-h-0 overflow-auto px-6">
+          <p className="text-[#999] text-center mt-10">TransactionGroupList 컴포넌트 미구현</p>
+        </div>
         
       </div>
     </div>

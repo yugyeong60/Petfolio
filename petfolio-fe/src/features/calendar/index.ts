@@ -1,7 +1,20 @@
-// barrel export
-export { default as Calendar, formatDateToString, getTodayString } from './components/Calendar';
+// 컴포넌트
+export { default as Calendar } from './components/Calendar';
 export { default as CalendarDayCell } from './components/CalendarDayCell';
 export { default as CalendarDetailCell } from './components/CalendarDetailCell';
 export { default as CalendarGrid } from './components/CalendarGrid';
 export { default as CalendarHeader } from './components/CalendarHeader';
-export * from './types';
+
+// 타입
+export type {
+  CalendarEvent,
+  CalendarProps,
+  DaySummary,
+  CalendarDayCellProps,
+  CalendarDetailCellProps,
+  CalendarGridProps,
+  CalendarHeaderProps,
+} from './types';
+
+// 유틸
+export { formatDateToString, getTodayString } from './utils';

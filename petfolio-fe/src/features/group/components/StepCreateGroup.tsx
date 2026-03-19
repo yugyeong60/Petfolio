@@ -27,7 +27,7 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
       onCreated(res.data.groupId, res.data.inviteCode);
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.data?.message || '그룹 생성에 실패했습니다.');
+        setError(err.getDataMessage() || '그룹 생성에 실패했습니다.');
       } else {
         setError('네트워크 오류가 발생했습니다.');
       }
@@ -44,7 +44,7 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
           <img
             src="/images/onboarding-create.png"
             alt="그룹 만들기"
-            style={{ width: '120px', height: '120px', objectFit: 'contain', marginBottom: '4px' }}
+            className="w-[120px] h-[120px] object-contain mb-1"
           />
           <Paragraph typography="t3" fontWeight="bold" textAlign="center">
             <Paragraph.Text>그룹 만들기</Paragraph.Text>
@@ -55,19 +55,13 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
         </Box>
 
         {/* 입력 폼 */}
-        <form onSubmit={handleSubmit} noValidate style={{ width: '100%' }}>
+        <form onSubmit={handleSubmit} noValidate className="w-full">
           <Box direction="column" gap="medium" fullWidth>
             <input
               type="text" value={name}
               onChange={(e) => { setName(e.target.value); setError(''); }}
               placeholder="그룹 이름 (예: 우리 가족)"
-              style={{
-                width: '100%', padding: '14px 16px', fontSize: '15px', outline: 'none',
-                backgroundColor: error ? '#fef8f8' : 'var(--color-pet-input-bg)',
-                border: error ? '1.5px solid #dc2626' : '1.5px solid transparent',
-                borderRadius: '12px', color: 'var(--color-pet-text-dark)', transition: 'all 0.2s',
-                fontFamily: 'inherit', boxSizing: 'border-box',
-              }}
+              className={`w-full px-4 py-3.5 text-[15px] outline-none rounded-xl text-[var(--color-pet-text-dark)] transition-all duration-200 font-[inherit] box-border ${error ? 'bg-[#fef8f8] border-[1.5px] border-[#dc2626]' : 'bg-[var(--color-pet-input-bg)] border-[1.5px] border-transparent'}`}
             />
             {error && (
               <Paragraph typography="t7" color="#dc2626">
@@ -81,7 +75,7 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
         </form>
 
         <Paragraph typography="t6" color="var(--color-pet-text-secondary)" textAlign="center">
-          <span onClick={onBack} style={{ cursor: 'pointer' }}>← 돌아가기</span>
+          <span onClick={onBack} className="cursor-pointer">← 돌아가기</span>
         </Paragraph>
       </Box>
     </Card>

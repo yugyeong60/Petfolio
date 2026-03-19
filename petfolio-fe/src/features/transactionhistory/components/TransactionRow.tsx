@@ -43,4 +43,4 @@ const TransactionRow: React.FC<TransactionRowProps> = ({
 };
 
 TransactionRow.displayName = 'TransactionRow';
-export default TransactionRow;
+export default TransactionRow;  
