@@ -84,6 +84,8 @@ public class UserGroupController {
 
     // ─── 그룹원 관리 ───────────────────────────────────────────────────────
 
+    @Operation(summary = "그룹 멤버 조회", description = "현재 속한 그룹의 멤버 목록을 조회합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/me/members")
     public ResponseEntity<ApiResponse<GroupMembersResponse>> getGroupMembers(
             @AuthenticationPrincipal CustomUserDetails userDetails
@@ -95,6 +97,8 @@ public class UserGroupController {
         );
     }
 
+    @Operation(summary = "그룹 탈퇴", description = "현재 속한 그룹에서 탈퇴합니다. 방장일 경우 권한이 위임되거나 그룹이 삭제됩니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "탈퇴 성공")})
     @DeleteMapping("/me/leave")
     public ResponseEntity<ApiResponse<Void>> leaveGroup(
             @AuthenticationPrincipal CustomUserDetails userDetails
@@ -106,6 +110,8 @@ public class UserGroupController {
         );
     }
 
+    @Operation(summary = "멤버 강퇴", description = "그룹장이 특정 멤버를 그룹에서 강퇴합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "강퇴 성공")})
     @DeleteMapping("/members/{targetUserId}")
     public ResponseEntity<ApiResponse<Void>> kickMember(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -118,6 +124,8 @@ public class UserGroupController {
         );
     }
 
+    @Operation(summary = "방장 위임", description = "그룹장이 다른 멤버에게 방장 권한을 위임합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "위임 성공")})
     @PatchMapping("/members/{targetUserId}/host")
     public ResponseEntity<ApiResponse<Void>> transferHost(
             @AuthenticationPrincipal CustomUserDetails userDetails,

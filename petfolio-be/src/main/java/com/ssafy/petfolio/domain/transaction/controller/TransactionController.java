@@ -45,6 +45,8 @@ public class TransactionController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS, syncedCount));
     }
 
+    @Operation(summary = "카드별 결제 내역 조회", description = "특정 카드의 결제 내역을 조회합니다. (페이징 지원)")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/{cardId}/transactions")
     public ResponseEntity<ApiResponse<SliceResponse<TransactionSimpleResponse>>> getCardTransactions(
             @PathVariable Integer cardId,
@@ -59,6 +61,8 @@ public class TransactionController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
+    @Operation(summary = "반려동물 지출 예외 수정", description = "결제 내역의 반려동물 지출 여부를 수정합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정 성공")})
     @PatchMapping("/{transactionId}/pet-expense")
     public ResponseEntity<ApiResponse<Void>> updatePetExpense(
             @PathVariable Long transactionId,

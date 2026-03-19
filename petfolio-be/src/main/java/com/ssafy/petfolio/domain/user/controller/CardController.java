@@ -38,8 +38,10 @@ public class CardController {
         cardService.linkCard(userDetails.getUserId(), request);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS));
     }
-        @GetMapping
-        public ResponseEntity<ApiResponse<List<CardSimpleResponse>>> getMyCards(
+    @Operation(summary = "등록된 카드 목록 조회", description = "사용자가 등록한 카드 목록을 반환합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CardSimpleResponse>>> getMyCards(
                 @AuthenticationPrincipal CustomUserDetails userDetails) {
 
             // 시큐리티 객체에서 유저 ID 추출
