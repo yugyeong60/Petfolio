@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Image from 'next/image';
 import { Menu } from '@/shared/components/ui/icon';
 import { useTheme, THEMES } from '@/shared/context/ThemeContext';
+import accountIcon from '@/shared/components/ui/menu/account.png';
 
 const pageTitles: Record<string, string> = {
     '/': '홈',
@@ -66,7 +68,7 @@ export default function Header({ onToggle }: HeaderProps) {
             </div>
 
             {/* 테마 선택 버튼 */}
-            <div className="relative mr-4" ref={dropdownRef}>
+            <div className="relative mr-2" ref={dropdownRef}>
                 <button
                     onClick={() => setIsThemeOpen(!isThemeOpen)}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-transparent border border-[var(--color-pet-header-border)] cursor-pointer transition-all duration-200 hover:shadow-sm outline-none appearance-none"
@@ -110,6 +112,24 @@ export default function Header({ onToggle }: HeaderProps) {
                         ))}
                     </div>
                 )}
+            </div>
+
+            {/* 프로필 아바타 */}
+            <div className="mr-4">
+                <button
+                    onClick={() => router.push('/mypage')}
+                    className="w-9 h-9 rounded-full overflow-hidden border-2 border-[var(--color-pet-header-border)] cursor-pointer p-0 bg-gray-100 flex items-center justify-center outline-none appearance-none transition-shadow hover:shadow-md"
+                    type="button"
+                    aria-label="마이페이지"
+                >
+                    <Image
+                        src={accountIcon}
+                        alt="프로필"
+                        width={36}
+                        height={36}
+                        style={{ objectFit: 'cover', borderRadius: '50%' }}
+                    />
+                </button>
             </div>
         </header>
     );

@@ -1,11 +1,8 @@
-import { useEffect } from 'react';
-import { useRouter } from 'next/router';
+import OnboardingFlow from '@/features/group/components/OnboardingFlow';
 
 /**
- * /dashboard → /home 리다이렉트
+ * /dashboard — 온보딩 (그룹 생성/참여 + 반려동물 등록)
  */
-export default function DashboardRedirect() {
-  const router = useRouter();
-  useEffect(() => { router.replace('/home'); }, [router]);
-  return null;
+export default function DashboardPage() {
+  return <OnboardingFlow />;
 }

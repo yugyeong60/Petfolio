@@ -63,8 +63,8 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
               border: 'none', fontSize: '0.78em', fontWeight: 700,
               cursor: 'pointer', fontFamily: 'inherit',
               transition: 'all 0.25s',
-              background: filter === tab.key ? '#1a1a2e' : '#f0f0f2',
-              color: filter === tab.key ? '#fff' : '#8e8e93',
+              background: filter === tab.key ? 'var(--color-pet-text-dark)' : '#f0f0f2',
+              color: filter === tab.key ? '#fff' : 'var(--color-pet-text-secondary)',
             }}
           >
             {tab.label}
@@ -86,10 +86,10 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#4CD964' }} />
-          <span style={{ fontSize: '0.65em', color: '#8e8e93' }}>← 포함 (좌측)</span>
+          <span style={{ fontSize: '0.65em', color: 'var(--color-pet-text-secondary)' }}>← 포함 (좌측)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: '0.65em', color: '#8e8e93' }}>제외 (우측) →</span>
+          <span style={{ fontSize: '0.65em', color: 'var(--color-pet-text-secondary)' }}>제외 (우측) →</span>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#FF3B30' }} />
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
         {filtered.length === 0 && (
           <div style={{
             textAlign: 'center', padding: '40px 0',
-            color: '#c7c7cc', fontSize: '0.85em',
+            color: 'var(--color-pet-text-dim)', fontSize: '0.85em',
           }}>
             항목이 없습니다
           </div>
@@ -208,12 +208,12 @@ function SwipeCard({ item, onSwipe, onClick }: {
         {/* 내용 */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontSize: '0.85em', fontWeight: 600, color: '#1a1a2e',
+            fontSize: '0.85em', fontWeight: 600, color: 'var(--color-pet-text-dark)',
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
             {item.store}
           </div>
-          <div style={{ fontSize: '0.65em', color: '#8e8e93', marginTop: 2 }}>
+          <div style={{ fontSize: '0.65em', color: 'var(--color-pet-text-secondary)', marginTop: 2 }}>
             {item.category} · {item.time}
           </div>
         </div>
@@ -222,7 +222,7 @@ function SwipeCard({ item, onSwipe, onClick }: {
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{
             fontSize: '0.85em', fontWeight: 700,
-            color: item.amount > 0 ? '#007AFF' : '#1a1a2e',
+            color: item.amount > 0 ? '#007AFF' : 'var(--color-pet-text-dark)',
           }}>
             {item.amount.toLocaleString()}원
           </div>

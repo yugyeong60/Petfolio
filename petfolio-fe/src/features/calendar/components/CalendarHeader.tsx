@@ -24,7 +24,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         onClick={onPrevMonth}
         style={{
           background: 'none', border: 'none', fontSize: '1em',
-          color: '#c7c7cc', cursor: 'pointer', padding: '4px 8px',
+          color: 'var(--color-pet-text-dim)', cursor: 'pointer', padding: '4px 8px',
         }}
         aria-label="이전 달"
       >‹</button>
@@ -37,13 +37,13 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         }}
       >
         <div style={{
-          fontSize: '1.2em', fontWeight: 800, color: '#1a1a2e',
+          fontSize: '1.2em', fontWeight: 800, color: 'var(--color-pet-text-dark)',
           letterSpacing: '-0.02em',
         }}>
           {MONTH_NAMES[month]}
         </div>
         <div style={{
-          fontSize: '0.68em', color: '#8e8e93', fontWeight: 500,
+          fontSize: '0.68em', color: 'var(--color-pet-text-secondary)', fontWeight: 500,
           marginTop: '1px',
         }}>
           {year}
@@ -56,7 +56,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         onClick={onNextMonth}
         style={{
           background: 'none', border: 'none', fontSize: '1em',
-          color: '#c7c7cc', cursor: 'pointer', padding: '4px 8px',
+          color: 'var(--color-pet-text-dim)', cursor: 'pointer', padding: '4px 8px',
         }}
         aria-label="다음 달"
       >›</button>

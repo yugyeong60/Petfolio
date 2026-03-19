@@ -82,10 +82,10 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
   };
 
   const filterTabs = [
-    { key: 'all' as const, label: '전체', count: transactions.length, color: '#1a1a2e' },
+    { key: 'all' as const, label: '전체', count: transactions.length, color: 'var(--color-pet-text-dark)' },
     { key: 'suggested' as const, label: '🌟 제안', count: counts.suggested, color: '#FF9500' },
     { key: 'confirmed' as const, label: '✓ 확정', count: counts.confirmed, color: '#007AFF' },
-    { key: 'rejected' as const, label: '일반', count: counts.rejected, color: '#8e8e93' },
+    { key: 'rejected' as const, label: '일반', count: counts.rejected, color: 'var(--color-pet-text-secondary)' },
   ];
 
   return (
@@ -100,8 +100,8 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
             style={{
               padding: '7px 14px', borderRadius: 20,
               border: filter === tab.key ? `2px solid ${tab.color}` : '2px solid transparent',
-              background: filter === tab.key ? `${tab.color}12` : '#f5f5f7',
-              color: filter === tab.key ? tab.color : '#8e8e93',
+              background: filter === tab.key ? `${tab.color}12` : 'var(--color-pet-bg-light)',
+              color: filter === tab.key ? tab.color : 'var(--color-pet-text-secondary)',
               fontSize: '0.75em', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
               transition: 'all 0.2s',
             }}
@@ -125,7 +125,7 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
           ))}
         </AnimatePresence>
         {filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#c7c7cc', fontSize: '0.85em' }}>
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-pet-text-dim)', fontSize: '0.85em' }}>
             항목이 없습니다
           </div>
         )}
@@ -173,10 +173,10 @@ function TxCard({ tx, onConfirm, onReject, onTap }: {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <div style={{ fontSize: '0.92em', fontWeight: 700, color: status === 'rejected' ? '#b0b0b5' : '#1a1a2e', textDecoration: status === 'rejected' ? 'line-through' : 'none' }}>{tx.title}</div>
-          <div style={{ fontSize: '0.65em', marginTop: 2, color: status === 'rejected' ? '#c7c7cc' : '#8e8e93' }}>{tx.date} · {tx.time}</div>
+          <div style={{ fontSize: '0.92em', fontWeight: 700, color: status === 'rejected' ? '#b0b0b5' : 'var(--color-pet-text-dark)', textDecoration: status === 'rejected' ? 'line-through' : 'none' }}>{tx.title}</div>
+          <div style={{ fontSize: '0.65em', marginTop: 2, color: status === 'rejected' ? 'var(--color-pet-text-dim)' : 'var(--color-pet-text-secondary)' }}>{tx.date} · {tx.time}</div>
         </div>
-        <div style={{ fontSize: '0.95em', fontWeight: 800, color: status === 'rejected' ? '#c7c7cc' : '#1a1a2e', textDecoration: status === 'rejected' ? 'line-through' : 'none' }}>
+        <div style={{ fontSize: '0.95em', fontWeight: 800, color: status === 'rejected' ? 'var(--color-pet-text-dim)' : 'var(--color-pet-text-dark)', textDecoration: status === 'rejected' ? 'line-through' : 'none' }}>
           -{Math.abs(tx.amount).toLocaleString()}원
         </div>
       </div>
@@ -188,7 +188,7 @@ function TxCard({ tx, onConfirm, onReject, onTap }: {
             👍 맞아요
           </motion.button>
           <motion.button whileTap={{ scale: 0.92 }} onClick={(e) => { e.stopPropagation(); onReject(); }}
-            style={{ flex: 1, padding: '10px 0', borderRadius: 12, background: '#fff', border: '1.5px solid #e8e8ea', color: '#8e8e93', fontSize: '0.78em', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ flex: 1, padding: '10px 0', borderRadius: 12, background: '#fff', border: '1.5px solid #e8e8ea', color: 'var(--color-pet-text-secondary)', fontSize: '0.78em', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
             👎 아님
           </motion.button>
         </motion.div>
@@ -208,7 +208,7 @@ function TxCard({ tx, onConfirm, onReject, onTap }: {
       )}
 
       {status === 'rejected' && (
-        <div style={{ marginTop: 8, fontSize: '0.65em', color: '#c7c7cc', display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div style={{ marginTop: 8, fontSize: '0.65em', color: 'var(--color-pet-text-dim)', display: 'flex', alignItems: 'center', gap: 4 }}>
           <span style={{ fontSize: '1em' }}>🚫</span> 일반 지출로 분류됨
         </div>
       )}
@@ -247,8 +247,8 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
 
         {/* 결제처 + 금액 */}
         <div style={{ textAlign: 'center', padding: '8px 20px 16px' }}>
-          <div style={{ fontSize: '0.78em', color: '#8e8e93' }}>{tx.title} · {tx.date}</div>
-          <div style={{ fontSize: '2em', fontWeight: 800, color: '#1a1a2e', margin: '6px 0 2px' }}>
+          <div style={{ fontSize: '0.78em', color: 'var(--color-pet-text-secondary)' }}>{tx.title} · {tx.date}</div>
+          <div style={{ fontSize: '2em', fontWeight: 800, color: 'var(--color-pet-text-dark)', margin: '6px 0 2px' }}>
             -{totalAmount.toLocaleString()}원
           </div>
         </div>
@@ -258,9 +258,9 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
           <motion.button whileTap={{ scale: 0.96 }} onClick={() => setIsPet(true)}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 16,
-              background: isPet ? 'linear-gradient(135deg, #FF9500, #FF8000)' : '#f5f5f7',
+              background: isPet ? 'linear-gradient(135deg, #FF9500, #FF8000)' : 'var(--color-pet-bg-light)',
               border: isPet ? '2px solid #FF9500' : '2px solid #e8e8ea',
-              color: isPet ? '#fff' : '#8e8e93', fontSize: '0.88em', fontWeight: 800,
+              color: isPet ? '#fff' : 'var(--color-pet-text-secondary)', fontSize: '0.88em', fontWeight: 800,
               cursor: 'pointer', fontFamily: 'inherit',
               boxShadow: isPet ? '0 4px 16px rgba(255,149,0,0.3)' : 'none', transition: 'box-shadow 0.3s',
             }}>
@@ -269,9 +269,9 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
           <motion.button whileTap={{ scale: 0.96 }} onClick={() => setIsPet(false)}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 16,
-              background: !isPet ? '#f0f0f2' : '#f5f5f7',
-              border: !isPet ? '2px solid #8e8e93' : '2px solid #e8e8ea',
-              color: !isPet ? '#1a1a2e' : '#c7c7cc', fontSize: '0.88em', fontWeight: 800,
+              background: !isPet ? '#f0f0f2' : 'var(--color-pet-bg-light)',
+              border: !isPet ? '2px solid var(--color-pet-text-secondary)' : '2px solid #e8e8ea',
+              color: !isPet ? 'var(--color-pet-text-dark)' : 'var(--color-pet-text-dim)', fontSize: '0.88em', fontWeight: 800,
               cursor: 'pointer', fontFamily: 'inherit',
             }}>
             👎 일반 지출임
@@ -309,13 +309,13 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
         {!isPet && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              style={{ textAlign: 'center', padding: '32px 20px', color: '#8e8e93', fontSize: '0.85em' }}>
+              style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--color-pet-text-secondary)', fontSize: '0.85em' }}>
               <span style={{ fontSize: '2em', display: 'block', marginBottom: 8 }}>🚫</span>
               이 결제는 반려동물 지출이 아닙니다
             </motion.div>
             <div style={{ padding: '12px 20px 28px', borderTop: '1px solid #f0f0f2', position: 'sticky', bottom: 0, background: '#fff' }}>
               <motion.button whileTap={{ scale: 0.97 }} onClick={() => onSave([], false)}
-                style={{ width: '100%', padding: 16, borderRadius: 16, border: 'none', fontSize: '0.92em', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', background: '#f0f0f2', color: '#8e8e93' }}>
+                style={{ width: '100%', padding: 16, borderRadius: 16, border: 'none', fontSize: '0.92em', fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', background: '#f0f0f2', color: 'var(--color-pet-text-secondary)' }}>
                 일반 지출로 분류하기
               </motion.button>
             </div>

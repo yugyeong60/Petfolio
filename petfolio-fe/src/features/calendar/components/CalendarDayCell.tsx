@@ -28,11 +28,11 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
     if (isSelected) return '#fff';
     if (isSunday) return '#FF3B30';
     if (isSaturday) return '#007AFF';
-    return '#1a1a2e';
+    return 'var(--color-pet-text-dark)';
   };
 
   const getBackground = (): string => {
-    if (isSelected) return '#1a1a2e';
+    if (isSelected) return 'var(--color-pet-text-dark)';
     if (isToday) return '#f0f0f2';
     return 'transparent';
   };
@@ -49,7 +49,7 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
         transition: 'background 0.1s',
         minHeight: 72,
       }}
-      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#f5f5f7'; }}
+      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = 'var(--color-pet-bg-light)'; }}
       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
     >
       {/* 날짜 숫자 */}
@@ -68,7 +68,7 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
       {daySummary && daySummary.totalAmount > 0 && (
         <div style={{
           fontSize: '0.52em', fontWeight: 600, marginTop: 3,
-          color: '#8e8e93',
+          color: 'var(--color-pet-text-secondary)',
           whiteSpace: 'nowrap',
         }}>
           {formatCompactAmount(daySummary.totalAmount)}
