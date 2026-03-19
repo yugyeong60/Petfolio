@@ -82,6 +82,10 @@ export interface TransactionAddFormProps {
   dateString: string;
   categoryOptions: string[];
   petList: string[];
+  /** 초기 금액 (첫 품목에 자동 입력) */
+  initialAmount?: number;
+  /** 내장 헤더(돌아가기 + 금액 표시) 숨기기 */
+  hideHeader?: boolean;
   onSave: (data: {
     category: string;
     pets: string[];

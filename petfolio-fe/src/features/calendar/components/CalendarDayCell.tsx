@@ -3,8 +3,8 @@ import type { CalendarEvent, DaySummary, CalendarDayCellProps } from '../types';
 
 const formatCompactAmount = (amount: number): string => {
   if (amount >= 10000) {
-    const man = Math.floor(amount / 10000);
-    const rest = amount % 10000;
+    const man = (amount / 10000).toFixed(1);
+    return `${man}만`;
   }
   return new Intl.NumberFormat('ko-KR').format(amount);
 };
@@ -23,47 +23,69 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
   children,
   className = '',
 }) => {
-  const getTextColorClass = (): string => {
-    if (!isCurrentMonth) return 'text-pet-text-subtle';
-    if (isSelected) return 'text-white';
-    if (isSunday) return 'text-pet-red';
-    if (isSaturday) return 'text-pet-brown';
-    return 'text-pet-text';
+  const getTextColor = (): string => {
+    if (!isCurrentMonth) return '#d1d1d6';
+    if (isSelected) return '#fff';
+    if (isSunday) return '#FF3B30';
+    if (isSaturday) return '#007AFF';
+    return '#1a1a2e';
   };
 
-  const getDayBgClass = (): string => {
-    if (isSelected) return 'bg-pet-brown';
-    if (isToday) return 'bg-pet-badge-bg';
-    return 'bg-transparent';
+  const getBackground = (): string => {
+    if (isSelected) return '#1a1a2e';
+    if (isToday) return '#f0f0f2';
+    return 'transparent';
   };
 
   return (
     <div
-      className={`flex flex-col items-center justify-start py-1.5 cursor-pointer rounded-lg transition-colors duration-150 min-h-12 relative ${!isSelected ? 'hover:bg-pet-badge-bg' : ''} ${className}`}
       onClick={() => onClick(dateString)}
       role="button"
       aria-label={`${dateString} 선택`}
+      style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        justifyContent: 'flex-start', padding: '6px 0',
+        cursor: 'pointer', borderRadius: 10,
+        transition: 'background 0.1s',
+        minHeight: 72,
+      }}
+      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#f5f5f7'; }}
+      onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
     >
-      <div
-        className={`flex items-center justify-center w-8 h-8 rounded-full text-sm transition-all duration-150 ${isToday || isSelected ? 'font-bold' : 'font-normal'
-          } ${getTextColorClass()} ${getDayBgClass()}`}
-      >
+      {/* 날짜 숫자 */}
+      <div style={{
+        width: 32, height: 32, borderRadius: isToday || isSelected ? 10 : 16,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: '0.88em', fontWeight: isToday || isSelected ? 700 : 400,
+        color: getTextColor(),
+        background: getBackground(),
+        transition: 'all 0.15s',
+      }}>
         {day}
       </div>
 
-      {/* 스티커 + 금액 (daySummary가 있을 때) */}
+      {/* 금액 표시 */}
       {daySummary && daySummary.totalAmount > 0 && (
-        <div className="flex flex-col items-center gap-0.5 mt-0.5">
-          {daySummary.stickerSrc && (
-            <img
-              src={daySummary.stickerSrc}
-              alt="카테고리"
-              className="w-5 h-5 object-contain"
-            />
-          )}
-          <span className="text-[0.55rem] font-semibold text-pet-text-muted leading-tight">
-            {formatCompactAmount(daySummary.totalAmount)}
-          </span>
+        <div style={{
+          fontSize: '0.52em', fontWeight: 600, marginTop: 3,
+          color: '#8e8e93',
+          whiteSpace: 'nowrap',
+        }}>
+          {formatCompactAmount(daySummary.totalAmount)}
+        </div>
+      )}
+
+      {/* 이벤트 도트 */}
+      {events && events.length > 0 && (
+        <div style={{
+          display: 'flex', gap: 2, marginTop: 3,
+        }}>
+          {events.slice(0, 3).map((evt, i) => (
+            <div key={i} style={{
+              width: 4, height: 4, borderRadius: '50%',
+              background: evt.color || '#4CD964',
+            }} />
+          ))}
         </div>
       )}
       {children}

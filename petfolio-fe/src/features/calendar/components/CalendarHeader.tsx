@@ -14,45 +14,52 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
   onToday,
 }) => {
   return (
-    <div className="grid grid-cols-3 items-center px-5 py-4 border-b border-pet-border">
-      {/* 왼쪽: 오늘 버튼 */}
-      <div className="flex justify-start">
-        {onToday && (
-          <button
-            type="button"
-            className="px-3 py-1 border border-pet-border rounded-lg bg-transparent text-pet-brown text-sm font-semibold cursor-pointer transition-colors duration-150 hover:bg-pet-badge-bg"
-            onClick={onToday}
-          >
-            오늘
-          </button>
-        )}
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '16px 20px 12px',
+    }}>
+      {/* 왼쪽: 이전 월 */}
+      <button
+        type="button"
+        onClick={onPrevMonth}
+        style={{
+          background: 'none', border: 'none', fontSize: '1em',
+          color: '#c7c7cc', cursor: 'pointer', padding: '4px 8px',
+        }}
+        aria-label="이전 달"
+      >‹</button>
+
+      {/* 가운데: 월 표시 (터치하면 오늘로) */}
+      <div
+        onClick={onToday}
+        style={{
+          textAlign: 'center', cursor: 'pointer',
+        }}
+      >
+        <div style={{
+          fontSize: '1.2em', fontWeight: 800, color: '#1a1a2e',
+          letterSpacing: '-0.02em',
+        }}>
+          {MONTH_NAMES[month]}
+        </div>
+        <div style={{
+          fontSize: '0.68em', color: '#8e8e93', fontWeight: 500,
+          marginTop: '1px',
+        }}>
+          {year}
+        </div>
       </div>
 
-      {/* 가운데: ◀ 월 ▶ */}
-      <div className="flex items-center justify-center gap-1">
-        <button
-          type="button"
-          className="flex items-center justify-center w-8 h-8 border-none rounded-lg bg-transparent text-pet-text-sub text-base cursor-pointer transition-colors duration-150 hover:bg-pet-badge-bg"
-          onClick={onPrevMonth}
-          aria-label="이전 달"
-        >
-          ◀
-        </button>
-        <span className="text-lg font-bold text-pet-text tracking-tight">
-          {year}년 {MONTH_NAMES[month]}
-        </span>
-        <button
-          type="button"
-          className="flex items-center justify-center w-8 h-8 border-none rounded-lg bg-transparent text-pet-text-sub text-base cursor-pointer transition-colors duration-150 hover:bg-pet-badge-bg"
-          onClick={onNextMonth}
-          aria-label="다음 달"
-        >
-          ▶
-        </button>
-      </div>
-
-      {/* 오른쪽: 균형용 빈 영역 */}
-      <div />
+      {/* 오른쪽: 다음 월 */}
+      <button
+        type="button"
+        onClick={onNextMonth}
+        style={{
+          background: 'none', border: 'none', fontSize: '1em',
+          color: '#c7c7cc', cursor: 'pointer', padding: '4px 8px',
+        }}
+        aria-label="다음 달"
+      >›</button>
     </div>
   );
 };

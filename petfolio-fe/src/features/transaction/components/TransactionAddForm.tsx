@@ -61,11 +61,13 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
   dateString,
   categoryOptions,
   petList,
+  initialAmount,
+  hideHeader,
   onSave,
   onCancel,
 }) => {
   const [subItems, setSubItems] = useState<SubItem[]>([
-    { id: genId(), what: '', whom: [], amount: 0 },
+    { id: genId(), what: '', whom: [], amount: initialAmount ?? 0 },
   ]);
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
@@ -131,28 +133,39 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
       `}</style>
     <div className="flex flex-col w-full bg-pet-surface rounded-xl border border-pet-border overflow-visible">
 
-      {/* ─── 헤더 ─── */}
-      <div className="grid grid-cols-3 items-center px-5 py-4">
-        <button
-          type="button"
-          className="text-sm text-pet-text-sub border-none bg-transparent cursor-pointer hover:text-pet-text transition-colors text-left"
-          onClick={onCancel}
-        >
-          ← 돌아가기
-        </button>
-        <span className="text-base font-bold text-pet-text text-center">거래 추가</span>
-        <div />
-      </div>
+      {!hideHeader && (
+        <>
+          {/* ─── 헤더 ─── */}
+          <div className="grid grid-cols-3 items-center px-5 py-4">
+            <button
+              type="button"
+              className="text-sm text-pet-text-sub border-none bg-transparent cursor-pointer hover:text-pet-text transition-colors text-left"
+              onClick={onCancel}
+            >
+              ← 돌아가기
+            </button>
+            <span className="text-base font-bold text-pet-text text-center">상세 내역</span>
+            <div />
+          </div>
 
-      {/* ─── 금액 (점점 커지는 느낌) ─── */}
-      <div className="flex flex-col items-center pt-4 pb-2">
-        <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none transition-colors duration-300 ${
-          totalAmount > 0 ? 'text-pet-text' : 'text-pet-text-muted/30'
-        }`}>
-          {totalAmount > 0 ? `${new Intl.NumberFormat('ko-KR').format(totalAmount)}원` : '0원'}
-        </span>
-        <span className="mt-2 text-xs text-pet-text-muted">{formattedDate}</span>
-      </div>
+          {/* ─── 금액 (점점 커지는 느낌) ─── */}
+          <div className="flex flex-col items-center pt-4 pb-2">
+            <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none transition-colors duration-300 ${
+              totalAmount > 0 ? 'text-pet-text' : 'text-pet-text-muted/30'
+            }`}>
+              {totalAmount > 0 ? `-${new Intl.NumberFormat('ko-KR').format(totalAmount)}원` : '0원'}
+            </span>
+            {initialAmount != null && initialAmount > 0 && (
+              <span className="mt-2 text-xs text-pet-text-muted">
+                거래 금액 {new Intl.NumberFormat('ko-KR').format(initialAmount)}원 · <span style={{ color: '#4CD964', fontWeight: 700 }}>{new Intl.NumberFormat('ko-KR').format(Math.max(0, initialAmount - totalAmount))}원 남음</span>
+              </span>
+            )}
+            {(initialAmount == null || initialAmount <= 0) && (
+              <span className="mt-2 text-xs text-pet-text-muted">{formattedDate}</span>
+            )}
+          </div>
+        </>
+      )}
 
 
 
