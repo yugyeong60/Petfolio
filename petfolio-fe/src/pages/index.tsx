@@ -19,7 +19,7 @@ export default function SplashPage() {
 
   return (
     <AuthLayout fullDark>
-      <SplashContent statusMessage="잠시만 기다려주세요..." />
+      <SplashContent />
     </AuthLayout>
   );
 }

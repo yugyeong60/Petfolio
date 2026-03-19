@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Wallet, Book, Activity, BarChart, Package } from '@/shared/components/ui/icon';
+import Image from 'next/image';
+
+// 메뉴 아이콘 PNG 이미지 import
+import payIcon from '@/shared/components/ui/menu/pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
+import healthcareIcon from '@/shared/components/ui/menu/healthcare.png';
+import reportIcon from '@/shared/components/ui/menu/report.png';
+import foodIcon from '@/shared/components/ui/menu/food.png';
 
 interface SidebarProps {
     isOpen: boolean;
@@ -9,12 +16,11 @@ interface SidebarProps {
 }
 
 const menuItems = [
-    { label: '홈', href: '/', icon: Home },
-    { label: '거래 관리', href: '/account', icon: Wallet },
-    { label: '가계부', href: '/ledger', icon: Book },
-    { label: '생애주기', href: '/health', icon: Activity },
-    { label: '리포트', href: '/report', icon: BarChart },
-    { label: '소모품', href: '/supplies', icon: Package },
+    { label: '거래 관리', href: '/account', icon: payIcon },
+    { label: '가계부', href: '/ledger', icon: accountbookIcon },
+    { label: '생애주기', href: '/health', icon: healthcareIcon },
+    { label: '리포트', href: '/report', icon: reportIcon },
+    { label: '소모품', href: '/supplies', icon: foodIcon },
 ];
 
 export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
@@ -30,7 +36,6 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             <nav className="flex flex-col gap-1 mt-2">
                 {menuItems.map((item) => {
                     const isActive = router.pathname === item.href;
-                    const IconComponent = item.icon;
                     return (
                         <Link
                             key={item.href}
@@ -41,7 +46,13 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                             title={item.label}
                         >
                             <div className="w-16 h-12 flex items-center justify-center shrink-0">
-                                <IconComponent size="medium" />
+                                <Image
+                                    src={item.icon}
+                                    alt={item.label}
+                                    width={28}
+                                    height={28}
+                                    style={{ objectFit: 'contain', opacity: isActive ? 1 : 0.7 }}
+                                />
                             </div>
                             {isOpen && <span className="whitespace-nowrap text-base">{item.label}</span>}
                         </Link>

@@ -42,20 +42,20 @@ export const DashboardContent: React.FC = () => {
         animation: 'slideUp 0.4s ease-out',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-          <span style={{ fontSize: '0.82em', fontWeight: 600, color: '#8e8e93' }}>이번 달 지출</span>
-          <span style={{ fontSize: '0.72em', color: '#c7c7cc', cursor: 'pointer' }}>더보기 ›</span>
+          <span style={{ fontSize: '0.82em', fontWeight: 600, color: 'var(--color-pet-text-secondary)' }}>이번 달 지출</span>
+          <span style={{ fontSize: '0.72em', color: 'var(--color-pet-text-dim)', cursor: 'pointer' }}>더보기 ›</span>
         </div>
-        <div style={{ fontSize: '1.8em', fontWeight: 800, color: '#1a1a2e', letterSpacing: '-0.03em' }}>
+        <div style={{ fontSize: '1.8em', fontWeight: 800, color: 'var(--color-pet-text-dark)', letterSpacing: '-0.03em' }}>
           0<span style={{ fontSize: '0.5em', fontWeight: 600 }}>원</span>
         </div>
         <div style={{ display: 'flex', gap: '16px', marginTop: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#FF3B30' }} />
-            <span style={{ fontSize: '0.75em', color: '#8e8e93' }}>지출 0원</span>
+            <span style={{ fontSize: '0.75em', color: 'var(--color-pet-text-secondary)' }}>지출 0원</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4CD964' }} />
-            <span style={{ fontSize: '0.75em', color: '#8e8e93' }}>수입 0원</span>
+            <span style={{ fontSize: '0.75em', color: 'var(--color-pet-text-secondary)' }}>수입 0원</span>
           </div>
         </div>
       </div>
@@ -96,8 +96,8 @@ export const DashboardContent: React.FC = () => {
               {item.icon}
             </div>
             <div>
-              <div style={{ fontSize: '0.95em', fontWeight: 700, color: '#1a1a2e' }}>{item.label}</div>
-              <div style={{ fontSize: '0.72em', color: '#8e8e93', marginTop: '2px' }}>{item.desc}</div>
+              <div style={{ fontSize: '0.95em', fontWeight: 700, color: 'var(--color-pet-text-dark)' }}>{item.label}</div>
+              <div style={{ fontSize: '0.72em', color: 'var(--color-pet-text-secondary)', marginTop: '2px' }}>{item.desc}</div>
             </div>
           </div>
         ))}

@@ -35,10 +35,10 @@ export const ui = {
 // colors: 브랜드/테마 색상
 // ==========================================
 export const colors = {
-  // Blue
-  blue600: '#1B64DA',   // Button(primary-weak) 텍스트
-  blue500: '#3182F6',   // Button(primary-fill), Paragraph 링크
-  blue100: '#E8F3FF',   // Button(primary-weak) 배경
+  // Green (Primary)
+  blue600: '#2E7D32',   // Button(primary-weak) 텍스트
+  blue500: '#4CAF50',   // Button(primary-fill), Paragraph 링크
+  blue100: '#E8F5E9',   // Button(primary-weak) 배경
 
   // Red
   red600: '#DE3643',    // Button(danger-weak) 텍스트

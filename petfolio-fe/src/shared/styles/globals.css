@@ -10,9 +10,19 @@
   --color-pet-text-subtle: #a9a29a;
   --color-pet-text-label: #6b5e50;
 
+  /* 공통 UI 텍스트 */
+  --color-pet-text-dark: #1a1a2e;
+  --color-pet-text-primary: #3a2e22;
+  --color-pet-text-secondary: #8e8e93;
+  --color-pet-text-dim: #c7c7cc;
+  --color-pet-text-warm: #a08c78;
+
   /* 액센트 */
   --color-pet-red: #c0564e;
   --color-pet-red-light: #fce4e4;
+  --color-pet-green: #4CAF50;
+  --color-pet-green-dark: #2E7D32;
+  --color-pet-green-light: #E8F5E9;
 
   /* 브라운/골드 톤 */
   --color-pet-brown: #8c7a62;
@@ -31,6 +41,15 @@
   --color-pet-data: #efe8da;
   --color-pet-border: #f0ece6;
   --color-pet-badge-bg: #f5f0e8;
+
+  /* 공통 UI 배경 */
+  --color-pet-page-bg: #f3f4f6;
+  --color-pet-auth-bg: #fdf6ee;
+  --color-pet-card-bg: #ffffff;
+  --color-pet-input-bg: #f7f7f9;
+  --color-pet-bg-light: #f5f5f7;
+  --color-pet-border-light: #e5e5ea;
+  --color-pet-divider: #f0f0f2;
 
   /* 포디움 */
   --color-pet-podium-1: #9c8568;
@@ -51,6 +70,12 @@
   --color-pet-header-text: #5C3D2E;
   --color-pet-sidebar-icon: #8B7355;
   --color-pet-layout-bg: #FFFAF5;
+
+  /* 하단 내비게이션 */
+  --color-pet-nav-bg: #ffffff;
+  --color-pet-nav-border: #f0f0f2;
+  --color-pet-nav-text: #8e8e93;
+  --color-pet-nav-active: #1a1a2e;
 
   /* 카테고리 색상 */
   --color-cat-food: #8B7355;
@@ -157,9 +182,17 @@ html, body {
   --color-pet-text-muted: #7b8fa0;
   --color-pet-text-subtle: #95a5b6;
   --color-pet-text-label: #34495e;
+  --color-pet-text-dark: #1a2a3e;
+  --color-pet-text-primary: #2c3e50;
+  --color-pet-text-secondary: #7b8fa0;
+  --color-pet-text-dim: #b0c4d8;
+  --color-pet-text-warm: #5d7186;
 
   --color-pet-red: #e74c3c;
   --color-pet-red-light: #fdeaea;
+  --color-pet-green: #2ecc71;
+  --color-pet-green-dark: #1e8449;
+  --color-pet-green-light: #d5f5e3;
 
   --color-pet-brown: #2980b9;
   --color-pet-brown-dark: #1a6fa0;
@@ -176,6 +209,13 @@ html, body {
   --color-pet-data: #d6eaf8;
   --color-pet-border: #d5e8f3;
   --color-pet-badge-bg: #e8f4fd;
+  --color-pet-page-bg: #e8f0f8;
+  --color-pet-auth-bg: #eaf2f8;
+  --color-pet-card-bg: #ffffff;
+  --color-pet-input-bg: #edf4fa;
+  --color-pet-bg-light: #e0ecf5;
+  --color-pet-border-light: #c5d9e8;
+  --color-pet-divider: #d5e4f0;
 
   --color-pet-podium-1: #2980b9;
   --color-pet-podium-2: #aed6f1;
@@ -193,6 +233,10 @@ html, body {
   --color-pet-header-text: #1a3c54;
   --color-pet-sidebar-icon: #4a7fa5;
   --color-pet-layout-bg: #f0f6fa;
+  --color-pet-nav-bg: #ffffff;
+  --color-pet-nav-border: #d5e4f0;
+  --color-pet-nav-text: #7b8fa0;
+  --color-pet-nav-active: #1a2a3e;
 
   /* 카테고리 색상 */
   --color-cat-food: #4a7fa5;
@@ -214,9 +258,17 @@ html, body {
   --color-pet-text-muted: #7a9688;
   --color-pet-text-subtle: #96b0a2;
   --color-pet-text-label: #3a5a4c;
+  --color-pet-text-dark: #1a3a2e;
+  --color-pet-text-primary: #2d4a3e;
+  --color-pet-text-secondary: #7a9688;
+  --color-pet-text-dim: #a8c4b4;
+  --color-pet-text-warm: #5e7d6e;
 
   --color-pet-red: #c0392b;
   --color-pet-red-light: #fae5e2;
+  --color-pet-green: #27ae60;
+  --color-pet-green-dark: #1e8449;
+  --color-pet-green-light: #d5f5e3;
 
   --color-pet-brown: #27ae60;
   --color-pet-brown-dark: #1e8449;
@@ -233,6 +285,13 @@ html, body {
   --color-pet-data: #d5f0d5;
   --color-pet-border: #d0eacd;
   --color-pet-badge-bg: #e8f5ea;
+  --color-pet-page-bg: #e5f2e6;
+  --color-pet-auth-bg: #e8f5e9;
+  --color-pet-card-bg: #ffffff;
+  --color-pet-input-bg: #ecf5ec;
+  --color-pet-bg-light: #dceede;
+  --color-pet-border-light: #b8d8be;
+  --color-pet-divider: #d0e8d2;
 
   --color-pet-podium-1: #27ae60;
   --color-pet-podium-2: #a9dfbf;
@@ -250,6 +309,10 @@ html, body {
   --color-pet-header-text: #1b3a28;
   --color-pet-sidebar-icon: #4a8c60;
   --color-pet-layout-bg: #f0f8f1;
+  --color-pet-nav-bg: #ffffff;
+  --color-pet-nav-border: #d0e8d2;
+  --color-pet-nav-text: #7a9688;
+  --color-pet-nav-active: #1a3a2e;
 
   /* 카테고리 색상 */
   --color-cat-food: #6b8e5a;
@@ -271,9 +334,17 @@ html, body {
   --color-pet-text-muted: #8a7ea0;
   --color-pet-text-subtle: #a89fb8;
   --color-pet-text-label: #4a3a6b;
+  --color-pet-text-dark: #2e1f4e;
+  --color-pet-text-primary: #3e2f5c;
+  --color-pet-text-secondary: #8a7ea0;
+  --color-pet-text-dim: #c4b8d8;
+  --color-pet-text-warm: #6b5d87;
 
   --color-pet-red: #c0392b;
   --color-pet-red-light: #f5e6f0;
+  --color-pet-green: #9b59b6;
+  --color-pet-green-dark: #7d3c98;
+  --color-pet-green-light: #f0e8f7;
 
   --color-pet-brown: #8e44ad;
   --color-pet-brown-dark: #7d3c98;
@@ -290,6 +361,13 @@ html, body {
   --color-pet-data: #e8ddf3;
   --color-pet-border: #e4d8f0;
   --color-pet-badge-bg: #f0e8f7;
+  --color-pet-page-bg: #f0eaf6;
+  --color-pet-auth-bg: #f3ecf9;
+  --color-pet-card-bg: #ffffff;
+  --color-pet-input-bg: #f0eaf6;
+  --color-pet-bg-light: #e8dff2;
+  --color-pet-border-light: #d5c4e4;
+  --color-pet-divider: #e4d8f0;
 
   --color-pet-podium-1: #8e44ad;
   --color-pet-podium-2: #d2b4de;
@@ -307,6 +385,10 @@ html, body {
   --color-pet-header-text: #2e1f47;
   --color-pet-sidebar-icon: #7a5a9e;
   --color-pet-layout-bg: #f8f4fc;
+  --color-pet-nav-bg: #ffffff;
+  --color-pet-nav-border: #e4d8f0;
+  --color-pet-nav-text: #8a7ea0;
+  --color-pet-nav-active: #2e1f4e;
 
   /* 카테고리 색상 */
   --color-cat-food: #8e6aad;
