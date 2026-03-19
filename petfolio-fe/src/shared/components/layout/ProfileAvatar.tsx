@@ -17,7 +17,7 @@ export default function ProfileAvatar({ imageUrl, name, size = 'small' }: Profil
         <div
             className={`rounded-full overflow-hidden flex justify-center items-center shrink-0
                 ${sizeClasses[size]}
-                ${imageUrl ? 'bg-transparent' : 'bg-[#C4956A]'}`}
+                ${imageUrl ? 'bg-transparent' : 'bg-[var(--color-pet-accent)]'}`}
         >
             {imageUrl ? (
                 <img

@@ -1,18 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import CalendarHeader from './CalendarHeader';
 import CalendarGrid from './CalendarGrid';
-import type { DaySummary, CalendarEvent, CalendarProps } from '../types';
-
-export const formatDateToString = (date: Date): string => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
-export const getTodayString = (): string => {
-  return formatDateToString(new Date());
-};
+import type { CalendarProps } from '../types';
 
 const Calendar: React.FC<CalendarProps> = ({
   selectedDate,
@@ -54,9 +43,7 @@ const Calendar: React.FC<CalendarProps> = ({
   // 선택된 날짜 포맷
 
   return (
-    <div style={{
-      background: '#ffffff', borderRadius: 20, overflow: 'hidden',
-    }}>
+    <div className="bg-white rounded-[20px] overflow-hidden">
       <CalendarHeader
         year={currentYear}
         month={currentMonth}

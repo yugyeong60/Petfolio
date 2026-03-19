@@ -12,13 +12,12 @@ interface Props {
   onSkip: () => void;
 }
 
-const inputStyle = (hasError = false): React.CSSProperties => ({
-  width: '100%', padding: '14px 16px', fontSize: '15px', outline: 'none',
-  backgroundColor: hasError ? '#fef8f8' : 'var(--color-pet-input-bg)',
-  border: hasError ? '1.5px solid #dc2626' : '1.5px solid transparent',
-  borderRadius: '12px', color: 'var(--color-pet-text-dark)', transition: 'all 0.2s',
-  fontFamily: 'inherit', boxSizing: 'border-box' as const,
-});
+const inputCls = (hasError = false) =>
+  `w-full px-4 py-3.5 text-[15px] outline-none rounded-xl text-[var(--color-pet-text-dark)] transition-all duration-200 font-[inherit] box-border ${
+    hasError
+      ? 'bg-[#fef8f8] border-[1.5px] border-[#dc2626]'
+      : 'bg-[var(--color-pet-input-bg)] border-[1.5px] border-transparent'
+  }`;
 
 const speciesOptions = [
   { label: '🐶 강아지', value: 'DOG' },
@@ -65,7 +64,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
       onRegistered();
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.data?.message || '등록에 실패했습니다.');
+        setError(err.getDataMessage() || '등록에 실패했습니다.');
       } else {
         setError('네트워크 오류가 발생했습니다.');
       }
@@ -82,7 +81,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
           <img
             src="/images/onboarding-pet.png"
             alt="반려동물 등록"
-            style={{ width: '120px', height: '120px', objectFit: 'contain', marginBottom: '4px' }}
+            className="w-[120px] h-[120px] object-contain mb-1"
           />
           <Paragraph typography="t3" fontWeight="bold" textAlign="center">
             <Paragraph.Text>반려동물 등록</Paragraph.Text>
@@ -93,12 +92,12 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
         </Box>
 
         {/* 입력 폼 */}
-        <form onSubmit={handleSubmit} noValidate style={{ width: '100%' }}>
+        <form onSubmit={handleSubmit} noValidate className="w-full">
           <Box direction="column" gap="small" fullWidth>
             {/* 이름 */}
             <input type="text" value={form.name}
               onChange={(e) => update('name', e.target.value)}
-              placeholder="이름 (예: 초코)" style={inputStyle()}
+              placeholder="이름 (예: 초코)" className={inputCls()}
             />
 
             {/* 종류 + 성별 */}
@@ -120,37 +119,33 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
             {/* 품종 */}
             <input type="text" value={form.breed}
               onChange={(e) => update('breed', e.target.value)}
-              placeholder="품종 (예: 푸들)" style={inputStyle()}
+              placeholder="품종 (예: 푸들)" className={inputCls()}
             />
 
             {/* 생년월일 + 몸무게 */}
             <Box direction="row" gap="small" fullWidth>
               <input type="date" value={form.birthdate}
                 onChange={(e) => update('birthdate', e.target.value)}
-                style={{ ...inputStyle(), flex: 1 }}
+                className={`${inputCls()} flex-1`}
               />
               <input type="number" value={form.weight}
                 onChange={(e) => update('weight', e.target.value)}
                 placeholder="몸무게 (kg)" step="0.1" min="0"
-                style={{ ...inputStyle(), flex: 1 }}
+                className={`${inputCls()} flex-1`}
               />
             </Box>
 
             {/* 메모 */}
             <input type="text" value={form.memo}
               onChange={(e) => update('memo', e.target.value)}
-              placeholder="메모 (선택, 예: 알레르기 있음)" style={inputStyle()}
+              placeholder="메모 (선택, 예: 알레르기 있음)" className={inputCls()}
             />
 
             {/* 중성화 */}
-            <label style={{
-              display: 'flex', alignItems: 'center', gap: '8px',
-              padding: '12px 16px', backgroundColor: 'var(--color-pet-input-bg)', borderRadius: '12px',
-              cursor: 'pointer', fontSize: '15px', color: 'var(--color-pet-text-dark)',
-            }}>
+            <label className="flex items-center gap-2 px-4 py-3 bg-[var(--color-pet-input-bg)] rounded-xl cursor-pointer text-[15px] text-[var(--color-pet-text-dark)]">
               <input type="checkbox" checked={form.is_neutered}
                 onChange={(e) => update('is_neutered', e.target.checked)}
-                style={{ width: '18px', height: '18px', accentColor: '#FF9500' }}
+                className="w-[18px] h-[18px] accent-[#FF9500]"
               />
               중성화 완료
             </label>
@@ -168,7 +163,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
         </form>
 
         <Paragraph typography="t6" color="var(--color-pet-text-secondary)" textAlign="center">
-          <span onClick={onSkip} style={{ cursor: 'pointer' }}>나중에 할게요 →</span>
+          <span onClick={onSkip} className="cursor-pointer">나중에 할게요 →</span>
         </Paragraph>
       </Box>
     </Card>

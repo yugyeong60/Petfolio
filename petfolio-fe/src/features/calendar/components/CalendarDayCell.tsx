@@ -42,49 +42,36 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
       onClick={() => onClick(dateString)}
       role="button"
       aria-label={`${dateString} 선택`}
-      style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'flex-start', padding: '6px 0',
-        cursor: 'pointer', borderRadius: 10,
-        transition: 'background 0.1s',
-        minHeight: 72,
-      }}
+      className="flex flex-col items-center justify-start py-1.5 cursor-pointer rounded-[10px] transition-[background] duration-100 min-h-[72px]"
       onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = 'var(--color-pet-bg-light)'; }}
       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
     >
       {/* 날짜 숫자 */}
-      <div style={{
-        width: 32, height: 32, borderRadius: isToday || isSelected ? 10 : 16,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: '0.88em', fontWeight: isToday || isSelected ? 700 : 400,
-        color: getTextColor(),
-        background: getBackground(),
-        transition: 'all 0.15s',
-      }}>
+      <div
+        className="w-8 h-8 flex items-center justify-center text-[0.88em] transition-all duration-150"
+        style={{
+          borderRadius: isToday || isSelected ? 10 : 16,
+          fontWeight: isToday || isSelected ? 700 : 400,
+          color: getTextColor(),
+          background: getBackground(),
+        }}>
         {day}
       </div>
 
       {/* 금액 표시 */}
       {daySummary && daySummary.totalAmount > 0 && (
-        <div style={{
-          fontSize: '0.52em', fontWeight: 600, marginTop: 3,
-          color: 'var(--color-pet-text-secondary)',
-          whiteSpace: 'nowrap',
-        }}>
+        <div className="text-[0.52em] font-semibold mt-[3px] text-[var(--color-pet-text-secondary)] whitespace-nowrap">
           {formatCompactAmount(daySummary.totalAmount)}
         </div>
       )}
 
       {/* 이벤트 도트 */}
       {events && events.length > 0 && (
-        <div style={{
-          display: 'flex', gap: 2, marginTop: 3,
-        }}>
+        <div className="flex gap-0.5 mt-[3px]">
           {events.slice(0, 3).map((evt, i) => (
-            <div key={i} style={{
-              width: 4, height: 4, borderRadius: '50%',
-              background: evt.color || '#4CD964',
-            }} />
+            <div key={i}
+              className="w-1 h-1 rounded-full"
+              style={{ background: evt.color || '#4CD964' }} />
           ))}
         </div>
       )}

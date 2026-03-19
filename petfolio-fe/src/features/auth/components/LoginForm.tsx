@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Lottie from 'lottie-react';
 import { validateEmail, validatePassword } from '@/features/auth/utils/validation';
 import { login } from '@/features/auth/api/login';
-import { setTokens } from '@/api/tokenManager';
+import { setAccessToken } from '@/api/tokenManager';
 import { ApiError } from '@/api/request';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
@@ -50,11 +50,11 @@ export const LoginForm: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await login({ email, password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
       await router.replace('/home');
     } catch (err) {
       if (err instanceof ApiError) {
-        setGeneralError(err.data?.message || err.message || '로그인에 실패했습니다.');
+        setGeneralError(err.getDataMessage() || err.message || '로그인에 실패했습니다.');
       } else {
         setGeneralError('네트워크 오류가 발생했습니다.');
       }

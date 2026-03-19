@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { getAccessToken } from '@/api/tokenManager';
+import { refreshAccessToken } from '@/api/tokenManager';
 
 export type SplashPhase = 'loading' | 'needsLogin' | 'ready';
 
@@ -20,14 +22,19 @@ export const usePrefetch = () => {
       setStatus('인증 확인 중...');
       await wait(600);
 
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
 
       if (!token) {
-        setStatus('로그인이 필요합니다');
-        await wait(800);
-        setPhase('needsLogin');
-        router.replace('/login');
-        return;
+        // 메모리에 accessToken이 없으면 refresh 시도
+        try {
+          await refreshAccessToken();
+        } catch {
+          setStatus('로그인이 필요합니다');
+          await wait(800);
+          setPhase('needsLogin');
+          router.replace('/login');
+          return;
+        }
       }
 
       // Critical API 호출

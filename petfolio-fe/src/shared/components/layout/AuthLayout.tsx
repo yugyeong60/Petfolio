@@ -12,55 +12,34 @@ interface AuthLayoutProps {
 export const AuthLayout: React.FC<AuthLayoutProps> = ({ children, hero, fullDark = false }) => {
   if (fullDark) {
     return (
-      <div style={{
-        position: 'fixed', inset: 0,
-        background: 'linear-gradient(160deg, #fdf6ee 0%, #f5ece0 40%, #efe4d6 100%)',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-        color: '#3a2e22',
-      }}>
+      <div
+        className="fixed inset-0 flex flex-col items-center justify-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif] text-[var(--color-pet-text-dark)]"
+        style={{ background: 'var(--color-pet-auth-bg-gradient, linear-gradient(160deg, #fdf6ee 0%, #f5ece0 40%, #efe4d6 100%))' }}
+      >
         {children}
       </div>
     );
   }
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0,
-      background: '#fdf6ee',
-      display: 'flex', flexDirection: 'column',
-      justifyContent: 'center',
-      fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-      overflow: 'auto',
-    }}>
+    <div className="fixed inset-0 flex flex-col justify-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif] overflow-auto bg-[var(--color-pet-layout-bg)]">
       {hero && (
-        <div style={{
-          background: 'linear-gradient(160deg, #f5ece0 0%, #efe4d6 50%, #e8d9c8 100%)',
-          borderRadius: '24px',
-          padding: '36px 28px 28px',
-          margin: '0 24px 0',
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-          position: 'relative', overflow: 'hidden',
-        }}>
-          <div style={{
-            position: 'absolute', top: '-60px', right: '-60px',
-            width: '200px', height: '200px', borderRadius: '50%',
-            background: 'rgba(193, 154, 107, 0.1)',
-          }} />
-          <div style={{
-            position: 'absolute', bottom: '-40px', left: '-40px',
-            width: '160px', height: '160px', borderRadius: '50%',
-            background: 'rgba(193, 154, 107, 0.06)',
-          }} />
+        <div
+          className="rounded-3xl px-7 pt-9 pb-7 mx-6 flex flex-col items-center relative overflow-hidden"
+          style={{ background: 'var(--color-pet-auth-hero-bg, linear-gradient(160deg, #f5ece0 0%, #efe4d6 50%, #e8d9c8 100%))' }}
+        >
+          <div
+            className="absolute -top-[60px] -right-[60px] w-[200px] h-[200px] rounded-full"
+            style={{ background: 'var(--color-pet-auth-circle, rgba(193, 154, 107, 0.1))' }}
+          />
+          <div
+            className="absolute -bottom-10 -left-10 w-40 h-40 rounded-full"
+            style={{ background: 'var(--color-pet-auth-circle-light, rgba(193, 154, 107, 0.06))' }}
+          />
           {hero}
         </div>
       )}
-      <div style={{
-        padding: '0 24px 32px',
-        marginTop: hero ? '0' : '0',
-        position: 'relative', zIndex: 1,
-      }}>
+      <div className="px-6 pb-8 relative z-[1]">
         {children}
       </div>
     </div>

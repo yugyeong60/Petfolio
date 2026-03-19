@@ -17,7 +17,7 @@ export const buildHeaders = (
         headers.set('Content-Type', 'application/json');
     }
 
-    // Authorization 자동 주입
+    // Authorization 자동 주입 (메모리 기반 accessToken)
     const token = getAccessToken();
     if (token && !headers.has('Authorization')) {
         headers.set('Authorization', `Bearer ${token}`);

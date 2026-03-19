@@ -60,7 +60,7 @@ export default function LedgerPage() {
   });
 
   return (
-    <div style={{ maxWidth: 500, margin: '0 auto' }}>
+    <div className="max-w-[500px] mx-auto">
       {viewMode === 'calendar' ? (
         <Calendar
           selectedDate={selectedDate}

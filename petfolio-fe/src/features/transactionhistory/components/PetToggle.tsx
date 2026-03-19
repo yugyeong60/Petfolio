@@ -15,8 +15,7 @@ const PetToggle: React.FC<PetToggleProps> = ({ value, onChange }) => {
   ];
   return (
     <div
-      className="flex rounded-lg overflow-hidden text-xs"
-      style={{ border: '1px solid var(--color-pet-border)' }}
+      className="flex rounded-lg overflow-hidden text-xs border border-[var(--color-pet-border)]"
     >
       {options.map((opt) => (
         <button

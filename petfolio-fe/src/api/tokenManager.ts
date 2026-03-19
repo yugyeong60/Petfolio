@@ -1,25 +1,20 @@
 import { ApiError, API_BASE_URL } from './types';
 
 // ==========================================
-// 토큰 저장 / 조회 / 삭제
+// Access Token — 메모리 기반 관리
+// (Refresh Token은 httpOnly 쿠키로 서버가 관리)
 // ==========================================
 
-export const getAccessToken = (): string | null =>
-    localStorage.getItem('accessToken');
+let accessToken: string | null = null;
 
-export const getRefreshToken = (): string | null =>
-    localStorage.getItem('refreshToken');
+export const getAccessToken = (): string | null => accessToken;
 
-export const setTokens = (accessToken: string, refreshToken?: string): void => {
-    localStorage.setItem('accessToken', accessToken);
-    if (refreshToken) {
-        localStorage.setItem('refreshToken', refreshToken);
-    }
+export const setAccessToken = (token: string): void => {
+    accessToken = token;
 };
 
-export const clearTokens = (): void => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+export const clearAccessToken = (): void => {
+    accessToken = null;
 };
 
 // ==========================================
@@ -30,28 +25,20 @@ let isRefreshing = false;
 let waitQueue: ((token: string) => void)[] = [];
 
 export const refreshAccessToken = async (): Promise<string> => {
-    const refreshToken = getRefreshToken();
-
-    if (!refreshToken) {
-        throw new Error('No refresh token');
-    }
-
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        credentials: 'include', // httpOnly 쿠키(refresh_token) 자동 전송
     });
 
     if (!response.ok) {
-        clearTokens();
+        clearAccessToken();
         window.location.href = '/login';
         throw new ApiError(response.status, '세션이 만료되었습니다. 다시 로그인해주세요.');
     }
 
     const data = await response.json();
-    const newAccessToken = data.data.access_token;
-    const newRefreshToken = data.data.refresh_token;
-    setTokens(newAccessToken, newRefreshToken);
+    const newAccessToken = data.data.accessToken;
+    setAccessToken(newAccessToken);
     return newAccessToken;
 };
 

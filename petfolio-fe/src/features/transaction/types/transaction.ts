@@ -1,20 +1,7 @@
-export interface PetAllocation {
-  petId: number;
-  allocatedAmount: number;
-}
+// ─── API 응답 타입 (거래 목록) ───
+// NOTE: UI용 TransactionItem은 ../types.ts에 별도 정의
 
-export interface TransactionClassification {
-  categoryId: number;
-  amount: number;
-  memo: string;
-  petAllocations: PetAllocation[];
-}
-
-export interface SaveTransactionDetailsRequest {
-  classifications: TransactionClassification[];
-}
-
-export interface TransactionItem {
+export interface TransactionListItem {
   transactionId: number;
   transactionDate: string;
   merchantName: string;
@@ -26,6 +13,7 @@ export interface TransactionItem {
 }
 
 export interface TransactionListResponse {
-  content: TransactionItem[];
+  content: TransactionListItem[];
   hasNext: boolean;
 }
+

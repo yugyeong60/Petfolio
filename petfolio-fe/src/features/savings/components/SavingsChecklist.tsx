@@ -31,7 +31,7 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
   return (
     <Box direction="column" gap="medium" className={`w-full ${className}`}>
       {/* Header */}
-      <Box direction="row" align="center" justify="between" className="px-1">
+      <Box direction="row" alignItems="center" justifyContent="space-between" className="px-1">
         <div className="bg-white/95 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-sm border border-gray-100">
           <Paragraph typography="t5" fontWeight="bold" color="grey800">
             {title}

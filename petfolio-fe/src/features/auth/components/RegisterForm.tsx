@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Lottie from 'lottie-react';
 import { signup } from '@/features/auth/api/signup';
 import { login } from '@/features/auth/api/login';
-import { setTokens } from '@/api/tokenManager';
+import { setAccessToken } from '@/api/tokenManager';
 import { ApiError } from '@/api/request';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
@@ -69,7 +69,7 @@ export const RegisterForm: React.FC = () => {
         email: form.email, password: form.password,
       });
       const res = await login({ email: form.email, password: form.password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
 
       // 성공 애니메이션 표시 후 이동
       setShowSuccess(true);
@@ -78,7 +78,7 @@ export const RegisterForm: React.FC = () => {
       }, 1800);
     } catch (err) {
       if (err instanceof ApiError) {
-        setGeneralError(err.data?.message || err.message || '회원가입에 실패했습니다.');
+        setGeneralError(err.getDataMessage() || err.message || '회원가입에 실패했습니다.');
       } else {
         setGeneralError('네트워크 오류가 발생했습니다.');
       }

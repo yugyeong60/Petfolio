@@ -5,7 +5,7 @@ import Lottie from 'lottie-react';
 import { validateEmail, validatePassword, validateName, validateNickname } from '@/features/auth/utils/validation';
 import { login } from '@/features/auth/api/login';
 import { signup } from '@/features/auth/api/signup';
-import { setTokens } from '@/api/tokenManager';
+import { setAccessToken } from '@/api/tokenManager';
 import { ApiError } from '@/api/request';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
@@ -13,13 +13,12 @@ import checkedAnimation from '@/shared/components/lottle/Checked.json';
 
 type FieldErrors = Record<string, string>;
 
-const inputStyle = (hasError = false): React.CSSProperties => ({
-  width: '100%', padding: '14px 16px', fontSize: '15px', outline: 'none',
-  backgroundColor: hasError ? '#fef8f8' : 'var(--color-pet-input-bg)',
-  border: hasError ? '1.5px solid #dc2626' : '1.5px solid transparent',
-  borderRadius: '14px', color: 'var(--color-pet-text-primary)', transition: 'all 0.2s',
-  fontFamily: 'inherit', boxSizing: 'border-box' as const,
-});
+const inputClassName = (hasError = false) =>
+  `w-full px-4 py-3.5 text-[15px] outline-none rounded-[14px] text-[var(--color-pet-text-primary)] transition-all duration-200 font-[inherit] box-border ${
+    hasError
+      ? 'bg-[#fef8f8] border-[1.5px] border-[#dc2626]'
+      : 'bg-[var(--color-pet-input-bg)] border-[1.5px] border-transparent'
+  }`;
 
 export default function AuthPage() {
   const router = useRouter();
@@ -56,11 +55,11 @@ export default function AuthPage() {
     setLoginLoading(true);
     try {
       const res = await login({ email, password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
       await router.replace('/home');
     } catch (err) {
       if (err instanceof ApiError) {
-        setLoginGeneral(err.data?.message || err.message || '로그인에 실패했습니다.');
+        setLoginGeneral(err.getDataMessage() || err.message || '로그인에 실패했습니다.');
       } else {
         setLoginGeneral('네트워크 오류가 발생했습니다.');
       }
@@ -100,12 +99,12 @@ export default function AuthPage() {
         email: regForm.email, password: regForm.password,
       });
       const res = await login({ email: regForm.email, password: regForm.password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
       setShowSuccess(true);
       setTimeout(() => router.replace('/home'), 1800);
     } catch (err) {
       if (err instanceof ApiError) {
-        setRegGeneral(err.data?.message || err.message || '회원가입에 실패했습니다.');
+        setRegGeneral(err.getDataMessage() || err.message || '회원가입에 실패했습니다.');
       } else {
         setRegGeneral('네트워크 오류가 발생했습니다.');
       }
@@ -125,12 +124,7 @@ export default function AuthPage() {
   // 성공 화면
   if (showSuccess) {
     return (
-      <div style={{
-        position: 'fixed', inset: 0,
-        background: 'var(--color-pet-auth-bg)',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-      }}>
+      <div className="fixed inset-0 bg-[var(--color-pet-auth-bg)] flex flex-col items-center justify-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
         <Lottie animationData={checkedAnimation} loop={false} autoplay renderer={"canvas" as any}
           style={{ width: 140, height: 140, marginBottom: '16px' }} />
         <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
@@ -144,15 +138,9 @@ export default function AuthPage() {
   }
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0,
-      background: 'var(--color-pet-auth-bg)',
-      display: 'flex', flexDirection: 'column', alignItems: 'center',
-      fontFamily: '"Pretendard", "Noto Sans KR", -apple-system, sans-serif',
-      overflow: 'auto',
-    }}>
+    <div className="fixed inset-0 bg-[var(--color-pet-auth-bg)] flex flex-col items-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif] overflow-auto">
       {/* 상단 Petfolio 타이틀 */}
-      <div style={{ paddingTop: '60px', paddingBottom: '24px', textAlign: 'center' }}>
+      <div className="pt-[60px] pb-6 text-center">
         <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8, fontSize: '2em' }}>
           <Paragraph.Text>Petfolio</Paragraph.Text>
         </Paragraph>
@@ -162,10 +150,7 @@ export default function AuthPage() {
       </div>
 
       {/* 탭 전환 */}
-      <div style={{
-        display: 'flex', gap: '0', width: '100%', maxWidth: '400px',
-        padding: '0 24px', marginBottom: '24px',
-      }}>
+      <div className="flex w-full max-w-[400px] px-6 mb-6">
         <Button display="block" size="large"
           color={tab === 'login' ? 'primary' : 'dark'}
           variant={tab === 'login' ? 'fill' : 'weak'}
@@ -183,17 +168,14 @@ export default function AuthPage() {
       </div>
 
       {/* 폼 */}
-      <div style={{
-        width: '100%', maxWidth: '400px', padding: '0 24px', paddingBottom: '48px',
-        display: 'flex', flexDirection: 'column', gap: '12px',
-      }}>
+      <div className="w-full max-w-[400px] px-6 pb-12 flex flex-col gap-3">
           {tab === 'login' ? (
             /* ===== 로그인 폼 ===== */
-            <form onSubmit={handleLogin} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <div style={{ marginBottom: '8px' }}>
+            <form onSubmit={handleLogin} noValidate className="flex flex-col gap-1">
+              <div className="mb-2">
                 <input type="text" value={email}
                   onChange={(e) => { setEmail(e.target.value); setLoginErrors(prev => { const n = {...prev}; delete n.email; return n; }); setLoginGeneral(''); }}
-                  placeholder="이메일" style={inputStyle(!!loginErrors.email)}
+                  placeholder="이메일" className={inputClassName(!!loginErrors.email)}
                 />
                 {loginErrors.email && (
                   <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
@@ -201,10 +183,10 @@ export default function AuthPage() {
                   </Paragraph>
                 )}
               </div>
-              <div style={{ marginBottom: '8px' }}>
+              <div className="mb-2">
                 <input type="password" value={password}
                   onChange={(e) => { setPassword(e.target.value); setLoginErrors(prev => { const n = {...prev}; delete n.password; return n; }); setLoginGeneral(''); }}
-                  placeholder="비밀번호" style={inputStyle(!!loginErrors.password)}
+                  placeholder="비밀번호" className={inputClassName(!!loginErrors.password)}
                 />
                 {loginErrors.password && (
                   <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
@@ -221,20 +203,20 @@ export default function AuthPage() {
                 onClick={() => handleLogin({ preventDefault: () => {} } as React.FormEvent)}>
                 로그인
               </Button>
-              <div style={{ textAlign: 'center', marginTop: '8px' }}>
-                <span style={{ fontSize: '14px', color: 'var(--color-pet-text-secondary)', cursor: 'pointer' }}>비밀번호 찾기</span>
+              <div className="text-center mt-2">
+                <span className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">비밀번호 찾기</span>
               </div>
             </form>
           ) : (
             /* ===== 회원가입 폼 ===== */
-            <form onSubmit={handleRegister} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <form onSubmit={handleRegister} noValidate className="flex flex-col gap-1">
               {regFields.map((f) => (
-                <div key={f.key} style={{ marginBottom: '8px' }}>
+                <div key={f.key} className="mb-2">
                   <input type={f.type}
                     value={regForm[f.key as keyof typeof regForm]}
                     onChange={updateReg(f.key)}
                     placeholder={f.placeholder}
-                    style={inputStyle(!!regErrors[f.key])}
+                    className={inputClassName(!!regErrors[f.key])}
                   />
                   {regErrors[f.key] && (
                     <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
