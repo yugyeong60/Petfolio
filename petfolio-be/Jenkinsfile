@@ -19,6 +19,7 @@ pipeline {
 
         JWT_SECRET = credentials('JWT_SECRET')
         REDIS_HOST = 'myredis'
+        REDIS_PASSWORD = credentials('REDIS_PASSWORD')
 
     }
 
@@ -80,6 +81,7 @@ pipeline {
                         echo "S3_BUCKET_NAME=${env.S3_BUCKET_NAME}" >> .env
                         echo "JWT_SECRET=${env.JWT_SECRET}" >> .env
                         echo "REDIS_HOST=${env.REDIS_HOST}" >> .env
+                        echo "REDIS_PASSWORD=${env.REDIS_PASSWORD}" >> .env
                     """
 
                     sh """
