@@ -1,6 +1,11 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.pet.entity.Sticker;
+import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
+import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.DailySummaryResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
@@ -22,10 +27,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -39,6 +43,7 @@ public class TransactionDetailService {
     private final TransactionDetailRepository transactionDetailRepository;
     private final PetRepository petRepository;
     private final TransactionDetailPetRepository transactionDetailPetRepository;
+    private final StickerRepository stickerRepository;
 
     @Transactional
     public void bulkClassifyTransaction(Integer userId, Long transactionId, TransactionBulkClassifyRequest request) {
@@ -208,5 +213,94 @@ public class TransactionDetailService {
 
         // 4. 최종 응답 객체 조립
         return new TransactionClassifyResponse(transactionId, classificationResponses);
+    }
+
+    @Transactional(readOnly = true)
+    public MonthlySummaryResponse getMonthlySummary(Integer groupId, int year, int month) {
+
+        LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endDate = startDate.plusMonths(1);
+
+        // 1. 필요한 데이터만 가볍게 긁어오기
+        List<TransactionDetail> details = transactionDetailRepository.findMonthlySummaryByGroupId(groupId, startDate, endDate);
+
+        // 2. 날짜(yyyy-MM-dd) 기준으로 그룹핑하면서 동시에 금액(amount) 합산!
+        Map<String, Long> dailySumMap = details.stream()
+                .collect(Collectors.groupingBy(
+                        td -> td.getTransaction().getTransactionDate().toLocalDate().toString(),
+                        Collectors.summingLong(TransactionDetail::getAmount) // 그룹핑된 애들의 amount를 다 더해버림
+                ));
+
+        // 3. Map을 프론트가 렌더링하기 좋은 List<DailySummaryResponse> 형태로 변환 + 날짜순 정렬
+        List<DailySummaryResponse> dailyResponses = dailySumMap.entrySet().stream()
+                .map(entry -> new DailySummaryResponse(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparing(DailySummaryResponse::date))
+                .toList();
+
+        // 4. 월별 총지출액 계산 및 조립
+        long monthlyTotal = dailyResponses.stream().mapToLong(DailySummaryResponse::dailyTotal).sum();
+        String yearMonthStr = String.format("%04d-%02d", year, month);
+
+        return new MonthlySummaryResponse(yearMonthStr, monthlyTotal, dailyResponses);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DailyLedgerDetailResponse> getDailyLedger(Integer groupId, LocalDate date) {
+
+        // 1. 조회할 날짜의 00:00:00 ~ 다음 날 00:00:00 세팅
+        LocalDateTime startDate = date.atStartOfDay();
+        LocalDateTime endDate = date.plusDays(1).atStartOfDay();
+
+        // 2. 1방 쿼리로 하루 치 상세 내역 싹 가져오기
+        List<TransactionDetail> details = transactionDetailRepository.findDailyLedgerByGroupId(groupId, startDate, endDate);
+
+        if (details.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 3. 스티커 조회를 위한 petId, categoryId 추출
+        Set<Integer> petIds = new HashSet<>();
+        Set<Integer> categoryIds = new HashSet<>();
+
+        details.forEach(td -> {
+            categoryIds.add(td.getCategory().getId());
+            td.getDetailPets().forEach(dp -> petIds.add(dp.getPet().getId()));
+        });
+
+        // 4. 스티커 IN 쿼리로 가져오기
+        List<Sticker> stickers = petIds.isEmpty() ? Collections.emptyList() :
+                stickerRepository.findByPetIdInAndCategoryIdIn(petIds, categoryIds);
+
+        // 5.  가져온 스티커 리스트를 메모리에서 빠른 조회를 위해 Map으로 변환
+        // Key: "petId-categoryId", Value: imageUrl
+        Map<String, String> stickerMap = stickers.stream()
+                .collect(Collectors.toMap(
+                        s -> s.getPet().getId() + "-" + s.getCategoryId(),
+                        Sticker::getImageUrl,
+                        (existing, replacement) -> existing // 펫-카테고리 중복 스티커가 있으면 첫 번째 것만 유지
+                ));
+
+        // 6. 최종 DTO 조립 (DB 안 찌르고 Map에서 스티커 URL만 쏙쏙 빼옴)
+        return details.stream().map(td -> {
+            String stickerImageUrl = null;
+            Integer categoryId = td.getCategory().getId();
+
+            // 펫이 여러 마리 태깅되어 있어도, 기획대로 첫 번째 펫의 해당 카테고리 스티커를 대표로 노출
+            if (!td.getDetailPets().isEmpty()) {
+                Integer firstPetId = td.getDetailPets().get(0).getPet().getId();
+                stickerImageUrl = stickerMap.get(firstPetId + "-" + categoryId);
+            }
+
+            return new DailyLedgerDetailResponse(
+                    td.getId(),
+                    td.getTransaction().getMerchantName(),
+                    td.getCategory().getName(),
+                    td.getTransaction().getCard().getUser().getName(),
+                    td.getAmount(),
+                    td.getMemo(),
+                    td.getDetailPets().stream().map(dp -> dp.getPet().getName()).toList(),
+                    stickerImageUrl
+            );
+        }).toList();
     }
 }
