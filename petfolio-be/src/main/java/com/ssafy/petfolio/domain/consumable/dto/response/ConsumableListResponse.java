@@ -24,7 +24,7 @@ public class ConsumableListResponse {
         return ConsumableListResponse.builder()
                 .id(consumable.getId())
                 .categoryId(consumable.getCategory().getId())
-                .categoryName(consumable.getCategory().getName()) // N+1 문제 방지를 위해 Fetch Join 필요
+                .categoryName(consumable.getCategory().getName())
                 .name(consumable.getName())
                 .purchaseCycleDays(consumable.getPurchaseCycleDays())
                 .lastPurchaseDate(consumable.getLastPurchaseDate())
