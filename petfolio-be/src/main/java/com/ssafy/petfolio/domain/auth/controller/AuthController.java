@@ -1,17 +1,21 @@
 package com.ssafy.petfolio.domain.auth.controller;
 
 import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
-import com.ssafy.petfolio.domain.auth.dto.request.LogoutRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
-import com.ssafy.petfolio.domain.auth.dto.request.RefreshRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
+import com.ssafy.petfolio.domain.auth.dto.response.LoginResult;
 import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.service.AuthService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
+import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.exception.BusinessException;
+import com.ssafy.petfolio.global.util.CookieUtil;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,25 +30,41 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class AuthController {
 
     private final AuthService authService;
+    private final CookieUtil cookieUtil;
 
-    @Operation(summary = "로그인", description = "이메일과 비밀번호를 사용하여 로그인합니다.")
+    @Value("${jwt.refresh-token-expiration}")
+    private long refreshTokenExpirationMs;
+
+    @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다. Refresh Token은 HttpOnly Cookie로 발급됩니다.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "로그인 성공")
     })
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletResponse response) {
+        LoginResult result = authService.login(request);
+
+        // Refresh Token → HttpOnly Cookie 세팅 (XSS 방어)
+        long maxAgeSeconds = refreshTokenExpirationMs / 1000;
+        response.addCookie(cookieUtil.createRefreshTokenCookie(result.getRefreshToken(), maxAgeSeconds));
+
         return ResponseEntity.status(GlobalSuccessCode.LOGIN_SUCCESS.getStatus())
-                .body(ApiResponse.success(GlobalSuccessCode.LOGIN_SUCCESS, authService.login(request)));
+                .body(ApiResponse.success(GlobalSuccessCode.LOGIN_SUCCESS, result.getBody()));
     }
 
-    @Operation(summary = "토큰 재발급", description = "Refresh Token을 사용하여 새로운 Access Token과 Refresh Token을 발급받습니다.")
+    @Operation(summary = "토큰 재발급", description = "Cookie의 Refresh Token을 사용하여 새 Access Token을 발급받습니다.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "토큰 재발급 성공")
     })
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<TokenResponse>> refresh(@Valid @RequestBody RefreshRequest request) {
+    public ResponseEntity<ApiResponse<TokenResponse>> refresh(
+            @CookieValue(name = "refresh_token", required = false) String refreshToken) {
+        if (refreshToken == null) {
+            throw new BusinessException(GlobalErrorCode.INVALID_REFRESH_TOKEN);
+        }
         return ResponseEntity.status(GlobalSuccessCode.REFRESH_SUCCESS.getStatus())
-                .body(ApiResponse.success(GlobalSuccessCode.REFRESH_SUCCESS, authService.refresh(request)));
+                .body(ApiResponse.success(GlobalSuccessCode.REFRESH_SUCCESS, authService.refresh(refreshToken)));
     }
 
     @Operation(summary = "로그아웃", description = "Refresh Token을 무효화하여 로그아웃합니다.")
@@ -52,15 +72,20 @@ public class AuthController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "로그아웃 성공")
     })
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody LogoutRequest request) {
-        authService.logout(request);
+    public ResponseEntity<ApiResponse<Void>> logout(
+            @CookieValue(name = "refresh_token", required = false) String refreshToken,
+            HttpServletResponse response) {
+        if (refreshToken != null) {
+            authService.logout(refreshToken);
+        }
+        response.addCookie(cookieUtil.deleteRefreshTokenCookie());
         return ResponseEntity.status(GlobalSuccessCode.LOGOUT_SUCCESS.getStatus())
                 .body(ApiResponse.success(GlobalSuccessCode.LOGOUT_SUCCESS));
     }
 
     @Operation(summary = "회원가입", description = "사용자 정보를 입력하여 회원가입을 진행합니다.")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "회원가입 성공") // GlobalSuccessCode.SIGNUP_SUCCESS에 따름
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "회원가입 성공")
     })
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<RegisterResponse>> signup(@Valid @RequestBody RegisterRequest request) {

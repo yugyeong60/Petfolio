@@ -1,13 +1,13 @@
 package com.ssafy.petfolio.domain.auth.service;
 
 import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
-import com.ssafy.petfolio.domain.auth.dto.request.LogoutRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
-import com.ssafy.petfolio.domain.auth.dto.request.RefreshRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
+import com.ssafy.petfolio.domain.auth.dto.response.LoginResult;
 import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
+import com.ssafy.petfolio.domain.auth.store.StoredRefreshToken;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import com.ssafy.petfolio.domain.user.entity.Provider;
 import com.ssafy.petfolio.domain.user.entity.Role;
@@ -63,8 +63,12 @@ public class AuthService {
                 .build();
     }
 
+    /**
+     * 로그인: Access Token은 Body로, Refresh Token은 HttpOnly Cookie로 제공합니다.
+     * Refresh Token은 콐트롤러에서 Cookie에 세팅합니다.
+     */
     @Transactional
-    public LoginResponse login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_LOGIN));
 
@@ -82,22 +86,50 @@ public class AuthService {
         refreshTokenStore.deleteByUser(user);
         refreshTokenStore.save(user, refreshToken, refreshTokenExpiresAt);
 
-        return LoginResponse.builder()
+        LoginResponse body = LoginResponse.builder()
                 .accessToken(accessToken)
-                .refreshToken(refreshToken)
                 .userId(user.getId())
                 .email(user.getEmail())
                 .nickname(user.getNickname())
                 .imageUrl(user.getImageUrl())
                 .build();
+
+        return new LoginResult(body, refreshToken);
     }
 
+    /**
+     * Refresh Token을 검증하고 새 Access Token을 발급합니다.
+     * Refresh Token은 Cookie에서 읽어옵니다.
+     */
     @Transactional
-    public TokenResponse refresh(RefreshRequest request) {
-        return null;
+    public TokenResponse refresh(String refreshToken) {
+        StoredRefreshToken storedToken = refreshTokenStore.findByToken(refreshToken)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_REFRESH_TOKEN));
+
+        if (storedToken.expiresAt().isBefore(LocalDateTime.now())) {
+            refreshTokenStore.deleteByToken(refreshToken);
+            throw new BusinessException(GlobalErrorCode.REFRESH_TOKEN_EXPIRED);
+        }
+
+        User user = userRepository.findById(storedToken.userId())
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        String newAccessToken = jwtTokenProvider.createAccessToken(
+                user.getId(),
+                user.getRole().name()
+        );
+
+        return TokenResponse.builder()
+                .accessToken(newAccessToken)
+                .build();
     }
 
+    /**
+     * 로그아웃: Refresh Token을 무효화합니다.
+     * Refresh Token은 Cookie에서 읽어옵니다.
+     */
     @Transactional
-    public void logout(LogoutRequest request) {
+    public void logout(String refreshToken) {
+        refreshTokenStore.deleteByToken(refreshToken);
     }
 }
