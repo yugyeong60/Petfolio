@@ -74,7 +74,7 @@ public class TransactionDetailController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
-    @Operation(summary = "월간 가계부 조회", description = "선택한 그룹의 특정 연월에 대한 전체 지출 요약과 일자별 소비 금액을 조회합니다.")
+    @Operation(summary = "일간 가계부 상세 내역 조회", description = "선택한 그룹의 특정 일자에 대한 상세 지출 내역을 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/ledger/daily")
     public ResponseEntity<ApiResponse<List<DailyLedgerDetailResponse>>> getDailyLedger(
@@ -85,7 +85,7 @@ public class TransactionDetailController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 
-    @Operation(summary = "일간 가계부 상세 내역 조회", description = "선택한 그룹의 특정 일자에 대한 상세 지출 내역을 조회합니다.")
+    @Operation(summary = "월간 가계부 조회", description = "선택한 그룹의 특정 연월에 대한 전체 지출 요약과 일자별 소비 금액을 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/ledger/monthly/summary")
     public ResponseEntity<ApiResponse<MonthlySummaryResponse>> getMonthlySummary(
