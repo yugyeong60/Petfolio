@@ -310,19 +310,28 @@ class TransactionDetailServiceTest {
     @DisplayName("월별 요약 조회 - 날짜별 그룹핑 및 금액 합산이 정확히 동작한다")
     void getMonthlySummary_Success() {
         // given
-        Integer groupId = 1;
+        Integer userId = 100; // 프론트에서 넘어온(토큰에서 꺼낸) 유저 ID
+        Integer groupId = 1;    // 그 유저가 속한 그룹 ID
         int year = 2026;
         int month = 3;
 
+        // 0. [핵심] 유저 & 그룹 조립 및 모킹
+        UserGroup mockGroup = UserGroup.builder().build();
+        ReflectionTestUtils.setField(mockGroup, "id", groupId);
+
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        ReflectionTestUtils.setField(mockUser, "userGroup", mockGroup);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+
         // 1. 가짜 원본 결제 세팅 (날짜 다르게 세팅)
         Transaction t1 = Transaction.builder().build();
-        ReflectionTestUtils.setField(t1, "transactionDate", LocalDateTime.of(2026, 3, 18, 14, 0)); // 18일
-
+        ReflectionTestUtils.setField(t1, "transactionDate", LocalDateTime.of(2026, 3, 18, 14, 0));
         Transaction t2 = Transaction.builder().build();
-        ReflectionTestUtils.setField(t2, "transactionDate", LocalDateTime.of(2026, 3, 18, 19, 0)); // 18일 (같은 날)
-
+        ReflectionTestUtils.setField(t2, "transactionDate", LocalDateTime.of(2026, 3, 18, 19, 0));
         Transaction t3 = Transaction.builder().build();
-        ReflectionTestUtils.setField(t3, "transactionDate", LocalDateTime.of(2026, 3, 19, 10, 0)); // 19일
+        ReflectionTestUtils.setField(t3, "transactionDate", LocalDateTime.of(2026, 3, 19, 10, 0));
 
         // 2. 가짜 상세 내역 세팅
         TransactionDetail td1 = TransactionDetail.builder().build();
@@ -337,25 +346,24 @@ class TransactionDetailServiceTest {
         ReflectionTestUtils.setField(td3, "transaction", t3);
         ReflectionTestUtils.setField(td3, "amount", 20000L);
 
-        // 💡 18일 합계: 15,000 / 19일 합계: 20,000 / 총합: 35,000
+        // 💡 Repository 모킹 시 groupId가 제대로 전달되는지 검증
         when(transactionDetailRepository.findMonthlySummaryByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(td1, td2, td3));
 
-        // when
-        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(groupId, year, month);
+        // when (파라미터 userId로 변경!)
+        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(userId, year, month);
 
         // then
         assertThat(response.yearMonth()).isEqualTo("2026-03");
         assertThat(response.monthlyTotalExpense()).isEqualTo(35000L);
         assertThat(response.days()).hasSize(2);
 
-        // 정렬 검증 (18일이 먼저 와야 함)
         assertThat(response.days().get(0).date()).isEqualTo("2026-03-18");
         assertThat(response.days().get(0).dailyTotal()).isEqualTo(15000L);
-
         assertThat(response.days().get(1).date()).isEqualTo("2026-03-19");
         assertThat(response.days().get(1).dailyTotal()).isEqualTo(20000L);
 
+        verify(userRepository, times(1)).findById(userId); // 💡 유저 검증 잘 탔는지 확인
         verify(transactionDetailRepository, times(1)).findMonthlySummaryByGroupId(any(), any(), any());
     }
 
@@ -363,13 +371,22 @@ class TransactionDetailServiceTest {
     @DisplayName("일별 상세 조회 - 스티커 IN 쿼리 매핑 및 연관관계 DTO 변환이 완벽하게 동작한다")
     void getDailyLedger_Success() {
         // given
+        Integer userId = 100;
         Integer groupId = 1;
         LocalDate date = LocalDate.of(2026, 3, 18);
 
-        // 1. User -> Card -> Transaction 조립
-        User mockUser = User.builder().build();
-        ReflectionTestUtils.setField(mockUser, "name", "정승호");
+        // 💡 0. [핵심] 유저 & 그룹 조립 및 모킹 (결제자 이름 뽑을 때 쓸 객체 재활용)
+        UserGroup mockGroup = UserGroup.builder().build();
+        ReflectionTestUtils.setField(mockGroup, "id", groupId);
 
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        ReflectionTestUtils.setField(mockUser, "name", "유저");
+        ReflectionTestUtils.setField(mockUser, "userGroup", mockGroup);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+
+        // 1. Card -> Transaction 조립
         Card mockCard = Card.builder().build();
         ReflectionTestUtils.setField(mockCard, "user", mockUser);
 
@@ -396,7 +413,7 @@ class TransactionDetailServiceTest {
         ReflectionTestUtils.setField(mockDetail, "category", mockCategory);
         ReflectionTestUtils.setField(mockDetail, "amount", 6500L);
         ReflectionTestUtils.setField(mockDetail, "memo", "초코랑 산책하다 커피");
-        ReflectionTestUtils.setField(mockDetail, "detailPets", List.of(mockDetailPet)); // 펫 태깅
+        ReflectionTestUtils.setField(mockDetail, "detailPets", List.of(mockDetailPet));
 
         // 4. 가짜 스티커 세팅
         Sticker mockSticker = Sticker.builder().build();
@@ -408,12 +425,11 @@ class TransactionDetailServiceTest {
         when(transactionDetailRepository.findDailyLedgerByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(mockDetail));
 
-        // 💡 펫 ID(100)와 카테고리 ID(10)를 조건으로 스티커 조회
         when(stickerRepository.findByPetIdInAndCategoryIdIn(Set.of(100), Set.of(10)))
                 .thenReturn(List.of(mockSticker));
 
-        // when
-        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+        // when (파라미터 userId로 변경)
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(userId, date);
 
         // then
         assertThat(response).hasSize(1);
@@ -421,14 +437,13 @@ class TransactionDetailServiceTest {
 
         assertThat(detailResponse.merchantName()).isEqualTo("스타벅스");
         assertThat(detailResponse.categoryName()).isEqualTo("카페/간식");
-        assertThat(detailResponse.payerName()).isEqualTo("정승호");
+        assertThat(detailResponse.payerName()).isEqualTo("유저");
         assertThat(detailResponse.amount()).isEqualTo(6500L);
         assertThat(detailResponse.memo()).isEqualTo("초코랑 산책하다 커피");
         assertThat(detailResponse.petNames()).containsExactly("초코");
-
-        // 💡 대망의 스티커 URL 매핑 검증!
         assertThat(detailResponse.stickerImageUrl()).isEqualTo("https://s3.petfolio.com/stickers/choco-cafe.png");
 
+        verify(userRepository, times(1)).findById(userId);
         verify(transactionDetailRepository, times(1)).findDailyLedgerByGroupId(any(), any(), any());
         verify(stickerRepository, times(1)).findByPetIdInAndCategoryIdIn(any(), any());
     }
@@ -437,19 +452,29 @@ class TransactionDetailServiceTest {
     @DisplayName("일별 상세 조회 - 결제 내역이 없으면 스티커 조회를 생략하고 빈 리스트를 반환한다")
     void getDailyLedger_Empty() {
         // given
+        Integer userId = 100;
         Integer groupId = 1;
         LocalDate date = LocalDate.of(2026, 3, 18);
+
+        UserGroup mockGroup = UserGroup.builder().build();
+        ReflectionTestUtils.setField(mockGroup, "id", groupId);
+
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        ReflectionTestUtils.setField(mockUser, "userGroup", mockGroup);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
 
         when(transactionDetailRepository.findDailyLedgerByGroupId(any(), any(), any()))
                 .thenReturn(Collections.emptyList());
 
-        // when
-        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(groupId, date);
+        // when (파라미터 userId로 변경)
+        List<DailyLedgerDetailResponse> response = transactionDetailService.getDailyLedger(userId, date);
 
         // then
         assertThat(response).isEmpty();
 
-        // 💡 빈 리스트면 stickerRepository.findByPetIdInAndCategoryIdIn 가 아예 호출조차 안 되어야 함! (성능 최적화 검증)
+        verify(userRepository, times(1)).findById(userId);
         verify(stickerRepository, never()).findByPetIdInAndCategoryIdIn(any(), any());
     }
 }
