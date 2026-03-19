@@ -11,12 +11,8 @@ export default function SplashPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const token = localStorage.getItem('accessToken');
-      if (token) {
-        router.replace('/home');
-      } else {
-        router.replace('/login');
-      }
+      // mock 인증: 항상 로그인 페이지로 이동
+      router.replace('/login');
     }, 1500);
     return () => clearTimeout(timer);
   }, [router]);

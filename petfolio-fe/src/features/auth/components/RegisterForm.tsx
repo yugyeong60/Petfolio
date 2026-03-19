@@ -15,7 +15,7 @@ export const RegisterForm: React.FC = () => {
     e.preventDefault();
     if (form.password !== form.confirmPw) { setError('비밀번호가 일치하지 않습니다.'); return; }
     setIsLoading(true);
-    await router.replace('/login');
+    await router.replace('/dashboard');
     setIsLoading(false);
   };
 
