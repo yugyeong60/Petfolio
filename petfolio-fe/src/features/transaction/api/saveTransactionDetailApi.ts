@@ -3,18 +3,18 @@ import { ApiResponse } from '@/types/api';
 import { TransactionDetailsRequest } from '../types/transactionDetail';
 
 /**
- * 결제 상세 내역 수정 API (PUT)
+ * 거래 내역 상세 저장 API (POST)
  */
-export const updateTransactionDetails = async (
+export const saveTransactionDetails = async (
   transactionId: number, 
-  userId: number, 
   data: TransactionDetailsRequest
 ) => {
   return await request<ApiResponse<unknown>>(
-    `/api/v1/transactions/${transactionId}/details?userId=${userId}`, 
-    'PUT', 
+    `/api/v1/transactions/${transactionId}/details`, 
+    'POST', 
     {
       body: data,
     }
   );
 };
+

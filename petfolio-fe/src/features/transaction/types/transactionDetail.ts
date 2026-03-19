@@ -27,3 +27,8 @@ export interface TransactionDetailData {
   transactionId: number;
   classifications: TransactionDetailClassification[];
 }
+
+export interface UpdatePetExpenseRequest {
+  isPetExpense: boolean;
+}
+

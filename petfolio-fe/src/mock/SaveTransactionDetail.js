@@ -6,17 +6,16 @@ export const handlers = [
   /**
    * 거래 내역 상세 저장 Mock API (POST)
    */
-  http.post(`${BASE_URL}/api/v1/transactions/:transactionId/details`, async ({ params, request }) => {
+  http.post(`${BASE_URL}/api/v1/transactions/:transactionId/details`, async ({ params }) => {
     const { transactionId } = params;
-    const url = new URL(request.url);
-    const userId = url.searchParams.get('userId');
 
-    if (!userId || !transactionId) {
+    if (!transactionId) {
       return HttpResponse.json(
-        { status: 400, message: "userId and transactionId are required.", data: null },
+        { status: 400, message: "transactionId is required.", data: null },
         { status: 400 }
       );
     }
+
 
     return HttpResponse.json(
       { status: 200, message: "거래 내역 상세 정보가 성공적으로 저장되었습니다.", data: {} },
