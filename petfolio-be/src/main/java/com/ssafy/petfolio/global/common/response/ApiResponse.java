@@ -28,4 +28,9 @@ public class ApiResponse<T> {
     public static <T> ApiResponse<T> error(ErrorCode errorCode) {
         return new ApiResponse<>(errorCode.getStatus(), errorCode.getMessage(), null);
     }
+
+    // 에러 응답 (커스텀 메시지)
+    public static <T> ApiResponse<T> error(ErrorCode errorCode, String message) {
+        return new ApiResponse<>(errorCode.getStatus(), message, null);
+    }
 }

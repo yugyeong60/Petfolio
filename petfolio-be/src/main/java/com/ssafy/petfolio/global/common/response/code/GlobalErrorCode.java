@@ -20,6 +20,10 @@ public enum GlobalErrorCode implements ErrorCode {
     ALREADY_IN_GROUP(400, "이미 그룹에 속한 사용자입니다."),
     EMAIL_ALREADY_EXISTS(400, "이미 사용 중인 이메일입니다."),
     INVALID_LOGIN(401, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    INVALID_REFRESH_TOKEN(401, "유효하지 않은 Refresh Token입니다."),
+    REFRESH_TOKEN_EXPIRED(401, "Refresh Token이 만료되었습니다. 다시 로그인해 주세요."),
+    INVALID_CURRENT_PASSWORD(400, "현재 비밀번호가 올바르지 않습니다."),
+    SOCIAL_LOGIN_NO_PASSWORD(400, "소셜 로그인 사용자는 비밀번호를 변경할 수 없습니다."),
     // group
     GROUP_NOT_FOUND(404, "존재하지 않는 모임입니다."),
     GROUP_HOST_ONLY(403, "그룹장만 수행할 수 있습니다."),
@@ -27,7 +31,7 @@ public enum GlobalErrorCode implements ErrorCode {
     CANNOT_LEAVE_AS_HOST(400, "다른 그룹원이 존재하는 경우 그룹장은 탈퇴할 수 없습니다."),
     TARGET_USER_NOT_IN_GROUP(400, "대상 사용자가 같은 그룹에 속해 있지 않습니다."),
     CANNOT_KICK_HOST(400, "그룹장은 강퇴할 수 없습니다."),
-    CANNOT_TRANSFER_TO_SELF(400, "자기 자신에게 HOST 권한을 위임할 수 없습니다."),
+    CANNOT_TRANSFER_TO_SELF(400, "자기 자신에게 그룹장 권한을 위임할 수 없습니다."),
 
     // pet
     BREED_NOT_FOUND(404, "존재하지 않는 종입니다."),
@@ -44,7 +48,10 @@ public enum GlobalErrorCode implements ErrorCode {
 
     //s3
     FILE_UPLOAD_FAILED(400, "파일 업로드 실패"),
-    FILE_DELETE_FAILED(400, "파일 삭제 실패");
+    FILE_DELETE_FAILED(400, "파일 삭제 실패"),
+
+    //consumable
+    CONSUMABLE_NOT_FOUND(400, "존재하지 않은 소모품입니다.");
 
     // ..
 

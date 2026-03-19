@@ -32,26 +32,32 @@ public class PetService {
     private final UserRepository userRepository;
 
     @Transactional
-    public Pet registerPet(PetRegisterRequest request, Integer userId) {
+    public List<Pet> registerPet(List<PetRegisterRequest> requests, Integer userId) {
 
         UserGroup userGroup = getUserGroup(userId);
-        Breed breed = breedRepository.findBySpeciesAndName(request.getSpecies(), request.getBreed())
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.BREED_NOT_FOUND));
 
-        Pet pet = Pet.builder()
-                .breed(breed)
-                .userGroup(userGroup)
-                .name(request.getName())
-                .birthdate(request.getBirthdate())
-                .gender(request.getGender())
-                .weight(request.getWeight())
-                .isNeutered(request.isNeutered())
-                .memo(request.getMemo())
-                .build();
+        List<Pet> pets = requests.stream()
+            .map(request -> {
 
-        petRepository.save(pet);
+                Breed breed = breedRepository.findBySpeciesAndName(request.getSpecies(), request.getBreed())
+                    .orElseThrow(() -> new BusinessException(GlobalErrorCode.BREED_NOT_FOUND));
 
-        return pet;
+                return Pet.builder()
+                    .breed(breed)
+                    .userGroup(userGroup)
+                    .name(request.getName())
+                    .birthdate(request.getBirthdate())
+                    .gender(request.getGender())
+                    .weight(request.getWeight())
+                    .isNeutered(request.isNeutered())
+                    .memo(request.getMemo())
+                    .build();
+            })
+            .collect(Collectors.toList());
+
+        petRepository.saveAll(pets);
+
+        return pets;
 
     }
 

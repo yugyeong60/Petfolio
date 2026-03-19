@@ -17,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -33,14 +34,17 @@ public class PetController {
     @Operation(summary = "반려동물 등록", description = "사용자의 반려동물을 등록합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @PostMapping
-    public ResponseEntity<ApiResponse<PetRegisterResponse>> createPet(
-            @RequestBody PetRegisterRequest request,
+    public ResponseEntity<ApiResponse<List<PetRegisterResponse>>> createPet(
+            @RequestBody List<PetRegisterRequest> requests,
             @AuthenticationPrincipal CustomUserDetails user) {
 
-        Pet pet = petService.registerPet(request, user.getUserId());
+        List<Pet> pets = petService.registerPet(requests, user.getUserId());
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS,
-                PetRegisterResponse.from(pet)));
+        List<PetRegisterResponse> responseList = pets.stream()
+            .map(PetRegisterResponse::from)
+            .collect(Collectors.toList());
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS, responseList));
     }
 
     @Operation(summary = "사용자 반려동물 목록 조회", description = "사용자가 등록한 반려동물 목록을 조회합니다.")
