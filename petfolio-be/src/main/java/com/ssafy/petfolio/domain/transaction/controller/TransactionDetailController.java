@@ -12,6 +12,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "TransactionDetail", description = "거래 상세분류 API")
 @RestController
 @RequestMapping("/api/v1/transactions")
 @RequiredArgsConstructor
@@ -19,6 +24,8 @@ public class TransactionDetailController {
 
     private final TransactionDetailService transactionDetailService;
 
+    @Operation(summary = "거래 분류 생성", description = "하나의 거래 내역을 여러 카테고리와 반려동물에게 분할하여 분류합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성 성공")})
     @PostMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<Void>> classifyTransaction(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -33,6 +40,8 @@ public class TransactionDetailController {
     }
 
     //  PUT: 기존 분류 수정
+    @Operation(summary = "거래 분류 수정", description = "기존에 분류된 거래 내역의 상세 정보를 수정합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정 성공")})
     @PutMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<Void>> updateClassifyTransaction(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -46,6 +55,8 @@ public class TransactionDetailController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_UPDATED));
     }
 
+    @Operation(summary = "거래 분류 조회", description = "특정 거래 내역에 대한 상세 분류 정보를 조회합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/{transactionId}/details")
     public ResponseEntity<ApiResponse<TransactionClassifyResponse>> getClassifyTransaction(
             @PathVariable Long transactionId,
