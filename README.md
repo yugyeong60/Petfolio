@@ -126,7 +126,7 @@ Sticker Generation Pipeline (GPU Server)
 
 | LE | INFRA LE |  | FE LE | BE LE |  |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| ![](docs/정유경.png) | ![](docs/문승은.png) | ![](docs/박영빈.png) | ![](docs/이민엽.png) | ![](docs/정승호.png) | ![](docs/조병국.png) |
+| <img src="docs/정유경.png" width="100"/> | <img src="docs/문승은.png" width="100"/> | <img src="docs/박영빈.png" width="100"/> | <img src="docs/이민엽.png" width="100"/> | <img src="docs/정승호.png" width="100"/> | <img src="docs/조병국.png" width="100"/> |
 | 정유경 | 문승은 | 빅영빈 | 이민엽 | 정승호 | 조병국 |
 | PM / AI | INFRA / BE | BE | FE | BE, INFRA | FE |
 
