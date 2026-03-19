@@ -1,5 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.transaction.dto.UpdatePetExpenseRequest;
+import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
@@ -8,20 +10,22 @@ import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.dto.SliceResponse;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -58,7 +62,7 @@ public class TransactionService {
             return 0;
         }
 
-        // 4. DB에 이미 있는 결제 고유번호를 Set으로 가져오기 (조회 성능 최적화)
+        // 4. DB에 이미 있는 결제 고유번호를 Set으로 가져오기
         Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
 
         // 5. 중복 걸러내고 새로운 결제 내역만 엔티티로 변환
@@ -86,4 +90,49 @@ public class TransactionService {
 
         return newTransactions.size(); // 새로 동기화된 건수 반환
     }
+    @Transactional(readOnly = true)
+    public SliceResponse<TransactionSimpleResponse> getTransactionsByCard(Integer cardId, Integer userId, Pageable pageable) {
+
+        // 1. 카드 소유권 검증
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        if (!card.getUser().getId().equals(userId)) {
+            log.warn("데이터 접근 권한 위반 감지. UserId: {}, CardId: {}", userId, cardId);
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        // 2. 최적화된 Slice 페이징 조회
+        Slice<Transaction> transactionSlice = transactionRepository.findSliceByCardId(cardId, pageable);
+
+        // 3. 엔티티 -> DTO 매핑
+        List<TransactionSimpleResponse> content = transactionSlice.getContent().stream()
+                .map(t -> new TransactionSimpleResponse(
+                        t.getId(),
+                        t.getTransactionDate().toString(),
+                        t.getMerchantName(),
+                        t.getAmount(),
+                        t.getCategory() != null ? t.getCategory().getId() : null,
+                        t.getCategory() != null ? t.getCategory().getName() : null,
+                        t.getIsPetExpense(),
+                        t.getIsClassified()
+                ))
+                .toList();
+
+        return SliceResponse.of(content, transactionSlice.hasNext());
+    }
+
+    @Transactional
+    public void updatePetExpense(Long transactionId, Integer userId, UpdatePetExpenseRequest request) {
+
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        if (!transaction.getCard().getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        transaction.updatePetExpense(request.isPetExpense());
+    }
+
 }

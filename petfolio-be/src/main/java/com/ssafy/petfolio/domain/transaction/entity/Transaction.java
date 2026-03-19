@@ -39,6 +39,13 @@ public class Transaction extends BaseEntity {
     @Column(name = "is_pet_expense", nullable = false)
     private Boolean isPetExpense; // AI가 펫 지출로 분류했는지 여부
 
+    @Column(name = "is_classified", nullable = false)
+    private Boolean isClassified; // 사용자 분류 여부
+
     @Column(name = "transaction_date", nullable = false)
     private LocalDateTime transactionDate;
+
+    public void updatePetExpense(boolean isPetExpense) {
+        this.isPetExpense = isPetExpense;
+    }
 }

@@ -1,15 +1,20 @@
 package com.ssafy.petfolio.domain.user.controller;
 
 import com.ssafy.petfolio.domain.user.dto.request.CardLinkRequest;
+import com.ssafy.petfolio.domain.user.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.user.service.CardService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.common.response.code.SuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -27,10 +32,19 @@ public class CardController {
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "연동 성공")})
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> linkCard(
-            @RequestParam Integer userId, // TODO: 나중에 JWT 시큐리티 적용되면 제거하고 @AuthenticationPrincipal로 변경
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody CardLinkRequest request) {
 
-        cardService.linkCard(userId, request);
+        cardService.linkCard(userDetails.getUserId(), request);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS));
+    }
+        @GetMapping
+        public ResponseEntity<ApiResponse<List<CardSimpleResponse>>> getMyCards(
+                @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+            // 시큐리티 객체에서 유저 ID 추출
+            Integer userId = userDetails.getUserId();
+
+            return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, cardService.getMyCards(userId)));
     }
 }

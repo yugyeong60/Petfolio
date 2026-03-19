@@ -1,6 +1,7 @@
 package com.ssafy.petfolio.domain.user.service;
 
 import com.ssafy.petfolio.domain.user.dto.request.CardLinkRequest;
+import com.ssafy.petfolio.domain.user.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
@@ -12,6 +13,8 @@ import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -57,5 +60,32 @@ public class CardService {
                 .build();
 
         cardRepository.save(newCard);
+    }
+
+    public List<CardSimpleResponse> getMyCards(Integer userId) {
+        return cardRepository.findByUserId(userId).stream()
+                .map(card -> new CardSimpleResponse(
+                        card.getId(),
+                        card.getCardIssuerName(),
+                        card.getCardName(),
+                        maskCardNumber(card.getCardNo())
+                ))
+                .toList();
+    }
+
+    // 마스킹 로직
+    private String maskCardNumber(String cardNo) {
+        if (cardNo == null || cardNo.isBlank()) {
+            return "";
+        }
+
+        String cleanNo = cardNo.replaceAll("[^0-9]", "");
+
+        if (cleanNo.length() < 15) {
+            return cardNo;
+        }
+
+        // 3. 앞 4자리 - **** - **** - 뒤 4자리
+        return cleanNo.substring(0, 4) + "-****-****-" + cleanNo.substring(cleanNo.length() - 4);
     }
 }

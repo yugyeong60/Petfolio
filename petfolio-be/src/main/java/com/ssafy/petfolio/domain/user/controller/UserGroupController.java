@@ -3,6 +3,7 @@ package com.ssafy.petfolio.domain.user.controller;
 import com.ssafy.petfolio.domain.user.dto.request.CreateGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.request.JoinGroupRequest;
 import com.ssafy.petfolio.domain.user.dto.response.CreateGroupResponse;
+import com.ssafy.petfolio.domain.user.dto.response.GroupMembersResponse;
 import com.ssafy.petfolio.domain.user.dto.response.InviteCodeResponse;
 import com.ssafy.petfolio.domain.user.dto.response.JoinGroupResponse;
 import com.ssafy.petfolio.domain.user.service.UserGroupService;
@@ -78,6 +79,54 @@ public class UserGroupController {
 
         return ResponseEntity.ok(
                 ApiResponse.success(GlobalSuccessCode.GROUP_INVITE_CODE_REFRESH_SUCCESS, response)
+        );
+    }
+
+    // ─── 그룹원 관리 ───────────────────────────────────────────────────────
+
+    @GetMapping("/me/members")
+    public ResponseEntity<ApiResponse<GroupMembersResponse>> getGroupMembers(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        GroupMembersResponse response = userGroupService.getGroupMembers(userDetails.getUserId());
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_MEMBERS_READ_SUCCESS, response)
+        );
+    }
+
+    @DeleteMapping("/me/leave")
+    public ResponseEntity<ApiResponse<Void>> leaveGroup(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        userGroupService.leaveGroup(userDetails.getUserId());
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_LEAVE_SUCCESS)
+        );
+    }
+
+    @DeleteMapping("/members/{targetUserId}")
+    public ResponseEntity<ApiResponse<Void>> kickMember(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Integer targetUserId
+    ) {
+        userGroupService.kickMember(userDetails.getUserId(), targetUserId);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_KICK_SUCCESS)
+        );
+    }
+
+    @PatchMapping("/members/{targetUserId}/host")
+    public ResponseEntity<ApiResponse<Void>> transferHost(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Integer targetUserId
+    ) {
+        userGroupService.transferHost(userDetails.getUserId(), targetUserId);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(GlobalSuccessCode.GROUP_TRANSFER_HOST_SUCCESS)
         );
     }
 }
