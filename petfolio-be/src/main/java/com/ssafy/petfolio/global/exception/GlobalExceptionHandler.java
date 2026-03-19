@@ -4,6 +4,7 @@ import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -18,6 +19,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(e.getErrorCode().getStatus())
                 .body(ApiResponse.error(e.getErrorCode()));
+    }
+
+    // @Valid 검증 실패 (e.g. @NotBlank, @Size 등)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
+        log.warn("ValidationException: {}", message);
+        return ResponseEntity
+                .status(GlobalErrorCode.INVALID_INPUT_VALUE.getStatus())
+                .body(ApiResponse.error(GlobalErrorCode.INVALID_INPUT_VALUE, message));
     }
 
     // 그 외 에러

@@ -153,15 +153,14 @@ public class UserGroupService {
             throw new BusinessException(GlobalErrorCode.USER_NOT_IN_GROUP);
         }
 
-        // HOST인 경우: 다른 MEMBER가 존재하면 탈퇴 불가
+        // 그룹장인 경우: 다른 MEMBER가 존재하면 탈퇴 불가
         if (user.getRole() == Role.HOST) {
             boolean hasOtherMembers = userRepository.existsByUserGroupAndRoleNot(userGroup, Role.HOST);
             if (hasOtherMembers) {
                 throw new BusinessException(GlobalErrorCode.CANNOT_LEAVE_AS_HOST);
             }
-            // HOST 혼자 남은 경우 → 그룹 삭제 후 탈퇴
+            // 그룹장 혼자 남은 경우 → 유저 연결만 해제 (그룹 엔티티는 Pet 등 연관 데이터 때문에 삭제하지 않음)
             user.leaveGroup();
-            userGroupRepository.delete(userGroup);
         } else {
             user.leaveGroup();
         }
@@ -188,7 +187,7 @@ public class UserGroupService {
             throw new BusinessException(GlobalErrorCode.TARGET_USER_NOT_IN_GROUP);
         }
 
-        // HOST는 강퇴 불가 (자기 자신 포함)
+        // 그룹장은 강퇴 불가 (자기 자신 포함)
         if (target.getRole() == Role.HOST) {
             throw new BusinessException(GlobalErrorCode.CANNOT_KICK_HOST);
         }
@@ -222,7 +221,7 @@ public class UserGroupService {
             throw new BusinessException(GlobalErrorCode.CANNOT_TRANSFER_TO_SELF);
         }
 
-        // 기존 HOST → MEMBER 강등, 대상 → HOST 승격
+        // 기존 그룹장 → MEMBER 강등, 대상 → 그룹장 승격
         user.changeRole(Role.MEMBER);
         target.changeRole(Role.HOST);
     }
