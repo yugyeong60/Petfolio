@@ -8,7 +8,7 @@ import { useRouter } from 'next/router';
 export const NOTEBOOK_TABS = [
   { label: '로그인', color: '#7BA7C9', darkColor: '#5e8faf', num: '1', top: '18%', path: '/login' },
   { label: '회원가입', color: '#8BB5A2', darkColor: '#6d9a86', num: '2', top: '44%', path: '/register' },
-  { label: '대시보드', color: '#D4C87A', darkColor: '#b8ad5e', num: '3', top: '68%', path: '/dashboard' },
+  { label: '온보딩', color: '#D4C87A', darkColor: '#b8ad5e', num: '3', top: '68%', path: '/onboarding' },
 ];
 
 export const NOTEBOOK_PATH =

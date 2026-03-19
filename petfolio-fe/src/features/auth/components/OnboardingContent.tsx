@@ -1,8 +1,8 @@
 import React from 'react';
 import { useRouter } from 'next/router';
 
-/** 히어로 영역 — 대시보드 상단 */
-export const DashboardHero: React.FC = () => (
+/** 히어로 영역 — 온보딩 상단 */
+export const OnboardingHero: React.FC = () => (
   <div className="text-center text-white animate-[fadeIn_0.5s_ease-out]">
     <div className="w-12 h-12 rounded-[14px] mx-auto mb-3 flex items-center justify-center shadow-[0_4px_16px_rgba(76,217,100,0.3)]" style={{ background: 'linear-gradient(135deg, #4CD964 0%, #34C759 100%)' }}>
       <span className="text-[1.4em]">🐾</span>
@@ -17,7 +17,7 @@ export const DashboardHero: React.FC = () => (
 );
 
 /** 메인 컨텐츠 — 코스 카드 그리드 */
-export const DashboardContent: React.FC = () => {
+export const OnboardingContent: React.FC = () => {
   const router = useRouter();
 
   return (
@@ -46,4 +46,4 @@ export const DashboardContent: React.FC = () => {
   );
 };
 
-export default DashboardContent;
+export default OnboardingContent;

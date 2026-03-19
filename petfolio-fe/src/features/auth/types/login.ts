@@ -8,7 +8,6 @@ export interface LoginResponse {
     message: string;
     data: {
         accessToken: string;
-        refreshToken: string;
         userId: number;
         email: string;
         nickname: string;

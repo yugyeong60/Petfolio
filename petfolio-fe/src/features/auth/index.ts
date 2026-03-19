@@ -1,7 +1,7 @@
 // 컴포넌트
 export { LoginForm } from './components/LoginForm';
 export { RegisterForm } from './components/RegisterForm';
-export { default as DashboardContent } from './components/DashboardContent';
+export { default as OnboardingContent } from './components/OnboardingContent';
 export { default as SplashContent } from './components/SplashContent';
 
 // API

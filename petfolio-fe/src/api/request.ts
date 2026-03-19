@@ -1,6 +1,6 @@
 import { ApiError, API_BASE_URL, RequestOptions } from './types';
 import {
-    clearTokens,
+    clearAccessToken,
     refreshAccessToken,
     getIsRefreshing,
     setIsRefreshing,
@@ -38,6 +38,7 @@ export const request = async <T, B = unknown>(
         ...restOptions,
         method,
         headers,
+        credentials: 'include', // httpOnly 쿠키 자동 전송
     };
 
     if (body && method !== 'GET') {
@@ -76,7 +77,7 @@ const handle401 = async <T, B = unknown>(
 ): Promise<T> => {
     // 재시도였는데도 401 → 무한루프 방지
     if (_isRetry) {
-        clearTokens();
+        clearAccessToken();
         window.location.href = '/login';
         throw new ApiError(401, '인증이 만료되었습니다.');
     }

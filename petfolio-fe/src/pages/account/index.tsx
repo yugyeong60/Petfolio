@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { motion, AnimatePresence, type PanInfo } from 'framer-motion';
 import PetLedgerInbox, { type Transaction as InboxTx, type Entry } from '@/shared/components/PetLedgerInbox';
 import { Transaction, TransactionFormRouter as TransactionForm, TransactionAddForm } from '@/features/transaction';
 import type { TransactionItem } from '@/features/transaction';
@@ -17,93 +18,48 @@ interface CardInfo {
   balance: number;
   interestRate: string;
   bankType: string;
+  monthlyTxCount: number;
 }
 
 
 
 const PET_CATEGORIES = new Set(['사료', '간식', '병원', '미용', '용품', '펫시터', '장난감']);
 
-/* ─── 거래 내역 원본 데이터 (날짜별 · TransactionItem 형태) ─── */
-const TX_BY_DATE: Record<string, Record<string, TransactionItem[]>> = {
-  toss: {
-    '2026-03-22': [
-      { id: '1', store: '로얄캐닌', amount: 65000, category: '사료', time: '09:00', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#8B7355' },
-      { id: '2', store: '펫살롱', amount: 55000, category: '미용', time: '13:00', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#B8860B' },
-      { id: '3', store: '펫프렌즈', amount: 32000, category: '용품', time: '15:00', isPet: true, pets: ['초코', '나비'], recordedBy: '엄마', categoryColor: '#7B68A0' },
-      { id: '4', store: '멍멍시터', amount: 80000, category: '펫시터', time: '16:00', isPet: true, pets: ['초코'], recordedBy: '아빠', categoryColor: '#D4845A' },
-    ],
-    '2026-03-17': [
-      { id: '5', store: 'SG*JUSTDONE.COM', amount: 30358, category: '기타', time: '20:38', isPet: false, pets: [], categoryColor: '#888' },
-      { id: '6', store: 'SG*JUSTDONE.COM', amount: 30358, category: '기타', time: '20:19', isPet: false, pets: [], categoryColor: '#888' },
-      { id: '7', store: '탕화쿵푸마라탕', amount: 5900, category: '기타', time: '19:30', isPet: false, pets: [], categoryColor: '#888' },
-    ],
-    '2026-03-10': [
-      { id: '8', store: '쿠팡', amount: 12500, category: '간식', time: '11:00', isPet: true, pets: ['나비'], recordedBy: '엄마', categoryColor: '#6B8E6B' },
-      { id: '9', store: '펫살롱', amount: 45000, category: '미용', time: '16:00', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#B8860B' },
-    ],
-    '2026-03-05': [
-      { id: '10', store: '동물병원', amount: 55000, category: '병원', time: '14:00', isPet: true, pets: ['초코', '나비'], recordedBy: '아빠', categoryColor: '#c0564e' },
-    ],
-    '2026-03-03': [
-      { id: '11', store: '펫마트', amount: 32000, category: '사료', time: '10:30', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#8B7355' },
-    ],
-  },
-  kakao: {
-    '2026-03-22': [
-      { id: '12', store: '동물병원', amount: 120000, category: '병원', time: '11:00', isPet: true, pets: ['나비'], recordedBy: '아빠', categoryColor: '#c0564e' },
-    ],
-    '2026-03-10': [
-      { id: '13', store: '쿠팡', amount: 12500, category: '간식', time: '11:00', isPet: true, pets: ['나비'], recordedBy: '엄마', categoryColor: '#6B8E6B' },
-    ],
-    '2026-03-05': [
-      { id: '14', store: '동물병원', amount: 55000, category: '병원', time: '14:00', isPet: true, pets: ['초코', '나비'], recordedBy: '아빠', categoryColor: '#c0564e' },
-    ],
-    '2026-03-03': [
-      { id: '15', store: '로얄캐닌', amount: 11000, category: '사료', time: '09:00', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#8B7355' },
-    ],
-  },
-};
-
-/* ─── InboxTx 변환 (PetLedgerInbox용) ─── */
-function buildInboxTxs(cardId: string): InboxTx[] {
-  const byDate = TX_BY_DATE[cardId] || {};
-  const all: InboxTx[] = [];
-  for (const [date, txs] of Object.entries(byDate)) {
-    for (const tx of txs) {
-      all.push({
-        id: tx.id,
-        title: tx.store,
+/* ─── MSW API에서 거래내역 fetch ─── */
+async function fetchTransactionsFromApi(cardId: string): Promise<InboxTx[]> {
+  try {
+    const numericId = cardId.replace('card-', '');
+    const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+    const res = await fetch(`${base}/api/v1/transactions/${numericId}/transactions`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const content = json.data?.content || [];
+    return content.map((tx: any) => {
+      const dateStr = tx.transactionDate?.split('T')[0] || '';
+      const timeStr = tx.transactionDate?.split('T')[1]?.substring(0, 5) || '';
+      return {
+        id: String(tx.transactionId),
+        title: tx.merchantName,
         amount: -tx.amount,
-        date,
-        time: tx.time,
-        isPetAI: PET_CATEGORIES.has(tx.category),
+        date: dateStr,
+        time: timeStr,
+        isPetAI: tx.isPetExpense ?? false,
         isRejected: false,
         entries: [],
-        aiSuggestions: PET_CATEGORIES.has(tx.category)
-          ? [{ id: `ai-${tx.id}`, category: tx.category, petName: '초코', amount: tx.amount }]
+        aiSuggestions: tx.isPetExpense
+          ? [{ id: `ai-${tx.transactionId}`, category: tx.categoryName, petName: '초코', amount: tx.amount }]
           : undefined,
-      });
-    }
+      };
+    });
+  } catch (err) {
+    console.error('[거래내역 fetch 실패]', err);
+    return [];
   }
-  return all;
 }
 
 type View = 'cards' | 'list' | 'detail' | 'add' | 'edit' | 'addCard';
 
-const INITIAL_CARDS: CardInfo[] = [
-  {
-    id: 'toss', bankName: '토스뱅크', cardName: '토스 체크카드',
-    cardNumber: '5234 **** **** 1234', validThru: '12/28',
-    gradient: 'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
-    balance: 669994, interestRate: '연 0.1%', bankType: '토스뱅크',
-  },
-  {
-    id: 'kakao', bankName: '카카오뱅크', cardName: '카카오 체크카드',
-    cardNumber: '9012 **** **** 5678', validThru: '03/27',
-    gradient: 'linear-gradient(135deg, #FEE500 0%, #E5C800 50%, #CCB200 100%)',
-    balance: 198500, interestRate: '연 0.5%', bankType: '카카오뱅크',
-  },
-];
+/* INITIAL_CARDS removed — cards are fetched from MSW /api/v1/cards */
 
 /* 카드 색상 프리셋 */
 const CARD_GRADIENTS = [
@@ -133,9 +89,39 @@ const cardInputCls = "w-full px-3.5 py-3 rounded-xl border border-[var(--color-p
 export default function AccountPage() {
   const router = useRouter();
   const [view, setView] = useState<View>('cards');
-  const [cards, setCards] = useState<CardInfo[]>(INITIAL_CARDS);
+  const [cards, setCards] = useState<CardInfo[]>([]);
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
-  const [inboxTxs, setInboxTxs] = useState<InboxTx[]>(() => buildInboxTxs('toss'));
+  const dirRef = useRef(1); // 1 = next(오른쪽에서 진입), -1 = prev(왼쪽에서 진입)
+  const [inboxTxs, setInboxTxs] = useState<InboxTx[]>([]);
+
+  /* MSW에서 카드 목록 fetch */
+  useEffect(() => {
+    const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+    fetch(`${base}/api/v1/cards`)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(json => {
+        const list: CardInfo[] = (json.data || []).map((c: any, idx: number) => ({
+          id: `card-${c.cardId}`,
+          bankName: c.cardCompany,
+          cardName: c.cardName,
+          cardNumber: c.maskedCardNo,
+          validThru: c.validThru,
+          gradient: CARD_GRADIENTS[idx % CARD_GRADIENTS.length],
+          balance: c.balance ?? 0,
+          interestRate: '연 0.0%',
+          bankType: c.cardCompany,
+          monthlyTxCount: c.monthlyTxCount ?? 0,
+        }));
+        setCards(list);
+        if (list.length > 0) {
+          fetchTransactionsFromApi(list[0].id).then(txs => setInboxTxs(txs));
+        }
+      })
+      .catch((err) => console.error('[카드 fetch 실패]', err));
+  }, []);
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
@@ -148,7 +134,23 @@ export default function AccountPage() {
 
   const isAddSlot = currentCardIdx >= cards.length;
   const card = isAddSlot ? null : cards[currentCardIdx];
-  const txByDate = card ? (TX_BY_DATE[card.id] || {}) : {};
+  const txByDate: Record<string, TransactionItem[]> = {};
+  for (const tx of inboxTxs) {
+    const d = tx.date;
+    if (!d) continue;
+    if (!txByDate[d]) txByDate[d] = [];
+    const cat = tx.aiSuggestions?.[0]?.category || '기타';
+    txByDate[d].push({
+      id: tx.id,
+      store: tx.title,
+      amount: Math.abs(tx.amount),
+      category: cat,
+      time: tx.time || '',
+      isPet: tx.isPetAI ?? false,
+      pets: tx.isPetAI ? ['초코'] : [],
+      categoryColor: CATEGORY_COLORS[cat] || '#888',
+    });
+  }
   const totalSlots = cards.length + 1; // cards + add slot
 
   const handleDeleteCard = (idx: number) => {
@@ -158,24 +160,43 @@ export default function AccountPage() {
     if (updated.length === 0) setDeleteMode(false);
   };
 
-  const handleAddCard = () => {
+  const handleAddCard = async () => {
     if (!newCard.bankName.trim() || !newCard.cardNumber.trim()) return;
-    const id = `card-${Date.now()}`;
-    const gradientIdx = cards.length % CARD_GRADIENTS.length;
-    const created: CardInfo = {
-      id,
-      bankName: newCard.bankName.trim(),
-      cardName: newCard.cardName.trim() || `${newCard.bankName.trim()} 카드`,
-      cardNumber: newCard.cardNumber.trim(),
-      validThru: newCard.validThru.trim() || '12/30',
-      gradient: CARD_GRADIENTS[gradientIdx],
-      balance: 0,
-      interestRate: '연 0.0%',
-      bankType: newCard.bankName.trim(),
-    };
-    setCards([...cards, created]);
-    setNewCard({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
-    setCurrentCardIdx(cards.length); // jump to new card
+    try {
+      const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+      const res = await fetch(`${base}/api/v1/cards`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cardNo: newCard.cardNumber.trim(),
+          cvc: '000',
+          bankName: newCard.bankName.trim(),
+          cardName: newCard.cardName.trim() || `${newCard.bankName.trim()} 카드`,
+          validThru: newCard.validThru.trim() || '12/30',
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const c = json.data;
+      const gradientIdx = cards.length % CARD_GRADIENTS.length;
+      const created: CardInfo = {
+        id: `card-${c.cardId}`,
+        bankName: c.cardCompany,
+        cardName: c.cardName,
+        cardNumber: c.maskedCardNo,
+        validThru: c.validThru,
+        gradient: CARD_GRADIENTS[gradientIdx],
+        balance: c.balance ?? 0,
+        interestRate: '연 0.0%',
+        bankType: c.cardCompany,
+        monthlyTxCount: c.monthlyTxCount ?? 0,
+      };
+      setCards([...cards, created]);
+      setNewCard({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
+      setCurrentCardIdx(cards.length);
+    } catch (err) {
+      console.error('[카드 등록 실패]', err);
+    }
   };
 
   // ══════ 카드 뷰 ══════
@@ -186,8 +207,8 @@ export default function AccountPage() {
         {/* shake 애니메이션 주입 */}
         {deleteMode && <style>{shakeCSS}</style>}
 
-        {/* 삭제 / 완료 버튼 */}
-        <div className="flex justify-end mb-3">
+        {/* 삭제 / 완료 버튼 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        <div className="flex justify-end mb-3" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
           <button
             onClick={() => setDeleteMode(!deleteMode)}
             className="px-4 py-1.5 rounded-[10px] border-none text-[0.78em] font-bold cursor-pointer font-[inherit] transition-all duration-200"
@@ -200,86 +221,119 @@ export default function AccountPage() {
           </button>
         </div>
 
-        {/* 지출 요약 (카드가 선택된 경우만) */}
-        {card && (
-          <div className="text-center mb-6">
-            <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">카드 이번달 지출</div>
-            <div className="text-[2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
-              ₩{card.balance.toLocaleString()}
-            </div>
+        {/* 지출 요약 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        <div className="text-center mb-6" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
+          <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">카드 이번달 지출</div>
+          <div className="text-[2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
+            ₩{card ? card.balance.toLocaleString() : '0'}
           </div>
-        )}
+        </div>
 
-        {/* 카드 캐러셀 */}
-        <div className="flex justify-center mb-5">
-          {isAddSlot ? (
-            /* ── 카드 추가 슬롯 (점선 + 아이콘) ── */
-            <div
-              onClick={() => setView('addCard')}
-              className="w-[280px] h-[400px] rounded-[20px] bg-[var(--color-pet-surface)] border-[2.5px] border-dashed border-[var(--color-pet-text-muted)] flex flex-col justify-center items-center gap-3 cursor-pointer transition-all duration-200"
+        {/* 카드 캐러셀 — 드래그 지원 */}
+        <div className="flex justify-center mb-5" style={{ height: 420, position: 'relative' }}>
+          <AnimatePresence mode="wait" custom={dirRef.current} initial={false}>
+            <motion.div
+              key={currentCardIdx}
+              custom={dirRef.current}
+              drag={deleteMode ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.3}
+              onDragEnd={(_: any, info: PanInfo) => {
+                if (Math.abs(info.offset.x) > 60) {
+                  if (info.offset.x < 0 && currentCardIdx < totalSlots - 1) {
+                    dirRef.current = 1;
+                    setCurrentCardIdx(currentCardIdx + 1);
+                  } else if (info.offset.x > 0 && currentCardIdx > 0) {
+                    dirRef.current = -1;
+                    setCurrentCardIdx(currentCardIdx - 1);
+                  }
+                }
+              }}
+              variants={{
+                enter: (dir: number) => ({ x: dir * 300, opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                exit: (dir: number) => ({ x: dir * -300, opacity: 0 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              style={{ touchAction: 'pan-y' }}
             >
-              <div className="w-14 h-14 rounded-full bg-[var(--color-pet-bg)] flex items-center justify-center text-[1.8em] text-[var(--color-pet-text-muted)]">
-                +
-              </div>
-              <div className="text-[0.95em] font-bold text-[var(--color-pet-text-muted)]">
-                카드 추가
-              </div>
-            </div>
-          ) : (
-            /* ── 기존 카드 ── */
-            <div className="relative">
-              <div onClick={() => {
-                if (deleteMode) return;
-                setInboxTxs(buildInboxTxs(card!.id));
-                setView('list');
-              }}
-              className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden transition-transform duration-300"
-              style={{
-                background: card!.gradient,
-                color: card!.id === 'kakao' ? '#3C1E1E' : '#fff',
-                cursor: deleteMode ? 'default' : 'pointer',
-                boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
-                animation: deleteMode ? 'cardShake 0.4s ease-in-out infinite' : 'none',
-              }}
-              >
-                <div className="absolute -top-10 -right-10 w-[200px] h-[200px] rounded-full bg-white/[0.06]" />
-                <div>
-                  <div className="flex justify-between">
-                    <span className="text-[1.05em] font-bold">{card!.bankName}</span>
-                    <span className="text-[1.4em] opacity-80">💳</span>
-                  </div>
-                  <div className="w-10 h-[30px] rounded-[6px] mt-4" style={{ background: 'linear-gradient(135deg, #D4A843, #C9952E)' }} />
-                </div>
-                <div className="text-[1.1em] font-semibold tracking-[0.15em] font-mono">{card!.cardNumber}</div>
-                <div>
-                  <div className="text-[0.78em] opacity-70">{card!.cardName}</div>
-                  <div className="flex justify-between mt-1">
-                    <span className="text-[0.72em] opacity-60">VALID THRU</span>
-                    <span className="text-[0.88em] font-bold">{card!.validThru}</span>
+              {isAddSlot ? (
+                /* ── 카드 추가 슬롯 (점선 + 아이콘) ── */
+                <div className="relative">
+                  <div
+                    onClick={() => setView('addCard')}
+                    className="w-[280px] h-[400px] rounded-[20px] bg-[var(--color-pet-surface)] border-[2.5px] border-dashed border-[var(--color-pet-text-muted)] flex flex-col justify-center items-center gap-3 cursor-pointer transition-all duration-200"
+                    style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.08)' }}
+                  >
+                    <div className="w-14 h-14 rounded-full bg-[var(--color-pet-bg)] flex items-center justify-center text-[1.8em] text-[var(--color-pet-text-muted)]">
+                      +
+                    </div>
+                    <div className="text-[0.95em] font-bold text-[var(--color-pet-text-muted)]">
+                      카드 추가
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                /* ── 기존 카드 ── */
+                <div className="relative">
+                  <div onClick={async () => {
+                    if (deleteMode) return;
+                    const txs = await fetchTransactionsFromApi(card!.id);
+                    setInboxTxs(txs);
+                    setView('list');
+                  }}
+                  className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
+                  style={{
+                    background: card!.gradient,
+                    color: card!.id === 'kakao' ? '#3C1E1E' : '#fff',
+                    cursor: deleteMode ? 'default' : 'pointer',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+                    animation: deleteMode ? 'cardShake 0.4s ease-in-out infinite' : 'none',
+                  }}
+                  >
+                    <div className="absolute -top-10 -right-10 w-[200px] h-[200px] rounded-full bg-white/[0.06]" />
+                    <div>
+                      <div className="flex justify-between">
+                        <span className="text-[1.05em] font-bold">{card!.bankName}</span>
+                        <span className="text-[1.4em] opacity-80">💳</span>
+                      </div>
+                      <div className="w-10 h-[30px] rounded-[6px] mt-4" style={{ background: 'linear-gradient(135deg, #D4A843, #C9952E)' }} />
+                    </div>
+                    <div className="text-[1.1em] font-semibold tracking-[0.15em] font-mono">{card!.cardNumber}</div>
+                    <div>
+                      <div className="text-[0.78em] opacity-70">{card!.cardName}</div>
+                      <div className="flex justify-between mt-1">
+                        <span className="text-[0.72em] opacity-60">VALID THRU</span>
+                        <span className="text-[0.88em] font-bold">{card!.validThru}</span>
+                      </div>
+                    </div>
+                  </div>
 
-              {/* 삭제 모드 "-" 뱃지 */}
-              {deleteMode && (
-                <button
-                  onClick={() => handleDeleteCard(currentCardIdx)}
-                  className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#FF3B30] border-2 border-white text-white text-[1.1em] font-bold flex items-center justify-center cursor-pointer shadow-[0_2px_8px_rgba(255,59,48,0.4)] z-10 leading-none"
-                >
-                  −
-                </button>
+                  {/* 삭제 모드 "-" 뱃지 */}
+                  {deleteMode && (
+                    <button
+                      onClick={() => handleDeleteCard(currentCardIdx)}
+                      className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#FF3B30] border-2 border-white text-white text-[1.1em] font-bold flex items-center justify-center cursor-pointer shadow-[0_2px_8px_rgba(255,59,48,0.4)] z-10 leading-none"
+                    >
+                      −
+                    </button>
+                  )}
+                </div>
               )}
-            </div>
-          )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* 도트 인디케이터 */}
         <div className="flex justify-center items-center gap-4 mb-5">
-          <button onClick={() => setCurrentCardIdx(Math.max(0, currentCardIdx - 1))}
+          <button onClick={() => { dirRef.current = -1; setCurrentCardIdx(Math.max(0, currentCardIdx - 1)); }}
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">‹</button>
           <div className="flex gap-1.5">
             {Array.from({ length: totalSlots }).map((_, i) => (
-              <div key={i} onClick={() => setCurrentCardIdx(i)}
+              <div key={i} onClick={() => { dirRef.current = i > currentCardIdx ? 1 : -1; setCurrentCardIdx(i); }}
                 className="h-2 rounded cursor-pointer transition-all duration-300"
                 style={{
                   width: i === currentCardIdx ? 20 : 8,
@@ -289,16 +343,16 @@ export default function AccountPage() {
                 }} />
             ))}
           </div>
-          <button onClick={() => setCurrentCardIdx(Math.min(totalSlots - 1, currentCardIdx + 1))}
+          <button onClick={() => { dirRef.current = 1; setCurrentCardIdx(Math.min(totalSlots - 1, currentCardIdx + 1)); }}
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">›</button>
         </div>
 
-        {/* 하단 요약 카드 (카드가 선택된 경우만) */}
-        {card && (
+        {/* 하단 요약 카드 — 카드 선택 시만 표시 */}
+        {!isAddSlot && card && (
           <div className="flex gap-2">
             <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
               <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">이번달 거래</div>
-              <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{totalTxs}건</div>
+              <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.monthlyTxCount}건</div>
             </div>
             <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
               <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">카드 유형</div>

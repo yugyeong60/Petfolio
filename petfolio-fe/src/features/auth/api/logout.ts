@@ -1,19 +1,14 @@
 import { request } from '@/api/request';
-import { getRefreshToken, clearTokens } from '@/api/tokenManager';
-import { LogoutRequest, LogoutResponse } from '../types/logout';
+import { clearAccessToken } from '@/api/tokenManager';
+import { LogoutResponse } from '../types/logout';
 
 export const logout = async (): Promise<void> => {
-    const refreshToken = getRefreshToken();
-
     try {
-        if (refreshToken) {
-            await request<LogoutResponse, LogoutRequest>(
-                '/api/v1/auth/logout',
-                'POST',
-                { body: { refreshToken } }
-            );
-        }
+        await request<LogoutResponse>(
+            '/api/v1/auth/logout',
+            'POST',
+        );
     } finally {
-        clearTokens();
+        clearAccessToken();
     }
 };

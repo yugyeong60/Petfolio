@@ -5,7 +5,7 @@ import Lottie from 'lottie-react';
 import { validateEmail, validatePassword, validateName, validateNickname } from '@/features/auth/utils/validation';
 import { login } from '@/features/auth/api/login';
 import { signup } from '@/features/auth/api/signup';
-import { setTokens } from '@/api/tokenManager';
+import { setAccessToken } from '@/api/tokenManager';
 import { ApiError } from '@/api/request';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
@@ -55,7 +55,7 @@ export default function AuthPage() {
     setLoginLoading(true);
     try {
       const res = await login({ email, password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
       await router.replace('/home');
     } catch (err) {
       if (err instanceof ApiError) {
@@ -99,7 +99,7 @@ export default function AuthPage() {
         email: regForm.email, password: regForm.password,
       });
       const res = await login({ email: regForm.email, password: regForm.password });
-      setTokens(res.data.accessToken, res.data.refreshToken);
+      setAccessToken(res.data.accessToken);
       setShowSuccess(true);
       setTimeout(() => router.replace('/home'), 1800);
     } catch (err) {
