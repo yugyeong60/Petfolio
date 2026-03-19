@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CookieUtil {
 
-    private static final String REFRESH_TOKEN_COOKIE_NAME = "refresh_token";
+    public static final String REFRESH_TOKEN_COOKIE_NAME = "refresh_token";
 
     @Value("${app.cookie.secure:true}")
     private boolean secure;
@@ -28,9 +28,5 @@ public class CookieUtil {
         cookie.setPath("/");
         cookie.setMaxAge(0);
         return cookie;
-    }
-
-    public static String getCookieName() {
-        return REFRESH_TOKEN_COOKIE_NAME;
     }
 }

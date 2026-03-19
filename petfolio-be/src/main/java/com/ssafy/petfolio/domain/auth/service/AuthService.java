@@ -64,7 +64,7 @@ public class AuthService {
 
     /**
      * 로그인: Access Token은 Body로, Refresh Token은 HttpOnly Cookie로 제공합니다.
-     * Refresh Token은 콐트롤러에서 Cookie에 세팅합니다.
+     * Refresh Token은 컨트롤러에서 Cookie에 세팅합니다.
      */
     @Transactional
     public LoginResult login(LoginRequest request) {
