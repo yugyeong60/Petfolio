@@ -3,6 +3,15 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:local}
   application:
     name: petfolio-be
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 app:
   cookie:
