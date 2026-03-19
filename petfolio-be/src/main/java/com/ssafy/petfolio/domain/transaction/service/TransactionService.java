@@ -114,8 +114,8 @@ public class TransactionService {
                         t.getAmount(),
                         t.getCategory() != null ? t.getCategory().getId() : null,
                         t.getCategory() != null ? t.getCategory().getName() : null,
-                        t.getIsClassified(),
-                        t.getIsPetExpense()
+                        t.getIsPetExpense(),
+                        t.getIsClassified()
                 ))
                 .toList();
 
