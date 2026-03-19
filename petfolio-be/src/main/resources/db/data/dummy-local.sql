@@ -6,7 +6,7 @@ VALUES (1, NOW(), NOW());
 
 -- 2. 더미 유저 생성 (id = 1 고정)
 INSERT IGNORE INTO users (id, group_id,name, nickname, email, password, user_tokens, created_at, updated_at)
-VALUES (1, 1, '테스트', '테스트','test_seungho@ssafy.com','1234', '53e61dc6-d82d-4c2d-a0b2-358c68ce9526', NOW(), NOW());
+VALUES (1, 1, '테스트', '테스트','test_seungho@ssafy.com','$2a$10$ceoRkPjI22rFU53Br7jpNuqbRniacICeEo77VHP2YdzZ54pIQmQ6u', '53e61dc6-d82d-4c2d-a0b2-358c68ce9526', NOW(), NOW());
 
 -- 3. 더미 카드 생성 (user_id = 1, id = 1 고정)
 INSERT IGNORE INTO cards (id, user_id, card_name ,card_no, cvc, card_unique_no, created_at, updated_at)
@@ -35,5 +35,5 @@ INSERT IGNORE INTO pets (
              6.20, 2, 1
          );
 -- 5. 원본 결제 내역
-INSERT IGNORE INTO transactions (id, card_id, amount, created_at, updated_at, transaction_date)
-VALUES (100, 1, 100000, NOW(), NOW(), NOW());
+INSERT IGNORE INTO transactions (id, card_id, amount, merchant_name, created_at, updated_at, transaction_date)
+VALUES (100, 1, 100000, '싸피펫샵',NOW(), NOW(), NOW());
