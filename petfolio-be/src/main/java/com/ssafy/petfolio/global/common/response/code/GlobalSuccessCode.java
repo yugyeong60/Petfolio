@@ -47,7 +47,21 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // image
     IMAGE_SUCCESS(200, "이미지 업로드에 성공하였습니다."),
-    IMAGE_DELETE_SUCCESS(200,"이미지 삭제에 성공하였습니다.");
+    IMAGE_DELETE_SUCCESS(200,"이미지 삭제에 성공하였습니다."),
+
+    // consumable
+    CONSUMABLE_CREATE_SUCCESS(201, "정기 소모품 등록에 성공하였습니다."),
+    CONSUMABLE_INFO_READ_SUCCESS(200, "정기 소모품 목록 조회에 성공하였습니다."),
+    CONSUMABLE_INFO_DETAIL_READ_SUCCESS(200, "정기 소모품 상세 조회에 성공하였습니다."),
+    CONSUMABLE_UPDATE_SUCCESS(200, "정기 소모품 수정에 성공하였습니다."),
+    CONSUMABLE_DELETE_SUCCESS(200, "정기 소모품 삭제에 성공하였습니다.");
+
+
+
+
+
+
+
     // ..
 
     private final int status;

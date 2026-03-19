@@ -30,7 +30,7 @@ public class ConsumableController {
 
         ConsumableRegisterResponse response = consumableService.createConsumable(user.getUserId(), request);
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CONSUMABLE_CREATE_SUCCESS, response));
     }
 
     @GetMapping
@@ -38,7 +38,7 @@ public class ConsumableController {
             @AuthenticationPrincipal CustomUserDetails user) {
 
         List<ConsumableListResponse> response = consumableService.getConsumables(user.getUserId());
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CONSUMABLE_INFO_READ_SUCCESS, response));
 
     }
 
@@ -48,7 +48,7 @@ public class ConsumableController {
             @PathVariable Integer consumableId
     ) {
         ConsumableDetailResponse response = consumableService.getConsumableDetail(user.getUserId(), consumableId);
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CONSUMABLE_INFO_DETAIL_READ_SUCCESS, response));
 
     }
 
@@ -59,7 +59,7 @@ public class ConsumableController {
             @AuthenticationPrincipal CustomUserDetails user
     ) {
         consumableService.updateConsumable(user.getUserId(), consumableId, request);
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CONSUMABLE_UPDATE_SUCCESS));
     }
 
     @DeleteMapping("/{consumableId}")
@@ -68,6 +68,6 @@ public class ConsumableController {
             @AuthenticationPrincipal CustomUserDetails user
     ) {
         consumableService.deleteConsumable(user.getUserId(), consumableId);
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, null));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CONSUMABLE_DELETE_SUCCESS));
     }
 }
