@@ -1,0 +1,11 @@
+torch
+diffusers
+transformers
+accelerate
+safetensors
+redis
+httpx
+pydantic
+sentencepiece
+protobuf
+Pillow

@@ -1,0 +1,20 @@
+import { http, HttpResponse } from 'msw';
+
+export const handlers = [
+
+  http.post('*/api/v1/transactions/:transactionId/details', async ({ params }) => {
+    const { transactionId } = params;
+
+    if (!transactionId) {
+      return HttpResponse.json(
+        { status: 400, message: "transactionId is required.", data: null },
+        { status: 400 }
+      );
+    }
+
+    return HttpResponse.json(
+      { status: 200, message: "거래 내역 상세 정보가 성공적으로 저장되었습니다.", data: {} },
+      { status: 200 }
+    );
+  }),
+];
