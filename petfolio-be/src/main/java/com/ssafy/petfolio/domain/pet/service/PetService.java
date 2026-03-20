@@ -1,25 +1,29 @@
 package com.ssafy.petfolio.domain.pet.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.petfolio.domain.pet.dto.request.PetRegisterRequest;
 import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.PetCategoryImageCheckResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
-import com.ssafy.petfolio.domain.pet.entity.Breed;
-import com.ssafy.petfolio.domain.pet.entity.Pet;
-import com.ssafy.petfolio.domain.pet.entity.PetStatus;
-import com.ssafy.petfolio.domain.pet.entity.Species;
+import com.ssafy.petfolio.domain.pet.dto.request.gpu.GpuAnswerRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.gpu.GpuRedisCheckResponse;
+import com.ssafy.petfolio.domain.pet.entity.*;
 import com.ssafy.petfolio.domain.pet.repository.BreedRepository;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
+import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +34,11 @@ public class PetService {
     private final PetRepository petRepository;
     private final BreedRepository breedRepository;
     private final UserRepository userRepository;
+    private final StringRedisTemplate redisTemplate;
+    private final ObjectMapper objectMapper;
+    private final StickerRepository stickerRepository;
+
+    private static final String PENDING_QUEUE_KEY = "gpu:jobs:pending";
 
     @Transactional
     public List<Pet> registerPet(List<PetRegisterRequest> requests, Integer userId) {
@@ -108,6 +117,79 @@ public class PetService {
 
         pet.delete();
     }
+
+    @Transactional(readOnly = true)
+    public PetCategoryImageCheckResponse createJob(Long petId) {
+
+        String jobId = UUID.randomUUID().toString();
+        Pet pet = petRepository.findById(petId.intValue())
+            .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+
+        Map<String, Object> jobData = new HashMap<>();
+        jobData.put("jobId", jobId);
+        jobData.put("petId", petId);
+        jobData.put("breed", pet.getBreed().getName());
+        jobData.put("originalImageUrl", pet.getImageUrl());
+
+        try {
+            String jsonJobData = objectMapper.writeValueAsString(jobData);
+            redisTemplate.opsForList().rightPush(PENDING_QUEUE_KEY, jsonJobData);
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Redis 작업 큐 적재 실패", e);
+        }
+
+        return new PetCategoryImageCheckResponse(jobId, "PENDING");
+    }
+
+    public GpuRedisCheckResponse getPendingJob() {
+
+        String jsonJobData = redisTemplate.opsForList().leftPop(PENDING_QUEUE_KEY);
+
+        if (jsonJobData == null) {
+            return null;
+        }
+
+        try {
+            return objectMapper.readValue(jsonJobData, GpuRedisCheckResponse.class);
+            // 💡 고도화 팁: 여기서 작업을 반환하기 전에 "PROCESSING" 상태를
+            // Redis의 다른 공간(Hash)에 기록해두면 작업 유실을 완벽히 방어할 수 있습니다.
+
+        } catch (Exception e) {
+            throw new BusinessException(GlobalErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @Transactional
+    public void completeJob(String jobId, GpuAnswerRequest requestDto) {
+
+        Pet pet = petRepository.findById(requestDto.getPetId())
+            .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+
+        // 2. 8개의 결과물을 Sticker 엔티티 리스트로 변환
+        List<Sticker> stickers = new ArrayList<>();
+
+        for (GpuAnswerRequest.OutputDto output : requestDto.getOutputs()) {
+
+            Sticker sticker = Sticker.builder()
+                .pet(pet)
+                .categoryId(output.getTagId())
+                .imageUrl(output.getOutputImagePath())
+                .build();
+
+            stickers.add(sticker);
+        }
+
+        stickerRepository.saveAll(stickers);
+
+        // 4. (선택) Redis에 PENDING/PROCESSING으로 남아있던 상태 정리 로직 추가
+        // redisTemplate.opsForHash().delete("gpu:jobs:processing", jobId);
+
+        System.out.println("✅ [작업 완료] Job ID: " + jobId + " / 8개 스티커 DB 저장 완료!");
+
+    }
+
+
 
     public UserGroup getUserGroup(int userId) {
         User user = userRepository.findById(userId)

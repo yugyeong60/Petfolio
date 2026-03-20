@@ -3,9 +3,12 @@ package com.ssafy.petfolio.domain.pet.controller;
 
 import com.ssafy.petfolio.domain.pet.dto.request.PetRegisterRequest;
 import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.PetCategoryImageCheckResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetRegisterResponse;
+import com.ssafy.petfolio.domain.pet.dto.request.gpu.GpuAnswerRequest;
+import com.ssafy.petfolio.domain.pet.dto.response.gpu.GpuRedisCheckResponse;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.service.PetService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
@@ -97,4 +100,43 @@ public class PetController {
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_DELETE_SUCCESS));
     }
+
+    @PostMapping("/{petId}/character")
+    public ResponseEntity<ApiResponse<PetCategoryImageCheckResponse>> requestCharacterGeneration(@PathVariable Long petId) {
+
+        PetCategoryImageCheckResponse response = petService.createJob(petId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.JOB_PENDING_SUCCESS, response));
+    }
+
+    //gpu
+    @GetMapping("/jobs/pending")
+    public ResponseEntity<ApiResponse<GpuRedisCheckResponse>> getPendingJob() {
+
+        GpuRedisCheckResponse jobData = petService.getPendingJob();
+
+        if (jobData == null) {
+            return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.JOB_NO_CONTENT));
+        }
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.JOB_SUCCESS, jobData));
+    }
+
+    @PostMapping("/jobs/{jobId}/complete")
+    public ResponseEntity<Void> completeJob(
+        @PathVariable String jobId,
+        @RequestBody GpuAnswerRequest requestDto) {
+
+        if ("SUCCESS".equals(requestDto.getStatus())) {
+            petService.completeJob(jobId, requestDto);
+        } else {
+            // 실패했을 경우의 예외 처리 (재시도 로직 등)
+             System.out.println("GPU 작업 실패: " + jobId);
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
+
+
 }
