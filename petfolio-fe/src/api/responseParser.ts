@@ -12,9 +12,19 @@ export const parseResponse = async <T>(response: Response): Promise<T> => {
     }
 
     const text = await response.text();
-    if (!text) {
-        return {} as T;
+    
+    // 읽어온 텍스트가 있으면 JSON 파싱을 시도합니다.
+    let data;
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        // 파싱에 실패하면(HTML 등) 원본 텍스트를 사용합니다.
+        data = text;
     }
 
-    return JSON.parse(text) as T;
+    if (!response.ok) {
+        throw new ApiError(response.status, response.statusText, data);
+    }
+
+    return data as T;
 };

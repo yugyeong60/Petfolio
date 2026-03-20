@@ -28,16 +28,16 @@ const EMPTY_PET: PetFormData = {
 };
 
 type QuestionStep =
-  | 'species'
-  | 'name'
-  | 'gender'
-  | 'breed'
-  | 'birthdate'
-  | 'weight'
-  | 'memo'
-  | 'neutered'
-  | 'addMore'
-  | 'summary';
+  | 'species'   // 어떤 아이인가요?
+  | 'name'      // 이름이 뭐예요?
+  | 'gender'    // 성별은요?
+  | 'breed'     // 품종은요?
+  | 'birthdate' // 생일은?
+  | 'weight'    // 몸무게는?
+  | 'memo'      // 메모
+  | 'neutered'  // 중성화?
+  | 'addMore'   // 더 등록?
+  | 'summary';  // 요약
 
 const STEPS: QuestionStep[] = [
   'species', 'name', 'gender', 'breed', 'birthdate', 'weight', 'memo', 'neutered', 'addMore',
@@ -59,6 +59,7 @@ const QUESTION_MAP: Record<string, string> = {
 export default function OnboardingStep2() {
   const router = useRouter();
   const inviteCode = (router.query.inviteCode as string) || '';
+  const fromMyPage = router.query.from === 'mypage';
 
   const [pets, setPets] = useState<PetFormData[]>([]);
 
@@ -120,7 +121,7 @@ export default function OnboardingStep2() {
     submitPets(allPets);
   };
 
-  const goHome = () => router.replace('/home');
+  const goHome = () => router.replace(fromMyPage ? '/mypage' : '/home');
 
   const submitPets = async (allPets: PetFormData[]) => {
     setError('');
