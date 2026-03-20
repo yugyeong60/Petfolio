@@ -6,7 +6,7 @@ import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailRespo
 import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;

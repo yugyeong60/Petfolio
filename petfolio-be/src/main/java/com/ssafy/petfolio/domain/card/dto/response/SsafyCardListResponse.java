@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.user.dto.response;
+package com.ssafy.petfolio.domain.card.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;

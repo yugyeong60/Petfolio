@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.user.dto.request;
+package com.ssafy.petfolio.domain.card.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.petfolio.global.common.dto.SsafyHeader;

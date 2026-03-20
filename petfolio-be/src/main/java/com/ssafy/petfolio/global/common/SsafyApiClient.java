@@ -1,7 +1,8 @@
 package com.ssafy.petfolio.global.common;
 
 import com.ssafy.petfolio.domain.user.dto.request.*;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
+import com.ssafy.petfolio.domain.card.dto.request.*;
+import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberSearchResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;

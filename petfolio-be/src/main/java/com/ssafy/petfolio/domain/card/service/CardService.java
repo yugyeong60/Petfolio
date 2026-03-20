@@ -1,11 +1,11 @@
-package com.ssafy.petfolio.domain.user.service;
+package com.ssafy.petfolio.domain.card.service;
 
-import com.ssafy.petfolio.domain.user.dto.request.CardLinkRequest;
-import com.ssafy.petfolio.domain.user.dto.response.CardSimpleResponse;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.dto.request.CardLinkRequest;
+import com.ssafy.petfolio.domain.card.dto.response.CardSimpleResponse;
+import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.repository.CardRepository;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.exception.BusinessException;
