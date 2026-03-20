@@ -51,7 +51,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
 
     setIsLoading(true);
     try {
-      await registerPet({
+      await registerPet([{
         name: form.name.trim(),
         species: form.species,
         breed: form.breed.trim(),
@@ -60,7 +60,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
         weight: parseFloat(form.weight) || 0,
         memo: form.memo,
         is_neutered: form.is_neutered,
-      });
+      }]);
       onRegistered();
     } catch (err) {
       if (err instanceof ApiError) {

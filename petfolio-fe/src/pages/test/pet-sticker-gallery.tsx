@@ -1,10 +1,10 @@
-import { PetSticker } from '@/shared/components/common/PetSticker';
+import { PetSticker, type PetStickerType } from '@/shared/components/common/PetSticker';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Top } from '@/shared/components/common/Top';
 
 export default function PetStickerGallery() {
-  const stickerTypes = ['grooming', 'savings', 'medical', 'snacks', 'overspending', 'default'];
+  const stickerTypes: PetStickerType[] = ['grooming', 'savings', 'medical', 'snacks', 'overspending', 'default'];
   const stickerSizes = ['xs', 'sm', 'md', 'lg', 'xl', 'hero'];
 
   return (

@@ -19,7 +19,13 @@ export interface TransactionListProps {
   className?: string;
 }
 
-export interface TransactionHeaderProps
+export interface TransactionHeaderProps {
+  currentDate: string;
+  onPrevDay: () => void;
+  onNextDay: () => void;
+  onClose: () => void;
+  onAdd?: () => void;
+}
 
 export interface RatioItem {
   label: string;
@@ -30,12 +36,21 @@ export interface RatioItem {
 export interface TransactionRatioBarProps {
   items: RatioItem[];
   totalAmount?: number;
-
   topN?: number;
   className?: string;
 }
 
-export interface TransactionProps
+export interface TransactionProps {
+  dateString?: string;
+  transactionsByDate: Record<string, TransactionItem[]>;
+  categoryColors: Record<string, string>;
+  categoryIcons?: Record<string, string>;
+  onClose: () => void;
+  onAdd?: () => void;
+  onEdit?: (tx: TransactionItem) => void;
+  onDelete?: (txId: string) => void;
+  className?: string;
+}
 
 export interface TransactionEditFormProps {
   transaction: TransactionItem;
@@ -45,8 +60,16 @@ export interface TransactionEditFormProps {
   onCancel: () => void;
 }
 
-export interface TransactionAddFormProps [];
-  }) => void;
+export interface TransactionAddFormProps {
+  dateString?: string;
+  categoryOptions: string[];
+  petList: string[];
+  initialAmount?: number;
+  initialItems?: SubItem[];
+  maxAmount?: number;
+  merchantName?: string;
+  hideHeader?: boolean;
+  onSave: (data: { date?: string; category?: string; pets?: string[]; amount?: number; items: Omit<SubItem, 'id'>[] }) => void;
   onCancel: () => void;
 }
 
