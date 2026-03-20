@@ -1,9 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import type { MiniDatePickerProps } from '../types';
 
-// ============================
-// 날짜 유틸
-// ============================
 const DAYS_KR = ['일', '월', '화', '수', '목', '금', '토'];
 
 function getDaysInMonth(year: number, month: number) {
@@ -24,22 +21,15 @@ function formatDisplay(dateStr: string) {
   return `${m}.${d}`;
 }
 
-// ============================
-// 요일 색상 클래스 매핑
-// ============================
 const DAY_COLOR_CLASS = [
-  'text-[var(--color-pet-red)]',       // 일
-  'text-[var(--color-pet-text-muted)]', // 월
-  'text-[var(--color-pet-text-muted)]', // 화
-  'text-[var(--color-pet-text-muted)]', // 수
-  'text-[var(--color-pet-text-muted)]', // 목
-  'text-[var(--color-pet-text-muted)]', // 금
-  'text-[var(--color-pet-brown)]',      // 토
+  'text-[var(--color-pet-red)]',
+  'text-[var(--color-pet-text-muted)]',
+  'text-[var(--color-pet-text-muted)]',
+  'text-[var(--color-pet-text-muted)]',
+  'text-[var(--color-pet-text-muted)]',
+  'text-[var(--color-pet-text-muted)]',
+  'text-[var(--color-pet-brown)]',
 ];
-
-// ============================
-// MiniDatePicker 컴포넌트
-// ============================
 
 const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
   value,
@@ -55,7 +45,6 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
   const [viewYear, setViewYear] = useState(initYear);
   const [viewMonth, setViewMonth] = useState(initMonth);
 
-  // 외부 클릭 감지
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: MouseEvent) => {
@@ -104,7 +93,6 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
-  // 날짜 셀 클래스 계산
   const getDayCellClasses = (day: number) => {
     const dateStr = toDateStr(viewYear, viewMonth, day);
     const isSelected = dateStr === value;
@@ -132,7 +120,7 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
 
   return (
     <div ref={containerRef} className="relative inline-block">
-      {/* 트리거 버튼 */}
+      {}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -157,10 +145,10 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
         )}
       </button>
 
-      {/* 드롭다운 캘린더 */}
+      {}
       {isOpen && (
         <div className="absolute z-50 mt-1.5 rounded-xl p-3 select-none w-[240px] right-0 bg-[var(--color-pet-surface)] border border-[var(--color-pet-border)] shadow-[0_8px_24px_rgba(140,122,98,0.12)]">
-          {/* 헤더: 달 이동 */}
+          {}
           <div className="flex items-center justify-between mb-2.5 px-0.5">
             <button
               type="button"
@@ -181,7 +169,7 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
             </button>
           </div>
 
-          {/* 요일 헤더 */}
+          {}
           <div className="grid grid-cols-7 mb-1">
             {DAYS_KR.map((d, i) => (
               <div
@@ -193,7 +181,7 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
             ))}
           </div>
 
-          {/* 날짜 격자 */}
+          {}
           <div className="grid grid-cols-7 gap-0.5">
             {cells.map((day, idx) => {
               if (day === null) return <div key={`e-${idx}`} />;

@@ -1,12 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-/* ============================================================
- *  ZigzagSwipeList — 공간적 맵핑 (Spatial Mapping) UI
- *  Yes(포함) → 좌측 정렬 | No(제외) → 우측 정렬
- *  스와이프로 상태 변경, 필터 탭 + 유체 애니메이션
- * ============================================================ */
-
 export interface SwipeItem {
   id: string;
   date: string;
@@ -14,7 +8,7 @@ export interface SwipeItem {
   category: string;
   amount: number;
   time: string;
-  isIncluded: boolean;  // Yes = 가계부 포함
+  isIncluded: boolean;
 }
 
 interface Props {
@@ -49,7 +43,7 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
 
   return (
     <div>
-      {/* ─── 필터 탭 ─── */}
+
       <div style={{
         display: 'flex', gap: 8, marginBottom: 16,
         padding: '0 4px',
@@ -73,13 +67,12 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
             }}>
               {tab.key === 'all' ? items.length
                 : tab.key === 'yes' ? items.filter(i => i.isIncluded).length
-                : items.filter(i => !i.isIncluded).length}
+                  : items.filter(i => !i.isIncluded).length}
             </span>
           </button>
         ))}
       </div>
 
-      {/* ─── 범례 ─── */}
       <div style={{
         display: 'flex', justifyContent: 'space-between',
         padding: '0 8px', marginBottom: 12,
@@ -94,7 +87,6 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
         </div>
       </div>
 
-      {/* ─── 지그재그 리스트 ─── */}
       <div style={{ position: 'relative', minHeight: 100 }}>
         <AnimatePresence mode="popLayout">
           {filtered.map((item) => (
@@ -123,13 +115,6 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
   );
 }
 
-// ==========================================
-
-
-// 개별 스와이프 카드
-
-
-// ==========================================
 function SwipeCard({ item, onSwipe, onClick }: {
   item: SwipeItem;
   onSwipe: (dir: 'left' | 'right') => void;
@@ -137,7 +122,6 @@ function SwipeCard({ item, onSwipe, onClick }: {
 }) {
   const isLeft = item.isIncluded;
 
-  // exit 방향: Yes→No면 오른쪽으로 나감, No→Yes면 왼쪽으로 나감
   const slideExitX = isLeft ? -300 : 300;
 
   return (
@@ -191,7 +175,7 @@ function SwipeCard({ item, onSwipe, onClick }: {
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.98 }}
       >
-        {/* 배경 스와이프 힌트 */}
+
         <div style={{
           position: 'absolute', top: 0, bottom: 0,
           left: isLeft ? 'auto' : 0, right: isLeft ? 0 : 'auto',
@@ -201,7 +185,6 @@ function SwipeCard({ item, onSwipe, onClick }: {
           {isLeft ? '→' : '←'}
         </div>
 
-        {/* 카테고리 아이콘 */}
         <div style={{
           width: 36, height: 36, borderRadius: 10,
           background: isLeft ? '#f0faf0' : '#faf0f0',
@@ -211,7 +194,6 @@ function SwipeCard({ item, onSwipe, onClick }: {
           {CATEGORY_ICONS[item.category] || '📦'}
         </div>
 
-        {/* 내용 */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
             fontSize: '0.85em', fontWeight: 600, color: 'var(--color-pet-text-dark)',
@@ -224,7 +206,6 @@ function SwipeCard({ item, onSwipe, onClick }: {
           </div>
         </div>
 
-        {/* 금액 */}
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{
             fontSize: '0.85em', fontWeight: 700,
@@ -234,7 +215,6 @@ function SwipeCard({ item, onSwipe, onClick }: {
           </div>
         </div>
 
-        {/* 상태 뱃지 */}
         <div style={{
           width: 20, height: 20, borderRadius: '50%',
           background: isLeft ? '#4CD964' : '#FF3B30',

@@ -1,12 +1,9 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 그룹 생성 Mock API
-   * POST /api/v1/groups
-   */
+
   http.post('*/api/v1/groups', async ({ request }) => {
-    // /groups/join 경로는 별도 핸들러에서 처리하므로 제외
+
     const url = new URL(request.url);
     if (url.pathname.endsWith('/join')) return;
 
@@ -33,10 +30,6 @@ export const handlers = [
     );
   }),
 
-  /**
-   * 그룹 참여 Mock API
-   * POST /api/v1/groups/join
-   */
   http.post('*/api/v1/groups/join', async ({ request }) => {
     const { inviteCode } = await request.json();
 
@@ -60,4 +53,3 @@ export const handlers = [
     );
   }),
 ];
-

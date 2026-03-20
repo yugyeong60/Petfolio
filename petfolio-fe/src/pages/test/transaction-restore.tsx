@@ -1,6 +1,3 @@
-import React from 'react';
-// TODO: TransactionGroupList 컴포넌트가 아직 구현되지 않았습니다.
-// import TransactionGroupList from '@/pages/ledger/TransactionGroupList';
 import { Button } from '@/shared/components/common/Button';
 
 const sampleTransactions = [
@@ -59,11 +56,9 @@ const sampleTransactions = [
 export default function RestoreTestPage() {
   return (
     <div className="bg-[#F8F4EC] h-screen box-border overflow-hidden p-10 flex justify-center items-center">
-      {/* 부모 컴포넌트(LedgerPage 등)가 렌더링하는 White Card 시뮬레이션 */}
-      {/* 카드의 최대 높이를 부모 대비 100%로 제한하여 스크롤이 무조건 내부에서 생기게 강제합니다. */}
+
       <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] w-[400px] h-full max-h-[800px] py-6 flex flex-col overflow-hidden">
-        
-        {/* 가짜 헤더 영역 (고정) */}
+
         <div className="px-6 mb-4 shrink-0">
           <div className="flex justify-between items-center mb-4">
             <span className="text-lg font-bold">💳 카드별 거래 내역</span>
@@ -84,13 +79,10 @@ export default function RestoreTestPage() {
           </div>
         </div>
 
-        {/* 여기서부터가 TransactionGroupList 입니다. 
-            상위 flex 구조로부터 height 제약을 받아야 스크롤이 생깁니다. */}
-        {/* TODO: TransactionGroupList 미구현 — 플레이스홀더 */}
         <div className="flex-1 min-h-0 overflow-auto px-6">
           <p className="text-[#999] text-center mt-10">TransactionGroupList 컴포넌트 미구현</p>
         </div>
-        
+
       </div>
     </div>
   );

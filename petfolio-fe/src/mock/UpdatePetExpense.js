@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 반려 동물 지출 여부 수정 Mock API (PATCH)
-   */
+
   http.patch('*/api/v1/transactions/:transactionId/pet-expense', async ({ params, request }) => {
     const { transactionId } = params;
 

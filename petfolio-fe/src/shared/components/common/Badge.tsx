@@ -1,4 +1,3 @@
-import React from 'react';
 import type { BadgeSize, BadgeColor, BadgeVariant, BadgeProps } from './types';
 
 const sizeStyles: Record<BadgeSize, string> = {

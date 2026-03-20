@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 거래 내역 상세 저장 Mock API (POST)
-   */
+
   http.post('*/api/v1/transactions/:transactionId/details', async ({ params }) => {
     const { transactionId } = params;
 
@@ -13,7 +11,6 @@ export const handlers = [
         { status: 400 }
       );
     }
-
 
     return HttpResponse.json(
       { status: 200, message: "거래 내역 상세 정보가 성공적으로 저장되었습니다.", data: {} },

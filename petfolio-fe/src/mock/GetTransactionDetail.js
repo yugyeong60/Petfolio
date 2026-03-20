@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 거래 내역 상세 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/transactions/:transactionId/details', async ({ params }) => {
     const { transactionId } = params;
 

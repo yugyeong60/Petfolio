@@ -46,7 +46,7 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
       onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = 'var(--color-pet-bg-light)'; }}
       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'transparent'; }}
     >
-      {/* 날짜 숫자 */}
+      {}
       <div
         className="w-8 h-8 flex items-center justify-center text-[0.88em] transition-all duration-150"
         style={{
@@ -58,14 +58,14 @@ const CalendarDayCell: React.FC<CalendarDayCellProps> = ({
         {day}
       </div>
 
-      {/* 금액 표시 */}
+      {}
       {daySummary && daySummary.totalAmount > 0 && (
         <div className="text-[0.52em] font-semibold mt-[3px] text-[var(--color-pet-text-secondary)] whitespace-nowrap">
           {formatCompactAmount(daySummary.totalAmount)}
         </div>
       )}
 
-      {/* 이벤트 도트 */}
+      {}
       {events && events.length > 0 && (
         <div className="flex gap-0.5 mt-[3px]">
           {events.slice(0, 3).map((evt, i) => (

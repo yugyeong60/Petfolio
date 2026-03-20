@@ -38,7 +38,6 @@ export const SupplyProgressBar: React.FC<SupplyProgressBarProps> = ({
 
   const defaultBorderColor = theme?.border || 'rgba(0,0,0,0.1)';
 
-  // 상태별 Tailwind 클래스
   const baseStyle =
     'group relative flex items-center w-full overflow-hidden box-border rounded-md border transition-all duration-200 ease-out hover:-translate-y-[1px] hover:shadow-md';
 
@@ -53,9 +52,9 @@ export const SupplyProgressBar: React.FC<SupplyProgressBarProps> = ({
       onClick={onClick}
       className={`${baseStyle} ${stateStyle} ${className}`}
       style={{
-        height: pxToEm(height), // ✅ 동적 값 유지
+        height: pxToEm(height),
         cursor: onClick ? 'pointer' : 'default',
-        backgroundColor: isLapsed || isCritical ? undefined : trackColor, // 필요할 때만 inline
+        backgroundColor: isLapsed || isCritical ? undefined : trackColor,
         borderColor:
           isLapsed
             ? 'rgba(255,77,79,0.4)'
@@ -65,15 +64,15 @@ export const SupplyProgressBar: React.FC<SupplyProgressBarProps> = ({
         ...style,
       }}
     >
-      {/* Content */}
+      {}
       <div className="relative z-10 flex items-center w-full h-full px-2">
         {children}
       </div>
 
-      {/* Hover Action Buttons */}
+      {}
       <HoverActionGroup onEdit={onEdit} onDelete={onDelete} />
     </div>
   );
 };
 
-export default SupplyProgressBar;
+export default SupplyProgressBar;undefined

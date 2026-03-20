@@ -39,7 +39,7 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
   return (
     <Card elevation="medium" radius="large" padding="large">
       <Box direction="column" gap="large" alignItems="center">
-        {/* 아이콘 + 타이틀 */}
+
         <Box direction="column" gap="xsmall" alignItems="center">
           <img
             src="/images/onboarding-create.png"
@@ -54,7 +54,6 @@ const StepCreateGroup: React.FC<Props> = ({ onCreated, onBack }) => {
           </Paragraph>
         </Box>
 
-        {/* 입력 폼 */}
         <form onSubmit={handleSubmit} noValidate className="w-full">
           <Box direction="column" gap="medium" fullWidth>
             <input

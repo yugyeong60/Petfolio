@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface DynamicPolygonChartProps {
     data?: number[];
     labels?: string[];
@@ -54,7 +52,7 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
     return (
         <div className="inline-block p-6 font-sans">
             <svg viewBox={`0 0 ${svgSize} ${svgSize}`} className="w-full max-w-[420px] h-auto">
-                {/* 배경 거미줄 */}
+                { }
                 <g>
                     {gridLevels.map((level, levelIndex) => {
                         const levelValue = chartMaxValue * level;
@@ -84,13 +82,13 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
                     })}
                 </g>
 
-                {/* 데이터 영역 */}
+                { }
                 <polygon
                     points={dataPoints}
                     className="fill-pet-data [fill-opacity:0.85] stroke-pet-brown [stroke-width:2.5] [stroke-linejoin:round] transition-all duration-700 ease-out"
                 />
 
-                {/* 꼭짓점 포인트 */}
+                { }
                 {percentData.map((val, i) => {
                     const { x, y } = calculateCoordinate(val, i);
                     return (
@@ -102,7 +100,7 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
                     );
                 })}
 
-                {/* 가운데 아이콘 */}
+                { }
                 {centerChild && (
                     <foreignObject x={cx - 28} y={cy - 28} width="56" height="56">
                         <div className="w-full h-full flex items-center justify-center pointer-events-none">
@@ -111,7 +109,7 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
                     </foreignObject>
                 )}
 
-                {/* 외부 라벨 */}
+                { }
                 {percentData.map((val, i) => {
                     const { x, y } = calculateCoordinate(chartMaxValue, i, true);
                     const labelName = labels[i] || `항목 ${i + 1}`;

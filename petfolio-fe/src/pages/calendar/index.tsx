@@ -2,13 +2,9 @@ import React, { useState } from 'react';
 import { Calendar } from '@/features/calendar';
 import type { CalendarEvent } from '@/features/calendar';
 
-/**
- * 캘린더 페이지
- */
 export default function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
 
-  // 테스트용 이벤트 데이터
   const sampleEvents: CalendarEvent[] = [
     { date: '2026-03-05', color: 'var(--color-pet-brown)', label: '병원 방문' },
     { date: '2026-03-10', color: 'var(--color-pet-red)', label: '예방접종' },

@@ -15,7 +15,7 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
 }) => {
   return (
     <div className="flex items-center justify-between px-5 pt-4 pb-3">
-      {/* 왼쪽: 이전 월 */}
+
       <button
         type="button"
         onClick={onPrevMonth}
@@ -23,7 +23,6 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         aria-label="이전 달"
       >‹</button>
 
-      {/* 가운데: 월 표시 (터치하면 오늘로) */}
       <div
         onClick={onToday}
         className="text-center cursor-pointer"
@@ -36,7 +35,6 @@ const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         </div>
       </div>
 
-      {/* 오른쪽: 다음 월 */}
       <button
         type="button"
         onClick={onNextMonth}

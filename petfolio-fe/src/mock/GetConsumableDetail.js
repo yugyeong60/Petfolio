@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 도감(소비재) 상세 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/consumables/:consumableId', async ({ params }) => {
     const { consumableId } = params;
 
@@ -15,9 +13,9 @@ export const handlers = [
     }
 
     return HttpResponse.json(
-      { 
-        status: 200, 
-        message: "소비재 상세 정보를 성공적으로 불러왔습니다.", 
+      {
+        status: 200,
+        message: "소비재 상세 정보를 성공적으로 불러왔습니다.",
         data: {
           id: Number(consumableId) || 1073741824,
           categoryId: 1073741824,

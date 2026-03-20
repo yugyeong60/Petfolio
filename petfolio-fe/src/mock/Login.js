@@ -1,10 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 로그인 Mock API
-   * POST /api/v1/auth/login
-   */
+
   http.post('*/api/v1/auth/login', async ({ request }) => {
     const { email, password } = await request.json();
 

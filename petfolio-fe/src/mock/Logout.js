@@ -1,10 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 로그아웃 Mock API
-   * POST /api/v1/auth/logout
-   */
+
   http.post('*/api/v1/auth/logout', async () => {
     return HttpResponse.json(
       {

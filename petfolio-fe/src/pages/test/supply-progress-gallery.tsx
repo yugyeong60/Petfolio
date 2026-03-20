@@ -12,7 +12,7 @@ const supplies = [
         category: "간식",
         pet: "초코",
         lastPurchase: "2026-02-15",
-        cycle: 30, // 3/17 소진 예상
+        cycle: 30,
     },
     {
         id: 4,
@@ -20,7 +20,7 @@ const supplies = [
         category: "약/영양제",
         pet: "나비",
         lastPurchase: "2026-03-20",
-        cycle: 60, // 다음 달 너머
+        cycle: 60,
     },
     {
         id: 3,
@@ -28,7 +28,7 @@ const supplies = [
         category: "사료",
         pet: "나비",
         lastPurchase: "2026-03-03",
-        cycle: 40, // 4/12 소진 예상
+        cycle: 40,
     },
     {
         id: 1,
@@ -52,13 +52,13 @@ const supplies = [
         category: "약/영양제",
         pet: "초코",
         lastPurchase: "2026-03-02",
-        cycle: 30, // 4/1 소진 예상
+        cycle: 30,
     },
 ];
 
 export default function SupplyProgressGallery() {
-    // 예시를 위해 2026년 3월 5일을 오늘로 고정
-    const today = new Date(2026, 2, 5); 
+
+    const today = new Date(2026, 2, 5);
     const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
 
     const parseDate = (dateStr: string) => {
@@ -69,17 +69,15 @@ export default function SupplyProgressGallery() {
     const currentYear = viewDate.getFullYear();
     const currentMonth = viewDate.getMonth();
     const minDate = new Date(currentYear, currentMonth, 1);
-    const maxDate = new Date(currentYear, currentMonth + 1, 0); 
+    const maxDate = new Date(currentYear, currentMonth + 1, 0);
     const daysInMonth = maxDate.getDate();
 
-    // 일자 헤더 배열 생성
     const dateHeaders = Array.from({ length: daysInMonth }, (_, i) => {
         const d = new Date(minDate);
         d.setDate(minDate.getDate() + i);
         return d;
     });
 
-    // 날짜를 달의 퍼센트로 변환 (왼쪽 끝 기준)
     const getXPercent = (date: Date) => {
         const diffDays = (date.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24);
         return Math.max(0, Math.min(100, (diffDays / daysInMonth) * 100));
@@ -106,28 +104,25 @@ export default function SupplyProgressGallery() {
                 <Paragraph typography="t5" color="grey800" fontWeight="bold">SupplyProgressBar를 활용한 캘린더 타임라인</Paragraph>
 
                 <Box background="white" radius="large" padding="none" direction="column" htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}>
-                    
-                    {/* 헤더: 연도 / 월 */}
+
                     <div className="p-5 flex items-center gap-4 border-b border-[#F0F0F0]">
                         <button onClick={() => setViewDate(new Date(currentYear, currentMonth - 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'<'}</button>
                         <h2 className="text-[1.2em] font-bold m-0 text-[#333]">{currentYear}년 {currentMonth + 1}월</h2>
                         <button onClick={() => setViewDate(new Date(currentYear, currentMonth + 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'>'}</button>
                     </div>
 
-                    {/* 타임라인 컨테이너 */}
                     <div className="relative w-full overflow-x-auto">
                         <div className="min-w-[800px] flex flex-col">
-                            
-                            {/* 날짜 헤더 행 */}
+
                             <div className="flex border-b border-[#F0F0F0] bg-[#FAFAFA] h-9">
                                 {dateHeaders.map((date, i) => {
                                     const isToday = date.getTime() === today.getTime();
                                     const isSunday = date.getDay() === 0;
                                     return (
                                         <div key={i} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid #F5F5F5', position: 'relative', minWidth: '24px' }}>
-                                            <span style={{ 
+                                            <span style={{
                                                 fontSize: '11px',
-                                                fontWeight: isToday ? 'bold' : '500', 
+                                                fontWeight: isToday ? 'bold' : '500',
                                                 color: isToday ? '#FFF' : isSunday ? '#FF8A8A' : '#999',
                                                 backgroundColor: isToday ? '#E57373' : 'transparent',
                                                 width: '20px', height: '20px',
@@ -141,17 +136,14 @@ export default function SupplyProgressGallery() {
                                 })}
                             </div>
 
-                            {/* 타임라인 본문 영역 */}
                             <div className="relative h-[350px] bg-white">
-                                
-                                {/* 배경 그리드 라인 */}
+
                                 <div className="absolute inset-0 flex pointer-events-none">
                                     {dateHeaders.map((_, i) => (
                                         <div key={i} style={{ flex: 1, borderRight: '1px dashed #F5F5F5' }} />
                                     ))}
                                 </div>
 
-                                {/* 오늘 표시 빨간 선 */}
                                 {today >= minDate && today <= maxDate && (
                                     <div style={{
                                         position: 'absolute', top: 0, bottom: 0, width: '1px', backgroundColor: '#E57373', zIndex: 10,
@@ -161,31 +153,24 @@ export default function SupplyProgressGallery() {
                                     </div>
                                 )}
 
-                                {/* 타임라인 바 (소모품) */}
+                                {}
                                 <div style={{ position: 'absolute', top: '16px', left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {supplies.map((item, index) => {
                                         const startDate = parseDate(item.lastPurchase);
                                         const endDate = new Date(startDate.getTime() + item.cycle * 86400000);
-                                        
-                                        // 현재 달 화면에 보이는 부분으로 제한
-                                        const boundStart = startDate < minDate ? minDate : startDate;
-                                        // 끝 날짜가 현재 화면을 벗어나면 마지막 날짜로 캡핑
-                                        const boundEnd = endDate > maxDate ? new Date(currentYear, currentMonth, maxDate.getDate()) : endDate; 
 
-                                        // 컴포넌트 전체가 화면 밖이면 그리지 않음
+                                        const boundStart = startDate < minDate ? minDate : startDate;
+
+                                        const boundEnd = endDate > maxDate ? new Date(currentYear, currentMonth, maxDate.getDate()) : endDate;
+
                                         if (startDate > maxDate || endDate < minDate) return null;
 
-                                        // 현재 칸의 왼쪽 가장자리 위치
                                         const startX = getXPercent(boundStart);
-                                        // 끝나는 칸의 오른쪽 가장자리 위치
+
                                         const endX = Math.min(100, getXPercent(boundEnd) + (100 / daysInMonth));
-                                        
-                                        // 절대 위치 너비
+
                                         const width = Math.max(endX - startX, 1.5);
 
-
-
-                                        // 경과일 기반 상태 판단
                                         const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / 86400000);
                                         let status: 'normal' | 'warning' | 'danger' = 'normal';
                                         if (daysLeft <= 0) status = 'danger';
@@ -193,20 +178,19 @@ export default function SupplyProgressGallery() {
 
                                         const catTheme = getCategoryStyles(item.category);
 
-                                        // 애니메이션 적용을 딜레이 시켜 순차적으로 뜨도록 처리
                                         return (
                                             <div key={item.id} style={{ position: 'relative', height: '28px', width: '100%'}}>
-                                                <div 
-                                                    style={{ 
-                                                        position: 'absolute', 
-                                                        left: `${startX}%`, 
-                                                        width: `${width}%`, 
-                                                        height: '100%', 
-                                                        padding: '0 4px', // 칸 안에서 약간의 여백 
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        left: `${startX}%`,
+                                                        width: `${width}%`,
+                                                        height: '100%',
+                                                        padding: '0 4px',
                                                         boxSizing: 'border-box'
                                                     }}
                                                 >
-                                                    {/* 커스텀 둥근 바 컴포넌트 */}
+                                                    {}
                                                     <SupplyProgressBar
                                                         trackColor={catTheme.track}
                                                         status={status}
@@ -215,11 +199,11 @@ export default function SupplyProgressGallery() {
                                                         onEdit={() => console.log('Edit clicked for', item.name)}
                                                         onDelete={() => console.log('Delete clicked for', item.name)}
                                                     >
-                                                        {/* Badge + Paragraph 조합 */}
+                                                        {}
                                                         <Box direction="row" gap="small" htmlStyle={{ marginRight: '8px' }}>
                                                             <Badge size="xsmall" color={
-                                                                item.category === '사료' ? 'red' : 
-                                                                item.category === '간식' ? 'blue' : 
+                                                                item.category === '사료' ? 'red' :
+                                                                item.category === '간식' ? 'blue' :
                                                                 item.category === '위생/소모품' ? 'grey' : 'green'
                                                             } variant="fill">
                                                                 {item.category}
@@ -228,7 +212,7 @@ export default function SupplyProgressGallery() {
                                                                 {item.pet}
                                                             </Badge>
                                                         </Box>
-                                                        
+
                                                         <Paragraph typography="st7" color="grey800" fontWeight="bold" style={{ flex: 1, textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                                                             {item.name}
                                                         </Paragraph>

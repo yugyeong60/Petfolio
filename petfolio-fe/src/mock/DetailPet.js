@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  // ----------------------------------------------------
-  // 1. GET: 반려동물 상세 정보 조회
-  // ----------------------------------------------------
+
   http.get('*/api/v1/pets/:petId', async ({ params, request }) => {
     const { petId } = params;
 
@@ -34,11 +32,8 @@ export const handlers = [
       },
       { status: 200 }
     );
-  }), 
+  }),
 
-// ----------------------------------------------------
-// 2. PATCH: 반려동물 상세 정보 수정
-// ----------------------------------------------------
   http.patch('*/api/v1/pets/:petId', async ({ params, request }) => {
     const { petId } = params;
     const authHeader = request.headers.get('Authorization');

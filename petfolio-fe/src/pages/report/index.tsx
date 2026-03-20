@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { DynamicPolygonChart, NormalDistributionChart, StatBox, RankingPodium } from '@/features/finance';
 import type { RankingEntry } from '@/features/finance';
 
-// 발바닥 아이콘 (사진과 동일)
 const PawIcon = () => (
   <svg viewBox="0 0 40 40" className="w-10 h-10 fill-pet-paw opacity-50">
-    {/* 메인 패드 */}
+
     <ellipse cx="20" cy="26" rx="8" ry="7" />
-    {/* 발가락 패드들 */}
+
     <circle cx="12" cy="16" r="4" />
     <circle cx="20" cy="13" r="4" />
     <circle cx="28" cy="16" r="4" />
@@ -19,7 +18,7 @@ const ReportPage = () => {
   const [apiLabels, setApiLabels] = useState<string[]>([]);
 
   useEffect(() => {
-    // 방사형 차트 API 통신 시뮬레이션
+
     const fetchMyData = async () => {
       setTimeout(() => {
         setApiData([43, 24, 11, 8, 7, 7]);
@@ -30,20 +29,18 @@ const ReportPage = () => {
     fetchMyData();
   }, []);
 
-  // 정규 분포 차트용 데이터
   const spendingData = {
-    mySpending: 222250,        // 내 지출액
-    averageSpending: 185000,   // 해당 그룹의 평균 지출액
-    standardDeviation: 40000,  // 표준편차 (곡선의 퍼짐 정도)
-    comparisonCount: 12480,    // 비교 대상 인원 수
-    topPercentage: 25          // 상위 %
+    mySpending: 222250,
+    averageSpending: 185000,
+    standardDeviation: 40000,
+    comparisonCount: 12480,
+    topPercentage: 25
   };
 
   return (
-    // 💡 전체 배경색을 연한 베이지 톤(bg-[#fcfbf9])으로 맞추고 간격(gap-12)을 주었습니다.
+
     <div className="flex flex-col items-center justify-center min-h-screen p-8 gap-12 bg-pet-bg">
 
-      {/* 1. 카테고리별 지출 비율 (방사형 차트) */}
       <div className="w-full max-w-4xl flex flex-col items-center">
         <h2 className="text-xl font-bold text-stone-800 mb-6 font-noto-sans-kr">
           카테고리별 지출 분석
@@ -55,7 +52,6 @@ const ReportPage = () => {
         />
       </div>
 
-      {/* 2. 전체 지출 대비 내 위치 (정규 분포 차트 + 통계 박스) */}
       <div className="w-full max-w-4xl flex flex-col gap-4">
         <NormalDistributionChart analysisData={spendingData} />
         <StatBox
@@ -67,7 +63,7 @@ const ReportPage = () => {
         />
       </div>
 
-      {/* 3. 랭킹 포디움 */}
+      {}
       <div className="w-full max-w-4xl">
         <RankingPodium
           entries={[

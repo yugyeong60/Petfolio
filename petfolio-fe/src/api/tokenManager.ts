@@ -1,10 +1,5 @@
 import { ApiError, API_BASE_URL } from './types';
 
-// ==========================================
-// Access Token — 메모리 기반 관리
-// (Refresh Token은 httpOnly 쿠키로 서버가 관리)
-// ==========================================
-
 let accessToken: string | null = null;
 
 export const getAccessToken = (): string | null => accessToken;
@@ -17,17 +12,13 @@ export const clearAccessToken = (): void => {
     accessToken = null;
 };
 
-// ==========================================
-// 토큰 갱신 (refresh + 큐잉)
-// ==========================================
-
 let isRefreshing = false;
 let waitQueue: ((token: string) => void)[] = [];
 
 export const refreshAccessToken = async (): Promise<string> => {
     const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
         method: 'POST',
-        credentials: 'include', // httpOnly 쿠키(refresh_token) 자동 전송
+        credentials: 'include',
     });
 
     if (!response.ok) {
@@ -42,11 +33,9 @@ export const refreshAccessToken = async (): Promise<string> => {
     return newAccessToken;
 };
 
-/** 갱신 중인지 여부 */
 export const getIsRefreshing = () => isRefreshing;
 export const setIsRefreshing = (value: boolean) => { isRefreshing = value; };
 
-/** 대기 큐 관리 */
 export const enqueueWait = (callback: (token: string) => void) => {
     waitQueue.push(callback);
 };

@@ -31,4 +31,3 @@ export interface TransactionDetailData {
 export interface UpdatePetExpenseRequest {
   isPetExpense: boolean;
 }
-

@@ -1,15 +1,13 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 전체 카테고리 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/categories', async () => {
-    // 명세서 상 No parameters
+
     return HttpResponse.json(
-      { 
-        status: 200, 
-        message: "조회 성공", 
+      {
+        status: 200,
+        message: "조회 성공",
         data: [
           { categoryId: 1, categoryName: "식비" },
           { categoryId: 2, categoryName: "반려동물용품" },
