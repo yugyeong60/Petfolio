@@ -102,7 +102,7 @@ public class PetController {
     }
 
     @PostMapping("/{petId}/character")
-    public ResponseEntity<ApiResponse<PetCategoryImageCheckResponse>> requestCharacterGeneration(@PathVariable Long petId) {
+    public ResponseEntity<ApiResponse<PetCategoryImageCheckResponse>> requestCharacterGeneration(@PathVariable Integer petId) {
 
         PetCategoryImageCheckResponse response = petService.createJob(petId);
 
