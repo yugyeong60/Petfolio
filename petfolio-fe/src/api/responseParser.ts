@@ -7,21 +7,21 @@ import { ApiError } from './types';
  * - 정상 응답: JSON 파싱 후 반환
  */
 export const parseResponse = async <T>(response: Response): Promise<T> => {
-    if (!response.ok) {
-        let errorData;
-        try {
-            errorData = await response.json();
-        } catch {
-            errorData = await response.text();
-        }
-        throw new ApiError(response.status, response.statusText, errorData);
-    }
-
-    // 응답 본문이 없는 경우 (204 No Content 등)
+    // 본문 스트림을 한 번만 읽습니다.
     const text = await response.text();
-    if (!text) {
-        return {} as T;
+    
+    // 읽어온 텍스트가 있으면 JSON 파싱을 시도합니다.
+    let data;
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        // 파싱에 실패하면(HTML 등) 원본 텍스트를 사용합니다.
+        data = text;
     }
 
-    return JSON.parse(text) as T;
+    if (!response.ok) {
+        throw new ApiError(response.status, response.statusText, data);
+    }
+
+    return data as T;
 };

@@ -15,6 +15,8 @@ import { handlers as myPetsHandlers } from './MyPets';
 import { handlers as detailPetHandlers } from './DetailPet';
 import { handlers as deletePetHandlers } from './DeletePet';
 import { handlers as myPetsStikersHandlers } from './MyPetsStikers';
+import { handlers as generatePetImageHandlers } from './GeneratePetImage';
+
 
 // 카드
 import { handlers as getCardListHandlers } from './GetCardList';
@@ -35,6 +37,7 @@ import { handlers as getConsumablesHandlers } from './GetConsumables';
 import { handlers as getConsumableDetailHandlers } from './GetConsumableDetail';
 import { handlers as updateConsumableHandlers } from './UpdateConsumable';
 import { handlers as deleteConsumableHandlers } from './DeleteConsumable';
+import { handlers as getProfileHandlers } from './GetProfile';
 
 export const handlers = [
   // 인증
@@ -50,6 +53,8 @@ export const handlers = [
   ...detailPetHandlers,
   ...deletePetHandlers,
   ...myPetsStikersHandlers,
+  ...generatePetImageHandlers,
+
 
   // 카드
   ...getCardListHandlers,
@@ -70,4 +75,5 @@ export const handlers = [
   ...getConsumableDetailHandlers,
   ...updateConsumableHandlers,
   ...deleteConsumableHandlers,
+  ...getProfileHandlers,
 ];

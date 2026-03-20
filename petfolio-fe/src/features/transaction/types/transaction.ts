@@ -19,3 +19,25 @@ export interface TransactionListResponse {
   hasNext: boolean;
 }
 
+export interface LedgerDailySummary {
+  date: string; // YYYY-MM-DD
+  dailyTotal: number;
+}
+
+export interface MonthlyLedgerSummaryResponse {
+  yearMonth: string; // YYYY-MM
+  monthlyTotalExpense: number;
+  days: LedgerDailySummary[];
+}
+
+export interface LedgerDailyDetailItem {
+  detailId: number;
+  merchantName: string;
+  categoryName: string;
+  payerName: string;
+  amount: number;
+  memo: string;
+  petNames: string[];
+  stickerImageUrl: string;
+}
+

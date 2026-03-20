@@ -40,7 +40,8 @@ type QuestionStep =
   | 'weight'    // 몸무게는?
   | 'memo'      // 메모
   | 'neutered'  // 중성화?
-  | 'addMore';  // 더 등록?
+  | 'addMore'   // 더 등록?
+  | 'summary';  // 요약
 
 const STEPS: QuestionStep[] = [
   'species', 'name', 'gender', 'breed', 'birthdate', 'weight', 'memo', 'neutered', 'addMore',
@@ -66,6 +67,7 @@ const QUESTION_MAP: Record<string, string> = {
 export default function OnboardingStep2() {
   const router = useRouter();
   const inviteCode = (router.query.inviteCode as string) || '';
+  const fromMyPage = router.query.from === 'mypage';
 
   // 등록할 펫 목록
   const [pets, setPets] = useState<PetFormData[]>([]);
@@ -133,7 +135,7 @@ export default function OnboardingStep2() {
     submitPets(allPets);
   };
 
-  const goHome = () => router.replace('/home');
+  const goHome = () => router.replace(fromMyPage ? '/mypage' : '/home');
 
   const submitPets = async (allPets: PetFormData[]) => {
     setError('');
@@ -330,8 +332,7 @@ export default function OnboardingStep2() {
                 margin: '0 0 24px', textAlign: 'center',
               }}>
                 {currentStep === 'species' ? '강아지인가요? 고양이인가요?' :
-                 currentStep === 'neutered' ? '' :
-                 currentStep === 'addMore' ? '' : ''}
+                 currentStep === 'neutered' ? '' : ''}
               </p>
             )}
 
