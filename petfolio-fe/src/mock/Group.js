@@ -1,13 +1,15 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 그룹 생성 Mock API
    * POST /api/v1/groups
    */
-  http.post(`${BASE_URL}/api/v1/groups`, async ({ request }) => {
+  http.post('*/api/v1/groups', async ({ request }) => {
+    // /groups/join 경로는 별도 핸들러에서 처리하므로 제외
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/join')) return;
+
     const { name } = await request.json();
 
     if (!name) {
@@ -35,7 +37,7 @@ export const handlers = [
    * 그룹 참여 Mock API
    * POST /api/v1/groups/join
    */
-  http.post(`${BASE_URL}/api/v1/groups/join`, async ({ request }) => {
+  http.post('*/api/v1/groups/join', async ({ request }) => {
     const { inviteCode } = await request.json();
 
     if (!inviteCode) {
@@ -58,3 +60,4 @@ export const handlers = [
     );
   }),
 ];
+

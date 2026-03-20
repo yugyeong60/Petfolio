@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 거래 내역 상세 저장 Mock API (POST)
    */
-  http.post(`${BASE_URL}/api/v1/transactions/:transactionId/details`, async ({ params }) => {
+  http.post('*/api/v1/transactions/:transactionId/details', async ({ params }) => {
     const { transactionId } = params;
 
     if (!transactionId) {

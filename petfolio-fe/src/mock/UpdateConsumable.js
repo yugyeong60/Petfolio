@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 도감(소비재) 수정 Mock API (PATCH)
    */
-  http.patch(`${BASE_URL}/api/v1/consumables/:consumableId`, async ({ request, params }) => {
+  http.patch('*/api/v1/consumables/:consumableId', async ({ request, params }) => {
     const { consumableId } = params;
     
     // 바디 데이터 유효성 검사 (필요 시)

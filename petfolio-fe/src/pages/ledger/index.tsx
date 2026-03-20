@@ -95,7 +95,6 @@ export default function LedgerPage() {
           categoryOptions={CATEGORY_LIST}
           petList={PET_LIST}
           onSave={(data) => {
-            console.log(viewMode === 'edit' ? '저장:' : '추가:', data);
             setEditingTx(null);
             setViewMode('detail');
           }}

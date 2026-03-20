@@ -404,7 +404,6 @@ export default function AccountPage() {
           petList={PET_LIST}
           initialAmount={addFormAmount}
           onSave={(data) => {
-            console.log('추가:', data);
             if (selectedTxId) {
               setAiStates(prev => ({ ...prev, [selectedTxId]: 'confirmed' }));
             }
@@ -502,7 +501,6 @@ export default function AccountPage() {
           categoryOptions={CATEGORY_LIST}
           petList={PET_LIST}
           onSave={(data) => {
-            console.log('저장:', data);
             setEditingTx(null);
             setView('list');
           }}

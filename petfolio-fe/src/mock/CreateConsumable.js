@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 도감(소비재) 생성 Mock API (POST)
    */
-  http.post(`${BASE_URL}/api/v1/consumables`, async ({ request }) => {
+  http.post('*/api/v1/consumables', async ({ request }) => {
     // 요청 바디 파싱 (유효성 검사 등 필요시 사용)
     const body = await request.json();
     const { categoryId, name, purchaseCycleDays, lastPurchaseDate, nextPurchaseDate, petIds } = body;
