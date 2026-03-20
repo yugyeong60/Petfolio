@@ -119,20 +119,22 @@ public class PetService {
     }
 
     @Transactional(readOnly = true)
-    public PetCategoryImageCheckResponse createJob(Long petId) {
+    public PetCategoryImageCheckResponse createJob(Integer petId) {
 
         String jobId = UUID.randomUUID().toString();
         Pet pet = petRepository.findById(petId.intValue())
             .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
 
-        Map<String, Object> jobData = new HashMap<>();
-        jobData.put("jobId", jobId);
-        jobData.put("petId", petId);
-        jobData.put("breed", pet.getBreed().getName());
-        jobData.put("originalImageUrl", pet.getImageUrl());
+
+        GpuRedisCheckResponse jobDto = new GpuRedisCheckResponse(
+            jobId,
+            petId,
+            pet.getBreed().getName(),
+            pet.getImageUrl()
+        );
 
         try {
-            String jsonJobData = objectMapper.writeValueAsString(jobData);
+            String jsonJobData = objectMapper.writeValueAsString(jobDto);
             redisTemplate.opsForList().rightPush(PENDING_QUEUE_KEY, jsonJobData);
 
         } catch (JsonProcessingException e) {
