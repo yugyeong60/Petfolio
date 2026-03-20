@@ -3,19 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import TransactionAddForm from '@/features/transaction/components/TransactionAddForm';
 import { CATEGORY_LIST } from '@/shared/constants/categories';
 
-/* ============================================================
- *  PetLedgerInbox — "수정이 아닌 승인" UX
- *  3 상태: Suggested(주황) · Confirmed(파랑) · Rejected(회색)
- *  + DetailEditorSheet 바텀 시트 (TransactionAddForm 재사용)
- * ============================================================ */
-
-// ==========================================
-
-
-// Types
-
-
-// ==========================================
 export interface Entry {
   id: string;
   category: string;
@@ -54,13 +41,6 @@ interface Props {
   onUpdate: (txs: Transaction[]) => void;
 }
 
-// ==========================================
-
-
-// Main Component
-
-
-// ==========================================
 export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
   const [filter, setFilter] = useState<'all' | 'suggested' | 'confirmed' | 'rejected'>('all');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -102,7 +82,7 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
 
   return (
     <>
-      {/* 필터 탭 */}
+
       <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
         {filterTabs.map(tab => (
           <motion.button
@@ -123,7 +103,7 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
         ))}
       </div>
 
-      {/* 리스트 */}
+      {}
       <div style={{ position: 'relative' }}>
         <AnimatePresence mode="popLayout">
           {filtered.map(tx => (
@@ -143,7 +123,7 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
         )}
       </div>
 
-      {/* 바텀 시트 */}
+      {}
       <AnimatePresence>
         {editingTx && (
           <DetailEditorSheet
@@ -157,7 +137,6 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
   );
 }
 
-/* ═══ TxCard — 3 상태 카드 ═══ */
 function TxCard({ tx, onConfirm, onReject, onTap }: {
   tx: Transaction; onConfirm: () => void; onReject: () => void; onTap: () => void;
 }) {
@@ -228,7 +207,6 @@ function TxCard({ tx, onConfirm, onReject, onTap }: {
   );
 }
 
-/* ═══ DetailEditorSheet — TransactionAddForm 재사용 바텀 시트 ═══ */
 function DetailEditorSheet({ tx, onSave, onClose }: {
   tx: Transaction;
   onSave: (entries: Entry[], isPet: boolean) => void;
@@ -239,25 +217,25 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
 
   return (
     <>
-      {/* 오버레이 */}
+      {}
       <motion.div
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         onClick={onClose}
         style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 999, backdropFilter: 'blur(4px)' }}
       />
 
-      {/* 시트 */}
+      {}
       <motion.div
         initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 300, damping: 35 }}
         style={{ position: 'fixed', bottom: 0, left: 0, right: 0, maxHeight: '90vh', background: '#fff', borderRadius: '24px 24px 0 0', zIndex: 1000, overflowY: 'auto', boxShadow: '0 -8px 40px rgba(0,0,0,0.12)' }}
       >
-        {/* 핸들 */}
+        {}
         <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0 4px' }}>
           <div style={{ width: 40, height: 4, borderRadius: 2, background: '#d8d8dc' }} />
         </div>
 
-        {/* 결제처 + 금액 */}
+        {}
         <div style={{ textAlign: 'center', padding: '8px 20px 16px' }}>
           <div style={{ fontSize: '0.78em', color: 'var(--color-pet-text-secondary)' }}>{tx.title} · {tx.date}</div>
           <div style={{ fontSize: '2em', fontWeight: 800, color: 'var(--color-pet-text-dark)', margin: '6px 0 2px' }}>
@@ -265,7 +243,7 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
           </div>
         </div>
 
-        {/* 성격 정의 거대 토글 */}
+        {}
         <div style={{ padding: '0 20px 16px', display: 'flex', gap: 10 }}>
           <motion.button whileTap={{ scale: 0.96 }} onClick={() => setIsPet(true)}
             style={{
@@ -290,7 +268,7 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
           </motion.button>
         </div>
 
-        {/* 펫 지출 → 기존 TransactionAddForm 재사용 */}
+        {}
         {isPet && (
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -317,7 +295,7 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
           </motion.div>
         )}
 
-        {/* 일반 지출 선택 시 */}
+        {}
         {!isPet && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}

@@ -1,11 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Button } from '@/shared/components/common';
 import type { TransactionAddFormProps, SubItem } from '../types';
 
 let nextId = 1;
 const genId = () => `add-${nextId++}`;
 
-/** 인라인 드롭다운 */
 const InlineDropdown: React.FC<{
   options: string[];
   selected: string | string[];
@@ -62,17 +61,43 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
   categoryOptions,
   petList,
   initialAmount,
+  initialItems,
+  maxAmount,
+  merchantName,
   hideHeader,
   onSave,
   onCancel,
 }) => {
-  const [subItems, setSubItems] = useState<SubItem[]>([
-    { id: genId(), what: '', whom: [], amount: initialAmount ?? 0 },
-  ]);
+  const [subItems, setSubItems] = useState<SubItem[]>(
+    initialItems && initialItems.length > 0
+      ? initialItems
+      : [{ id: genId(), what: '', whom: [], amount: initialAmount ?? 0 }]
+  );
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
 
+  const initialSnapshot = useMemo(() => {
+    if (!initialItems || initialItems.length === 0) return null;
+    return JSON.stringify(initialItems.map(s => ({ what: s.what, whom: [...s.whom].sort(), amount: s.amount })));
+  }, []);
+
   const totalAmount = subItems.reduce((sum, s) => sum + s.amount, 0);
+  const limitAmount = maxAmount ?? initialAmount;
+  const isOverLimit = limitAmount != null && limitAmount > 0 && totalAmount > limitAmount;
+
+  const filledItems = subItems.filter(s => s.what && s.amount > 0);
+  const hasEmptyItem = subItems.some(s => !s.what || s.amount <= 0);
+  const visibleItems = subItems.filter((s, idx) => {
+    if (s.what || s.amount > 0) return true;
+    if (idx === subItems.length - 1) return true;
+    return false;
+  });
+
+  const isDirty = useMemo(() => {
+    if (!initialSnapshot) return true;
+    const current = JSON.stringify(subItems.filter(s => s.what && s.amount > 0).map(s => ({ what: s.what, whom: [...s.whom].sort(), amount: s.amount })));
+    return current !== initialSnapshot;
+  }, [subItems, initialSnapshot]);
 
   const updateField = (id: string, field: 'what' | 'amount', value: string | number) => {
     setSubItems((prev) =>
@@ -101,21 +126,20 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
     setSubItems((prev) => prev.filter((s) => s.id !== id));
   };
 
-  // 저장 가능 여부: 항목 1개 이상 입력
-  const isValid = subItems.some((s) => s.what && s.amount > 0);
+  const isValid = filledItems.length > 0 && !hasEmptyItem && !isOverLimit && isDirty;
 
   const handleSave = () => {
     if (!isValid) return;
-    const mainCategory = subItems[0]?.what || '기타';
+    const saveItems = subItems.filter(s => s.what && s.amount > 0);
+    const mainCategory = saveItems[0]?.what || '기타';
     onSave({
       category: mainCategory,
-      pets: [...new Set(subItems.flatMap((s) => s.whom))],
-      amount: totalAmount,
-      items: subItems.map((s) => ({ what: s.what, whom: s.whom, amount: s.amount })),
+      pets: [...new Set(saveItems.flatMap((s) => s.whom))],
+      amount: saveItems.reduce((sum, s) => sum + s.amount, 0),
+      items: saveItems.map((s) => ({ what: s.what, whom: s.whom, amount: s.amount })),
     });
   };
 
-  // 날짜 포맷
   const dateObj = new Date(dateString + 'T00:00:00');
   const formattedDate = `${dateObj.getFullYear()}년 ${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일`;
 
@@ -135,7 +159,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
 
       {!hideHeader && (
         <>
-          {/* ─── 헤더 ─── */}
+          {}
           <div className="grid grid-cols-3 items-center px-5 py-4">
             <button
               type="button"
@@ -148,35 +172,48 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
             <div />
           </div>
 
-          {/* ─── 금액 (점점 커지는 느낌) ─── */}
+          {merchantName && (
+            <div className="px-5 pb-1 text-center">
+              <span className="text-sm font-bold text-pet-text">{merchantName}</span>
+            </div>
+          )}
+
+          {}
           <div className="flex flex-col items-center pt-4 pb-2">
             <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none transition-colors duration-300 ${
               totalAmount > 0 ? 'text-pet-text' : 'text-pet-text-muted/30'
             }`}>
               {totalAmount > 0 ? `-${new Intl.NumberFormat('ko-KR').format(totalAmount)}원` : '0원'}
             </span>
-            {initialAmount != null && initialAmount > 0 && (
-              <span className="mt-2 text-xs text-pet-text-muted">
-                거래 금액 {new Intl.NumberFormat('ko-KR').format(initialAmount)}원 · <span style={{ color: '#4CD964', fontWeight: 700 }}>{new Intl.NumberFormat('ko-KR').format(Math.max(0, initialAmount - totalAmount))}원 남음</span>
+            {limitAmount != null && limitAmount > 0 && (
+              <span className={`mt-2 text-xs ${isOverLimit ? 'text-red-500 font-bold' : 'text-pet-text-muted'}`}>
+                거래 금액 {new Intl.NumberFormat('ko-KR').format(limitAmount)}원 ·{' '}
+                {isOverLimit ? (
+                  <span style={{ color: '#FF3B30', fontWeight: 700 }}>
+                    {new Intl.NumberFormat('ko-KR').format(totalAmount - limitAmount)}원 초과
+                  </span>
+                ) : (
+                  <span style={{ color: '#4CD964', fontWeight: 700 }}>
+                    {new Intl.NumberFormat('ko-KR').format(limitAmount - totalAmount)}원 남음
+                  </span>
+                )}
               </span>
             )}
-            {(initialAmount == null || initialAmount <= 0) && (
+            {(limitAmount == null || limitAmount <= 0) && (
               <span className="mt-2 text-xs text-pet-text-muted">{formattedDate}</span>
             )}
           </div>
         </>
       )}
 
-
-
-      {/* ─── 항목 리스트 ─── */}
+      {}
       <div className="px-5 pb-3 pt-3 flex flex-col gap-3">
-        {subItems.map((item, idx) => (
+        {visibleItems.map((item, idx) => (
           <div
             key={item.id}
             className="rounded-xl border border-pet-border overflow-visible"
           >
-            {/* 항목 헤더 */}
+            { }
             <div className="flex items-center justify-between px-4 py-2.5 bg-pet-grid/40 border-b border-pet-border/50 rounded-t-xl">
               <span className="text-xs font-bold text-pet-text-muted">
                 품목 {idx + 1}
@@ -196,7 +233,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               )}
             </div>
 
-            {/* 어떤 것을 */}
+            {}
             <div className="relative">
               <button
                 type="button"
@@ -230,7 +267,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               )}
             </div>
 
-            {/* 누구에게 (인라인 칩 토글) */}
+            {}
             <div className="flex items-center justify-between border-t border-pet-border/30 px-5 py-3">
               <span className="text-sm text-pet-text-muted shrink-0">누구에게</span>
               <div className="flex flex-wrap gap-1.5 justify-end">
@@ -254,7 +291,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               </div>
             </div>
 
-            {/* 얼마나 */}
+            {}
             <div
               className="flex items-center justify-between px-5 py-4 border-t border-pet-border/30 cursor-pointer hover:bg-pet-badge-bg/30 transition-colors rounded-b-xl"
               onClick={() => setEditingAmountId(editingAmountId === item.id ? null : item.id)}
@@ -280,7 +317,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
           </div>
         ))}
 
-        {/* 품목 추가 */}
+        {}
         <button
           type="button"
           className="w-full py-3 text-sm font-medium text-pet-brown rounded-xl border border-dashed border-pet-border bg-transparent cursor-pointer hover:border-pet-brown hover:bg-pet-badge-bg/30 transition-colors"
@@ -290,7 +327,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
         </button>
       </div>
 
-      {/* ─── 저장 ─── */}
+      {}
       <div className="px-5 pt-3 pb-5 border-t border-pet-border">
         <Button
           color="primary"
@@ -300,7 +337,10 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
           onClick={handleSave}
           disabled={!isValid}
         >
-          {isValid ? '추가하기' : '내용을 입력해주세요'}
+          {isOverLimit
+            ? `총액이 거래 금액을 ${new Intl.NumberFormat('ko-KR').format(totalAmount - (limitAmount || 0))}원 초과합니다`
+            : hasEmptyItem ? '모든 품목을 입력해주세요'
+            : isValid ? '추가하기' : '내용을 입력해주세요'}
         </Button>
       </div>
     </div>
@@ -310,3 +350,4 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
 
 TransactionAddForm.displayName = 'TransactionAddForm';
 export default TransactionAddForm;
+undefined

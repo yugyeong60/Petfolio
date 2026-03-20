@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 
-// ==========================================
-
-
-// Petfolio 홈 — Warm Brown Design
-
-
-// ==========================================
-
 const TABS = ['계좌', '건강', '소모품', '모두보기'];
 
 const ACCOUNTS = [
@@ -25,9 +17,8 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-3 max-w-[500px] mx-auto font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
 
-      {/* ── Petfolio 계좌 섹션 ── */}
       <div className="bg-[var(--color-pet-surface)] rounded-2xl overflow-hidden border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
-        {/* 섹션 헤더 */}
+
         <div
           onClick={() => router.push('/ledger')}
           className="px-5 pt-[18px] pb-[14px] flex justify-between items-center cursor-pointer"
@@ -38,21 +29,20 @@ export default function HomePage() {
           <span className="text-[1em] text-[var(--color-pet-text-subtle)]">›</span>
         </div>
 
-        {/* 계좌 리스트 */}
         {ACCOUNTS.map((acc, i) => (
           <div
             key={i}
             className="px-5 py-[13px] flex items-center gap-3"
             style={i === 0 ? { borderTop: '1px solid var(--color-pet-border)' } : undefined}
           >
-            {/* 아이콘 */}
+
             <div
               className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-[1.1em] shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.05)]"
               style={{ background: acc.iconBg }}
             >
               {acc.icon}
             </div>
-            {/* 정보 */}
+
             <div className="flex-1">
               <div className="text-[1.05em] font-bold text-[var(--color-pet-text)]">
                 {acc.amount}
@@ -61,14 +51,13 @@ export default function HomePage() {
                 {acc.sub}
               </div>
             </div>
-            {/* 상세 버튼 */}
+
             <button className="px-3.5 py-[7px] rounded-[10px] bg-[var(--color-pet-badge-bg)] border border-[var(--color-pet-border)] text-[0.76em] font-semibold text-[var(--color-pet-brown-dark)] cursor-pointer font-[inherit] transition-all duration-150">
               상세
             </button>
           </div>
         ))}
 
-        {/* 탭 바 */}
         <div className="flex border-t border-[var(--color-pet-border)] px-3 bg-[var(--color-pet-bg)]">
           {TABS.map((tab, i) => (
             <button
@@ -87,7 +76,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* ── 이번 달 소비 카드 ── */}
       <div
         onClick={() => router.push('/ledger')}
         className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"
@@ -108,7 +96,6 @@ export default function HomePage() {
         </button>
       </div>
 
-      {/* ── 건강 체크 카드 ── */}
       <div
         onClick={() => router.push('/health')}
         className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"

@@ -12,14 +12,8 @@ interface UseLedgerDataParams {
   petFilter: PetFilter;
 }
 
-/**
- * 가계부 페이지에서 사용하는 데이터 변환 훅
- * - 거래 데이터 → 캘린더 이벤트
- * - 거래 데이터 → 날짜별 소비 요약
- * - 거래 데이터 → 필터링된 거래 내역 리스트
- */
 export function useLedgerData({ transactions, startDate, endDate, petFilter }: UseLedgerDataParams) {
-  // 캘린더 이벤트 변환
+
   const calendarEvents: CalendarEvent[] = useMemo(() => {
     const events: CalendarEvent[] = [];
     Object.entries(transactions).forEach(([date, txs]) => {
@@ -39,7 +33,6 @@ export function useLedgerData({ transactions, startDate, endDate, petFilter }: U
     return events;
   }, [transactions]);
 
-  // 날짜별 소비 요약
   const daySummaries: Record<string, DaySummary> = useMemo(() => {
     const summaries: Record<string, DaySummary> = {};
     Object.entries(transactions).forEach(([date, txs]) => {
@@ -55,7 +48,6 @@ export function useLedgerData({ transactions, startDate, endDate, petFilter }: U
     return summaries;
   }, [transactions]);
 
-  // 필터링된 거래 내역 리스트
   const filteredTransactions: HistoryTransaction[] = useMemo(() => {
     const result: HistoryTransaction[] = [];
 

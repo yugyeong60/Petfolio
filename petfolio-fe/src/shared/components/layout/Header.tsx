@@ -25,7 +25,6 @@ export default function Header({ onToggle }: HeaderProps) {
     const [isThemeOpen, setIsThemeOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    // 바깥 클릭 시 드롭다운 닫기
     useEffect(() => {
         const handleClick = (e: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -40,7 +39,7 @@ export default function Header({ onToggle }: HeaderProps) {
 
     return (
         <header className="fixed top-0 left-0 w-full flex items-center h-14 z-[60] bg-[var(--color-pet-header-bg)] border-b border-[var(--color-pet-header-border)] transition-colors duration-300">
-            {/* 햄버거 버튼 */}
+
             <div className="flex-shrink-0 flex justify-center items-center w-16">
                 <button
                     onClick={onToggle}
@@ -52,7 +51,6 @@ export default function Header({ onToggle }: HeaderProps) {
                 </button>
             </div>
 
-            {/* 로고 */}
             <div className="flex items-center gap-2">
                 <span className="text-2xl">🐕</span>
                 <h2 className="text-xl font-bold text-[var(--color-pet-header-text)]">
@@ -60,14 +58,12 @@ export default function Header({ onToggle }: HeaderProps) {
                 </h2>
             </div>
 
-            {/* 페이지 제목 */}
             <div className="flex-1 text-center ml-4">
                 <span className="text-lg font-semibold text-[var(--color-pet-header-text)]">
                     {title}
                 </span>
             </div>
 
-            {/* 테마 선택 버튼 */}
             <div className="relative mr-2" ref={dropdownRef}>
                 <button
                     onClick={() => setIsThemeOpen(!isThemeOpen)}
@@ -82,7 +78,6 @@ export default function Header({ onToggle }: HeaderProps) {
                     />
                 </button>
 
-                {/* 드롭다운 */}
                 {isThemeOpen && (
                     <div className="absolute right-0 top-full mt-2 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[180px] z-[100] animate-in fade-in slide-in-from-top-2">
                         <div className="px-3 py-2 border-b border-gray-100">
@@ -114,7 +109,7 @@ export default function Header({ onToggle }: HeaderProps) {
                 )}
             </div>
 
-            {/* 프로필 아바타 */}
+            {}
             <div className="mr-4">
                 <button
                     onClick={() => router.push('/mypage')}

@@ -11,9 +11,6 @@ const pageVariants = {
   center: { opacity: 1, y: 0 },
 };
 
-/**
- * /onboarding — 온보딩 시작 (그룹 만들기 or 참여하기 선택)
- */
 export default function OnboardingChoicePage() {
   const router = useRouter();
 

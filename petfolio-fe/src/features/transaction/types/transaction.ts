@@ -40,4 +40,3 @@ export interface LedgerDailyDetailItem {
   petNames: string[];
   stickerImageUrl: string;
 }
-

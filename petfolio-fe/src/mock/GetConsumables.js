@@ -1,15 +1,13 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 도감(소비재) 목록 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/consumables', async () => {
-    // 명세서 상 No parameters
+
     return HttpResponse.json(
-      { 
-        status: 200, 
-        message: "소비재 목록을 성공적으로 불러왔습니다.", 
+      {
+        status: 200,
+        message: "소비재 목록을 성공적으로 불러왔습니다.",
         data: [
           {
             id: 1073741824,

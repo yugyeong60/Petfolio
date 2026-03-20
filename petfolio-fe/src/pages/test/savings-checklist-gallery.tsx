@@ -48,16 +48,15 @@ export default function SavingsChecklistGallery() {
           생활 주기별 건강 지도 체크리스트
         </Paragraph>
 
-        {/* 오버레이 느낌을 위한 배경 */}
         <div className="relative bg-white rounded-3xl p-6 shadow-sm border border-gray-100 min-h-[600px]">
            <div className="absolute inset-0 z-0 flex items-center justify-center opacity-10 pointer-events-none">
               <div className="w-64 h-64 bg-gray-200 rounded-full flex items-center justify-center text-4xl">PET IMAGE</div>
            </div>
-           
+
            <div className="relative z-10 h-full flex flex-col">
-              <SavingsChecklist 
-                items={items} 
-                onToggle={handleToggle} 
+              <SavingsChecklist
+                items={items}
+                onToggle={handleToggle}
               />
            </div>
         </div>

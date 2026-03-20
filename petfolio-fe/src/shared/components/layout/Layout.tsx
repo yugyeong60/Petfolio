@@ -2,7 +2,6 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 
-// 메뉴 아이콘 PNG 이미지 import
 import homeIcon from '@/shared/components/ui/menu/home.png';
 import payIcon from '@/shared/components/ui/menu/pay.png';
 import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
@@ -29,7 +28,7 @@ export default function Layout({ children }: LayoutProps) {
 
     return (
         <div className="min-h-screen bg-[var(--color-pet-layout-bg)] pb-[68px] font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
-            {/* 상단 헤더 — 웜 브라운 */}
+
             <header className="sticky top-0 z-50 bg-[var(--color-pet-header-bg)] border-b border-[var(--color-pet-header-border)] px-5 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span className="text-[1.2em]">🐾</span>
@@ -55,12 +54,10 @@ export default function Layout({ children }: LayoutProps) {
                 </div>
             </header>
 
-            {/* 메인 컨텐츠 */}
             <main className="px-4 pt-3 pb-4">
                 {children}
             </main>
 
-            {/* 하단 탭 — 웜 브라운 */}
             <nav className="fixed bottom-0 left-0 right-0 bg-[var(--color-pet-header-bg)] border-t border-[var(--color-pet-header-border)] flex justify-around items-center h-[62px] z-50">
                 {navItems.map((item) => {
                     const isActive = router.pathname === item.href;

@@ -8,34 +8,6 @@ const SIZE_STYLES: Record<SelectSize, React.CSSProperties> = {
   large:  { height: '3em',   fontSize: '1em',     padding: '0 1.25em' },
 };
 
-// ==========================================
-// 4. 메인 Select 컴포넌트
-// ==========================================
-
-/**
- * Select
- *
- * 옵션 목록 중 하나를 선택할 수 있는 커스텀 드롭다운 컴포넌트입니다.
- * 네이티브 <select> 대신 커스텀 UI를 사용해 디자인 시스템과 일관성을 유지합니다.
- * 제어 컴포넌트(value + onChange) 및 비제어 컴포넌트(defaultValue) 방식을 모두 지원합니다.
- *
- * @example
- * // 제어 컴포넌트
- * const [pet, setPet] = useState('dog');
- * <Select
- *   options={[{ label: '개', value: 'dog' }, { label: '고양이', value: 'cat' }]}
- *   value={pet}
- *   onChange={(val) => setPet(val)}
- * />
- *
- * @example
- * // 비제어 컴포넌트
- * <Select
- *   options={[{ label: '개', value: 'dog' }, { label: '고양이', value: 'cat' }]}
- *   defaultValue="cat"
- *   onChange={(val) => console.log(val)}
- * />
- */
 export const Select: React.FC<SelectProps> = ({
   options,
   value,
@@ -49,41 +21,27 @@ export const Select: React.FC<SelectProps> = ({
   className     = '',
 }) => {
 
-  // 상태 관리
-  // 제어 컴포넌트이면 value prop을 사용하고,
-  // 비제어 컴포넌트이면 내부 상태로 selectedValue를 관리합니다.
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
   const selectedValue = isControlled ? value : internalValue;
-
-  // 드롭다운 열림/닫힘 상태 (Tab 컴포넌트처럼 useState로 관리)
   const [isOpen, setIsOpen] = useState(false);
-
-  // 접근성용 고유 ID (useId: React 18+)
   const uid = useId();
   const listboxId = `select-listbox-${uid}`;
-
-  // 외부 클릭 감지를 위한 ref
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
     if (!isOpen) return;
-
     const handleOutsideClick = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isOpen]);
 
-  // 현재 선택된 옵션의 label 조회
   const selectedLabel = options.find((opt) => opt.value === selectedValue)?.label;
 
-  // 옵션 선택 핸들러
   const handleSelect = (optValue: string) => {
     if (!isControlled) {
       setInternalValue(optValue);
@@ -92,11 +50,8 @@ export const Select: React.FC<SelectProps> = ({
     setIsOpen(false);
   };
 
-  // 스타일 계산
   const sizeStyle = SIZE_STYLES[size];
 
-  // 트리거 버튼 스타일
-  // ListHeader.TitleSelector와 동일하게 button 태그 + aria-haspopup="listbox" 사용
   const triggerStyle: React.CSSProperties = {
     display:        'flex',
     alignItems:     'center',
@@ -115,7 +70,6 @@ export const Select: React.FC<SelectProps> = ({
     ...sizeStyle,
   };
 
-  // 드롭다운 목록 스타일
   const dropdownStyle: React.CSSProperties = {
     position:        'absolute',
     top:             'calc(100% + 0.25em)',
@@ -127,13 +81,12 @@ export const Select: React.FC<SelectProps> = ({
     borderRadius:    '0.5em',
     boxShadow:       '0 0.25em 0.75em rgba(0, 0, 0, 0.10)',
     overflowY:       'auto',
-    maxHeight:       '15em',      // 대략 6~7개 아이템까지 스크롤 없이 표시
+    maxHeight:       '15em',
     padding:         '0.25em 0',
   };
 
   return (
     <>
-      {/* hover/focus 스타일: Button.tsx와 동일하게 transition 기반으로 처리 */}
       <style>{`
         .select-option:hover {
           background-color: ${adaptive.grey100};
@@ -146,7 +99,6 @@ export const Select: React.FC<SelectProps> = ({
         }
       `}</style>
 
-      {/* 컨테이너: position: relative로 드롭다운 절대 위치 기준점 역할 */}
       <div
         ref={containerRef}
         style={{
@@ -157,7 +109,6 @@ export const Select: React.FC<SelectProps> = ({
         }}
         className={className}
       >
-        {/* 트리거 버튼 — ListHeader.TitleSelector의 접근성 패턴 계승 */}
         <button
           type="button"
           className="select-trigger"
@@ -169,7 +120,6 @@ export const Select: React.FC<SelectProps> = ({
           style={triggerStyle}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
         >
-          {/* 선택된 값 또는 플레이스홀더 */}
           <span
             style={{
               color: selectedLabel ? adaptive.grey800 : adaptive.grey400,
@@ -182,7 +132,7 @@ export const Select: React.FC<SelectProps> = ({
             {selectedLabel ?? placeholder}
           </span>
 
-          {/* 드롭다운 화살표 (ListHeader.TitleSelector와 동일한 SVG 사용) */}
+          {}
           <svg
             width="0.75em"
             height="0.75em"
@@ -205,7 +155,7 @@ export const Select: React.FC<SelectProps> = ({
           </svg>
         </button>
 
-        {/* 드롭다운 목록 */}
+        {}
         {isOpen && (
           <ul
             id={listboxId}
@@ -240,7 +190,6 @@ export const Select: React.FC<SelectProps> = ({
                 >
                   <span>{opt.label}</span>
 
-                  {/* 선택된 항목에 체크 아이콘 표시 */}
                   {isSelected && (
                     <svg
                       width="1em"

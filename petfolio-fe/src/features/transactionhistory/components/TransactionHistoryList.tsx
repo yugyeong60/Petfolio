@@ -24,10 +24,10 @@ export const TransactionHistoryList: React.FC<TransactionHistoryListProps> = ({
     <div
       className={`flex flex-col h-full rounded-xl overflow-hidden bg-[var(--color-pet-surface)] border border-[var(--color-pet-border)] shadow-[0_2px_8px_rgba(140,122,98,0.06)] ${className}`}
     >
-      {/* 헤더 (고정) */}
+      {}
       <HistoryHeader title="거래 내역" right={headerRight} />
 
-      {/* 거래 내역 본문 (스크롤) */}
+      {}
       <div className="flex-1 overflow-y-auto bg-white">
         {animated && (
           <style>{`

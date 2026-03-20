@@ -22,7 +22,7 @@ const TransactionRow: React.FC<TransactionRowProps> = ({
       }
       onClick={() => onClick?.(transaction)}
     >
-      {/* 좌측: 거래처 + 금액 */}
+      {}
       <div className="flex-1 min-w-0">
         <p className="text-[0.8125rem] font-medium truncate text-[var(--color-pet-text)]">
           {store}
@@ -32,7 +32,7 @@ const TransactionRow: React.FC<TransactionRowProps> = ({
         </span>
       </div>
 
-      {/* 우측: 펫 여부 아이콘 */}
+      {}
       {isPet && (
         <div className="shrink-0 ml-3 w-8 h-8 flex items-center justify-center rounded-full transition-transform group-hover:scale-105 border-[1.5px] border-[var(--color-pet-paw)] text-[var(--color-pet-brown)] bg-[var(--color-pet-badge-bg)]">
           <PawPrint size="small" />
@@ -43,4 +43,4 @@ const TransactionRow: React.FC<TransactionRowProps> = ({
 };
 
 TransactionRow.displayName = 'TransactionRow';
-export default TransactionRow;  
+export default TransactionRow;

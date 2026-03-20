@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface AnalysisData {
     mySpending: number;
     averageSpending: number;
@@ -60,7 +58,7 @@ const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps)
 
     return (
         <div className="relative w-full max-w-2xl mx-auto">
-            {/* 상위 % 배지 */}
+            {}
             <div className="flex justify-end mb-2 pr-2">
                 <span className="bg-pet-red-light text-pet-red px-3.5 py-1 rounded-xl text-sm font-bold">
                     상위 {topPercentage}%
@@ -83,15 +81,15 @@ const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps)
                 <path d={rightAreaPath} className="fill-[url(#rightFill)] stroke-none" />
                 <path d={curveStrokePath} className="fill-none stroke-pet-brown-warm [stroke-width:2] [stroke-linejoin:round]" />
 
-                {/* 평균선 (점선) */}
+                {}
                 <line x1={avgX} y1={baselineY} x2={avgX} y2={baselineY - peakHeight - 5}
                     className="stroke-pet-brown-warm [stroke-width:1.5] [stroke-dasharray:4_3]" />
 
-                {/* "나" 수직선 */}
+                {}
                 <line x1={myX} y1={baselineY} x2={myX} y2={myY}
                     className="stroke-pet-brown-line [stroke-width:2]" />
 
-                {/* "나" 배지 */}
+                {}
                 <g>
                     <rect x={myX - 42} y={myY - 34} width="84" height="26" rx="13" className="fill-pet-brown-badge" />
                     <text x={myX} y={myY - 17} textAnchor="middle" className="fill-white text-[13px] font-bold">
@@ -99,7 +97,7 @@ const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps)
                     </text>
                 </g>
 
-                {/* 평균 레이블 */}
+                {}
                 <text x={avgX} y={baselineY + 20} textAnchor="middle" className="fill-pet-text-sub text-[13px] font-semibold">
                     평균 {formatMoney(averageSpending)}
                 </text>

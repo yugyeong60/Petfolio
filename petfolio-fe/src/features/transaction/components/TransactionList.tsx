@@ -17,7 +17,7 @@ const buildDescription = (tx: TransactionItem): React.ReactNode => {
   );
 
   if (petBadges) {
-    // 한글 마지막 글자에 받침(종성)이 있으면 '을', 없으면 '를'
+
     const getEulReul = (str: string): string => {
       const lastChar = str.charAt(str.length - 1);
       const code = lastChar.charCodeAt(0);
@@ -27,7 +27,6 @@ const buildDescription = (tx: TransactionItem): React.ReactNode => {
 
     const suffix = getEulReul(tx.category);
 
-    // 병원 같은 장소형 카테고리는 별도 처리
     const placeCategories = ['병원', '병원/의료'];
     if (placeCategories.includes(tx.category)) {
       return <>{whoBadge}가 {petBadges}{getEulReul(tx.pets[tx.pets.length - 1] || '')} {catBadge}에 데려갔어요</>;
@@ -63,11 +62,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
         return (
           <div key={tx.id}>
             {!isActive ? (
-              // ==========================================
 
-              // 기본 블록: 거래 정보
-
-              // ==========================================
               <div
                 className="flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 hover:bg-pet-badge-bg/50 cursor-pointer"
                 onClick={() => (onEdit || onDelete) && setActiveId(tx.id)}
@@ -100,11 +95,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 </span>
               </div>
             ) : (
-              // ==========================================
 
-              // 액션 블록: 수정 / 삭제 / 취소
-
-              // ==========================================
               <div className="flex items-center gap-2 py-3 px-1 rounded-lg bg-pet-badge-bg transition-all duration-200">
                 {onEdit && (
                   <button
@@ -160,3 +151,4 @@ const TransactionList: React.FC<TransactionListProps> = ({
 
 TransactionList.displayName = 'TransactionList';
 export default TransactionList;
+undefined

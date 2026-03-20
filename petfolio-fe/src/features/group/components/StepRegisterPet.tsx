@@ -76,7 +76,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
   return (
     <Card elevation="medium" radius="large" padding="large">
       <Box direction="column" gap="large" alignItems="center">
-        {/* 아이콘 + 타이틀 */}
+        {}
         <Box direction="column" gap="xsmall" alignItems="center">
           <img
             src="/images/onboarding-pet.png"
@@ -91,16 +91,16 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
           </Paragraph>
         </Box>
 
-        {/* 입력 폼 */}
+        {}
         <form onSubmit={handleSubmit} noValidate className="w-full">
           <Box direction="column" gap="small" fullWidth>
-            {/* 이름 */}
+            {}
             <input type="text" value={form.name}
               onChange={(e) => update('name', e.target.value)}
               placeholder="이름 (예: 초코)" className={inputCls()}
             />
 
-            {/* 종류 + 성별 */}
+            {}
             <Box direction="row" gap="small" fullWidth>
               <Select
                 options={speciesOptions}
@@ -116,13 +116,13 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
               />
             </Box>
 
-            {/* 품종 */}
+            {}
             <input type="text" value={form.breed}
               onChange={(e) => update('breed', e.target.value)}
               placeholder="품종 (예: 푸들)" className={inputCls()}
             />
 
-            {/* 생년월일 + 몸무게 */}
+            {}
             <Box direction="row" gap="small" fullWidth>
               <input type="date" value={form.birthdate}
                 onChange={(e) => update('birthdate', e.target.value)}
@@ -135,13 +135,13 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
               />
             </Box>
 
-            {/* 메모 */}
+            {}
             <input type="text" value={form.memo}
               onChange={(e) => update('memo', e.target.value)}
               placeholder="메모 (선택, 예: 알레르기 있음)" className={inputCls()}
             />
 
-            {/* 중성화 */}
+            {}
             <label className="flex items-center gap-2 px-4 py-3 bg-[var(--color-pet-input-bg)] rounded-xl cursor-pointer text-[15px] text-[var(--color-pet-text-dark)]">
               <input type="checkbox" checked={form.is_neutered}
                 onChange={(e) => update('is_neutered', e.target.checked)}
@@ -171,3 +171,4 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
 };
 
 export default StepRegisterPet;
+undefined

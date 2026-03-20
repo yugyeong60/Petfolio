@@ -26,7 +26,7 @@ const TransactionRatioBar: React.FC<TransactionRatioBarProps> = ({
 
   return (
     <div className={`flex flex-col gap-0 ${className}`}>
-      {/* 스택 막대 */}
+      {}
       <div className="flex w-full h-10 rounded-xl overflow-hidden bg-pet-grid">
         {sorted.map((item, index) => {
           if (item.percent <= 0) return null;

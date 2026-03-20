@@ -21,11 +21,6 @@ const getFontWeight = (weight?: FontWeightType) => {
   }
 };
 
-// ==========================================
-// 4. 서브 컴포넌트 구현
-// ==========================================
-
-// 제목: 텍스트(문단)
 const TitleParagraph: React.FC<ListHeaderTitleParagraphProps> = ({
   typography = 't5',
   fontWeight = 'bold',
@@ -43,7 +38,6 @@ const TitleParagraph: React.FC<ListHeaderTitleParagraphProps> = ({
   </span>
 );
 
-// 제목: 텍스트 버튼
 const TitleTextButton: React.FC<ListHeaderTitleTextButtonProps> = ({
   size = 'medium',
   fontWeight = 'bold',
@@ -94,7 +88,6 @@ const TitleTextButton: React.FC<ListHeaderTitleTextButtonProps> = ({
   );
 };
 
-// 제목: 셀렉터 (드롭다운 스타일)
 const TitleSelector: React.FC<ListHeaderTitleSelectorProps> = ({
   typography = 't5',
   color = adaptive.grey800,
@@ -118,7 +111,7 @@ const TitleSelector: React.FC<ListHeaderTitleSelectorProps> = ({
     {...props}
   >
     {children}
-    {/* 셀렉터 화살표 (▼) */}
+    {}
     <svg
       width="0.75em"
       height="0.75em"
@@ -137,7 +130,6 @@ const TitleSelector: React.FC<ListHeaderTitleSelectorProps> = ({
   </button>
 );
 
-// 보조 설명
 const DescriptionParagraph: React.FC<ListHeaderDescriptionParagraphProps> = ({
   children,
 }) => (
@@ -151,7 +143,6 @@ const DescriptionParagraph: React.FC<ListHeaderDescriptionParagraphProps> = ({
   </span>
 );
 
-// 오른쪽: 텍스트
 const RightText: React.FC<ListHeaderRightTextProps> = ({
   typography = 't7',
   color = adaptive.grey500,
@@ -165,7 +156,6 @@ const RightText: React.FC<ListHeaderRightTextProps> = ({
   </span>
 );
 
-// 오른쪽: 화살표 + 텍스트
 const RightArrow: React.FC<ListHeaderRightArrowProps> = ({
   typography = 't7',
   color = adaptive.grey500,
@@ -204,10 +194,6 @@ const RightArrow: React.FC<ListHeaderRightArrowProps> = ({
   </button>
 );
 
-// ==========================================
-// 5. 메인 ListHeader 컴포넌트
-// ==========================================
-
 const ListHeaderMain = ({
   title,
   description,
@@ -224,14 +210,14 @@ const ListHeaderMain = ({
         padding: '1em 1.5em',
       }}
     >
-      {/* 좌측: 보조설명 + 제목 */}
+      {}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25em' }}>
         {descriptionPosition === 'top' && description}
         {title}
         {descriptionPosition === 'bottom' && description}
       </div>
 
-      {/* 우측: 악세사리 */}
+      {}
       {right && (
         <div style={{ flexShrink: 0, marginLeft: '1em' }}>
           {right}
@@ -240,10 +226,6 @@ const ListHeaderMain = ({
     </div>
   );
 };
-
-// ==========================================
-// 6. Compound Component 패턴 조립
-// ==========================================
 
 export const ListHeader = Object.assign(ListHeaderMain, {
   TitleParagraph,

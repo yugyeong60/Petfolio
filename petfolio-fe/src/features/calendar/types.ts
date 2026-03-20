@@ -8,15 +8,14 @@ export interface CalendarProps {
   selectedDate?: string;
   onSelectDate?: (date: string) => void;
   events?: CalendarEvent[];
-  /** 날짜별 소비 요약 (스티커 + 총액) */
+
   daySummaries?: Record<string, DaySummary>;
+  onMonthChange?: (year: number, month: number) => void;
   className?: string;
 }
 
 export interface DaySummary {
-  /** 해당 날짜의 총 소비 금액 */
   totalAmount: number;
-  /** 가장 높은 비율의 카테고리 스티커 이미지 경로 */
   stickerSrc?: string;
 }
 
@@ -29,7 +28,7 @@ export interface CalendarDayCellProps {
   isSunday: boolean;
   isSaturday: boolean;
   events: CalendarEvent[];
-  /** 해당 날짜의 소비 요약 (스티커 + 총액) */
+
   daySummary?: DaySummary;
   onClick: (dateString: string) => void;
   children?: React.ReactNode;
@@ -37,9 +36,7 @@ export interface CalendarDayCellProps {
 }
 
 export interface CalendarDetailCellProps {
-  /** children으로 내부 내용을 자유롭게 구성 */
   children?: React.ReactNode;
-  /** 추가 className */
   className?: string;
 }
 
@@ -49,7 +46,7 @@ export interface CalendarGridProps {
   selectedDate?: string;
   onSelectDate?: (date: string) => void;
   events?: CalendarEvent[];
-  /** 날짜별 소비 요약 (스티커 + 총액) */
+
   daySummaries?: Record<string, DaySummary>;
 }
 

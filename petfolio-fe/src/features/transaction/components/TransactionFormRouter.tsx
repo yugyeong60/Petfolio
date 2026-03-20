@@ -3,9 +3,6 @@ import TransactionEditForm from './TransactionEditForm';
 import TransactionAddForm from './TransactionAddForm';
 import type { TransactionItem, TransactionFormProps } from '../types';
 
-/**
- * 분기 래퍼: mode에 따라 AddForm / EditForm을 렌더링
- */
 const TransactionForm: React.FC<TransactionFormProps> = (props) => {
   const { mode, transaction, dateString, categoryOptions, petList, onSave, onCancel } = props;
 
@@ -27,15 +24,15 @@ const TransactionForm: React.FC<TransactionFormProps> = (props) => {
       categoryOptions={categoryOptions}
       petList={petList}
       onSave={(data) => {
-        // AddForm 결과를 TransactionItem으로 변환
+
         onSave({
           id: `new-${Date.now()}`,
           store: '',
-          category: data.category,
-          amount: data.amount,
+          category: data.category || '기타',
+          amount: data.amount || 0,
           time: new Date().toTimeString().slice(0, 5),
           isPet: true,
-          pets: data.pets,
+          pets: data.pets || [],
           recordedBy: '',
         });
       }}

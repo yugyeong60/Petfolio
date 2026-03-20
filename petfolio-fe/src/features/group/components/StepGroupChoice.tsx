@@ -21,7 +21,7 @@ const StepGroupChoice: React.FC<Props> = ({ onSelect }) => {
         </Box>
 
         <Box direction="row" gap="medium" fullWidth>
-          {/* 새 그룹 만들기 */}
+
           <Card
             elevation="none"
             radius="large"
@@ -48,7 +48,6 @@ const StepGroupChoice: React.FC<Props> = ({ onSelect }) => {
             </Box>
           </Card>
 
-          {/* 기존 그룹 참여 */}
           <Card
             elevation="none"
             radius="large"

@@ -1,18 +1,18 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence, type PanInfo } from 'framer-motion';
-import PetLedgerInbox, { type Transaction as InboxTx, type Entry } from '@/shared/components/PetLedgerInbox';
-import { Transaction, TransactionFormRouter as TransactionForm, TransactionAddForm } from '@/features/transaction';
+import { TransactionFormRouter as TransactionForm, TransactionAddForm } from '@/features/transaction';
 import type { TransactionItem } from '@/features/transaction';
-import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/shared/constants/categories';
-
-// ==========================================
-
-
-// 거래내역 — PetLedgerInbox + Transaction 상세 통합
-
-
-// ==========================================
+import { getTransactions } from '@/features/transaction/api/getTransactionsApi';
+import { syncTransactions } from '@/features/transaction/api/syncTransactionApi';
+import { getTransactionDetail } from '@/features/transaction/api/getTransactionDetailApi';
+import { saveTransactionDetails } from '@/features/transaction/api/saveTransactionDetailApi';
+import { updateTransactionDetails } from '@/features/transaction/api/updateTransactionDetailApi';
+import { updatePetExpense } from '@/features/transaction/api/updatePetExpenseApi';
+import type { TransactionDetailData, TransactionDetailsRequest } from '@/features/transaction/types/transactionDetail';
+import type { TransactionListItem } from '@/features/transaction/types/transaction';
+import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST } from '@/shared/constants/categories';
+import { usePets } from '@/features/pet';
 
 interface CardInfo {
   id: string;
@@ -27,53 +27,10 @@ interface CardInfo {
   monthlyTxCount: number;
 }
 
-
-
 const PET_CATEGORIES = new Set(['사료', '간식', '병원', '미용', '용품', '펫시터', '장난감']);
 
-// ==========================================
+type View = 'cards' | 'list' | 'add' | 'edit' | 'addCard';
 
-
-// MSW API에서 거래내역 fetch
-
-
-// ==========================================
-async function fetchTransactionsFromApi(cardId: string): Promise<InboxTx[]> {
-  try {
-    const numericId = cardId.replace('card-', '');
-    const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-    const res = await fetch(`${base}/api/v1/transactions/${numericId}/transactions`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    const content = json.data?.content || [];
-    return content.map((tx: any) => {
-      const dateStr = tx.transactionDate?.split('T')[0] || '';
-      const timeStr = tx.transactionDate?.split('T')[1]?.substring(0, 5) || '';
-      return {
-        id: String(tx.transactionId),
-        title: tx.merchantName,
-        amount: -tx.amount,
-        date: dateStr,
-        time: timeStr,
-        isPetAI: tx.isPetExpense ?? false,
-        isRejected: false,
-        entries: [],
-        aiSuggestions: tx.isPetExpense
-          ? [{ id: `ai-${tx.transactionId}`, category: tx.categoryName, petName: '초코', amount: tx.amount }]
-          : undefined,
-      };
-    });
-  } catch (err) {
-    console.error('[거래내역 fetch 실패]', err);
-    return [];
-  }
-}
-
-type View = 'cards' | 'list' | 'detail' | 'add' | 'edit' | 'addCard';
-
-/* INITIAL_CARDS removed — cards are fetched from MSW /api/v1/cards */
-
-/* 카드 색상 프리셋 */
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
   'linear-gradient(135deg, #FEE500 0%, #E5C800 50%, #CCB200 100%)',
@@ -83,7 +40,6 @@ const CARD_GRADIENTS = [
   'linear-gradient(135deg, #2C3E50 0%, #34495E 50%, #1C2833 100%)',
 ];
 
-/* shake 애니메이션 CSS (인라인 style 태그) */
 const shakeCSS = `
 @keyframes cardShake {
   0%, 100% { transform: rotate(0deg); }
@@ -95,7 +51,6 @@ const shakeCSS = `
 }
 `;
 
-/* 카드 추가 폼 공통 input className */
 const cardInputCls = "w-full px-3.5 py-3 rounded-xl border border-[var(--color-pet-border)] text-[0.88em] bg-[var(--color-pet-bg)] font-[inherit] outline-none box-border";
 
 export default function AccountPage() {
@@ -103,10 +58,22 @@ export default function AccountPage() {
   const [view, setView] = useState<View>('cards');
   const [cards, setCards] = useState<CardInfo[]>([]);
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
-  const dirRef = useRef(1); // 1 = next(오른쪽에서 진입), -1 = prev(왼쪽에서 진입)
-  const [inboxTxs, setInboxTxs] = useState<InboxTx[]>([]);
+  const dirRef = useRef(1);
+  const [txList, setTxList] = useState<TransactionListItem[]>([]);
+  const [syncing, setSyncing] = useState(false);
+  const { petNames } = usePets();
 
-  /* MSW에서 카드 목록 fetch */
+  const loadTransactions = useCallback(async (cardId: string) => {
+    try {
+      const numericId = Number(cardId.replace('card-', ''));
+      const res = await getTransactions(numericId);
+      setTxList(res.data?.content || []);
+    } catch (err) {
+      console.error('[거래내역 fetch 실패]', err);
+      setTxList([]);
+    }
+  }, []);
+
   useEffect(() => {
     const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
     fetch(`${base}/api/v1/cards`)
@@ -129,41 +96,68 @@ export default function AccountPage() {
         }));
         setCards(list);
         if (list.length > 0) {
-          fetchTransactionsFromApi(list[0].id).then(txs => setInboxTxs(txs));
+          loadTransactions(list[0].id);
         }
       })
       .catch((err) => console.error('[카드 fetch 실패]', err));
-  }, []);
+  }, [loadTransactions]);
+
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
+  const [selectedTxItem, setSelectedTxItem] = useState<TransactionListItem | null>(null);
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
-  const [aiStates, setAiStates] = useState<Record<string, 'confirmed' | 'rejected'>>({});
   const [addFormAmount, setAddFormAmount] = useState(0);
+  const [detailData, setDetailData] = useState<TransactionDetailData | null>(null);
 
-  /* 카드 관리 상태 */
   const [deleteMode, setDeleteMode] = useState(false);
   const [newCard, setNewCard] = useState({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
 
   const isAddSlot = currentCardIdx >= cards.length;
   const card = isAddSlot ? null : cards[currentCardIdx];
-  const txByDate: Record<string, TransactionItem[]> = {};
-  for (const tx of inboxTxs) {
-    const d = tx.date;
-    if (!d) continue;
-    if (!txByDate[d]) txByDate[d] = [];
-    const cat = tx.aiSuggestions?.[0]?.category || '기타';
-    txByDate[d].push({
-      id: tx.id,
-      store: tx.title,
-      amount: Math.abs(tx.amount),
-      category: cat,
-      time: tx.time || '',
-      isPet: tx.isPetAI ?? false,
-      pets: tx.isPetAI ? ['초코'] : [],
-      categoryColor: CATEGORY_COLORS[cat] || '#888',
-    });
+
+  const txByDate: Record<string, (TransactionListItem & { dateStr: string; timeStr: string })[]> = {};
+  for (const tx of txList) {
+    const dateStr = tx.transactionDate?.split('T')[0] || '';
+    if (!dateStr) continue;
+    if (!txByDate[dateStr]) txByDate[dateStr] = [];
+    const timeStr = tx.transactionDate?.split('T')[1]?.substring(0, 5) || '';
+    txByDate[dateStr].push({ ...tx, dateStr, timeStr });
   }
-  const totalSlots = cards.length + 1; // cards + add slot
+
+  const handleSync = async () => {
+    if (!card || syncing) return;
+    setSyncing(true);
+    try {
+      const numericId = Number(card.id.replace('card-', ''));
+      await syncTransactions(numericId);
+      await loadTransactions(card.id);
+    } catch (err) {
+      console.error('[동기화 실패]', err);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleTxClick = async (tx: TransactionListItem & { dateStr: string; timeStr: string }) => {
+    setSelectedDate(tx.dateStr);
+    setSelectedTxId(String(tx.transactionId));
+    setSelectedTxItem(tx);
+    setAddFormAmount(tx.amount);
+
+    if (tx.isClassified) {
+      try {
+        const res = await getTransactionDetail(tx.transactionId);
+        setDetailData(res.data || null);
+      } catch {
+        setDetailData(null);
+      }
+      setView('edit');
+    } else {
+      setDetailData(null);
+      setView('add');
+    }
+  };
+  const totalSlots = cards.length + 1;
 
   const handleDeleteCard = (idx: number) => {
     const updated = cards.filter((_, i) => i !== idx);
@@ -211,21 +205,14 @@ export default function AccountPage() {
     }
   };
 
-  // ==========================================
-
-
-  // 카드 뷰
-
-
-  // ==========================================
   if (view === 'cards') {
-    const totalTxs = inboxTxs.length;
+    const totalTxs = txList.length;
     return (
       <div className="max-w-[500px] mx-auto">
-        {/* shake 애니메이션 주입 */}
+        { }
         {deleteMode && <style>{shakeCSS}</style>}
 
-        {/* 삭제 / 완료 버튼 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        { }
         <div className="flex justify-end mb-3" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
           <button
             onClick={() => setDeleteMode(!deleteMode)}
@@ -239,7 +226,7 @@ export default function AccountPage() {
           </button>
         </div>
 
-        {/* 지출 요약 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        { }
         <div className="text-center mb-6" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
           <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">카드 이번달 지출</div>
           <div className="text-[2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
@@ -247,7 +234,7 @@ export default function AccountPage() {
           </div>
         </div>
 
-        {/* 카드 캐러셀 — 드래그 지원 */}
+        { }
         <div className="flex justify-center mb-5" style={{ height: 420, position: 'relative' }}>
           <AnimatePresence mode="wait" custom={dirRef.current} initial={false}>
             <motion.div
@@ -279,11 +266,7 @@ export default function AccountPage() {
               style={{ touchAction: 'pan-y' }}
             >
               {isAddSlot ? (
-                // ==========================================
 
-                // 카드 추가 슬롯 (점선 + 아이콘)
-
-                // ==========================================
                 <div className="relative">
                   <div
                     onClick={() => setView('addCard')}
@@ -299,26 +282,21 @@ export default function AccountPage() {
                   </div>
                 </div>
               ) : (
-                // ==========================================
 
-                // 기존 카드
-
-                // ==========================================
                 <div className="relative">
                   <div onClick={async () => {
                     if (deleteMode) return;
-                    const txs = await fetchTransactionsFromApi(card!.id);
-                    setInboxTxs(txs);
+                    await loadTransactions(card!.id);
                     setView('list');
                   }}
-                  className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
-                  style={{
-                    background: card!.gradient,
-                    color: card!.id === 'kakao' ? '#3C1E1E' : '#fff',
-                    cursor: deleteMode ? 'default' : 'pointer',
-                    boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
-                    animation: deleteMode ? 'cardShake 0.4s ease-in-out infinite' : 'none',
-                  }}
+                    className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
+                    style={{
+                      background: card!.gradient,
+                      color: card!.id === 'kakao' ? '#3C1E1E' : '#fff',
+                      cursor: deleteMode ? 'default' : 'pointer',
+                      boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
+                      animation: deleteMode ? 'cardShake 0.4s ease-in-out infinite' : 'none',
+                    }}
                   >
                     <div className="absolute -top-10 -right-10 w-[200px] h-[200px] rounded-full bg-white/[0.06]" />
                     <div>
@@ -338,7 +316,7 @@ export default function AccountPage() {
                     </div>
                   </div>
 
-                  {/* 삭제 모드 "-" 뱃지 */}
+                  { }
                   {deleteMode && (
                     <button
                       onClick={() => handleDeleteCard(currentCardIdx)}
@@ -353,7 +331,7 @@ export default function AccountPage() {
           </AnimatePresence>
         </div>
 
-        {/* 도트 인디케이터 */}
+        { }
         <div className="flex justify-center items-center gap-4 mb-5">
           <button onClick={() => { dirRef.current = -1; setCurrentCardIdx(Math.max(0, currentCardIdx - 1)); }}
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">‹</button>
@@ -373,7 +351,7 @@ export default function AccountPage() {
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">›</button>
         </div>
 
-        {/* 하단 요약 카드 — 카드 선택 시만 표시 */}
+        { }
         {!isAddSlot && card && (
           <div className="flex gap-2">
             <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
@@ -390,66 +368,45 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
 
 
-  // 거래 상세 (해당 거래 1건만 표시)
-
-
-  // ==========================================
-  if (view === 'detail' && selectedDate) {
-    // 선택된 tx만 포함하는 데이터 세트 만들기
-    const allTxsForDate = txByDate[selectedDate] || [];
-    const filteredTxs = selectedTxId
-      ? allTxsForDate.filter(t => t.id === selectedTxId)
-      : allTxsForDate;
-    const singleTxByDate: Record<string, TransactionItem[]> = { [selectedDate]: filteredTxs };
-
-    return (
-      <div className="max-w-[500px] mx-auto">
-        <Transaction
-          dateString={selectedDate}
-          transactionsByDate={singleTxByDate}
-          categoryColors={CATEGORY_COLORS}
-          categoryIcons={CATEGORY_STICKERS}
-          onClose={() => { setSelectedTxId(null); setView('list'); }}
-          onAdd={() => setView('add')}
-          onEdit={(tx) => {
-            setEditingTx(tx);
-            setView('edit');
-          }}
-          onDelete={(_txId) => {
-            // 삭제 API 연동 예정
-          }}
-        />
-      </div>
-    );
-  }
-
-  // ==========================================
-
-
-  // 추가 (TransactionAddForm 직접 사용)
-
-
-  // ==========================================
   if (view === 'add') {
     return (
       <div className="max-w-[500px] mx-auto">
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
           categoryOptions={CATEGORY_LIST}
-          petList={PET_LIST}
-          initialAmount={addFormAmount}
-          onSave={(data) => {
+          petList={petNames}
+          initialAmount={0}
+          maxAmount={addFormAmount}
+          merchantName={selectedTxItem?.merchantName}
+          onSave={async (data) => {
             if (selectedTxId) {
-              setAiStates(prev => ({ ...prev, [selectedTxId]: 'confirmed' }));
+              try {
+                const reqData: TransactionDetailsRequest = {
+                  classifications: (data.items || []).map(item => ({
+                    categoryId: CATEGORY_LIST.indexOf(item.what) + 1 || 99,
+                    amount: item.amount,
+                    memo: '',
+                    petAllocations: (item.whom || []).map((petName, i) => ({
+                      petId: i + 1,
+                      allocatedAmount: Math.floor(item.amount / (item.whom?.length || 1)),
+                    })),
+                  })),
+                };
+                await saveTransactionDetails(Number(selectedTxId), reqData);
+              } catch (err) {
+                console.error('[분류 저장 실패]', err);
+              }
             }
             setSelectedTxId(null);
+            setSelectedTxItem(null);
+            if (card) loadTransactions(card.id);
             setView('list');
           }}
           onCancel={() => {
             setSelectedTxId(null);
+            setSelectedTxItem(null);
             setView('list');
           }}
         />
@@ -457,13 +414,6 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // 카드 추가 폼
-
-
-  // ==========================================
   if (view === 'addCard') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -534,28 +484,57 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // 수정 (TransactionFormRouter)
-
-
-  // ==========================================
   if (view === 'edit') {
     return (
       <div className="max-w-[500px] mx-auto">
-        <TransactionForm
-          mode="edit"
-          transaction={editingTx ?? undefined}
-          dateString={selectedDate}
+        <TransactionAddForm
+          dateString={selectedDate || new Date().toISOString().slice(0, 10)}
           categoryOptions={CATEGORY_LIST}
-          petList={PET_LIST}
-          onSave={(data) => {
+          petList={petNames}
+          initialAmount={selectedTxItem?.amount ?? 0}
+          maxAmount={selectedTxItem?.amount ?? 0}
+          merchantName={selectedTxItem?.merchantName}
+          initialItems={
+            detailData && detailData.classifications.length > 0
+              ? detailData.classifications.map((cls, i) => ({
+                id: `edit-${i}`,
+                what: cls.categoryName,
+                whom: cls.petAllocations.map(p => p.petName),
+                amount: cls.amount,
+              }))
+              : undefined
+          }
+          onSave={async (data) => {
+            if (selectedTxId) {
+              try {
+                const reqData: TransactionDetailsRequest = {
+                  classifications: (data.items || []).map(item => ({
+                    categoryId: CATEGORY_LIST.indexOf(item.what) + 1 || 99,
+                    amount: item.amount,
+                    memo: '',
+                    petAllocations: (item.whom || []).map((petName, i) => ({
+                      petId: i + 1,
+                      allocatedAmount: Math.floor(item.amount / (item.whom?.length || 1)),
+                    })),
+                  })),
+                };
+                await updateTransactionDetails(Number(selectedTxId), reqData);
+              } catch (err) {
+                console.error('[분류 수정 실패]', err);
+              }
+            }
             setEditingTx(null);
+            setSelectedTxId(null);
+            setSelectedTxItem(null);
+            setDetailData(null);
+            if (card) loadTransactions(card.id);
             setView('list');
           }}
           onCancel={() => {
             setEditingTx(null);
+            setSelectedTxId(null);
+            setSelectedTxItem(null);
+            setDetailData(null);
             setView('list');
           }}
         />
@@ -563,13 +542,6 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // PetLedgerInbox 리스트 뷰
-
-
-  // ==========================================
   if (!card) return null;
   return (
     <div className="max-w-[500px] mx-auto">
@@ -580,13 +552,23 @@ export default function AccountPage() {
       </div>
 
       <div className="bg-white rounded-2xl p-5 mb-3">
-        <div className="text-[0.72em] text-[#007AFF] font-medium">{card.bankName} {card.cardNumber}</div>
-        <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.balance.toLocaleString()}원</div>
-        <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
+        <div className="flex justify-between items-center">
+          <div>
+            <div className="text-[0.72em] text-[#007AFF] font-medium">{card.bankName} {card.cardNumber}</div>
+            <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.balance.toLocaleString()}원</div>
+            <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
+          </div>
+          <button
+            onClick={handleSync}
+            disabled={syncing}
+            className="px-3.5 py-2 rounded-xl text-[0.72em] font-bold cursor-pointer border-none text-white font-[inherit] transition-all"
+            style={{ background: syncing ? '#ccc' : 'linear-gradient(135deg, #42A5F5, #1976D2)', boxShadow: syncing ? 'none' : '0 2px 8px rgba(25,118,210,0.3)' }}
+          >
+            {syncing ? '⏳ 동기화 중...' : '🔄 동기화'}
+          </button>
+        </div>
       </div>
 
-
-      {/* ─── 날짜별 거래 내역 그룹 ─── */}
       {Object.entries(txByDate)
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([date, txs]) => {
@@ -595,7 +577,6 @@ export default function AccountPage() {
           const dayTotal = txs.reduce((s, t) => s + t.amount, 0);
           return (
             <div key={date} className="mb-3.5">
-              {/* 날짜 헤더 */}
               <div className="flex justify-between items-center px-3.5 py-2.5 bg-[var(--color-pet-bg-light)] rounded-t-[14px]">
                 <span className="text-[0.82em] font-bold text-[var(--color-pet-text-dark)]">{dateLabel}</span>
                 <span className="text-[0.78em] font-bold text-[#FF3B30]">
@@ -603,92 +584,73 @@ export default function AccountPage() {
                 </span>
               </div>
 
-              {/* 거래 리스트 */}
               {txs.map((tx, idx) => {
-                const isPetCat = PET_CATEGORIES.has(tx.category);
-                const aiState = aiStates[tx.id]; // undefined = pending, 'confirmed', 'rejected'
-                const isConfirmed = aiState === 'confirmed';
-                const isRejected = aiState === 'rejected';
-                const isPending = isPetCat && !aiState;
+                const catColor = CATEGORY_COLORS[tx.categoryName] || '#888';
+                const isLast = idx === txs.length - 1;
 
                 return (
-                  <div key={tx.id}
-                    className="px-3.5 py-3"
+                  <div key={tx.transactionId}
+                    className="px-3.5 py-3 cursor-pointer transition-colors"
                     style={{
-                      background: isRejected ? '#fafafa'
-                        : isConfirmed ? '#f0f7ff'
-                        : isPending ? 'linear-gradient(135deg, #fff8f0, #fff3e0)'
-                        : '#fff',
-                      borderBottom: idx < txs.length - 1 ? '1px solid #f0f0f2' : 'none',
-                      borderLeft: isConfirmed ? '3px solid #42A5F5' : isPending ? '3px solid #FFB74D' : isRejected ? '3px solid #e8e8ea' : '3px solid transparent',
-                      borderRadius: idx === txs.length - 1 ? '0 0 14px 14px' : 0,
-                    }}>
-                    {/* 상단: 거래 정보 — 클릭 시 해당 거래 상세 진입 */}
-                    <div
-                      onClick={() => {
-                        setSelectedDate(date);
-                        setSelectedTxId(tx.id);
-                        setAddFormAmount(tx.amount);
-                        setView('add');
-                      }}
-                      className="flex justify-between items-center cursor-pointer"
-                    >
+                      background: tx.isPetExpense && !tx.isClassified
+                        ? 'linear-gradient(135deg, #e8f5e9, #f1f8e9)'
+                        : tx.isClassified ? '#f5f5f5' : '#fff',
+                      borderBottom: !isLast ? '1px solid #f0f0f2' : 'none',
+                      borderLeft: tx.isPetExpense
+                        ? '3px solid #4CAF50'
+                        : tx.isClassified ? '3px solid #bdbdbd' : '3px solid #FFB74D',
+                      borderRadius: isLast ? '0 0 14px 14px' : 0,
+                    }}
+                    onClick={() => handleTxClick(tx)}
+                  >
+                    <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2.5">
                         <div
-                          className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[1em] text-white font-bold"
+                          className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[1em] font-bold"
                           style={{
-                            background: isRejected ? '#d8d8dc' : (tx.categoryColor || '#eee'),
-                            opacity: isRejected ? 0.5 : 1,
+                            background: tx.isClassified && !tx.isPetExpense ? '#e0e0e0' : catColor,
+                            color: tx.isClassified && !tx.isPetExpense ? '#757575' : '#fff',
                           }}>
-                          {tx.category.slice(0, 1)}
+                          {tx.categoryName.slice(0, 1)}
                         </div>
                         <div>
-                          <div className={`text-[0.82em] font-semibold ${isRejected ? 'text-[#b0b0b5] line-through' : 'text-[var(--color-pet-text-dark)]'}`}>
-                            {tx.store}
+                          <div className={`text-[0.82em] font-semibold ${tx.isClassified && !tx.isPetExpense ? 'text-[#9e9e9e]' : 'text-[var(--color-pet-text-dark)]'}`}>
+                            {tx.merchantName}
                           </div>
-                          <div className={`text-[0.65em] mt-px ${isRejected ? 'text-[#d0d0d5]' : 'text-[var(--color-pet-text-secondary)]'}`}>
-                            {tx.category} · {tx.time}
-                            {tx.pets.length > 0 && <span> · {tx.pets.join(', ')}</span>}
+                          <div className="text-[0.65em] mt-px text-[var(--color-pet-text-secondary)]">
+                            {tx.categoryName} · {tx.timeStr}
+                            {tx.isPetExpense && <span className="ml-1">🐾</span>}
                           </div>
                         </div>
                       </div>
-                      <div className={`text-[0.85em] font-bold ${isRejected ? 'text-[var(--color-pet-text-dim)] line-through' : 'text-[var(--color-pet-text-dark)]'}`}>
-                        -{tx.amount.toLocaleString()}원
+                      <div className="flex items-center gap-2">
+                        {tx.isPetExpense && (
+                          <button
+                            className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[0.55em] font-bold border-none cursor-pointer hover:bg-[#C8E6C9] transition-colors"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              try {
+                                await updatePetExpense(tx.transactionId, { isPetExpense: false });
+                                if (card) loadTransactions(card.id);
+                              } catch (err) {
+                                console.error('[반려동물 지출 해제 실패]', err);
+                              }
+                            }}
+                          >
+                            🐾 AI분류
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                              <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                          </button>
+                        )}
+                        <div className={`text-[0.85em] font-bold ${tx.isClassified && !tx.isPetExpense ? 'text-[#9e9e9e]' : 'text-[var(--color-pet-text-dark)]'}`}>
+                          -{tx.amount.toLocaleString()}원
+                        </div>
+                        {!tx.isPetExpense && tx.isClassified && (
+                          <span className="text-[0.55em] px-1.5 py-0.5 rounded-full bg-[#f5f5f5] text-[#9e9e9e] font-bold border border-[#e0e0e0]">분류됨</span>
+                        )}
                       </div>
                     </div>
-
-                    {/* AI 퀵 액션: 펫 카테고리 & 미확정 */}
-                    {isPending && (
-                      <div className="flex gap-1.5 mt-2.5">
-                        <button
-                          onClick={() => setAiStates(prev => ({ ...prev, [tx.id]: 'confirmed' }))}
-                          className="flex-1 py-2 rounded-[10px] border-none text-white text-[0.72em] font-bold cursor-pointer font-[inherit] shadow-[0_2px_8px_rgba(255,149,0,0.25)]"
-                          style={{ background: 'linear-gradient(135deg, #FF9500, #FF8000)' }}
-                        >
-                          👍 맞아요
-                        </button>
-                        <button
-                          onClick={() => setAiStates(prev => ({ ...prev, [tx.id]: 'rejected' }))}
-                          className="flex-1 py-2 rounded-[10px] bg-white border-[1.5px] border-[#e8e8ea] text-[var(--color-pet-text-secondary)] text-[0.72em] font-bold cursor-pointer font-[inherit]"
-                        >
-                          👎 아님
-                        </button>
-                      </div>
-                    )}
-
-                    {/* 확정됨 뱃지 */}
-                    {isConfirmed && (
-                      <div className="mt-1.5 flex items-center gap-1 text-[0.62em] text-[#42A5F5] font-semibold">
-                        ✓ 펫 가계부에 담김
-                      </div>
-                    )}
-
-                    {/* 제외됨 뱃지 */}
-                    {isRejected && (
-                      <div className="mt-1.5 flex items-center gap-1 text-[0.62em] text-[var(--color-pet-text-dim)]">
-                        🚫 일반 지출
-                      </div>
-                    )}
                   </div>
                 );
               })}

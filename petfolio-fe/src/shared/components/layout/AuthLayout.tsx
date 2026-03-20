@@ -1,8 +1,5 @@
 import React from 'react';
 
-/**
- * AuthLayout — 연한 갈색 톤 통합 인증 레이아웃
- */
 interface AuthLayoutProps {
   children: React.ReactNode;
   hero?: React.ReactNode;

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
 
-// 메뉴 아이콘 PNG 이미지 import
 import payIcon from '@/shared/components/ui/menu/pay.png';
 import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
 import healthcareIcon from '@/shared/components/ui/menu/healthcare.png';

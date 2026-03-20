@@ -5,10 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@/shared/styles/globals.css';
 import Layout from '@/shared/components/layout/Layout';
 import { ThemeProvider } from '@/shared/context/ThemeContext';
+import { PetProvider } from '@/features/pet';
 
 const queryClient = new QueryClient();
 
-/** Layout을 적용하지 않을 페이지 경로 (인증 관련) */
 const NO_LAYOUT_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -33,13 +33,15 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        {noLayout ? (
-          <Component {...pageProps} />
-        ) : (
-          <Layout>
+        <PetProvider>
+          {noLayout ? (
             <Component {...pageProps} />
-          </Layout>
-        )}
+          ) : (
+            <Layout>
+              <Component {...pageProps} />
+            </Layout>
+          )}
+        </PetProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -73,7 +73,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
 
   return (
     <div className="px-3 pb-2">
-      {/* 요일 헤더 */}
+
       <div className="grid grid-cols-7 text-center mb-1">
         {DAY_LABELS.map((label, idx) => (
           <div key={label}
@@ -85,7 +85,6 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
         ))}
       </div>
 
-      {/* 날짜 그리드 */}
       <div className="grid grid-cols-7 gap-0.5">
         {days.map((dayData) => (
           <CalendarDayCell

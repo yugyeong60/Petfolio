@@ -71,7 +71,6 @@ export const RegisterForm: React.FC = () => {
       const res = await login({ email: form.email, password: form.password });
       setAccessToken(res.data.accessToken);
 
-      // 성공 애니메이션 표시 후 이동
       setShowSuccess(true);
       setTimeout(() => {
         router.replace('/home');
@@ -95,7 +94,6 @@ export const RegisterForm: React.FC = () => {
     { key: 'confirmPw', placeholder: '비밀번호 확인', type: 'password' },
   ];
 
-  // 성공 애니메이션 화면
   if (showSuccess) {
     return (
       <div style={{

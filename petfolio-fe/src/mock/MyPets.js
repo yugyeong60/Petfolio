@@ -1,14 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 반려동물 등록 Mock API
-   * POST /api/v1/pets (배열로 여러 마리 등록 가능)
-   */
+
   http.post('*/api/v1/pets', async ({ request }) => {
     const body = await request.json();
 
-    // 배열로 들어오는 경우 처리
     const pets = Array.isArray(body) ? body : [body];
 
     const responseData = pets.map((pet, idx) => ({
@@ -30,10 +26,6 @@ export const handlers = [
     );
   }),
 
-  /**
-   * 반려동물 목록 조회 Mock API
-   * GET /api/v1/pets
-   */
   http.get('*/api/v1/pets', async ({ request }) => {
     return HttpResponse.json(
       {
@@ -41,6 +33,7 @@ export const handlers = [
         message: "GET - 상세 정보 불러오기를 성공했습니다.",
         data: [
           {
+            id: 1,
             name: "초코",
             species: "DOG",
             breed: "Poodle",
@@ -48,15 +41,16 @@ export const handlers = [
             weight: 5.5
           },
           {
-            name: "치즈",
-            species: "CAT",
-            breed: "Korean Short Hair",
+            id: 2,
+            name: "쿠키",
+            species: "DOG",
+            breed: "Maltese",
             gender: "FEMALE",
-            weight: 4.2
+            weight: 3.8
           }
         ]
       },
       { status: 200 }
     );
   }),
-];
+];

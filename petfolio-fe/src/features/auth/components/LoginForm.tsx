@@ -69,7 +69,7 @@ export const LoginForm: React.FC = () => {
       boxShadow: '0 2px 16px rgba(58,46,34,0.06)', animation: 'slideUp 0.5s ease-out',
     }}>
       <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-        {/* 이메일 */}
+
         <div style={{ marginBottom: '8px' }}>
           <input type="text" value={email}
             onChange={(e) => { setEmail(e.target.value); clearFieldError('email'); }}
@@ -82,7 +82,6 @@ export const LoginForm: React.FC = () => {
           )}
         </div>
 
-        {/* 비밀번호 */}
         <div style={{ marginBottom: '8px' }}>
           <input type="password" value={password}
             onChange={(e) => { setPassword(e.target.value); clearFieldError('password'); }}

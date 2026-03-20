@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 
-// ==========================================
-// 상수 & 타입
-// ==========================================
-
 export const NOTEBOOK_TABS = [
   { label: '로그인', color: '#7BA7C9', darkColor: '#5e8faf', num: '1', top: '18%', path: '/login' },
   { label: '회원가입', color: '#8BB5A2', darkColor: '#6d9a86', num: '2', top: '44%', path: '/register' },
@@ -28,10 +24,6 @@ interface NotebookLayoutProps {
   coverContent?: React.ReactNode;
   flipNow?: boolean;
 }
-
-// ==========================================
-// 서브 컴포넌트
-// ==========================================
 
 export const NotebookTab = ({
   tab,
@@ -60,7 +52,6 @@ export const NotebookTab = ({
   </svg>
 );
 
-/** 가죽 커버 SVG */
 const LeatherCover = ({ filterId = '' }: { filterId?: string }) => (
   <svg viewBox="0 0 400 580" className="w-full h-full">
     <defs>
@@ -98,7 +89,6 @@ const LeatherCover = ({ filterId = '' }: { filterId?: string }) => (
   </svg>
 );
 
-/** 줄 노트 내지 SVG */
 const LinedPage = ({ filterId = '' }: { filterId?: string }) => (
   <svg viewBox="0 0 400 580" className="absolute inset-0 w-full h-full">
     <defs>
@@ -125,10 +115,6 @@ const LinedPage = ({ filterId = '' }: { filterId?: string }) => (
   </svg>
 );
 
-/**
- * 중첩 스트립 페이지 플립 — CodePen 스타일
- * 여러 겹의 중첩된 strip이 순차적으로 굽어지며 페이지가 넘어가는 효과
- */
 const NestedPageFlip: React.FC<{
   type: 'cover' | 'paper';
   coverContent?: React.ReactNode;
@@ -136,10 +122,9 @@ const NestedPageFlip: React.FC<{
   delay?: number;
 }> = ({ type, coverContent, duration = 1.8, delay = 0 }) => {
   const stripCount = 5;
-  const totalWidth = 100; // %
-  const stripWidths = [35, 20, 18, 15, 12]; // 각 스트립 너비 비율
+  const totalWidth = 100;
+  const stripWidths = [35, 20, 18, 15, 12];
 
-  // 커버냐 종이냐에 따라 색상 결정
   const frontColor = type === 'cover'
     ? 'linear-gradient(135deg, #c9a87c 0%, #b89870 50%, #c2a47a 100%)'
     : 'linear-gradient(180deg, #faf5ee 0%, #f5efe5 100%)';
@@ -155,7 +140,7 @@ const NestedPageFlip: React.FC<{
       perspective: '1200px',
       perspectiveOrigin: 'center 40%',
     }}>
-      {/* 이 재귀 구조가 핵심 — 중첩 strip 생성 */}
+      {}
       <FlipStrip
         depth={0}
         maxDepth={stripCount}
@@ -171,7 +156,6 @@ const NestedPageFlip: React.FC<{
   );
 };
 
-/** 재귀 플립 스트립 */
 const FlipStrip: React.FC<{
   depth: number;
   maxDepth: number;
@@ -189,7 +173,6 @@ const FlipStrip: React.FC<{
   const isLast = depth === maxDepth - 1;
   const width = isFirst ? '100%' : `${stripWidths[depth]}%`;
 
-  // 첫 번째 strip만 전체 회전, 나머지는 살짝 굽힘
   const animName = isFirst ? 'flipMain' : 'flipCurl';
   const animDuration = isFirst ? `${duration}s` : `${duration}s`;
   const animDelay = isFirst ? `${delay}s` : `${delay}s`;
@@ -204,7 +187,7 @@ const FlipStrip: React.FC<{
       transformStyle: 'preserve-3d',
       animation: `${animName} ${animDuration} cubic-bezier(0.4, 0.05, 0.2, 0.95) ${animDelay} forwards`,
     }}>
-      {/* 앞면 — 커버 or 종이 */}
+      {}
       <div style={{
         position: 'absolute',
         inset: 0,
@@ -214,7 +197,7 @@ const FlipStrip: React.FC<{
         ...(isFirst && type === 'cover' ? {} : {}),
       }}>
         {isFirst ? (
-          /* 첫 번째 strip은 전체 콘텐츠를 렌더 */
+          
           <div style={{ position: 'absolute', inset: 0 }}>
             {type === 'cover' ? (
               <>
@@ -235,7 +218,7 @@ const FlipStrip: React.FC<{
             )}
           </div>
         ) : (
-          /* 안쪽 strip은 그라데이션 + 그림자 효과 */
+          
           <div style={{
             position: 'absolute',
             inset: 0,
@@ -246,7 +229,7 @@ const FlipStrip: React.FC<{
         )}
       </div>
 
-      {/* 뒷면 */}
+      {}
       <div style={{
         position: 'absolute',
         inset: 0,
@@ -256,7 +239,7 @@ const FlipStrip: React.FC<{
         borderRadius: isFirst ? '4px' : undefined,
         borderRight: isLast ? undefined : '1px solid rgba(0,0,0,0.05)',
       }}>
-        {/* 뒷면 그림자 효과 */}
+        {}
         <div style={{
           position: 'absolute',
           inset: 0,
@@ -264,7 +247,7 @@ const FlipStrip: React.FC<{
         }} />
       </div>
 
-      {/* 플립 중 그림자 — 각 strip이 만드는 접힌 그림자 */}
+      {}
       {!isFirst && (
         <div style={{
           position: 'absolute',
@@ -276,7 +259,7 @@ const FlipStrip: React.FC<{
         }} />
       )}
 
-      {/* 재귀 — 다음 strip */}
+      {}
       <FlipStrip
         depth={depth + 1}
         maxDepth={maxDepth}
@@ -292,7 +275,6 @@ const FlipStrip: React.FC<{
   );
 };
 
-/** 페이지 넘기기 시 바닥에 떨어지는 그림자 */
 const FlipDropShadow: React.FC<{ duration: number; delay: number }> = ({ duration, delay }) => (
   <div style={{
     position: 'absolute',
@@ -305,10 +287,6 @@ const FlipDropShadow: React.FC<{ duration: number; delay: number }> = ({ duratio
     zIndex: 1,
   }} />
 );
-
-// ==========================================
-// 메인 레이아웃
-// ==========================================
 
 export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
   children,
@@ -339,7 +317,7 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-hidden" style={{ background: 'linear-gradient(145deg, #f0e8dc 0%, #e8ddd0 50%, #ded2c2 100%)' }}>
       <div className="relative w-[88vw] h-[88vh] max-w-[440px] max-h-[640px]">
-        {/* 배경 */}
+        {}
         {showCoverStatic ? (
           <div className="absolute inset-0">
             <LeatherCover filterId="Main" />
@@ -348,7 +326,7 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
           <LinedPage filterId="Main" />
         ) : null}
 
-        {/* 가죽 커버 플립 — 중첩 스트립 방식 */}
+        {}
         {isCoverFlipping && (
           <>
             <NestedPageFlip
@@ -361,7 +339,7 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
           </>
         )}
 
-        {/* 종이 페이지 플립 — 중첩 스트립 방식 */}
+        {}
         {showPaperTurn && (
           <>
             <NestedPageFlip
@@ -373,7 +351,7 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
           </>
         )}
 
-        {/* 탭들 */}
+        {}
         {NOTEBOOK_TABS.map((tab, i) => (
           <div key={i} style={{
             position: 'absolute',
@@ -391,14 +369,14 @@ export const NotebookLayout: React.FC<NotebookLayoutProps> = ({
           </div>
         ))}
 
-        {/* 커버 정적 모드 컨텐츠 */}
+        {}
         {showCoverStatic && (
           <div className="absolute inset-0 flex flex-col items-center justify-center z-[5]">
             {coverContent || children}
           </div>
         )}
 
-        {/* 내지 컨텐츠 */}
+        {}
         {showLinedPage && (
           <div style={{
             position: 'absolute', inset: 0,

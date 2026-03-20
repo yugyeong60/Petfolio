@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 도감(소비재) 삭제 Mock API (DELETE)
-   */
+
   http.delete('*/api/v1/consumables/:consumableId', async ({ params }) => {
     const { consumableId } = params;
 
@@ -14,11 +12,10 @@ export const handlers = [
       );
     }
 
-    // 명세서 상 Response Body 내용 반환 (성공 시 data 배열은 빈 객체 {})
     return HttpResponse.json(
-      { 
-        status: 200, 
-        message: "소비재가 성공적으로 삭제되었습니다.", 
+      {
+        status: 200,
+        message: "소비재가 성공적으로 삭제되었습니다.",
         data: {}
       },
       { status: 200 }

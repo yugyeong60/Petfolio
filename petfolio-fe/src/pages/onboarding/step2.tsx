@@ -11,10 +11,6 @@ import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
 import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 import checkedAnimation from '@/shared/components/lottle/Checked.json';
 
-// ============================================
-// 타입 & 상수
-// ============================================
-
 interface PetFormData {
   name: string;
   species: 'DOG' | 'CAT';
@@ -60,22 +56,17 @@ const QUESTION_MAP: Record<string, string> = {
   summary:   '등록할 반려동물을 확인해주세요',
 };
 
-// ============================================
-// 메인 컴포넌트
-// ============================================
-
 export default function OnboardingStep2() {
   const router = useRouter();
   const inviteCode = (router.query.inviteCode as string) || '';
   const fromMyPage = router.query.from === 'mypage';
 
-  // 등록할 펫 목록
   const [pets, setPets] = useState<PetFormData[]>([]);
-  // 현재 편집 중인 펫
+
   const [currentPet, setCurrentPet] = useState<PetFormData>({ ...EMPTY_PET });
-  // 현재 질문 단계 인덱스
+
   const [stepIdx, setStepIdx] = useState(0);
-  // 방향 (애니메이션용)
+
   const [direction, setDirection] = useState(1);
 
   const [loading, setLoading] = useState(false);
@@ -83,7 +74,6 @@ export default function OnboardingStep2() {
   const [showComplete, setShowComplete] = useState(false);
   const [carouselIdx, setCarouselIdx] = useState(0);
 
-  // 선택 후 딜레이 전환용 상태
   const [selectedSpecies, setSelectedSpecies] = useState<string | null>(null);
   const [selectedGender, setSelectedGender] = useState<string | null>(null);
   const [selectedNeutered, setSelectedNeutered] = useState<boolean | null>(null);
@@ -96,13 +86,11 @@ export default function OnboardingStep2() {
   const question = QUESTION_MAP[currentStep];
   const lottieData = currentPet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation;
 
-  // 자동 포커스
   useEffect(() => {
     const timer = setTimeout(() => inputRef.current?.focus(), 400);
     return () => clearTimeout(timer);
   }, [stepIdx]);
 
-  // addMore 진입 시 최신 펫으로 카로셀 이동
   useEffect(() => {
     if (currentStep === 'addMore') {
       setCarouselIdx([...pets, currentPet].length - 1);
@@ -121,7 +109,6 @@ export default function OnboardingStep2() {
     }
   };
 
-  // 현재 펫을 목록에 추가하고 새 펫 시작
   const finishCurrentPet = () => {
     setPets(prev => [...prev, { ...currentPet }]);
     setCurrentPet({ ...EMPTY_PET });
@@ -129,7 +116,6 @@ export default function OnboardingStep2() {
     setDirection(1);
   };
 
-  // 바로 등록 제출
   const handleDirectSubmit = () => {
     const allPets = [...pets, currentPet];
     submitPets(allPets);
@@ -152,7 +138,7 @@ export default function OnboardingStep2() {
         is_neutered: p.is_neutered,
       }));
       await registerPet(payload);
-      // 체크 애니메이션 표시 후 홈으로
+
       setShowComplete(true);
       setTimeout(() => goHome(), 2000);
     } catch (err) {
@@ -160,7 +146,6 @@ export default function OnboardingStep2() {
     } finally { setLoading(false); }
   };
 
-  // Enter 키로 다음 단계
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -168,17 +153,14 @@ export default function OnboardingStep2() {
     }
   };
 
-  // 각 스텝의 "다음" 동작
   const handleStepAction = () => {
     if (currentStep === 'name' && !currentPet.name.trim()) return;
-    if (currentStep === 'addMore') return; // 버튼으로 처리
+    if (currentStep === 'addMore') return;
     goNext();
   };
 
-  // 진행률
   const progress = Math.min(((stepIdx + 1) / (STEPS.length + 1)) * 100, 100);
 
-  // 슬라이드 애니메이션
   const slideVariants = {
     enter: (d: number) => ({ opacity: 0, y: d > 0 ? 60 : -60 }),
     center: { opacity: 1, y: 0 },
@@ -195,7 +177,6 @@ export default function OnboardingStep2() {
       overflow: 'hidden',
     }}>
 
-      {/* 프로그레스 바 */}
       <div style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
         height: '3px', background: 'rgba(0,0,0,0.06)',
@@ -211,7 +192,7 @@ export default function OnboardingStep2() {
         />
       </div>
 
-      {/* 뒤로가기 */}
+      {}
       {stepIdx > 0 && currentStep !== 'summary' && (
         <motion.button
           initial={{ opacity: 0 }}
@@ -228,7 +209,7 @@ export default function OnboardingStep2() {
         </motion.button>
       )}
 
-      {/* 초대코드 배지 */}
+      {}
       {inviteCode && (
         <div style={{
           position: 'fixed', top: '12px', right: '16px', zIndex: 50,
@@ -239,7 +220,7 @@ export default function OnboardingStep2() {
         </div>
       )}
 
-      {/* 메인 콘텐츠 영역 */}
+      {}
       <div style={{
         flex: 1, display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'flex-start',
@@ -247,7 +228,7 @@ export default function OnboardingStep2() {
         maxWidth: '440px', margin: '0 auto', width: '100%',
       }}>
 
-        {/* Lottie 애니메이션 — 항상 고정 크기/위치 */}
+        {}
         {(() => {
           const allPets = [...pets, currentPet];
           const currentAnim = currentStep === 'addMore'
@@ -300,8 +281,7 @@ export default function OnboardingStep2() {
             }}
           >
 
-
-            {/* 질문 텍스트 — addMore에서는 자체 질문 표시 */}
+            {}
             {currentStep !== 'addMore' && (
               <h2 style={{
                 fontSize: currentStep === 'summary' ? '22px' : '24px',
@@ -316,7 +296,7 @@ export default function OnboardingStep2() {
               </h2>
             )}
 
-            {/* 부제 — 등록된 펫 수 표시 */}
+            {}
             {pets.length > 0 && currentStep !== 'summary' && currentStep !== 'addMore' && (
               <p style={{
                 fontSize: '14px', color: '#3182f6', fontWeight: 600,
@@ -336,10 +316,10 @@ export default function OnboardingStep2() {
               </p>
             )}
 
-            {/* 각 스텝별 입력 UI */}
+            {}
             <div style={{ width: '100%', maxWidth: '360px' }}>
 
-              {/* SPECIES 선택 — Lottie 애니메이션 카드 */}
+              {}
               {currentStep === 'species' && (
                 <div style={{ display: 'flex', gap: '16px' }}>
                   {([
@@ -385,7 +365,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* NAME 입력 */}
+              {}
               {currentStep === 'name' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <input ref={inputRef} type="text" value={currentPet.name}
@@ -408,7 +388,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* GENDER 선택 */}
+              {}
               {currentStep === 'gender' && (
                 <div style={{ display: 'flex', gap: '12px' }}>
                   {([['MALE', '♂', '남아'], ['FEMALE', '♀', '여아']] as const).map(([val, icon, label]) => {
@@ -443,7 +423,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* BREED 입력 */}
+              {}
               {currentStep === 'breed' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <input ref={inputRef} type="text" value={currentPet.breed}
@@ -472,7 +452,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* BIRTHDATE 입력 — 년/월/일 직접 작성 */}
+              {}
               {currentStep === 'birthdate' && (() => {
                 const parts = currentPet.birthdate ? currentPet.birthdate.split('-') : ['', '', ''];
                 const bYear = parts[0] || '';
@@ -500,7 +480,6 @@ export default function OnboardingStep2() {
                   borderRadius: '0', background: 'transparent',
                   outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)',
                 };
-
 
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>
@@ -569,7 +548,7 @@ export default function OnboardingStep2() {
                 );
               })()}
 
-              {/* WEIGHT 입력 */}
+              {}
               {currentStep === 'weight' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px' }}>
@@ -602,7 +581,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* MEMO 입력 */}
+              {}
               {currentStep === 'memo' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <input ref={inputRef} type="text" value={currentPet.memo}
@@ -631,7 +610,7 @@ export default function OnboardingStep2() {
                 </div>
               )}
 
-              {/* NEUTERED 선택 */}
+              {}
               {currentStep === 'neutered' && (
                 <div style={{ display: 'flex', gap: '12px' }}>
                   {([true, false] as const).map(val => {
@@ -680,12 +659,12 @@ export default function OnboardingStep2() {
                 const allPets = [...pets, currentPet];
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0', alignItems: 'center', width: '100%' }}>
-                    {/* 현재 펫 이름 */}
+                    {}
                     <p style={{ fontSize: '18px', fontWeight: 700, color: '#1a1a2e', margin: '0 0 8px', textAlign: 'center' }}>
                       {allPets[carouselIdx]?.name}
                     </p>
 
-                    {/* 돈 인디케이터 */}
+                    {}
                     {allPets.length > 1 && (
                       <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
                         {allPets.map((_, idx) => (
@@ -707,7 +686,7 @@ export default function OnboardingStep2() {
                       </div>
                     )}
 
-                    {/* 질문 + 버튼 영역 */}
+                    {}
                     <div style={{ width: '100%', marginTop: '40px', display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center' }}>
                       <p style={{
                         fontSize: '20px', fontWeight: 700, color: '#1a1a2e',
@@ -734,15 +713,13 @@ export default function OnboardingStep2() {
                 );
               })()}
 
-
-
             </div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* 하단 나중에 할게요 (요약이 아닐 때만) */}
-      {/* 체크 완료 오버레이 */}
+      {}
+      {}
       <AnimatePresence>
         {showComplete && (
           <motion.div

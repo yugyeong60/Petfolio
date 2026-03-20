@@ -5,7 +5,6 @@ export const signUpHandlers = [
     const body = await request.json();
     const { email, password, nickname } = body;
 
-    // 명세서 예시 데이터와 다를 경우 실패 처리 (이메일 형식 검증)
     if (email !== 'test@test.com') {
       return HttpResponse.json(
         {
@@ -16,7 +15,6 @@ export const signUpHandlers = [
       );
     }
 
-    // 성공 응답 (201)
     return HttpResponse.json(
       {
         code: 201,

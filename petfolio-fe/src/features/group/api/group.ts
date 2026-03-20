@@ -1,11 +1,6 @@
 import { request } from '@/api/request';
 import { CreateGroupRequest, CreateGroupResponse, JoinGroupRequest, JoinGroupResponse, RefreshInviteCodeResponse, DelegateHostResponse, GetGroupMembersResponse, GetInviteCodeResponse, KickMemberResponse, LeaveGroupResponse } from '../types/group';
 
-/** 
- * 그룹 생성 API
- * POST /api/v1/groups
- * 새로운 그룹을 생성합니다.
- */
 export const createGroup = async (data: CreateGroupRequest): Promise<CreateGroupResponse> => {
   return request<CreateGroupResponse, CreateGroupRequest>(
     '/api/v1/groups',
@@ -14,11 +9,6 @@ export const createGroup = async (data: CreateGroupRequest): Promise<CreateGroup
   );
 };
 
-/** 
- * 그룹 참여 API
- * POST /api/v1/groups/join
- * 초대 코드를 통해 그룹에 참여합니다.
- */
 export const joinGroup = async (data: JoinGroupRequest): Promise<JoinGroupResponse> => {
   return request<JoinGroupResponse, JoinGroupRequest>(
     '/api/v1/groups/join',

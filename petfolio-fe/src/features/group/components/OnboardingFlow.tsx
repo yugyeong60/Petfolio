@@ -11,7 +11,6 @@ import { registerPet } from '@/features/group/api/pet';
 import { ApiError } from '@/api/request';
 import type { PetRegisterItem } from '@/features/group/types/pet';
 
-// Lottie 애니메이션 JSON import
 import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
 import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 
@@ -59,7 +58,6 @@ const OnboardingFlow: React.FC = () => {
   const [joinLoading, setJoinLoading] = useState(false);
   const [joinError, setJoinError] = useState('');
 
-  // 여러 마리 등록
   const [petForms, setPetForms] = useState<PetFormData[]>([{ ...EMPTY_PET }]);
   const [petLoading, setPetLoading] = useState(false);
   const [petError, setPetError] = useState('');
@@ -91,7 +89,6 @@ const OnboardingFlow: React.FC = () => {
     } finally { setJoinLoading(false); }
   };
 
-  // 반려동물 폼 업데이트 헬퍼
   const updatePet = (index: number, field: keyof PetFormData, value: any) => {
     setPetForms(prev => prev.map((p, i) => i === index ? { ...p, [field]: value } : p));
     setPetError('');
@@ -106,12 +103,11 @@ const OnboardingFlow: React.FC = () => {
     setPetForms(prev => prev.filter((_, i) => i !== index));
   };
 
-  // 첫 번째 펫의 species로 Lottie 결정
   const currentSpecies = petForms[0]?.species || 'DOG';
 
   const handleRegisterPet = async () => {
     setPetError('');
-    // 모든 펫에 이름이 있는지 확인
+
     const emptyIdx = petForms.findIndex(p => !p.name.trim());
     if (emptyIdx !== -1) {
       setPetError(`${emptyIdx + 1}번째 반려동물의 이름을 입력해주세요.`);
@@ -140,7 +136,7 @@ const OnboardingFlow: React.FC = () => {
     <div className="relative overflow-hidden min-h-screen bg-[var(--color-pet-bg)]">
       <AnimatePresence mode="wait">
 
-        {/* STEP: CHOICE */}
+        {}
         {step === 'choice' && (
           <motion.div key="choice" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -168,7 +164,7 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* STEP: CREATE */}
+        {}
         {step === 'create' && (
           <motion.div key="create" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -202,7 +198,7 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* STEP: JOIN */}
+        {}
         {step === 'join' && (
           <motion.div key="join" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -236,14 +232,14 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* STEP: REGISTER PET (여러 마리) */}
+        {}
         {step === 'registerPet' && (
           <motion.div key="pet" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 py-10 overflow-y-auto"
           >
-            {/* Lottie 애니메이션 */}
+            {}
             <div className="flex items-end mb-3">
               <Lottie
                 animationData={currentSpecies === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
@@ -270,7 +266,7 @@ const OnboardingFlow: React.FC = () => {
             )}
 
             <div className="w-full max-w-[400px] flex flex-col gap-4">
-              {/* 각 반려동물 카드 */}
+              {}
               {petForms.map((pet, idx) => (
                 <motion.div
                   key={idx}
@@ -279,7 +275,7 @@ const OnboardingFlow: React.FC = () => {
                   transition={{ delay: idx * 0.1 }}
                 >
                   <Card elevation="low" radius="large" padding="medium">
-                    {/* 카드 헤더 */}
+                    {}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-pet-text-dark)' }}>
                         {pet.species === 'DOG' ? '🐶' : '🐱'} {idx + 1}번째 반려동물
@@ -299,12 +295,12 @@ const OnboardingFlow: React.FC = () => {
                     </div>
 
                     <div className="flex flex-col gap-2.5">
-                      {/* 이름 */}
+                      {}
                       <input type="text" value={pet.name}
                         onChange={(e) => updatePet(idx, 'name', e.target.value)}
                         placeholder="이름 (예: 초코)" className={inputCls()} />
 
-                      {/* 종 + 성별 */}
+                      {}
                       <div className="flex gap-2.5">
                         <select value={pet.species}
                           onChange={(e) => updatePet(idx, 'species', e.target.value)}
@@ -320,12 +316,12 @@ const OnboardingFlow: React.FC = () => {
                         </select>
                       </div>
 
-                      {/* 품종 */}
+                      {}
                       <input type="text" value={pet.breed}
                         onChange={(e) => updatePet(idx, 'breed', e.target.value)}
                         placeholder="품종 (예: 푸들)" className={inputCls()} />
 
-                      {/* 생년월일 + 몸무게 */}
+                      {}
                       <div className="flex gap-2.5">
                         <input type="date" value={pet.birthdate}
                           onChange={(e) => updatePet(idx, 'birthdate', e.target.value)}
@@ -336,12 +332,12 @@ const OnboardingFlow: React.FC = () => {
                           className={`${inputCls()} flex-1`} />
                       </div>
 
-                      {/* 메모 */}
+                      {}
                       <input type="text" value={pet.memo}
                         onChange={(e) => updatePet(idx, 'memo', e.target.value)}
                         placeholder="메모 (선택, 예: 알레르기 있음)" className={inputCls()} />
 
-                      {/* 중성화 */}
+                      {}
                       <label className="flex items-center gap-2 px-4 py-3 bg-[#f7f7f9] rounded-xl cursor-pointer text-[15px] text-[#1a1a2e]">
                         <input type="checkbox" checked={pet.is_neutered}
                           onChange={(e) => updatePet(idx, 'is_neutered', e.target.checked)}
@@ -353,20 +349,20 @@ const OnboardingFlow: React.FC = () => {
                 </motion.div>
               ))}
 
-              {/* 반려동물 추가 버튼 */}
+              {}
               <Button display="block" size="large" color="light" variant="weak" onClick={addPet}
                 htmlStyle={{ border: '1.5px dashed var(--color-pet-text-dim, #ccc)', background: 'transparent' }}>
                 + 반려동물 추가하기
               </Button>
 
-              {/* 에러 메시지 */}
+              {}
               {petError && (
                 <Paragraph typography="t7" color="#dc2626" textAlign="center">
                   <Paragraph.Text>{petError}</Paragraph.Text>
                 </Paragraph>
               )}
 
-              {/* 등록 버튼 */}
+              {}
               <Button display="block" size="xlarge" color="primary" loading={petLoading} onClick={handleRegisterPet}>
                 {petForms.length > 1 ? `${petForms.length}마리 등록하기` : '등록하기'}
               </Button>
@@ -383,3 +379,4 @@ const OnboardingFlow: React.FC = () => {
 };
 
 export default OnboardingFlow;
+undefined

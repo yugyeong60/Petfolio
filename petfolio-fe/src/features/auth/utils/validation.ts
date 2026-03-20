@@ -19,14 +19,12 @@ export const validatePassword = (password: string): string | null => {
     return null;
 };
 
-/** 이름 검사 */
 export const validateName = (name: string): string | null => {
     if (!name.trim()) return '이름을 입력해주세요.';
     if (name.trim().length < 2) return '이름은 2자 이상이어야 합니다.';
     return null;
 };
 
-/** 닉네임 검사 */
 export const validateNickname = (nickname: string): string | null => {
     if (!nickname.trim()) return '닉네임을 입력해주세요.';
     if (nickname.trim().length < 2) return '닉네임은 2자 이상이어야 합니다.';

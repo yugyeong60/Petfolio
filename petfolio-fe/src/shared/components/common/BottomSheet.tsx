@@ -9,19 +9,18 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
 }) => {
   return (
     <>
-      {/* 오버레이 */}
+
       <div
         className="fixed inset-0 bg-black/40 z-50 transition-opacity duration-200"
         onClick={onClose}
       />
-      {/* 시트 */}
+
       <div className="fixed bottom-0 left-0 right-0 z-50 bg-pet-surface rounded-t-2xl shadow-lg animate-slide-up">
-        {/* 핸들 바 */}
+
         <div className="flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 rounded-full bg-pet-grid" />
         </div>
 
-        {/* 타이틀 영역 */}
         {(title || subtitle) && (
           <div className="px-5 py-3 border-b border-pet-border">
             {title && <p className="text-sm font-semibold text-pet-text">{title}</p>}
@@ -29,7 +28,6 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           </div>
         )}
 
-        {/* 액션 목록 */}
         <div className="flex flex-col">
           {actions.map((action, idx) => (
             <button
@@ -48,7 +46,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           ))}
         </div>
 
-        {/* 취소 버튼 */}
+        {}
         <div className="px-4 pt-2 pb-6">
           <button
             type="button"
@@ -60,7 +58,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
         </div>
       </div>
 
-      {/* 슬라이드업 애니메이션 */}
+      {}
       <style>{`
         @keyframes slideUp {
           from { transform: translateY(100%); }

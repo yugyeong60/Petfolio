@@ -1,4 +1,3 @@
-// barrel export
 export { default as TransactionHistoryList } from './components/TransactionHistoryList';
 export { default as TransactionRow } from './components/TransactionRow';
 export { default as DateHeader } from './components/DateHeader';

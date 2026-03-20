@@ -1,16 +1,10 @@
 import type { Transaction, TransactionGroup } from './types';
 
-/**
- * Transaction[] 인지 TransactionGroup[] 인지 판별하는 타입 가드.
- */
 export const isGrouped = (
   data: Transaction[] | TransactionGroup[]
 ): data is TransactionGroup[] =>
   data.length > 0 && 'dateLabel' in data[0];
 
-/**
- * ISO 날짜 문자열을 'MM.DD' 형식으로 변환합니다.
- */
 export const toDateLabel = (dateStr: string): string => {
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
@@ -19,9 +13,6 @@ export const toDateLabel = (dateStr: string): string => {
   return `${mm}.${dd}`;
 };
 
-/**
- * Transaction[]을 날짜 기준으로 그룹핑합니다.
- */
 export const groupByDate = (transactions: Transaction[]): TransactionGroup[] => {
   const map = new Map<string, Transaction[]>();
   for (const tx of transactions) {
@@ -35,8 +26,5 @@ export const groupByDate = (transactions: Transaction[]): TransactionGroup[] => 
   }));
 };
 
-/**
- * 금액을 한국 원화 형식으로 포맷합니다.
- */
 export const formatAmount = (amount: number): string =>
   `-${new Intl.NumberFormat('ko-KR').format(amount)}원`;

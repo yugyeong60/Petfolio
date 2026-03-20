@@ -1,7 +1,3 @@
-// ==========================================
-// 반려동물 등록 API 타입
-// ==========================================
-
 export interface PetRegisterItem {
     name: string;
     gender: 'MALE' | 'FEMALE';
@@ -13,7 +9,6 @@ export interface PetRegisterItem {
     is_neutered: boolean;
 }
 
-/** 요청: 배열로 여러 마리 등록 가능 */
 export type PetRegisterRequest = PetRegisterItem[];
 
 export interface PetRegisterResponseItem {

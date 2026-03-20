@@ -7,4 +7,3 @@ export const registerCard = async (data: RegisterCardRequest) => {
     body: data,
   });
 };
-
