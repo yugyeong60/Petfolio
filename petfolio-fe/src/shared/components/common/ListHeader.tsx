@@ -25,7 +25,7 @@ const getFontWeight = (weight?: FontWeightType) => {
 // 4. 서브 컴포넌트 구현
 // ==========================================
 
-// --- 제목: 텍스트(문단) ---
+// 제목: 텍스트(문단)
 const TitleParagraph: React.FC<ListHeaderTitleParagraphProps> = ({
   typography = 't5',
   fontWeight = 'bold',
@@ -43,7 +43,7 @@ const TitleParagraph: React.FC<ListHeaderTitleParagraphProps> = ({
   </span>
 );
 
-// --- 제목: 텍스트 버튼 ---
+// 제목: 텍스트 버튼
 const TitleTextButton: React.FC<ListHeaderTitleTextButtonProps> = ({
   size = 'medium',
   fontWeight = 'bold',
@@ -94,7 +94,7 @@ const TitleTextButton: React.FC<ListHeaderTitleTextButtonProps> = ({
   );
 };
 
-// --- 제목: 셀렉터 (드롭다운 스타일) ---
+// 제목: 셀렉터 (드롭다운 스타일)
 const TitleSelector: React.FC<ListHeaderTitleSelectorProps> = ({
   typography = 't5',
   color = adaptive.grey800,
@@ -137,7 +137,7 @@ const TitleSelector: React.FC<ListHeaderTitleSelectorProps> = ({
   </button>
 );
 
-// --- 보조 설명 ---
+// 보조 설명
 const DescriptionParagraph: React.FC<ListHeaderDescriptionParagraphProps> = ({
   children,
 }) => (
@@ -151,7 +151,7 @@ const DescriptionParagraph: React.FC<ListHeaderDescriptionParagraphProps> = ({
   </span>
 );
 
-// --- 오른쪽: 텍스트 ---
+// 오른쪽: 텍스트
 const RightText: React.FC<ListHeaderRightTextProps> = ({
   typography = 't7',
   color = adaptive.grey500,
@@ -165,7 +165,7 @@ const RightText: React.FC<ListHeaderRightTextProps> = ({
   </span>
 );
 
-// --- 오른쪽: 화살표 + 텍스트 ---
+// 오른쪽: 화살표 + 텍스트
 const RightArrow: React.FC<ListHeaderRightArrowProps> = ({
   typography = 't7',
   color = adaptive.grey500,

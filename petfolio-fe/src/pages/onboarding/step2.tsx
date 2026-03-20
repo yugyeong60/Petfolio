@@ -335,7 +335,7 @@ export default function OnboardingStep2() {
               </p>
             )}
 
-            {/* ============ 각 스텝별 입력 UI ============ */}
+            {/* 각 스텝별 입력 UI */}
             <div style={{ width: '100%', maxWidth: '360px' }}>
 
               {/* SPECIES 선택 — Lottie 애니메이션 카드 */}

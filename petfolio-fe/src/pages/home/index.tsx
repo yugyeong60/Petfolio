@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 
-/* ===== Petfolio 홈 — Warm Brown Design ===== */
+// ==========================================
+
+
+// Petfolio 홈 — Warm Brown Design
+
+
+// ==========================================
 
 const TABS = ['계좌', '건강', '소모품', '모두보기'];
 

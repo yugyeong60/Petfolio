@@ -49,7 +49,7 @@ export const Select: React.FC<SelectProps> = ({
   className     = '',
 }) => {
 
-  // ---- 상태 관리 ----
+  // 상태 관리
   // 제어 컴포넌트이면 value prop을 사용하고,
   // 비제어 컴포넌트이면 내부 상태로 selectedValue를 관리합니다.
   const isControlled = value !== undefined;
@@ -66,7 +66,7 @@ export const Select: React.FC<SelectProps> = ({
   // 외부 클릭 감지를 위한 ref
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // ---- 외부 클릭 시 드롭다운 닫기 ----
+  // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
     if (!isOpen) return;
 
@@ -80,10 +80,10 @@ export const Select: React.FC<SelectProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isOpen]);
 
-  // ---- 현재 선택된 옵션의 label 조회 ----
+  // 현재 선택된 옵션의 label 조회
   const selectedLabel = options.find((opt) => opt.value === selectedValue)?.label;
 
-  // ---- 옵션 선택 핸들러 ----
+  // 옵션 선택 핸들러
   const handleSelect = (optValue: string) => {
     if (!isControlled) {
       setInternalValue(optValue);
@@ -92,7 +92,7 @@ export const Select: React.FC<SelectProps> = ({
     setIsOpen(false);
   };
 
-  // ---- 스타일 계산 ----
+  // 스타일 계산
   const sizeStyle = SIZE_STYLES[size];
 
   // 트리거 버튼 스타일

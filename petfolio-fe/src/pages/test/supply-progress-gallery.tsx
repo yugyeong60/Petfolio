@@ -107,18 +107,18 @@ export default function SupplyProgressGallery() {
 
                 <Box background="white" radius="large" padding="none" direction="column" htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}>
                     
-                    {/* Header: Year / Month */}
+                    {/* 헤더: 연도 / 월 */}
                     <div className="p-5 flex items-center gap-4 border-b border-[#F0F0F0]">
                         <button onClick={() => setViewDate(new Date(currentYear, currentMonth - 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'<'}</button>
                         <h2 className="text-[1.2em] font-bold m-0 text-[#333]">{currentYear}년 {currentMonth + 1}월</h2>
                         <button onClick={() => setViewDate(new Date(currentYear, currentMonth + 1, 1))} className="text-[1.2em] cursor-pointer bg-transparent border-none text-[#666]">{'>'}</button>
                     </div>
 
-                    {/* Timeline Container */}
+                    {/* 타임라인 컨테이너 */}
                     <div className="relative w-full overflow-x-auto">
                         <div className="min-w-[800px] flex flex-col">
                             
-                            {/* Dates Header Row */}
+                            {/* 날짜 헤더 행 */}
                             <div className="flex border-b border-[#F0F0F0] bg-[#FAFAFA] h-9">
                                 {dateHeaders.map((date, i) => {
                                     const isToday = date.getTime() === today.getTime();
@@ -141,17 +141,17 @@ export default function SupplyProgressGallery() {
                                 })}
                             </div>
 
-                            {/* Timeline Body Area */}
+                            {/* 타임라인 본문 영역 */}
                             <div className="relative h-[350px] bg-white">
                                 
-                                {/* Background Grid Lines */}
+                                {/* 배경 그리드 라인 */}
                                 <div className="absolute inset-0 flex pointer-events-none">
                                     {dateHeaders.map((_, i) => (
                                         <div key={i} style={{ flex: 1, borderRight: '1px dashed #F5F5F5' }} />
                                     ))}
                                 </div>
 
-                                {/* Today Red Line Marker */}
+                                {/* 오늘 표시 빨간 선 */}
                                 {today >= minDate && today <= maxDate && (
                                     <div style={{
                                         position: 'absolute', top: 0, bottom: 0, width: '1px', backgroundColor: '#E57373', zIndex: 10,
@@ -161,7 +161,7 @@ export default function SupplyProgressGallery() {
                                     </div>
                                 )}
 
-                                {/* Timeline Bars (Supplies) */}
+                                {/* 타임라인 바 (소모품) */}
                                 <div style={{ position: 'absolute', top: '16px', left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {supplies.map((item, index) => {
                                         const startDate = parseDate(item.lastPurchase);
@@ -206,7 +206,7 @@ export default function SupplyProgressGallery() {
                                                         boxSizing: 'border-box'
                                                     }}
                                                 >
-                                                    {/* 실제 그려질 커스텀 둥근 바 컴포넌트 적용 */}
+                                                    {/* 커스텀 둥근 바 컴포넌트 */}
                                                     <SupplyProgressBar
                                                         trackColor={catTheme.track}
                                                         status={status}
@@ -215,7 +215,7 @@ export default function SupplyProgressGallery() {
                                                         onEdit={() => console.log('Edit clicked for', item.name)}
                                                         onDelete={() => console.log('Delete clicked for', item.name)}
                                                     >
-                                                        {/* 안쪽 텍스트를 공통 컴포넌트인 Badge 와 Paragraph 조합으로 대체 */}
+                                                        {/* Badge + Paragraph 조합 */}
                                                         <Box direction="row" gap="small" htmlStyle={{ marginRight: '8px' }}>
                                                             <Badge size="xsmall" color={
                                                                 item.category === '사료' ? 'red' : 

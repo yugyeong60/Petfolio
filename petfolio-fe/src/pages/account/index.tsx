@@ -6,7 +6,13 @@ import { Transaction, TransactionFormRouter as TransactionForm, TransactionAddFo
 import type { TransactionItem } from '@/features/transaction';
 import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/shared/constants/categories';
 
-/* ===== 거래내역 — PetLedgerInbox + Transaction 상세 통합 ===== */
+// ==========================================
+
+
+// 거래내역 — PetLedgerInbox + Transaction 상세 통합
+
+
+// ==========================================
 
 interface CardInfo {
   id: string;
@@ -25,7 +31,13 @@ interface CardInfo {
 
 const PET_CATEGORIES = new Set(['사료', '간식', '병원', '미용', '용품', '펫시터', '장난감']);
 
-/* ─── MSW API에서 거래내역 fetch ─── */
+// ==========================================
+
+
+// MSW API에서 거래내역 fetch
+
+
+// ==========================================
 async function fetchTransactionsFromApi(cardId: string): Promise<InboxTx[]> {
   try {
     const numericId = cardId.replace('card-', '');
@@ -199,7 +211,13 @@ export default function AccountPage() {
     }
   };
 
-  // ══════ 카드 뷰 ══════
+  // ==========================================
+
+
+  // 카드 뷰
+
+
+  // ==========================================
   if (view === 'cards') {
     const totalTxs = inboxTxs.length;
     return (
@@ -261,7 +279,11 @@ export default function AccountPage() {
               style={{ touchAction: 'pan-y' }}
             >
               {isAddSlot ? (
-                /* ── 카드 추가 슬롯 (점선 + 아이콘) ── */
+                // ==========================================
+
+                // 카드 추가 슬롯 (점선 + 아이콘)
+
+                // ==========================================
                 <div className="relative">
                   <div
                     onClick={() => setView('addCard')}
@@ -277,7 +299,11 @@ export default function AccountPage() {
                   </div>
                 </div>
               ) : (
-                /* ── 기존 카드 ── */
+                // ==========================================
+
+                // 기존 카드
+
+                // ==========================================
                 <div className="relative">
                   <div onClick={async () => {
                     if (deleteMode) return;
@@ -364,7 +390,13 @@ export default function AccountPage() {
     );
   }
 
-  // ══════ 거래 상세 (해당 거래 1건만 표시) ══════
+  // ==========================================
+
+
+  // 거래 상세 (해당 거래 1건만 표시)
+
+
+  // ==========================================
   if (view === 'detail' && selectedDate) {
     // 선택된 tx만 포함하는 데이터 세트 만들기
     const allTxsForDate = txByDate[selectedDate] || [];
@@ -386,15 +418,21 @@ export default function AccountPage() {
             setEditingTx(tx);
             setView('edit');
           }}
-          onDelete={(txId) => {
-            alert(`삭제: ID ${txId}`);
+          onDelete={(_txId) => {
+            // 삭제 API 연동 예정
           }}
         />
       </div>
     );
   }
 
-  // ══════ 추가 (TransactionAddForm 직접 사용) ══════
+  // ==========================================
+
+
+  // 추가 (TransactionAddForm 직접 사용)
+
+
+  // ==========================================
   if (view === 'add') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -419,7 +457,13 @@ export default function AccountPage() {
     );
   }
 
-  // ══════ 카드 추가 폼 ══════
+  // ==========================================
+
+
+  // 카드 추가 폼
+
+
+  // ==========================================
   if (view === 'addCard') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -490,7 +534,13 @@ export default function AccountPage() {
     );
   }
 
-  // ══════ 수정 (TransactionFormRouter) ══════
+  // ==========================================
+
+
+  // 수정 (TransactionFormRouter)
+
+
+  // ==========================================
   if (view === 'edit') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -513,7 +563,13 @@ export default function AccountPage() {
     );
   }
 
-  // ══════ PetLedgerInbox 리스트 뷰 ══════
+  // ==========================================
+
+
+  // PetLedgerInbox 리스트 뷰
+
+
+  // ==========================================
   if (!card) return null;
   return (
     <div className="max-w-[500px] mx-auto">

@@ -83,8 +83,8 @@ export default function LedgerPage() {
             setEditingTx(tx);
             setViewMode('edit');
           }}
-          onDelete={(txId) => {
-            alert(`삭제: ID ${txId}`);
+          onDelete={(_txId) => {
+            // 삭제 API 연동 예정
           }}
         />
       ) : (

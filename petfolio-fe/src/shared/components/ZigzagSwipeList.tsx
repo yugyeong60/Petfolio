@@ -123,7 +123,13 @@ export default function ZigzagSwipeList({ items, onItemChange, onItemClick }: Pr
   );
 }
 
-/* ── 개별 스와이프 카드 ── */
+// ==========================================
+
+
+// 개별 스와이프 카드
+
+
+// ==========================================
 function SwipeCard({ item, onSwipe, onClick }: {
   item: SwipeItem;
   onSwipe: (dir: 'left' | 'right') => void;

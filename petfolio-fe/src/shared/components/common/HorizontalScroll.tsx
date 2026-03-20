@@ -52,7 +52,7 @@ export const HorizontalScroll: React.FC<HorizontalScrollProps> = ({
 }) => {
 
   const containerStyle: React.CSSProperties = {
-    // ---- 기본 Flex 레이아웃 ----
+    // 기본 Flex 레이아웃
     display:    'flex',
     flexDirection: 'row',
 
@@ -62,7 +62,7 @@ export const HorizontalScroll: React.FC<HorizontalScrollProps> = ({
     // 아이템간 간격
     gap: GAP_MAP[gap],
 
-    // ---- 수평 스크롤 ----
+    // 수평 스크롤
     // Tab.tsx와 동일하게 overflow-x: auto로 처리합니다.
     overflowX:  'auto',
     overflowY:  'hidden',
@@ -70,13 +70,13 @@ export const HorizontalScroll: React.FC<HorizontalScrollProps> = ({
     // 아이템이 컨테이너보다 짧아도 줄어들지 않도록
     alignItems: 'stretch',
 
-    // ---- 패딩 ----
+    // 패딩
     paddingLeft:   PADDING_MAP[paddingHorizontal],
     paddingRight:  PADDING_MAP[paddingHorizontal],
     paddingTop:    PADDING_MAP[paddingVertical],
     paddingBottom: PADDING_MAP[paddingVertical],
 
-    // ---- 스크롤바 숨김 ----
+    // 스크롤바 숨김
     // Tab.tsx와 동일한 방식: IE/Edge(ms), Firefox(scrollbarWidth) 대응
     // Webkit(Chrome/Safari)은 className 'hide-scrollbar'로 처리합니다.
     ...(!showScrollbar && {
@@ -84,7 +84,7 @@ export const HorizontalScroll: React.FC<HorizontalScrollProps> = ({
       scrollbarWidth:  'none',    // Firefox
     } as React.CSSProperties),
 
-    // ---- 스냅 스크롤 ----
+    // 스냅 스크롤
     // snap={true}이면 아이템 단위로 딱딱 끊어서 스크롤됩니다.
     scrollSnapType: snap ? 'x mandatory' : undefined,
 

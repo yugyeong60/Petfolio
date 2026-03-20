@@ -67,11 +67,11 @@ export const ImageTitle: React.FC<ImageTitleProps> = ({
   className  = '',
 }) => {
 
-  // ---- 이미지 크기 / 모양 계산 ----
+  // 이미지 크기 / 모양 계산
   const dimension    = IMAGE_SIZE_MAP[imageSize];
   const borderRadius = IMAGE_SHAPE_MAP[imageShape];
 
-  // ---- 이미지 스타일 ----
+  // 이미지 스타일
   const imageStyle: React.CSSProperties = {
     width:      dimension,
     height:     dimension,
@@ -81,7 +81,7 @@ export const ImageTitle: React.FC<ImageTitleProps> = ({
     flexShrink: 0,
   };
 
-  // ---- 컨테이너 정렬 계산 ----
+  // 컨테이너 정렬 계산
   // Box가 flex-direction="column"을 쓰므로
   // 이미지와 텍스트의 가로 정렬은 alignItems 로 제어합니다.
   const alignItems = FLEX_ALIGN_MAP[textAlign];

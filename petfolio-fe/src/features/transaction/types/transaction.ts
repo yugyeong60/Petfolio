@@ -1,4 +1,6 @@
-// ─── API 응답 타입 (거래 목록) ───
+// ==========================================
+// API 응답 타입 (거래 목록)
+// ==========================================
 // NOTE: UI용 TransactionItem은 ../types.ts에 별도 정의
 
 export interface TransactionListItem {

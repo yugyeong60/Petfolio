@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-// ============================================================
+// ==========================================
 // 타입 정의
-// ============================================================
+// ==========================================
 
 /** 스티커 활동 유형 */
 export type PetStickerType =
@@ -52,9 +52,9 @@ export interface PetStickerProps {
   className?: string;
 }
 
-// ============================================================
+// ==========================================
 // 더미 스티커 맵
-// ============================================================
+// ==========================================
 
 const dummyStickerMap: Record<string, string> = {
   grooming: 'https://loremflickr.com/96/96/pomeranian,grooming/all',
@@ -65,9 +65,9 @@ const dummyStickerMap: Record<string, string> = {
   default: 'https://loremflickr.com/96/96/pomeranian/all',
 };
 
-// ============================================================
+// ==========================================
 // 크기 맵 (em 단위)
-// ============================================================
+// ==========================================
 
 const sizeClassMap: Record<PetStickerSize, string> = {
   xs: 'w-[1.75em] h-[1.75em]', // 약 28px
@@ -80,9 +80,9 @@ const sizeClassMap: Record<PetStickerSize, string> = {
   hero: 'w-[24em] h-[24em]',   // 약 384px
 };
 
-// ============================================================
+// ==========================================
 // PetSticker 컴포넌트
-// ============================================================
+// ==========================================
 
 /**
  * PetSticker
@@ -97,13 +97,13 @@ export const PetSticker: React.FC<PetStickerProps> = ({
   alt,
   className = '',
 }) => {
-  // ---- 이미지 소스 결정 ----
+  // 이미지 소스 결정
   const src: string =
     imageUrl && imageUrl.trim() !== ''
       ? imageUrl
       : dummyStickerMap[type] ?? dummyStickerMap.default;
 
-  // ---- className 병합 ----
+  // className 병합
   const baseClass = [
     'object-cover',
     'drop-shadow-sm',

@@ -48,7 +48,7 @@ export default function SavingsChecklistGallery() {
           생활 주기별 건강 지도 체크리스트
         </Paragraph>
 
-        {/* Mock background for "overlay" feel */}
+        {/* 오버레이 느낌을 위한 배경 */}
         <div className="relative bg-white rounded-3xl p-6 shadow-sm border border-gray-100 min-h-[600px]">
            <div className="absolute inset-0 z-0 flex items-center justify-center opacity-10 pointer-events-none">
               <div className="w-64 h-64 bg-gray-200 rounded-full flex items-center justify-center text-4xl">PET IMAGE</div>
@@ -63,12 +63,12 @@ export default function SavingsChecklistGallery() {
         </div>
 
         <Box direction="column" gap="small" className="mt-8">
-            <Paragraph typography="st6" fontWeight="bold">Component Features:</Paragraph>
+            <Paragraph typography="st6" fontWeight="bold">컴포넌트 특징:</Paragraph>
             <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-                <li>Common Component Integration (Box, Paragraph, Badge)</li>
-                <li>Tailwind CSS for modern, soft UI</li>
-                <li>Smooth status transitions (Checked vs Unchecked)</li>
-                <li>Responsive layout with absolute positioning support</li>
+                <li>공통 컴포넌트 통합 (Box, Paragraph, Badge)</li>
+                <li>Tailwind CSS 기반 모던 UI</li>
+                <li>부드러운 상태 전환 (체크/미체크)</li>
+                <li>절대 위치 지원 반응형 레이아웃</li>
             </ul>
         </Box>
       </Box>

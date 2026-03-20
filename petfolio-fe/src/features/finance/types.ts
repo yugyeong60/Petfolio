@@ -1,4 +1,6 @@
-// ─── Finance Feature Types ───
+// ==========================================
+// Finance Feature Types
+// ==========================================
 
 export interface RankingEntry {
   rank: number;
