@@ -1,0 +1,101 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'petfolio-backend'
+        CONTAINER_NAME = 'petfolio-be-server'
+        APP_DIR = 'petfolio-be'
+        PORT = '8081'
+
+        DB_URL = credentials('DB_URL')
+        DB_USERNAME = credentials('DB_USERNAME')
+        DB_PASSWORD = credentials('DB_PASSWORD')
+        SSAFY_API_KEY = credentials('SSAFY_API_KEY')
+
+        AWS_ACCESS_KEY = credentials('AWS_ACCESS_KEY')
+        AWS_SECRET_KEY = credentials('AWS_SECRET_KEY')
+        AWS_REGION = credentials('AWS_REGION')
+        S3_BUCKET_NAME = credentials('S3_BUCKET_NAME')
+
+        JWT_SECRET = credentials('JWT_SECRET')
+        REDIS_HOST = 'myredis'
+        REDIS_PASSWORD = credentials('REDIS_PASSWORD')
+
+    }
+
+    stages {
+        stage('Checkout & Info') {
+                    steps {
+                        checkout scm
+                        sh "echo '🚀 Current Branch: ${env.BRANCH_NAME ?: 'Unknown'}'"
+                    }
+                }
+
+        stage('Build Test') {
+                    when {
+                        expression {
+                            return env.BRANCH_NAME?.startsWith('be/') || env.BRANCH_NAME == 'develop-be'
+                        }
+                    }
+                    steps {
+                        dir("${env.APP_DIR}") {
+                            sh "echo '🔨 Starting Build Test for ${env.BRANCH_NAME}...'"
+//                             sh "chmod +x ./gradlew"
+//                             sh "./gradlew test"
+                            sh "docker build -t ${env.IMAGE_NAME}:latest ."
+                        }
+                    }
+                }
+
+
+
+        stage('Deploy') {
+            when {
+                expression {
+                    return env.BRANCH_NAME == 'develop-be'
+                }
+            }
+            steps {
+                script {
+
+                    dir("${env.APP_DIR}") {
+
+                    sh '''
+                        if [ ! -f "docker-compose" ]; then
+                            echo "⬇️ docker-compose 다운로드 중..."
+                            curl -SL https://github.com/docker/compose/releases/download/v2.29.2/docker-compose-linux-x86_64 -o docker-compose
+                            chmod +x docker-compose
+                        fi
+                    '''
+
+
+                    sh """
+                        echo "PORT=${env.PORT}" > .env
+                        echo "DB_URL=${env.DB_URL}" >> .env
+                        echo "DB_USERNAME=${env.DB_USERNAME}" >> .env
+                        echo "DB_PASSWORD=${env.DB_PASSWORD}" >> .env
+                        echo "SSAFY_API_KEY=${env.SSAFY_API_KEY}" >> .env
+                        echo "AWS_ACCESS_KEY=${env.AWS_ACCESS_KEY}" >> .env
+                        echo "AWS_SECRET_KEY=${env.AWS_SECRET_KEY}" >> .env
+                        echo "AWS_REGION=${env.AWS_REGION}" >> .env
+                        echo "S3_BUCKET_NAME=${env.S3_BUCKET_NAME}" >> .env
+                        echo "JWT_SECRET=${env.JWT_SECRET}" >> .env
+                        echo "REDIS_HOST=${env.REDIS_HOST}" >> .env
+                        echo "REDIS_PASSWORD=${env.REDIS_PASSWORD}" >> .env
+                    """
+
+                    sh """
+                        docker rm -f petfolio-be-server || true
+                        docker rm -f be_redis || true
+                        ./docker-compose down || true
+                        ./docker-compose up -d --build
+                    """
+
+                    sh "rm -f .env"
+
+                    }
+                }
+            }
+        }
+    }
+}

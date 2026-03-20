@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: petfolio-ai-server
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - chromadb
+    networks:
+      - petfolio-network
+    restart: always
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: petfolio-chromadb
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma-data:/chroma/chroma
+    networks:
+      - petfolio-network
+    restart: always
+
+networks:
+  petfolio-network:
+    driver: bridge
+
+volumes:
+  chroma-data:
