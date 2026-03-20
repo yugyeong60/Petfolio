@@ -1,0 +1,77 @@
+springdoc:
+  swagger-ui:
+    path: /api/swagger
+    enabled: true
+  api-docs:
+    path: /api/v3/api-docs
+    enabled: true
+
+app:
+  cookie:
+    secure: false  # 로컬 HTTP 환경에서도 Cookie 동작 허용 (프로덕션에서는 true)
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/petfolio?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${LOCAL_DB_USER}
+    password: ${LOCAL_DB_PASS}
+
+  flyway:
+    enabled: false
+
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        use_sql_comments: true
+        default_batch_fetch_size: 1000
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:db/data/data.sql, classpath:db/data/dummy-local.sql
+
+  cloud:
+    aws:
+      s3:
+        bucket: ${S3_BUCKET_NAME}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY}
+        secret-key: ${AWS_SECRET_KEY}
+      region:
+        static: ${AWS_REGION}
+
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD}
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        debug: true
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+jwt:
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
+
