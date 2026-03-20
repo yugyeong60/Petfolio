@@ -5,9 +5,9 @@ import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleRespo
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.repository.CardRepository;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;

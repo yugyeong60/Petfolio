@@ -25,6 +25,7 @@ spring:
     redis:
       host: localhost
       port: 6379
+      password: fake-redis-password
 
 ssafy:
   api:

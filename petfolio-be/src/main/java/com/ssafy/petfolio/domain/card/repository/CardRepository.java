@@ -1,6 +1,6 @@
-package com.ssafy.petfolio.domain.user.repository;
+package com.ssafy.petfolio.domain.card.repository;
 
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

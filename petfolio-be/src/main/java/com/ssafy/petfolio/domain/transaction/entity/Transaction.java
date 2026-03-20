@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.entity;
 
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
