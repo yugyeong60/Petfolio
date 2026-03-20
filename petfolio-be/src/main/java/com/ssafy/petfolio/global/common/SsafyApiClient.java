@@ -1,7 +1,8 @@
 package com.ssafy.petfolio.global.common;
 
 import com.ssafy.petfolio.domain.user.dto.request.*;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
+import com.ssafy.petfolio.domain.card.dto.request.*;
+import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberSearchResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
@@ -31,7 +32,6 @@ public class SsafyApiClient {
                 .userId(email)
                 .build();
 
-        // 1. Check 기존 가입 여부 먼저 조회
         try {
             log.info("SSAFY 계정 조회 API 호출 (기가입 확인용). Target: {}", email);
             SsafyMemberSearchResponse searchResponse = ssafyRestClient.post()
@@ -66,7 +66,7 @@ public class SsafyApiClient {
                 })
                 .body(SsafyMemberCreateResponse.class);
 
-        return createResponse.getUserKey(); // 생성 응답에서도 userKey만 뽑아서 리턴!
+        return createResponse.getUserKey();
     }
 
     /**
@@ -113,7 +113,7 @@ public class SsafyApiClient {
                 .cardNo(cardNo)
                 .cvc(cvc)
                 .merchantId(merchantId)
-                .paymentBalance(String.valueOf(paymentBalance)) // 금액은 String으로 쏴야 해
+                .paymentBalance(String.valueOf(paymentBalance)) // 금액은 String
                 .build();
 
         ssafyRestClient.post()

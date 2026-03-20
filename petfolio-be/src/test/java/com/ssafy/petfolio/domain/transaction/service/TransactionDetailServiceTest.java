@@ -6,7 +6,7 @@ import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailRespo
 import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
@@ -346,7 +346,7 @@ class TransactionDetailServiceTest {
         ReflectionTestUtils.setField(td3, "transaction", t3);
         ReflectionTestUtils.setField(td3, "amount", 20000L);
 
-        // 💡 Repository 모킹 시 groupId가 제대로 전달되는지 검증
+        // Repository 모킹 시 groupId가 제대로 전달되는지 검증
         when(transactionDetailRepository.findMonthlySummaryByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(td1, td2, td3));
 

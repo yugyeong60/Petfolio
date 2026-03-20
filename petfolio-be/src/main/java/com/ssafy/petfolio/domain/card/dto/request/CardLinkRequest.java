@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.user.dto.request;
+package com.ssafy.petfolio.domain.card.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

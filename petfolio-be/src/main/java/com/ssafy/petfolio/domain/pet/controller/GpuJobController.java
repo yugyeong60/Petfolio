@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Tag(name = "Pet", description = "프론트 신경 ㄴㄴ")
+@Tag(name = "Pet", description = "반려동물 이미지 생성 API")
 @RestController
 @RequiredArgsConstructor
 public class GpuJobController {

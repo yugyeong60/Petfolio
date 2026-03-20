@@ -5,9 +5,9 @@ import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleRespo
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.repository.CardRepository;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
@@ -39,7 +39,6 @@ public class TransactionService {
 
     @Transactional
     public int syncTransactions(Integer userId, Integer cardId) {
-        // 1. 유저 및 카드 검증
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
         Card card = cardRepository.findById(cardId)
@@ -47,11 +46,9 @@ public class TransactionService {
 
         String userKey = user.getUserTokens();
 
-        // 2. 조회 기간 세팅 (우선 최근 한 달)
         String startDate = LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String endDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 
-        // 3. SSAFY API 호출해서 결제 내역 쫙 긁어오기
         SsafyTransactionHistoryResponse response = ssafyApiClient.getTransactionHistory(
             userKey, card.getCardNo(), card.getCvc(), startDate, endDate
         );
@@ -62,18 +59,16 @@ public class TransactionService {
             return 0;
         }
 
-        // 4. DB에 이미 있는 결제 고유번호를 Set으로 가져오기
         Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
 
-        // 5. 중복 걸러내고 새로운 결제 내역만 엔티티로 변환
         List<Transaction> newTransactions = ssafyTransactions.stream()
-                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo())) // 이미 있으면 버림!
+                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
                 .map(tx -> {
                     return Transaction.builder()
                             .card(card)
                              .amount(Long.valueOf(tx.getTransactionBalance()))
                              .transactionUniqueNo(tx.getTransactionUniqueNo())
-                             .isPetExpense(true) //추후 AI 연동 시 추가
+                             .isPetExpense(true) //TODO : 추후 AI 연동 시 추가
                              .merchantName(tx.getMerchantName())
                              .transactionDate(LocalDateTime.parse(
                                      tx.getTransactionDate() + tx.getTransactionTime(),
@@ -82,18 +77,16 @@ public class TransactionService {
                 })
                 .toList();
 
-        // 6. 새로운 내역만 DB에 벌크 Insert
         if (!newTransactions.isEmpty()) {
             transactionRepository.saveAll(newTransactions);
             log.info("[Sync] 총 {}건의 새로운 결제 내역이 동기화되었습니다.", newTransactions.size());
         }
 
-        return newTransactions.size(); // 새로 동기화된 건수 반환
+        return newTransactions.size();
     }
     @Transactional(readOnly = true)
     public SliceResponse<TransactionSimpleResponse> getTransactionsByCard(Integer cardId, Integer userId, Pageable pageable) {
 
-        // 1. 카드 소유권 검증
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
 
@@ -102,10 +95,8 @@ public class TransactionService {
             throw new BusinessException(GlobalErrorCode.FORBIDDEN);
         }
 
-        // 2. 최적화된 Slice 페이징 조회
         Slice<Transaction> transactionSlice = transactionRepository.findSliceByCardId(cardId, pageable);
 
-        // 3. 엔티티 -> DTO 매핑
         List<TransactionSimpleResponse> content = transactionSlice.getContent().stream()
                 .map(t -> new TransactionSimpleResponse(
                         t.getId(),

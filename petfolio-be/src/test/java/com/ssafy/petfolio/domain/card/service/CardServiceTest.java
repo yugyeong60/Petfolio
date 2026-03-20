@@ -1,10 +1,10 @@
-package com.ssafy.petfolio.domain.user.service;
+package com.ssafy.petfolio.domain.card.service;
 
-import com.ssafy.petfolio.domain.user.dto.request.CardLinkRequest;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyCardListResponse;
-import com.ssafy.petfolio.domain.user.entity.Card;
+import com.ssafy.petfolio.domain.card.dto.request.CardLinkRequest;
+import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
+import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
-import com.ssafy.petfolio.domain.user.repository.CardRepository;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.exception.BusinessException;
@@ -117,7 +117,7 @@ class CardServiceTest {
         assertThatThrownBy(() -> cardService.linkCard(userId, request))
                 .isInstanceOf(BusinessException.class);
 
-        // 에러 터졌으니까 저장은 절대 일어나면 안 됨
+        // 에러 터졌으니까 저장은 일어나면 안 됨
         verify(cardRepository, never()).save(any(Card.class));
     }
 }

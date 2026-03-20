@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(e.getErrorCode()));
     }
 
-    // @Valid 검증 실패 (e.g. @NotBlank, @Size 등)
+    // @Valid 검증 실패
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getAllErrors().get(0).getDefaultMessage();
