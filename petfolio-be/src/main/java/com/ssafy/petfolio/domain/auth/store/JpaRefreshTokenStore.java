@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@Component
 @RequiredArgsConstructor
 public class JpaRefreshTokenStore implements RefreshTokenStore {
 
