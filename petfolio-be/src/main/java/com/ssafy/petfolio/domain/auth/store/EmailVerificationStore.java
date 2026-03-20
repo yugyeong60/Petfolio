@@ -62,16 +62,14 @@ public class EmailVerificationStore {
     // ─── 검증 실패 횟수 제한 ──────────────────────────────────────────────
 
     /**
-     * 검증 실패 횟수를 증가시키고, 한도를 초과했는지 반환합니다.
-     * @return true = 한도 초과 (검증 차단)
+     * 검증 실패 횟수를 증가시킵니다.
      */
-    public boolean incrementFailCount(String email) {
+    public void incrementFailCount(String email) {
         String key = failKey(email);
         Long count = redisTemplate.opsForValue().increment(key);
         if (count != null && count == 1) {
             redisTemplate.expire(key, COUNTER_TTL);
         }
-        return count != null && count > MAX_FAIL_COUNT;
     }
 
     public boolean isFailBlocked(String email) {
