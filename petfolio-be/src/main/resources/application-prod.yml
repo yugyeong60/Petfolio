@@ -1,0 +1,59 @@
+springdoc:
+  swagger-ui:
+    path: /api/swagger
+    enabled: true
+  api-docs:
+    path: /api/v3/api-docs
+    enabled: true
+
+server:
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  flyway:
+    enabled: false
+
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: false
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:db/data/data.sql
+
+  cloud:
+    aws:
+      s3:
+        bucket: ${S3_BUCKET_NAME}
+      credentials:
+        access-key: ${AWS_ACCESS_KEY}
+        secret-key: ${AWS_SECRET_KEY}
+      region:
+        static: ${AWS_REGION}
+
+  data:
+    redis:
+      host: myredis
+      port: 6379
+      password: ${REDIS_PASSWORD}
+
+
+logging:
+  level:
+    root: info
+
+jwt:
+  access-token-expiration: 31536000000
+  refresh-token-expiration: 31536000000
