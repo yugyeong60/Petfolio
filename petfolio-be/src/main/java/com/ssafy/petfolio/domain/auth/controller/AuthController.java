@@ -103,7 +103,12 @@ public class AuthController {
     // ─── 이메일 인증 ──────────────────────────────────────────────────────────
 
     @Operation(summary = "이메일 인증 코드 발송", description = "입력한 이메일로 6자리 인증 코드를 발송합니다. 코드는 5분간 유효합니다.")
-    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "발송 성공")})
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "발송 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "이미 가입된 이메일"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "발송 횟수 초과 (10분 내 5회 제한)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "이메일 발송 실패")
+    })
     @PostMapping("/email/send")
     public ResponseEntity<ApiResponse<Void>> sendEmailCode(
             @Valid @RequestBody EmailSendRequest request) {
@@ -112,7 +117,11 @@ public class AuthController {
     }
 
     @Operation(summary = "이메일 인증 코드 검증", description = "발송된 인증 코드를 검증합니다.")
-    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "인증 성공")})
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "인증 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "인증 코드 불일치 또는 만료"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "검증 시도 횟수 초과 (10분 내 5회 제한)")
+    })
     @PostMapping("/email/verify")
     public ResponseEntity<ApiResponse<Void>> verifyEmailCode(
             @Valid @RequestBody EmailVerifyRequest request) {
