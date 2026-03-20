@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 외부 은행 거래 내역 수동 동기화 Mock API (POST)
    */
-  http.post(`${BASE_URL}/api/v1/transactions/sync`, async ({ request }) => {
+  http.post('*/api/v1/transactions/sync', async ({ request }) => {
     const url = new URL(request.url);
     const cardId = url.searchParams.get('cardId');
 

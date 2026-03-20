@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 도감(소비재) 목록 조회 Mock API (GET)
    */
-  http.get(`${BASE_URL}/api/v1/consumables`, async () => {
+  http.get('*/api/v1/consumables', async () => {
     // 명세서 상 No parameters
     return HttpResponse.json(
       { 

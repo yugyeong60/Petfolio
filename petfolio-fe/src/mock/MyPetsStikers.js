@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
-  http.get(`${BASE_URL}/api/v1/stickers`, async ({ request }) => {
+  http.get('*/api/v1/stickers', async ({ request }) => {
     
     // [실패 시나리오] Authorization 헤더 검증 예시
     const authHeader = request.headers.get('Authorization');

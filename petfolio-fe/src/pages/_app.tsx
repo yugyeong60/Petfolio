@@ -20,7 +20,6 @@ export default function App({ Component, pageProps }: AppProps) {
     if (process.env.NEXT_PUBLIC_API_MOCKING === 'enabled') {
       import('@/mock/browser').then(({ worker }) => {
         worker.start({ onUnhandledRequest: 'bypass' }).then(() => {
-          console.log('[MSW] Mock Service Worker started');
           setMswReady(true);
         });
       });

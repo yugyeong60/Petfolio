@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   /**
    * 도감(소비재) 삭제 Mock API (DELETE)
    */
-  http.delete(`${BASE_URL}/api/v1/consumables/:consumableId`, async ({ params }) => {
+  http.delete('*/api/v1/consumables/:consumableId', async ({ params }) => {
     const { consumableId } = params;
 
     if (!consumableId) {

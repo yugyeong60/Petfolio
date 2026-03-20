@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
   // ----------------------------------------------------
   // 1. GET: 반려동물 상세 정보 조회
   // ----------------------------------------------------
-  http.get(`${BASE_URL}/api/v1/pets/:petId`, async ({ params, request }) => {
+  http.get('*/api/v1/pets/:petId', async ({ params, request }) => {
     const { petId } = params;
 
     const authHeader = request.headers.get('Authorization');
@@ -41,7 +39,7 @@ export const handlers = [
 // ----------------------------------------------------
 // 2. PATCH: 반려동물 상세 정보 수정
 // ----------------------------------------------------
-  http.patch(`${BASE_URL}/api/v1/pets/:petId`, async ({ params, request }) => {
+  http.patch('*/api/v1/pets/:petId', async ({ params, request }) => {
     const { petId } = params;
     const authHeader = request.headers.get('Authorization');
 

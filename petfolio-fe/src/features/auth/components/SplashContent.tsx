@@ -1,6 +1,6 @@
 import React from 'react';
 import Lottie from 'lottie-react';
-import loadingAnimation from '@/shared/components/lottle/Animation - 1713176146899.json';
+import loadingAnimation from '@/shared/components/lottle/Paw Shape Line Art.json';
 
 /**
  * SplashContent — 연한 갈색 스플래시 + Lottie 로딩

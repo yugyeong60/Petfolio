@@ -1,30 +1,40 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
-  http.post(`${BASE_URL}/api/v1/pets`, async ({ request }) => {
-    const newPet = await request.json();
+  /**
+   * 반려동물 등록 Mock API
+   * POST /api/v1/pets (배열로 여러 마리 등록 가능)
+   */
+  http.post('*/api/v1/pets', async ({ request }) => {
+    const body = await request.json();
+
+    // 배열로 들어오는 경우 처리
+    const pets = Array.isArray(body) ? body : [body];
+
+    const responseData = pets.map((pet, idx) => ({
+      id: idx + 1,
+      name: pet.name,
+      species: pet.species,
+      breed: pet.breed,
+      gender: pet.gender,
+      weight: pet.weight,
+    }));
 
     return HttpResponse.json(
       {
         status: 200,
         message: "POST - 반려동물 정보 등록에 성공했습니다.",
-        data: { id: 1, ...newPet } 
-      }, 
+        data: responseData,
+      },
       { status: 200 }
     );
   }),
 
-  http.get(`${BASE_URL}/api/v1/pets`, async ({ request }) => {
-    
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader) {
-      return HttpResponse.json(
-        { status: 404, message: "사용자 정보를 읽어올 수 없습니다." },
-        { status: 404 }
-      );
-    }
+  /**
+   * 반려동물 목록 조회 Mock API
+   * GET /api/v1/pets
+   */
+  http.get('*/api/v1/pets', async ({ request }) => {
     return HttpResponse.json(
       {
         status: 200,
@@ -49,4 +59,4 @@ export const handlers = [
       { status: 200 }
     );
   }),
-];
+];

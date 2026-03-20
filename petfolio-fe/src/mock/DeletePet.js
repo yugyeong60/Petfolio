@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
-
 export const handlers = [
-  http.delete(`${BASE_URL}/api/v1/pets/:petId`, async ({ request }) => {
+  http.delete('*/api/v1/pets/:petId', async ({ request }) => {
     const authHeader = request.headers.get('Authorization');
 
     if (!authHeader) {
