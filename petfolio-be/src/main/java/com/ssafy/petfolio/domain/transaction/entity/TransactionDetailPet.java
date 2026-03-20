@@ -21,7 +21,7 @@ public class TransactionDetailPet extends BaseEntity {
     @JoinColumn(name = "transaction_detail_id", nullable = false)
     private TransactionDetail transactionDetail;
 
-    private Long allocatedAmount; // 이 펫에게 할당된 지출 금액
+    private Long allocatedAmount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_id", nullable = false)

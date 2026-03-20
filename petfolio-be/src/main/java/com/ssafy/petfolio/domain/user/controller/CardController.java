@@ -44,7 +44,6 @@ public class CardController {
     public ResponseEntity<ApiResponse<List<CardSimpleResponse>>> getMyCards(
                 @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-            // 시큐리티 객체에서 유저 ID 추출
             Integer userId = userDetails.getUserId();
 
             return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, cardService.getMyCards(userId)));

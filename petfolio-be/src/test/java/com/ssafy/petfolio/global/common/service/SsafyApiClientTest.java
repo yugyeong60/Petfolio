@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+// 실제 SSAFY API 서버와 통신하는 테스트이므로, 개발 중에는 주석 처리하여 자동화된 테스트에서 제외. 필요 시 수동으로 실행하여 검증.
 @Disabled
 @SpringBootTest
 class SsafyApiClientTest {
@@ -34,7 +35,7 @@ class SsafyApiClientTest {
         // then
         System.out.println("두 번째 요청으로 조회된 UserKey: " + secondUserKey);
 
-        // 3. 예외 없이 정상 응답되며, 두 키 값이 완벽하게 동일해야 함
+        // 예외 없이 정상 응답되며, 두 키 값이 완벽하게 동일해야 함
         assertThat(secondUserKey).isNotNull();
         assertThat(secondUserKey).isEqualTo(firstUserKey);
     }

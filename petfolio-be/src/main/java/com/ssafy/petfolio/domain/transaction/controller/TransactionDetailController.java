@@ -38,14 +38,11 @@ public class TransactionDetailController {
             @PathVariable Long transactionId,
             @Valid @RequestBody TransactionBulkClassifyRequest request) {
 
-        // 벌크 분류 서비스 로직 호출
         transactionDetailService.bulkClassifyTransaction(userDetails.getUserId(), transactionId, request);
 
-        // 생성 성공 응답 반환
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_CREATED));
     }
 
-    //  PUT: 기존 분류 수정
     @Operation(summary = "거래 분류 수정", description = "기존에 분류된 거래 내역의 상세 정보를 수정합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정 성공")})
     @PutMapping("/{transactionId}/details")
@@ -54,10 +51,8 @@ public class TransactionDetailController {
             @PathVariable Long transactionId,
             @Valid @RequestBody TransactionBulkClassifyRequest request) {
 
-        // PUT 전용 서비스 로직 호출
         transactionDetailService.updateClassifyTransaction(userDetails.getUserId(), transactionId, request);
 
-        // 수정 완료 응답
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.TRANSACTION_DETAIL_UPDATED));
     }
 
@@ -68,7 +63,6 @@ public class TransactionDetailController {
             @PathVariable Long transactionId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        // 서비스로 transactionId와 함께 userId도 넘겨서 소유권 검증을 지시함
         TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId, userDetails.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));

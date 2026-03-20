@@ -117,7 +117,7 @@ class CardServiceTest {
         assertThatThrownBy(() -> cardService.linkCard(userId, request))
                 .isInstanceOf(BusinessException.class);
 
-        // 에러 터졌으니까 저장은 절대 일어나면 안 됨
+        // 에러 터졌으니까 저장은 일어나면 안 됨
         verify(cardRepository, never()).save(any(Card.class));
     }
 }

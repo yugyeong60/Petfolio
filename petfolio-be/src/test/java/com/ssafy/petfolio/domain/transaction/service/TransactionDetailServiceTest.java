@@ -346,7 +346,7 @@ class TransactionDetailServiceTest {
         ReflectionTestUtils.setField(td3, "transaction", t3);
         ReflectionTestUtils.setField(td3, "amount", 20000L);
 
-        // 💡 Repository 모킹 시 groupId가 제대로 전달되는지 검증
+        // Repository 모킹 시 groupId가 제대로 전달되는지 검증
         when(transactionDetailRepository.findMonthlySummaryByGroupId(eq(groupId), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(td1, td2, td3));
 
