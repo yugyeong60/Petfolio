@@ -85,20 +85,20 @@ export const Box: React.FC<BoxProps> = ({
   'aria-label': ariaLabel,
 }) => {
 
-  // ---- 패딩 계산 ----
+  // 패딩 계산
   // paddingVertical / paddingHorizontal이 지정된 경우 개별 적용합니다.
   const paddingTop = paddingVertical ? SPACING_MAP[paddingVertical] : SPACING_MAP[padding];
   const paddingBottom = paddingVertical ? SPACING_MAP[paddingVertical] : SPACING_MAP[padding];
   const paddingLeft = paddingHorizontal ? SPACING_MAP[paddingHorizontal] : SPACING_MAP[padding];
   const paddingRight = paddingHorizontal ? SPACING_MAP[paddingHorizontal] : SPACING_MAP[padding];
 
-  // ---- 마진 계산 ----
+  // 마진 계산
   const marginTop = marginVertical ? SPACING_MAP[marginVertical] : SPACING_MAP[margin];
   const marginBottom = marginVertical ? SPACING_MAP[marginVertical] : SPACING_MAP[margin];
   const marginLeft = marginHorizontal ? SPACING_MAP[marginHorizontal] : SPACING_MAP[margin];
   const marginRight = marginHorizontal ? SPACING_MAP[marginHorizontal] : SPACING_MAP[margin];
 
-  // ---- 최종 스타일 합성 ----
+  // 최종 스타일 합성
   const containerStyle: React.CSSProperties = {
     // 박스 기본 레이아웃 (항상 flex 컨테이너로 동작)
     display: 'flex',

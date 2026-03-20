@@ -11,7 +11,7 @@ export default function SpeechBubbleGallery() {
 
       <Box direction="column" gap="large" padding="medium">
         
-        {/* Case 1: Standard Positions */}
+        {/* 케이스 1: 기본 위치 */}
         <Box direction="column" gap="small">
           <Paragraph typography="t5" fontWeight="bold">1. Standard Positions</Paragraph>
           <div className="grid grid-cols-2 gap-20 p-10 bg-white rounded-xl border border-gray-100">
@@ -34,7 +34,7 @@ export default function SpeechBubbleGallery() {
           </div>
         </Box>
 
-        {/* Case 2: Tail Alignments (Top Position) */}
+        {/* 케이스 2: 꼬리 정렬 (상단 위치) */}
         <Box direction="column" gap="small">
           <Paragraph typography="t5" fontWeight="bold">2. Tail Alignments (Top Position)</Paragraph>
           <div className="flex flex-col gap-12 p-10 bg-white rounded-xl border border-gray-100">
@@ -53,12 +53,12 @@ export default function SpeechBubbleGallery() {
           </div>
         </Box>
 
-        {/* Case 3: Complex Content (Buttons, Cards) */}
+        {/* 케이스 3: 복합 콘텐츠 (버튼, 카드) */}
         <Box direction="column" gap="small">
           <Paragraph typography="t5" fontWeight="bold">3. Complex Content (Buttons, Cards)</Paragraph>
           <div className="flex flex-wrap gap-12 p-10 bg-white rounded-xl border border-gray-100 items-start">
             
-            {/* Button inside SpeechBubble */}
+            {/* 버튼이 포함된 말풍선 */}
             <div className="relative pt-16">
               <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-400">Anchor</div>
               <SpeechBubble className="absolute top-0 left-1/2 -translate-x-1/2">
@@ -79,7 +79,7 @@ export default function SpeechBubbleGallery() {
               </SpeechBubble>
             </div>
 
-            {/* Custom Card/Status inside SpeechBubble */}
+            {/* 카드/상태 포함된 말풍선 */}
             <div className="relative pt-24">
               <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-400">Anchor</div>
               <SpeechBubble className="absolute top-0 left-1/2 -translate-x-1/2" backgroundColor="#F9FAFB">
@@ -93,7 +93,7 @@ export default function SpeechBubbleGallery() {
               </SpeechBubble>
             </div>
 
-            {/* Action Group inside SpeechBubble */}
+            {/* 액션 그룹 포함된 말풍선 */}
             <div className="relative pt-16">
               <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-400">Anchor</div>
               <SpeechBubble className="absolute top-0 left-1/2 -translate-x-1/2">

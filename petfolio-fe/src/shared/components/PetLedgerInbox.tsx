@@ -9,7 +9,13 @@ import { CATEGORY_LIST } from '@/shared/constants/categories';
  *  + DetailEditorSheet 바텀 시트 (TransactionAddForm 재사용)
  * ============================================================ */
 
-// ─── Types ───
+// ==========================================
+
+
+// Types
+
+
+// ==========================================
 export interface Entry {
   id: string;
   category: string;
@@ -48,7 +54,13 @@ interface Props {
   onUpdate: (txs: Transaction[]) => void;
 }
 
-// ─── Main Component ───
+// ==========================================
+
+
+// Main Component
+
+
+// ==========================================
 export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
   const [filter, setFilter] = useState<'all' | 'suggested' | 'confirmed' | 'rejected'>('all');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);

@@ -2,7 +2,7 @@ import React, { ElementType, ButtonHTMLAttributes, AnchorHTMLAttributes } from '
 import { adaptive, colors } from '@/shared/styles/colors';
 import type { BaseButtonProps, ButtonProps } from './types';
 
-// --- 스타일 맵핑 ---
+// 스타일 맵핑
 const sizeStyles: Record<string, React.CSSProperties> = {
   small: { padding: '0 12px', height: '32px', fontSize: '14px', borderRadius: '6px' },
   medium: { padding: '0 16px', height: '40px', fontSize: '15px', borderRadius: '8px' },
@@ -62,7 +62,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
 
     const isInteractionDisabled = disabled || loading;
 
-    // --- 최종 병합된 스타일 ---
+    // 최종 병합된 스타일
     const combinedStyle: React.CSSProperties = {
       ...displayStyles[display],
       ...sizeStyles[size],
@@ -83,7 +83,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
       ...htmlStyle,
     };
 
-    // --- 접근성(A11y) 속성 정리 ---
+    // 접근성(A11y) 속성 정리
     const accessibilityProps = {
       'aria-disabled': isInteractionDisabled,
       'aria-busy': loading,

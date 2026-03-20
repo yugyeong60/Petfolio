@@ -140,7 +140,7 @@ const OnboardingFlow: React.FC = () => {
     <div className="relative overflow-hidden min-h-screen bg-[var(--color-pet-bg)]">
       <AnimatePresence mode="wait">
 
-        {/* ==================== STEP: CHOICE ==================== */}
+        {/* STEP: CHOICE */}
         {step === 'choice' && (
           <motion.div key="choice" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -168,7 +168,7 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* ==================== STEP: CREATE ==================== */}
+        {/* STEP: CREATE */}
         {step === 'create' && (
           <motion.div key="create" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -202,7 +202,7 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* ==================== STEP: JOIN ==================== */}
+        {/* STEP: JOIN */}
         {step === 'join' && (
           <motion.div key="join" variants={pageVariants}
             initial="enter" animate="center" exit="exit"
@@ -236,7 +236,7 @@ const OnboardingFlow: React.FC = () => {
           </motion.div>
         )}
 
-        {/* ==================== STEP: REGISTER PET (여러 마리) ==================== */}
+        {/* STEP: REGISTER PET (여러 마리) */}
         {step === 'registerPet' && (
           <motion.div key="pet" variants={pageVariants}
             initial="enter" animate="center" exit="exit"

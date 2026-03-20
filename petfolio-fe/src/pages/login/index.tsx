@@ -170,7 +170,11 @@ export default function AuthPage() {
       {/* 폼 */}
       <div className="w-full max-w-[400px] px-6 pb-12 flex flex-col gap-3">
           {tab === 'login' ? (
-            /* ===== 로그인 폼 ===== */
+            // ==========================================
+
+            // 로그인 폼
+
+            // ==========================================
             <form onSubmit={handleLogin} noValidate className="flex flex-col gap-1">
               <div className="mb-2">
                 <input type="text" value={email}
@@ -208,7 +212,11 @@ export default function AuthPage() {
               </div>
             </form>
           ) : (
-            /* ===== 회원가입 폼 ===== */
+            // ==========================================
+
+            // 회원가입 폼
+
+            // ==========================================
             <form onSubmit={handleRegister} noValidate className="flex flex-col gap-1">
               {regFields.map((f) => (
                 <div key={f.key} className="mb-2">

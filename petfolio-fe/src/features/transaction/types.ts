@@ -1,4 +1,6 @@
-// ─── Transaction Feature Types ───
+// ==========================================
+// Transaction Feature Types
+// ==========================================
 
 export interface TransactionItem {
   id: string;

@@ -1,8 +1,8 @@
 import React, { ReactNode, CSSProperties, ElementType, ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react';
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Assets
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type IconSize = 'small' | 'medium' | 'large';
 
@@ -10,9 +10,9 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
   size?: IconSize;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Badge
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type BadgeSize = 'xsmall' | 'small' | 'medium' | 'large';
 export type BadgeColor = 'blue' | 'red' | 'grey' | 'green';
@@ -28,18 +28,18 @@ export interface BadgeProps {
   maxLength?: number;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Border
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface BorderProps {
   variant?: 'full' | 'padding24' | 'height16';
   height?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // BottomSheet
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface BottomSheetAction {
   label: string;
@@ -55,9 +55,9 @@ export interface BottomSheetProps {
   onClose: () => void;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Button
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface BaseButtonProps {
   as?: 'button' | 'a';
@@ -75,9 +75,9 @@ export type ButtonProps = BaseButtonProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseButtonProps> &
   Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonProps>;
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Box
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type SpacingSize = 'none' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
 export type RadiusSize = 'none' | 'small' | 'medium' | 'large' | 'circle';
@@ -108,9 +108,9 @@ export interface BoxProps {
   'aria-label'?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Card
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type CardElevation = 'none' | 'low' | 'medium' | 'high';
 
@@ -142,9 +142,9 @@ export interface CardFooterProps {
   className?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // HorizontalScroll
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type HorizontalScrollGapSize = 'none' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge';
 export type HorizontalScrollPaddingSize = 'none' | 'small' | 'medium' | 'large';
@@ -160,9 +160,9 @@ export interface HorizontalScrollProps {
   className?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // ImageTitle
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type ImageSize = 'small' | 'medium' | 'large' | 'xlarge';
 export type ImageShape = 'square' | 'rounded' | 'circle';
@@ -181,9 +181,9 @@ export interface ImageTitleProps {
   className?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // ListHeader
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type ListHeaderTypography = 't4' | 't5' | 't6' | 't7';
 export type ListHeaderFontWeight = 'bold' | 'medium' | 'regular';
@@ -238,9 +238,9 @@ export interface ListHeaderRightArrowProps {
   children: ReactNode;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // ListRow
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface ListRowProps {
   border?: 'indented' | 'none';
@@ -269,9 +269,9 @@ export interface ListRowLoaderProps {
   verticalPadding?: 'extraSmall' | 'small' | 'medium' | 'large';
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // NavigationBar
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface InitialAccessoryButton {
   id: string;
@@ -293,9 +293,9 @@ export interface NavigationBarOptions {
   closeIcon?: ReactNode;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Paragraph
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type TypographyType =
   | "t1" | "st1" | "st2" | "st3" | "t2" | "st4" | "st5" | "st6"
@@ -360,9 +360,9 @@ export interface ParagraphProps {
   style?: CSSProperties;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Select
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface SelectOption {
   label: string;
@@ -385,9 +385,9 @@ export interface SelectProps {
   className?: string;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Tab
-// ═══════════════════════════════════════════
+// ==========================================
 
 export interface TabProps {
   children: ReactNode;
@@ -405,9 +405,9 @@ export interface TabItemProps {
   onClick?: () => void;
 }
 
-// ═══════════════════════════════════════════
+// ==========================================
 // Top
-// ═══════════════════════════════════════════
+// ==========================================
 
 export type TopButtonSizeType = "small" | "medium" | "large" | "xlarge" | "xsmall" | "xxlarge";
 

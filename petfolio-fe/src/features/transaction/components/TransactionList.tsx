@@ -63,7 +63,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
         return (
           <div key={tx.id}>
             {!isActive ? (
-              /* ── 기본 블록: 거래 정보 ── */
+              // ==========================================
+
+              // 기본 블록: 거래 정보
+
+              // ==========================================
               <div
                 className="flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 hover:bg-pet-badge-bg/50 cursor-pointer"
                 onClick={() => (onEdit || onDelete) && setActiveId(tx.id)}
@@ -96,7 +100,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 </span>
               </div>
             ) : (
-              /* ── 액션 블록: 수정 / 삭제 / 취소 ── */
+              // ==========================================
+
+              // 액션 블록: 수정 / 삭제 / 취소
+
+              // ==========================================
               <div className="flex items-center gap-2 py-3 px-1 rounded-lg bg-pet-badge-bg transition-all duration-200">
                 {onEdit && (
                   <button
