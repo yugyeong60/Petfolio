@@ -170,7 +170,6 @@ class TransactionServiceTest {
         Long transactionId = 1L;
         Integer userId = 1;
 
-        // 💡 1. 여기서도 권한 검증용 객체 조립!
         User mockUser = User.builder().build();
         ReflectionTestUtils.setField(mockUser, "id", userId);
         Card mockCard = Card.builder().build();
@@ -179,10 +178,8 @@ class TransactionServiceTest {
         ReflectionTestUtils.setField(mockTransaction, "id", transactionId);
         ReflectionTestUtils.setField(mockTransaction, "card", mockCard);
 
-        // 💡 2. existsById 지우고 findById로 모킹!
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
 
-        // (기존 카테고리, 펫, 상세내역 조립 로직은 그대로 둠)
         Category category = Category.builder().build();
         ReflectionTestUtils.setField(category, "id", 10);
         ReflectionTestUtils.setField(category, "name", "병원비");
@@ -208,7 +205,6 @@ class TransactionServiceTest {
         TransactionClassifyResponse response = transactionDetailService.getClassifyTransaction(transactionId, userId);
 
         // then
-        // (기존 검증 로직 그대로)
         assertThat(response).isNotNull();
         assertThat(response.transactionId()).isEqualTo(transactionId);
         assertThat(response.classifications()).hasSize(1);
@@ -225,7 +221,7 @@ class TransactionServiceTest {
         assertThat(petResponse.petName()).isEqualTo("초코");
         assertThat(petResponse.allocatedAmount()).isEqualTo(3000);
 
-        // 💡 3. 검증(verify) findById로 수정!
+        // 검증(verify) findById로 수정!
         verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
     }
@@ -237,7 +233,7 @@ class TransactionServiceTest {
         Long transactionId = 1L;
         Integer userId = 1;
 
-        // 💡 1. 소유권 검증 프리패스를 위한 가짜 객체 조립 (User -> Card -> Transaction)
+        // 권한 검증용 객체 조립 (거래 조회 시에도 권한 체크는 동일하게 필요하므로)
         User mockUser = User.builder().build();
         ReflectionTestUtils.setField(mockUser, "id", userId);
         Card mockCard = Card.builder().build();
@@ -246,7 +242,7 @@ class TransactionServiceTest {
         ReflectionTestUtils.setField(mockTransaction, "id", transactionId);
         ReflectionTestUtils.setField(mockTransaction, "card", mockCard);
 
-        // 💡 2. existsById가 아니라 findById 모킹으로 변경!
+        // existsById가 아니라 findById 모킹으로 변경
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
         when(transactionDetailRepository.findByTransactionIdWithAllRelations(transactionId))
                 .thenReturn(List.of());
@@ -259,7 +255,7 @@ class TransactionServiceTest {
         assertThat(response.transactionId()).isEqualTo(transactionId);
         assertThat(response.classifications()).isEmpty();
 
-        // 💡 3. 검증(verify)도 findById로 수정!
+        // 검증(verify)도 findById로 수정!
         verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
     }

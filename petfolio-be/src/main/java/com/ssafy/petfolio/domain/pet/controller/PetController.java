@@ -36,9 +36,9 @@ public class PetController {
     @PostMapping
     public ResponseEntity<ApiResponse<List<PetRegisterResponse>>> createPet(
             @RequestBody List<PetRegisterRequest> requests,
-            @AuthenticationPrincipal CustomUserDetails user) {
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        List<Pet> pets = petService.registerPet(requests, user.getUserId());
+        List<Pet> pets = petService.registerPet(requests, userDetails.getUserId());
 
         List<PetRegisterResponse> responseList = pets.stream()
             .map(PetRegisterResponse::from)
@@ -51,9 +51,9 @@ public class PetController {
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @GetMapping
     public ResponseEntity<ApiResponse<List<PetInfoResponse>>> getPets(
-            @AuthenticationPrincipal CustomUserDetails user) {
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        List<PetInfoResponse> pets = petService.getPetsByUserId(user.getUserId());
+        List<PetInfoResponse> pets = petService.getPetsByUserId(userDetails.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_READ_SUCCESS,
                 pets));
@@ -63,10 +63,10 @@ public class PetController {
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @GetMapping("/{petId}")
     public ResponseEntity<ApiResponse<PetDetailResponse>> getPetDetail(
-            @AuthenticationPrincipal CustomUserDetails user,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Integer petId
     ) {
-        PetDetailResponse pet = petService.getPetDetail(petId, user.getUserId());
+        PetDetailResponse pet = petService.getPetDetail(petId, userDetails.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_READ_SUCCESS
                 , pet));
@@ -78,10 +78,10 @@ public class PetController {
     public ResponseEntity<ApiResponse<Void>> updatePetDetail(
             @PathVariable Integer petId,
             @RequestBody PetUpdateRequest request,
-            @AuthenticationPrincipal CustomUserDetails user
+            @AuthenticationPrincipal CustomUserDetails userDetails
             ) {
 
-        petService.updatePetDetail(request, petId, user.getUserId());
+        petService.updatePetDetail(request, petId, userDetails.getUserId());
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_INFO_DETAIL_UPDATE_SUCCESS));
     }
