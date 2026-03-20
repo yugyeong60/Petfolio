@@ -36,7 +36,8 @@ type QuestionStep =
   | 'weight'
   | 'memo'
   | 'neutered'
-  | 'addMore';
+  | 'addMore'
+  | 'summary';
 
 const STEPS: QuestionStep[] = [
   'species', 'name', 'gender', 'breed', 'birthdate', 'weight', 'memo', 'neutered', 'addMore',
@@ -310,8 +311,7 @@ export default function OnboardingStep2() {
                 margin: '0 0 24px', textAlign: 'center',
               }}>
                 {currentStep === 'species' ? '강아지인가요? 고양이인가요?' :
-                 currentStep === 'neutered' ? '' :
-                 currentStep === 'addMore' ? '' : ''}
+                 currentStep === 'neutered' ? '' : ''}
               </p>
             )}
 

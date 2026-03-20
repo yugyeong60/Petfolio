@@ -17,6 +17,7 @@ import { handlers as getTransactionDetailHandlers } from './GetTransactionDetail
 import { handlers as saveTransactionDetailHandlers } from './SaveTransactionDetail';
 import { handlers as syncTransactionHandlers } from './SyncTransaction';
 import { handlers as updateTransactionDetailHandlers } from './UpdateTransactionDetail';
+import { handlers as deleteTransactionDetailHandlers } from './DeleteTransactionDetail';
 import { handlers as updatePetExpenseHandlers } from './UpdatePetExpense';
 import { handlers as getCategoriesHandlers } from './GetCategories';
 
@@ -47,6 +48,7 @@ export const handlers = [
   ...saveTransactionDetailHandlers,
   ...syncTransactionHandlers,
   ...updateTransactionDetailHandlers,
+  ...deleteTransactionDetailHandlers,
   ...updatePetExpenseHandlers,
   ...getCategoriesHandlers,
 

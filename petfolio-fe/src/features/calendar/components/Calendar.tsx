@@ -8,6 +8,7 @@ const Calendar: React.FC<CalendarProps> = ({
   onSelectDate,
   events = [],
   daySummaries = {},
+  onMonthChange,
   className = '',
 }) => {
   const today = new Date();
@@ -16,29 +17,30 @@ const Calendar: React.FC<CalendarProps> = ({
 
   const handlePrevMonth = useCallback(() => {
     setCurrentMonth((prev) => {
-      if (prev === 0) {
-        setCurrentYear((y) => y - 1);
-        return 11;
-      }
-      return prev - 1;
+      let newMonth = prev - 1;
+      let newYear = currentYear;
+      if (newMonth < 0) { newMonth = 11; newYear -= 1; setCurrentYear(newYear); }
+      onMonthChange?.(newYear, newMonth);
+      return newMonth;
     });
-  }, []);
+  }, [currentYear, onMonthChange]);
 
   const handleNextMonth = useCallback(() => {
     setCurrentMonth((prev) => {
-      if (prev === 11) {
-        setCurrentYear((y) => y + 1);
-        return 0;
-      }
-      return prev + 1;
+      let newMonth = prev + 1;
+      let newYear = currentYear;
+      if (newMonth > 11) { newMonth = 0; newYear += 1; setCurrentYear(newYear); }
+      onMonthChange?.(newYear, newMonth);
+      return newMonth;
     });
-  }, []);
+  }, [currentYear, onMonthChange]);
 
   const handleToday = useCallback(() => {
     const now = new Date();
     setCurrentYear(now.getFullYear());
     setCurrentMonth(now.getMonth());
-  }, []);
+    onMonthChange?.(now.getFullYear(), now.getMonth());
+  }, [onMonthChange]);
 
   return (
     <div className="bg-white rounded-[20px] overflow-hidden">

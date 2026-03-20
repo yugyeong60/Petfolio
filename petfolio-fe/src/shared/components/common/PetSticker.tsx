@@ -11,7 +11,13 @@ export type PetStickerType =
 
 export type PetStickerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero';
 
-export interface PetStickerProps
+export interface PetStickerProps {
+  imageUrl?: string;
+  type: PetStickerType;
+  size?: PetStickerSize;
+  alt?: string;
+  className?: string;
+}
 
 const dummyStickerMap: Record<string, string> = {
   grooming: 'https://loremflickr.com/96/96/pomeranian,grooming/all',
