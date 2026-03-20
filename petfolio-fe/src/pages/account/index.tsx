@@ -6,14 +6,6 @@ import { Transaction, TransactionFormRouter as TransactionForm, TransactionAddFo
 import type { TransactionItem } from '@/features/transaction';
 import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/shared/constants/categories';
 
-// ==========================================
-
-
-// 거래내역 — PetLedgerInbox + Transaction 상세 통합
-
-
-// ==========================================
-
 interface CardInfo {
   id: string;
   bankName: string;
@@ -27,17 +19,8 @@ interface CardInfo {
   monthlyTxCount: number;
 }
 
-
-
 const PET_CATEGORIES = new Set(['사료', '간식', '병원', '미용', '용품', '펫시터', '장난감']);
 
-// ==========================================
-
-
-// MSW API에서 거래내역 fetch
-
-
-// ==========================================
 async function fetchTransactionsFromApi(cardId: string): Promise<InboxTx[]> {
   try {
     const numericId = cardId.replace('card-', '');
@@ -71,9 +54,6 @@ async function fetchTransactionsFromApi(cardId: string): Promise<InboxTx[]> {
 
 type View = 'cards' | 'list' | 'detail' | 'add' | 'edit' | 'addCard';
 
-/* INITIAL_CARDS removed — cards are fetched from MSW /api/v1/cards */
-
-/* 카드 색상 프리셋 */
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
   'linear-gradient(135deg, #FEE500 0%, #E5C800 50%, #CCB200 100%)',
@@ -83,7 +63,6 @@ const CARD_GRADIENTS = [
   'linear-gradient(135deg, #2C3E50 0%, #34495E 50%, #1C2833 100%)',
 ];
 
-/* shake 애니메이션 CSS (인라인 style 태그) */
 const shakeCSS = `
 @keyframes cardShake {
   0%, 100% { transform: rotate(0deg); }
@@ -95,7 +74,6 @@ const shakeCSS = `
 }
 `;
 
-/* 카드 추가 폼 공통 input className */
 const cardInputCls = "w-full px-3.5 py-3 rounded-xl border border-[var(--color-pet-border)] text-[0.88em] bg-[var(--color-pet-bg)] font-[inherit] outline-none box-border";
 
 export default function AccountPage() {
@@ -103,10 +81,9 @@ export default function AccountPage() {
   const [view, setView] = useState<View>('cards');
   const [cards, setCards] = useState<CardInfo[]>([]);
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
-  const dirRef = useRef(1); // 1 = next(오른쪽에서 진입), -1 = prev(왼쪽에서 진입)
+  const dirRef = useRef(1);
   const [inboxTxs, setInboxTxs] = useState<InboxTx[]>([]);
 
-  /* MSW에서 카드 목록 fetch */
   useEffect(() => {
     const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
     fetch(`${base}/api/v1/cards`)
@@ -140,7 +117,6 @@ export default function AccountPage() {
   const [aiStates, setAiStates] = useState<Record<string, 'confirmed' | 'rejected'>>({});
   const [addFormAmount, setAddFormAmount] = useState(0);
 
-  /* 카드 관리 상태 */
   const [deleteMode, setDeleteMode] = useState(false);
   const [newCard, setNewCard] = useState({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
 
@@ -163,7 +139,7 @@ export default function AccountPage() {
       categoryColor: CATEGORY_COLORS[cat] || '#888',
     });
   }
-  const totalSlots = cards.length + 1; // cards + add slot
+  const totalSlots = cards.length + 1;
 
   const handleDeleteCard = (idx: number) => {
     const updated = cards.filter((_, i) => i !== idx);
@@ -211,21 +187,14 @@ export default function AccountPage() {
     }
   };
 
-  // ==========================================
-
-
-  // 카드 뷰
-
-
-  // ==========================================
   if (view === 'cards') {
     const totalTxs = inboxTxs.length;
     return (
       <div className="max-w-[500px] mx-auto">
-        {/* shake 애니메이션 주입 */}
+        {}
         {deleteMode && <style>{shakeCSS}</style>}
 
-        {/* 삭제 / 완료 버튼 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        {}
         <div className="flex justify-end mb-3" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
           <button
             onClick={() => setDeleteMode(!deleteMode)}
@@ -239,7 +208,7 @@ export default function AccountPage() {
           </button>
         </div>
 
-        {/* 지출 요약 (카드 추가 슬롯에서는 공간 유지, 숨김) */}
+        {}
         <div className="text-center mb-6" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
           <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">카드 이번달 지출</div>
           <div className="text-[2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
@@ -247,7 +216,7 @@ export default function AccountPage() {
           </div>
         </div>
 
-        {/* 카드 캐러셀 — 드래그 지원 */}
+        {}
         <div className="flex justify-center mb-5" style={{ height: 420, position: 'relative' }}>
           <AnimatePresence mode="wait" custom={dirRef.current} initial={false}>
             <motion.div
@@ -279,11 +248,7 @@ export default function AccountPage() {
               style={{ touchAction: 'pan-y' }}
             >
               {isAddSlot ? (
-                // ==========================================
 
-                // 카드 추가 슬롯 (점선 + 아이콘)
-
-                // ==========================================
                 <div className="relative">
                   <div
                     onClick={() => setView('addCard')}
@@ -299,11 +264,7 @@ export default function AccountPage() {
                   </div>
                 </div>
               ) : (
-                // ==========================================
 
-                // 기존 카드
-
-                // ==========================================
                 <div className="relative">
                   <div onClick={async () => {
                     if (deleteMode) return;
@@ -338,7 +299,7 @@ export default function AccountPage() {
                     </div>
                   </div>
 
-                  {/* 삭제 모드 "-" 뱃지 */}
+                  {}
                   {deleteMode && (
                     <button
                       onClick={() => handleDeleteCard(currentCardIdx)}
@@ -353,7 +314,7 @@ export default function AccountPage() {
           </AnimatePresence>
         </div>
 
-        {/* 도트 인디케이터 */}
+        {}
         <div className="flex justify-center items-center gap-4 mb-5">
           <button onClick={() => { dirRef.current = -1; setCurrentCardIdx(Math.max(0, currentCardIdx - 1)); }}
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">‹</button>
@@ -373,7 +334,7 @@ export default function AccountPage() {
             className="bg-transparent border-none text-[1.1em] text-[var(--color-pet-text-dim)] cursor-pointer">›</button>
         </div>
 
-        {/* 하단 요약 카드 — 카드 선택 시만 표시 */}
+        {}
         {!isAddSlot && card && (
           <div className="flex gap-2">
             <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
@@ -390,15 +351,8 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // 거래 상세 (해당 거래 1건만 표시)
-
-
-  // ==========================================
   if (view === 'detail' && selectedDate) {
-    // 선택된 tx만 포함하는 데이터 세트 만들기
+
     const allTxsForDate = txByDate[selectedDate] || [];
     const filteredTxs = selectedTxId
       ? allTxsForDate.filter(t => t.id === selectedTxId)
@@ -419,20 +373,13 @@ export default function AccountPage() {
             setView('edit');
           }}
           onDelete={(_txId) => {
-            // 삭제 API 연동 예정
+
           }}
         />
       </div>
     );
   }
 
-  // ==========================================
-
-
-  // 추가 (TransactionAddForm 직접 사용)
-
-
-  // ==========================================
   if (view === 'add') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -457,13 +404,6 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // 카드 추가 폼
-
-
-  // ==========================================
   if (view === 'addCard') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -534,13 +474,6 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // 수정 (TransactionFormRouter)
-
-
-  // ==========================================
   if (view === 'edit') {
     return (
       <div className="max-w-[500px] mx-auto">
@@ -563,13 +496,6 @@ export default function AccountPage() {
     );
   }
 
-  // ==========================================
-
-
-  // PetLedgerInbox 리스트 뷰
-
-
-  // ==========================================
   if (!card) return null;
   return (
     <div className="max-w-[500px] mx-auto">
@@ -585,8 +511,7 @@ export default function AccountPage() {
         <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
       </div>
 
-
-      {/* ─── 날짜별 거래 내역 그룹 ─── */}
+      {}
       {Object.entries(txByDate)
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([date, txs]) => {
@@ -595,7 +520,7 @@ export default function AccountPage() {
           const dayTotal = txs.reduce((s, t) => s + t.amount, 0);
           return (
             <div key={date} className="mb-3.5">
-              {/* 날짜 헤더 */}
+              {}
               <div className="flex justify-between items-center px-3.5 py-2.5 bg-[var(--color-pet-bg-light)] rounded-t-[14px]">
                 <span className="text-[0.82em] font-bold text-[var(--color-pet-text-dark)]">{dateLabel}</span>
                 <span className="text-[0.78em] font-bold text-[#FF3B30]">
@@ -603,10 +528,10 @@ export default function AccountPage() {
                 </span>
               </div>
 
-              {/* 거래 리스트 */}
+              {}
               {txs.map((tx, idx) => {
                 const isPetCat = PET_CATEGORIES.has(tx.category);
-                const aiState = aiStates[tx.id]; // undefined = pending, 'confirmed', 'rejected'
+                const aiState = aiStates[tx.id];
                 const isConfirmed = aiState === 'confirmed';
                 const isRejected = aiState === 'rejected';
                 const isPending = isPetCat && !aiState;
@@ -623,7 +548,7 @@ export default function AccountPage() {
                       borderLeft: isConfirmed ? '3px solid #42A5F5' : isPending ? '3px solid #FFB74D' : isRejected ? '3px solid #e8e8ea' : '3px solid transparent',
                       borderRadius: idx === txs.length - 1 ? '0 0 14px 14px' : 0,
                     }}>
-                    {/* 상단: 거래 정보 — 클릭 시 해당 거래 상세 진입 */}
+                    {}
                     <div
                       onClick={() => {
                         setSelectedDate(date);
@@ -657,7 +582,7 @@ export default function AccountPage() {
                       </div>
                     </div>
 
-                    {/* AI 퀵 액션: 펫 카테고리 & 미확정 */}
+                    {}
                     {isPending && (
                       <div className="flex gap-1.5 mt-2.5">
                         <button
@@ -676,14 +601,14 @@ export default function AccountPage() {
                       </div>
                     )}
 
-                    {/* 확정됨 뱃지 */}
+                    {}
                     {isConfirmed && (
                       <div className="mt-1.5 flex items-center gap-1 text-[0.62em] text-[#42A5F5] font-semibold">
                         ✓ 펫 가계부에 담김
                       </div>
                     )}
 
-                    {/* 제외됨 뱃지 */}
+                    {}
                     {isRejected && (
                       <div className="mt-1.5 flex items-center gap-1 text-[0.62em] text-[var(--color-pet-text-dim)]">
                         🚫 일반 지출

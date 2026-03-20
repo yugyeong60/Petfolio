@@ -24,14 +24,12 @@ export default function AuthPage() {
   const router = useRouter();
   const [tab, setTab] = useState<'login' | 'register'>('login');
 
-  // Login state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginErrors, setLoginErrors] = useState<FieldErrors>({});
   const [loginGeneral, setLoginGeneral] = useState('');
 
-  // Register state
   const [regForm, setRegForm] = useState({
     name: '', nickname: '', email: '', password: '', confirmPw: '',
   });
@@ -40,7 +38,6 @@ export default function AuthPage() {
   const [regGeneral, setRegGeneral] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // Login handlers
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginGeneral('');
@@ -68,7 +65,6 @@ export default function AuthPage() {
     }
   };
 
-  // Register handlers
   const updateReg = (key: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setRegForm(prev => ({ ...prev, [key]: e.target.value }));
     setRegErrors(prev => { const next = { ...prev }; delete next[key]; return next; });
@@ -121,7 +117,6 @@ export default function AuthPage() {
     { key: 'confirmPw', placeholder: '비밀번호 확인', type: 'password' },
   ];
 
-  // 성공 화면
   if (showSuccess) {
     return (
       <div className="fixed inset-0 bg-[var(--color-pet-auth-bg)] flex flex-col items-center justify-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
@@ -139,7 +134,7 @@ export default function AuthPage() {
 
   return (
     <div className="fixed inset-0 bg-[var(--color-pet-auth-bg)] flex flex-col items-center font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif] overflow-auto">
-      {/* 상단 Petfolio 타이틀 */}
+      {}
       <div className="pt-[60px] pb-6 text-center">
         <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8, fontSize: '2em' }}>
           <Paragraph.Text>Petfolio</Paragraph.Text>
@@ -149,7 +144,7 @@ export default function AuthPage() {
         </Paragraph>
       </div>
 
-      {/* 탭 전환 */}
+      {}
       <div className="flex w-full max-w-[400px] px-6 mb-6">
         <Button display="block" size="large"
           color={tab === 'login' ? 'primary' : 'dark'}
@@ -167,14 +162,10 @@ export default function AuthPage() {
         </Button>
       </div>
 
-      {/* 폼 */}
+      {}
       <div className="w-full max-w-[400px] px-6 pb-12 flex flex-col gap-3">
           {tab === 'login' ? (
-            // ==========================================
 
-            // 로그인 폼
-
-            // ==========================================
             <form onSubmit={handleLogin} noValidate className="flex flex-col gap-1">
               <div className="mb-2">
                 <input type="text" value={email}
@@ -212,11 +203,7 @@ export default function AuthPage() {
               </div>
             </form>
           ) : (
-            // ==========================================
 
-            // 회원가입 폼
-
-            // ==========================================
             <form onSubmit={handleRegister} noValidate className="flex flex-col gap-1">
               {regFields.map((f) => (
                 <div key={f.key} className="mb-2">
@@ -248,3 +235,4 @@ export default function AuthPage() {
     </div>
   );
 }
+undefined

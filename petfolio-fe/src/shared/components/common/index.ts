@@ -1,4 +1,3 @@
-// barrel export
 export { SvgFrame } from './Assets';
 export type { IconProps } from './types';
 export { Badge } from './Badge';

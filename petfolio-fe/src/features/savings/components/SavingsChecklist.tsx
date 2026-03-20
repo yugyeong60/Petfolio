@@ -30,7 +30,7 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
 
   return (
     <Box direction="column" gap="medium" className={`w-full ${className}`}>
-      {/* Header */}
+      {}
       <Box direction="row" alignItems="center" justifyContent="space-between" className="px-1">
         <div className="bg-white/95 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-sm border border-gray-100">
           <Paragraph typography="t5" fontWeight="bold" color="grey800">
@@ -42,14 +42,14 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
         </Badge>
       </Box>
 
-      {/* Checklist items */}
+      {}
       <Box direction="column" gap="small">
         {items.map((item) => (
           <div
             key={item.id}
             onClick={() => onToggle?.(item.id)}
             className={`
-              flex items-center gap-4 p-5 rounded-2xl border-2 
+              flex items-center gap-4 p-5 rounded-2xl border-2
               cursor-pointer transition-all duration-200 shadow-sm
               ${
                 item.isChecked
@@ -58,7 +58,7 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
               }
             `}
           >
-            {/* Check Icon */}
+            {}
             <div className="shrink-0">
               {item.isChecked ? (
                 <CheckSquare className="w-7 h-7 text-green-500" />
@@ -67,7 +67,7 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
               )}
             </div>
 
-            {/* Text Content */}
+            {}
             <Box direction="column" gap="none" className="flex-1">
               <Paragraph
                 typography="st6"

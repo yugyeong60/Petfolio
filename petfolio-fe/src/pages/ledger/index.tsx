@@ -4,11 +4,6 @@ import { Transaction, TransactionFormRouter as TransactionForm, TransactionEditF
 import type { TransactionItem } from '@/features/transaction';
 import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/shared/constants/categories';
 
-
-// ==============================
-// 데이터 (나중에 API로 대체)
-// ==============================
-
 const SAMPLE_TRANSACTIONS: Record<string, TransactionItem[]> = {
   '2026-03-03': [
     { id: '1', store: '펫마트', amount: 32000, category: '사료', time: '10:30', isPet: true, pets: ['초코'], recordedBy: '엄마', categoryColor: '#8B7355' },
@@ -36,22 +31,13 @@ const SAMPLE_TRANSACTIONS: Record<string, TransactionItem[]> = {
   ],
 };
 
-
-// ==============================
-// 뷰 상태: 캘린더 → 상세 → 수정
-// ==============================
 type ViewMode = 'calendar' | 'detail' | 'edit' | 'add';
-
-// ==============================
-// 컴포넌트
-// ==============================
 
 export default function LedgerPage() {
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
 
-  // 데이터 변환 (커스텀 훅)
   const { calendarEvents, daySummaries } = useLedgerData({
     transactions: SAMPLE_TRANSACTIONS,
     startDate: '',
@@ -84,7 +70,7 @@ export default function LedgerPage() {
             setViewMode('edit');
           }}
           onDelete={(_txId) => {
-            // 삭제 API 연동 예정
+
           }}
         />
       ) : (

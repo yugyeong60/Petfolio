@@ -2,8 +2,8 @@ export interface CreateConsumableRequest {
   categoryId: number;
   name: string;
   purchaseCycleDays: number;
-  lastPurchaseDate: string; // YYYY-MM-DD
-  nextPurchaseDate: string; // YYYY-MM-DD
+  lastPurchaseDate: string;
+  nextPurchaseDate: string;
   purchaseUrl: string;
   petIds: number[];
 }
@@ -18,8 +18,8 @@ export interface ConsumableItem {
   categoryName: string;
   name: string;
   purchaseCycleDays: number;
-  lastPurchaseDate: string; // YYYY-MM-DD
-  nextPurchaseDate: string; // YYYY-MM-DD
+  lastPurchaseDate: string;
+  nextPurchaseDate: string;
   purchaseUrl: string;
 }
 
@@ -34,8 +34,8 @@ export interface ConsumableDetailData {
   categoryName: string;
   name: string;
   purchaseCycleDays: number;
-  lastPurchaseDate: string; // YYYY-MM-DD
-  nextPurchaseDate: string; // YYYY-MM-DD
+  lastPurchaseDate: string;
+  nextPurchaseDate: string;
   purchaseUrl: string;
   pets: ConsumablePet[];
 }
@@ -44,11 +44,8 @@ export interface UpdateConsumableRequest {
   categoryId: number;
   name: string;
   purchaseCycleDays: number;
-  lastPurchaseDate: string; // YYYY-MM-DD
-  nextPurchaseDate: string; // YYYY-MM-DD
+  lastPurchaseDate: string;
+  nextPurchaseDate: string;
   purchaseUrl: string;
   petIds: number[];
 }
-
-
-

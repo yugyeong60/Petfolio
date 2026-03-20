@@ -5,7 +5,6 @@ import type { TransactionAddFormProps, SubItem } from '../types';
 let nextId = 1;
 const genId = () => `add-${nextId++}`;
 
-/** 인라인 드롭다운 */
 const InlineDropdown: React.FC<{
   options: string[];
   selected: string | string[];
@@ -101,7 +100,6 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
     setSubItems((prev) => prev.filter((s) => s.id !== id));
   };
 
-  // 저장 가능 여부: 항목 1개 이상 입력
   const isValid = subItems.some((s) => s.what && s.amount > 0);
 
   const handleSave = () => {
@@ -115,7 +113,6 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
     });
   };
 
-  // 날짜 포맷
   const dateObj = new Date(dateString + 'T00:00:00');
   const formattedDate = `${dateObj.getFullYear()}년 ${dateObj.getMonth() + 1}월 ${dateObj.getDate()}일`;
 
@@ -135,7 +132,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
 
       {!hideHeader && (
         <>
-          {/* ─── 헤더 ─── */}
+          {}
           <div className="grid grid-cols-3 items-center px-5 py-4">
             <button
               type="button"
@@ -148,7 +145,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
             <div />
           </div>
 
-          {/* ─── 금액 (점점 커지는 느낌) ─── */}
+          {}
           <div className="flex flex-col items-center pt-4 pb-2">
             <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none transition-colors duration-300 ${
               totalAmount > 0 ? 'text-pet-text' : 'text-pet-text-muted/30'
@@ -167,16 +164,14 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
         </>
       )}
 
-
-
-      {/* ─── 항목 리스트 ─── */}
+      {}
       <div className="px-5 pb-3 pt-3 flex flex-col gap-3">
         {subItems.map((item, idx) => (
           <div
             key={item.id}
             className="rounded-xl border border-pet-border overflow-visible"
           >
-            {/* 항목 헤더 */}
+            {}
             <div className="flex items-center justify-between px-4 py-2.5 bg-pet-grid/40 border-b border-pet-border/50 rounded-t-xl">
               <span className="text-xs font-bold text-pet-text-muted">
                 품목 {idx + 1}
@@ -196,7 +191,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               )}
             </div>
 
-            {/* 어떤 것을 */}
+            {}
             <div className="relative">
               <button
                 type="button"
@@ -230,7 +225,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               )}
             </div>
 
-            {/* 누구에게 (인라인 칩 토글) */}
+            {}
             <div className="flex items-center justify-between border-t border-pet-border/30 px-5 py-3">
               <span className="text-sm text-pet-text-muted shrink-0">누구에게</span>
               <div className="flex flex-wrap gap-1.5 justify-end">
@@ -254,7 +249,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
               </div>
             </div>
 
-            {/* 얼마나 */}
+            {}
             <div
               className="flex items-center justify-between px-5 py-4 border-t border-pet-border/30 cursor-pointer hover:bg-pet-badge-bg/30 transition-colors rounded-b-xl"
               onClick={() => setEditingAmountId(editingAmountId === item.id ? null : item.id)}
@@ -280,7 +275,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
           </div>
         ))}
 
-        {/* 품목 추가 */}
+        {}
         <button
           type="button"
           className="w-full py-3 text-sm font-medium text-pet-brown rounded-xl border border-dashed border-pet-border bg-transparent cursor-pointer hover:border-pet-brown hover:bg-pet-badge-bg/30 transition-colors"
@@ -290,7 +285,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
         </button>
       </div>
 
-      {/* ─── 저장 ─── */}
+      {}
       <div className="px-5 pt-3 pb-5 border-t border-pet-border">
         <Button
           color="primary"
@@ -310,3 +305,4 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
 
 TransactionAddForm.displayName = 'TransactionAddForm';
 export default TransactionAddForm;
+undefined

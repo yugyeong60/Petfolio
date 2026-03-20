@@ -5,7 +5,6 @@ import type { TransactionItem, TransactionEditFormProps, SubItem } from '../type
 let nextId = 1;
 const genId = () => `sub-${nextId++}`;
 
-/** 인라인 드롭다운 (바텀시트 대체) */
 const InlineDropdown: React.FC<{
   options: string[];
   selected: string | string[];
@@ -111,7 +110,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
 
   return (
     <>
-      {/* number input 스피너 제거 */}
+      {}
       <style>{`
         .amount-input::-webkit-outer-spin-button,
         .amount-input::-webkit-inner-spin-button {
@@ -124,7 +123,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
       `}</style>
       <div className="flex flex-col w-full bg-pet-surface rounded-xl border border-pet-border overflow-visible">
 
-        {/* ─── 헤더 ─── */}
+        {}
         <div className="grid grid-cols-3 items-center px-5 py-4">
           <button
             type="button"
@@ -137,7 +136,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
           <div />
         </div>
 
-        {/* ─── 금액 ─── */}
+        {}
         <div className="flex flex-col items-center pt-4 pb-2">
           <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none ${isOverBudget ? 'text-pet-red' : 'text-pet-text'}`}>
             -{new Intl.NumberFormat('ko-KR').format(totalAmount)}원
@@ -162,14 +161,14 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
           </div>
         )}
 
-        {/* ─── 항목 리스트 ─── */}
+        {}
         <div className="px-5 pb-3 flex flex-col gap-3">
           {subItems.map((item, idx) => (
             <div
               key={item.id}
               className="rounded-xl border border-pet-border overflow-visible"
             >
-              {/* 항목 라벨 + 삭제 */}
+              {}
               <div className="flex items-center justify-between px-4 py-2.5 bg-pet-grid/40 border-b border-pet-border/50 rounded-t-xl">
                 <span className="text-xs font-bold text-pet-text-muted">
                   품목 {idx + 1}
@@ -189,7 +188,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 )}
               </div>
 
-              {/* 어떤 것을 */}
+              {}
               <div className="relative">
                 <button
                   type="button"
@@ -223,7 +222,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 )}
               </div>
 
-              {/* 누구에게 (인라인 칩 토글) */}
+              {}
               <div className="flex items-center justify-between border-t border-pet-border/30 px-5 py-3">
                 <span className="text-sm text-pet-text-muted shrink-0">누구에게 사줬나요?</span>
                 <div className="flex flex-wrap gap-1.5 justify-end">
@@ -247,7 +246,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 </div>
               </div>
 
-              {/* 얼마나 */}
+              {}
               <div
                 className="flex items-center justify-between px-5 py-4 border-t border-pet-border/30 cursor-pointer hover:bg-pet-badge-bg/30 transition-colors rounded-b-xl"
                 onClick={() => setEditingAmountId(editingAmountId === item.id ? null : item.id)}
@@ -273,7 +272,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
             </div>
           ))}
 
-          {/* 항목 추가 */}
+          {}
           <button
             type="button"
             className="w-full py-3 text-sm font-medium text-pet-brown rounded-xl border border-dashed border-pet-border bg-transparent cursor-pointer hover:border-pet-brown hover:bg-pet-badge-bg/30 transition-colors"
@@ -283,7 +282,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
           </button>
         </div>
 
-        {/* ─── 저장 ─── */}
+        {}
         <div className="px-5 pt-3 pb-5 border-t border-pet-border">
           <Button
             color="primary"
@@ -303,3 +302,4 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
 
 TransactionEditForm.displayName = 'TransactionEditForm';
 export default TransactionEditForm;
+undefined

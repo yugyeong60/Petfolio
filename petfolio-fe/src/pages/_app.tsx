@@ -8,7 +8,6 @@ import { ThemeProvider } from '@/shared/context/ThemeContext';
 
 const queryClient = new QueryClient();
 
-/** Layout을 적용하지 않을 페이지 경로 (인증 관련) */
 const NO_LAYOUT_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
 
 export default function App({ Component, pageProps }: AppProps) {

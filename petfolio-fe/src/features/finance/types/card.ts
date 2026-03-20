@@ -9,4 +9,3 @@ export interface CardItem {
   cardName: string;
   maskedCardNo: string;
 }
-

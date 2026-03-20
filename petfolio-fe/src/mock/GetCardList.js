@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  /**
-   * 연동된 카드 목록 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/cards', async () => {
     return HttpResponse.json(
       {

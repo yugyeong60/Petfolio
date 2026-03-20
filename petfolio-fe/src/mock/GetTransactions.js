@@ -1,10 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
-/* 카드별 거래 내역 더미 데이터 */
-const TX_DATA = {
-  /* ── 카드 1: 토스뱅크 (15건) ── */
-  '1': [
-    { transactionId: 101, transactionDate: '2026-03-22T09:00:00Z', merchantName: '로얄캐닌', amount: 65000, categoryId: 1, categoryName: '사료', isPetExpense: true, isClassified: true },
+const TX_DATA = ,
     { transactionId: 102, transactionDate: '2026-03-22T13:00:00Z', merchantName: '펫살롱', amount: 55000, categoryId: 2, categoryName: '미용', isPetExpense: true, isClassified: true },
     { transactionId: 103, transactionDate: '2026-03-21T10:30:00Z', merchantName: '펫프렌즈', amount: 32000, categoryId: 3, categoryName: '용품', isPetExpense: true, isClassified: true },
     { transactionId: 104, transactionDate: '2026-03-21T15:00:00Z', merchantName: '멍멍시터', amount: 80000, categoryId: 4, categoryName: '펫시터', isPetExpense: true, isClassified: true },
@@ -20,7 +16,7 @@ const TX_DATA = {
     { transactionId: 114, transactionDate: '2026-03-05T17:00:00Z', merchantName: '네이버페이', amount: 18900, categoryId: 3, categoryName: '용품', isPetExpense: true, isClassified: true },
     { transactionId: 115, transactionDate: '2026-03-02T12:00:00Z', merchantName: '이마트', amount: 67000, categoryId: 99, categoryName: '기타', isPetExpense: false, isClassified: true },
   ],
-  /* ── 카드 2: 우리은행 (20건) ── */
+
   '2': [
     { transactionId: 201, transactionDate: '2026-03-22T11:00:00Z', merchantName: '동물병원', amount: 120000, categoryId: 6, categoryName: '병원', isPetExpense: true, isClassified: true },
     { transactionId: 202, transactionDate: '2026-03-22T14:30:00Z', merchantName: '홈플러스', amount: 43000, categoryId: 99, categoryName: '기타', isPetExpense: false, isClassified: true },
@@ -46,9 +42,7 @@ const TX_DATA = {
 };
 
 export const handlers = [
-  /**
-   * 특정 카드의 거래 내역 목록 조회 Mock API (GET)
-   */
+
   http.get('*/api/v1/transactions/:cardId/transactions', async ({ params }) => {
     const { cardId } = params;
 

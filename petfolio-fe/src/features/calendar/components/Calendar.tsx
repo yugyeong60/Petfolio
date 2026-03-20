@@ -40,8 +40,6 @@ const Calendar: React.FC<CalendarProps> = ({
     setCurrentMonth(now.getMonth());
   }, []);
 
-  // 선택된 날짜 포맷
-
   return (
     <div className="bg-white rounded-[20px] overflow-hidden">
       <CalendarHeader

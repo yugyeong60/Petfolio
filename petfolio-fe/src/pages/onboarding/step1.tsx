@@ -24,11 +24,6 @@ const inputCls = (hasError = false) =>
       : 'bg-[var(--color-pet-input-bg)] border-[1.5px] border-transparent'
   }`;
 
-/**
- * /onboarding/step1 — 그룹 생성 or 참여
- * ?mode=create  →  그룹 생성
- * ?mode=join    →  초대 코드 참여
- */
 export default function OnboardingStep1() {
   const router = useRouter();
   const mode = (router.query.mode as string) || 'create';
@@ -47,7 +42,7 @@ export default function OnboardingStep1() {
     setGroupLoading(true);
     try {
       const res = await createGroup({ name: groupName.trim() });
-      // 초대코드를 step2로 전달
+
       router.push(`/onboarding/step2?inviteCode=${res.data.inviteCode}`);
     } catch (err) {
       setGroupError(err instanceof ApiError ? (err.getDataMessage() || '그룹 생성에 실패했습니다.') : '네트워크 오류');
@@ -136,3 +131,4 @@ export default function OnboardingStep1() {
     </div>
   );
 }
+undefined

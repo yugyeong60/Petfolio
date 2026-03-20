@@ -1,4 +1,3 @@
-import React from 'react';
 import { PetSticker } from '@/shared/components/common/PetSticker';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
@@ -16,8 +15,7 @@ export default function PetStickerGallery() {
       />
 
       <Box direction="column" padding="large" gap="xlarge">
-        
-        {/* 설명 영역 */}
+
         <Box direction="column" gap="small">
           <Paragraph typography="t4" fontWeight="bold">1. 활동 유형별 스티커 (Types)</Paragraph>
           <Paragraph typography="t6" color="grey600">
@@ -33,7 +31,6 @@ export default function PetStickerGallery() {
           </Box>
         </Box>
 
-        {/* 크기별 예시 */}
         <Box direction="column" gap="small">
           <Paragraph typography="t4" fontWeight="bold">2. 크기별 스티커 (Sizes)</Paragraph>
           <Paragraph typography="t6" color="grey600">
@@ -49,7 +46,6 @@ export default function PetStickerGallery() {
           </Box>
         </Box>
 
-        {/* 복합 활용 예시 */}
         <Box direction="column" gap="small">
           <Paragraph typography="t4" fontWeight="bold">3. 레이아웃 내 활용 (Overlap)</Paragraph>
           <Paragraph typography="t6" color="grey600">
@@ -57,27 +53,26 @@ export default function PetStickerGallery() {
           </Paragraph>
           <Box htmlStyle={{ position: 'relative', width: '200px', height: '100px', backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: '2em', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Paragraph typography="t5">카드 레이아웃</Paragraph>
-            <PetSticker 
-              type="savings" 
-              size="sm" 
-              alt="저금" 
+            <PetSticker
+              type="savings"
+              size="sm"
+              alt="저금"
               className="absolute -top-3 -right-3"
             />
           </Box>
         </Box>
 
-        {/* 사용자 정의 이미지 */}
         <Box direction="column" gap="small">
           <Paragraph typography="t4" fontWeight="bold">4. 커스텀 이미지 (imageUrl)</Paragraph>
           <Paragraph typography="t6" color="grey600">
             imageUrl을 직접 전달하면 활동 유형 대신 해당 이미지가 표시됩니다.
           </Paragraph>
           <Box direction="row" gap="medium" htmlStyle={{ marginTop: '1em' }}>
-             <PetSticker 
-               type="default" 
-               size="xl" 
-               imageUrl="https://placedog.net/200/200?random" 
-               alt="커스텀 강아지" 
+             <PetSticker
+               type="default"
+               size="xl"
+               imageUrl="https://placedog.net/200/200?random"
+               alt="커스텀 강아지"
              />
           </Box>
         </Box>

@@ -8,17 +8,6 @@ const iconSizeMap: Record<IconSize, number> = {
   large: 32,
 }
 
-/**
- * 공통 SVG 래퍼 컴포넌트
- * 모든 아이콘은 이 SvgFrame을 감싸서 사용하면
- * 프로젝트에서 정한 size, stroke 스타일이 자동 적용됩니다.
- *
- * 사용 예시 (ui/icon/ 하위에서):
- *   import { SvgFrame, IconProps } from '@/shared/components/common/Assets';
- *   export const MyIcon = (props: IconProps) => (
- *     <SvgFrame {...props}><path d="..." /></SvgFrame>
- *   );
- */
 export const SvgFrame = ({
   size = 'medium',
   className = '',

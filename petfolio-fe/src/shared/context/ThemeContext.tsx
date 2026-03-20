@@ -6,7 +6,7 @@ export interface ThemeOption {
     name: ThemeName;
     label: string;
     emoji: string;
-    preview: string; // 대표 색상
+    preview: string;
 }
 
 export const THEMES: ThemeOption[] = [
@@ -31,7 +31,6 @@ export const useTheme = () => useContext(ThemeContext);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [theme, setThemeState] = useState<ThemeName>('warm');
 
-    // 로컬 스토리지에서 테마 복원
     useEffect(() => {
         const saved = localStorage.getItem('petfolio-theme') as ThemeName | null;
         if (saved && THEMES.some(t => t.name === saved)) {

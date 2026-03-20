@@ -4,43 +4,21 @@ import React, { forwardRef, useImperativeHandle, useState, useRef } from 'react'
 import { ui } from '@/shared/styles/colors';
 import type { ListRowProps, ListRowRef, ListRowLoaderProps } from './types';
 
-// ==========================================
-// 2. Constants & Helpers (em 단위 매핑)
-// ==========================================
-
-/**
- * vertical padding 값 매핑
- * em 단위를 사용해 반응형에 유리하게 구성
- */
 const VERTICAL_PADDING_MAP = {
-  extraSmall: '0.25em', // 4px
-  small: '0.5em',       // 8px
-  medium: '0.75em',     // 12px
-  large: '1em',         // 16px
-  xlarge: '1.5em',      // 24px
+  extraSmall: '0.25em',
+  small: '0.5em',
+  medium: '0.75em',
+  large: '1em',
+  xlarge: '1.5em',
 };
 
-/**
- * horizontal padding 값 매핑
- */
 const HORIZONTAL_PADDING_MAP = {
-  small: '1.25em',      // 20px
-  medium: '1.5em',      // 24px
+  small: '1.25em',
+  medium: '1.5em',
 };
 
-// ==========================================
-// 3. Main Component
-// ==========================================
-
-/**
- * ListRow 메인 컴포넌트
- * 리스트 형태 UI에서 하나의 Row를 표현
- *
- * forwardRef를 사용해 부모에서 shine / blink 애니메이션을 호출 가능
- */
 const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
 
-  // props 구조 분해 및 기본값 설정
   const {
     border = 'indented',
     disabled = false,
@@ -58,57 +36,33 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
     className = '',
   } = props;
 
-  /**
-   * 현재 실행중인 효과 상태
-   * shine / blink / null
-   */
   const [effect, setEffect] = useState<'shine' | 'blink' | null>(null);
 
-  /**
-   * 애니메이션 종료를 위한 타이머
-   */
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /**
-   * 애니메이션 실행 함수
-   */
   const triggerEffect = (type: 'shine' | 'blink', duration: number) => {
 
-    // effect 상태 변경
     setEffect(type);
 
-    // 기존 타이머 제거
     if (timerRef.current) clearTimeout(timerRef.current);
 
-    // duration 후 애니메이션 종료
     timerRef.current = setTimeout(() => setEffect(null), duration * 1000);
   };
 
-  /**
-   * 부모 컴포넌트에서 사용할 수 있는 메서드 노출
-   */
   useImperativeHandle(ref, () => ({
     shine: (duration = 2) => triggerEffect('shine', duration),
     blink: (duration = 1.5) => triggerEffect('blink', duration),
   }));
 
-  /**
-   * 클릭 가능 여부 판단
-   */
   const isClickable = !disabled && (onClick || withTouchEffect);
 
-  /**
-   * Row 컨테이너 스타일
-   */
   const containerStyle: React.CSSProperties = {
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
 
-    // padding 계산
     padding: `${VERTICAL_PADDING_MAP[verticalPadding]} ${HORIZONTAL_PADDING_MAP[horizontalPadding]}`,
 
-    // disabled 상태에 따른 배경색
     backgroundColor: disabled
       ? disabledStyle === 'type2'
         ? 'rgba(0, 0, 0, 0.04)'
@@ -126,15 +80,11 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
     transition: 'background-color 0.2s ease',
   };
 
-  /**
-   * 상단 border 스타일
-   */
   const borderStyle: React.CSSProperties = {
     position: 'absolute',
     top: 0,
     right: 0,
 
-    // indented일 경우 왼쪽 padding 만큼 들여쓰기
     left: border === 'indented'
       ? HORIZONTAL_PADDING_MAP[horizontalPadding]
       : 0,
@@ -148,7 +98,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
 
   return (
     <>
-      {/* 애니메이션 CSS 정의 */}
+      {}
       <style>{`
         @keyframes listRowBlink {
           0%, 100% { background-color: transparent; }
@@ -160,17 +110,14 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
           100% { left: 100%; }
         }
 
-        /* 클릭 시 터치 효과 */
         .list-row-touchable:active {
           background-color: rgba(0, 0, 0, 0.05) !important;
         }
 
-        /* blink 효과 */
         .list-row-blink {
           animation: listRowBlink 1.5s ease-in-out;
         }
 
-        /* shine 효과 */
         .list-row-shine::after {
           content: '';
           position: absolute;
@@ -192,7 +139,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
         }
       `}</style>
 
-      {/* Row Container */}
+      {}
       <div
         className={`
           ${isClickable ? 'list-row-touchable' : ''}
@@ -202,14 +149,13 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
         `.trim()}
         style={containerStyle}
 
-        // disabled 상태면 클릭 차단
         onClick={disabled ? undefined : onClick}
       >
 
-        {/* 상단 구분선 */}
+        {}
         <div style={borderStyle} />
 
-        {/* Left Area (아이콘, 프로필 등) */}
+        {}
         {left && (
           <div
             style={{
@@ -225,7 +171,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
           </div>
         )}
 
-        {/* Main Contents */}
+        {}
         {contents && (
           <div
             style={{
@@ -237,7 +183,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
           </div>
         )}
 
-        {/* Right Area */}
+        {}
         {(right || withArrow) && (
           <div
             style={{
@@ -252,7 +198,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
 
             {right}
 
-            {/* 화살표 */}
+            {}
             {withArrow && (
               <svg
                 width="1em"
@@ -283,13 +229,6 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
 
 ListRowComponent.displayName = 'ListRow';
 
-// ==========================================
-// 4. Sub-component: Loader (Skeleton UI)
-// ==========================================
-
-/**
- * 데이터 로딩 중 표시되는 Skeleton UI
- */
 const Loader = ({
   type = 'square',
   verticalPadding = 'medium',
@@ -301,9 +240,6 @@ const Loader = ({
     padding: `${VERTICAL_PADDING_MAP[verticalPadding]} ${HORIZONTAL_PADDING_MAP.medium}`,
   };
 
-  /**
-   * loader 모양에 따른 스타일 반환
-   */
   const getShapeStyle = (): React.CSSProperties => {
 
     const baseStyle: React.CSSProperties = {
@@ -339,7 +275,7 @@ const Loader = ({
 
   return (
     <>
-      {/* pulse 애니메이션 */}
+      {}
       <style>{`
         @keyframes pulse {
           0% { opacity: 1; }
@@ -350,10 +286,10 @@ const Loader = ({
 
       <div style={containerStyle}>
 
-        {/* 왼쪽 skeleton */}
+        {}
         {type !== 'bar' && <div style={getShapeStyle()} />}
 
-        {/* 텍스트 skeleton */}
+        {}
         <div
           style={{
             flex: 1,
@@ -388,10 +324,4 @@ const Loader = ({
   );
 };
 
-/**
- * ListRow에 Loader 서브컴포넌트를 붙여 export
- *
- * 사용 예:
- * ListRow.Loader
- */
 export const ListRow = Object.assign(ListRowComponent, { Loader });
