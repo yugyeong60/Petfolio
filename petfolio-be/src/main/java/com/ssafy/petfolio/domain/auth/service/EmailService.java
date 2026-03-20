@@ -6,14 +6,12 @@ import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmailService {
@@ -24,17 +22,11 @@ public class EmailService {
 
     private final SecureRandom random = new SecureRandom();
 
-    /**
-     * 이메일 인증 코드 발송
-     * - 이미 가입된 이메일이면 발송 불가
-     * - 10분 내 5회 초과 시 발송 차단
-     */
     public void sendVerificationCode(String email) {
         if (userRepository.existsByEmail(email)) {
             throw new BusinessException(GlobalErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
-        // 재발송 횟수 제한 체크
         if (verificationStore.incrementSendCount(email)) {
             throw new BusinessException(GlobalErrorCode.EMAIL_SEND_LIMIT_EXCEEDED);
         }
@@ -49,20 +41,12 @@ public class EmailService {
             helper.setSubject("[Petfolio] 이메일 인증 코드");
             helper.setText(buildEmailBody(code), true);
             mailSender.send(message);
-            log.info("이메일 인증 코드 발송 완료: email_hash={}", email.hashCode());
         } catch (Exception e) {
-            log.error("이메일 발송 실패: email_hash={}", email.hashCode(), e);
             throw new BusinessException(GlobalErrorCode.EMAIL_SEND_FAILED);
         }
     }
 
-    /**
-     * 이메일 인증 코드 검증
-     * - 10분 내 5회 실패 시 검증 차단
-     * - 검증 성공 시 코드 및 실패 카운터 삭제
-     */
     public void verifyCode(String email, String code) {
-        // 실패 횟수 초과 시 차단
         if (verificationStore.isFailBlocked(email)) {
             throw new BusinessException(GlobalErrorCode.EMAIL_VERIFY_LIMIT_EXCEEDED);
         }
@@ -75,12 +59,9 @@ public class EmailService {
             throw new BusinessException(GlobalErrorCode.EMAIL_CODE_INVALID);
         }
 
-        // 인증 성공 — 코드 및 실패 카운터 초기화
         verificationStore.deleteCode(email);
         verificationStore.resetFailCount(email);
     }
-
-    // ─── private helpers ────────────────────────────────────────────────────
 
     private String generateCode() {
         return String.format("%06d", random.nextInt(1_000_000));
