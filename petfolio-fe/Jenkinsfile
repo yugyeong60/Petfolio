@@ -79,8 +79,7 @@ pipeline {
                     echo '🏥 Checking container health...'
                     retry(5) {
                         sleep(time: 10, unit: 'SECONDS')
-                        sh "curl -f http://172.17.0.1:${HOST_PORT} || curl -f http://localhost:${HOST_PORT}"
-
+                        sh "docker exec ${CONTAINER_NAME} wget -q --spider http://localhost:3000"
                     }
                 }
             }
