@@ -19,5 +19,5 @@ RUN npm run build
 # 불필요한 개발 의존성 제거 (선택사항)
 RUN npm ci --omit=dev
 
-EXPOSE 3000
+EXPOSE 80
 CMD ["npm", "start"]
