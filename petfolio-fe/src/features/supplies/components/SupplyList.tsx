@@ -1,0 +1,157 @@
+import React from 'react';
+import { Box } from '@/shared/components/common/Box';
+import { Badge } from '@/shared/components/common/Badge';
+import { Paragraph } from '@/shared/components/common/Paragraph';
+import { HoverActionGroup } from '@/features/supplies/components/HoverActionGroup';
+import type { ConsumableItem } from '@/features/supplies/types/consumable';
+import {
+  getDaysLeft,
+  getStatus,
+  getCategoryBadgeColor,
+} from '../utils/dateUtils';
+
+interface SupplyListProps {
+  today: Date;
+  supplies: ConsumableItem[];
+  loading: boolean;
+  onDelete: (id: number) => void;
+  onEdit: (id: number) => void;
+  onOpenAddSheet: () => void;
+}
+
+export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenAddSheet }: SupplyListProps) {
+  return (
+    <Box
+      background="white"
+      radius="large"
+      padding="none"
+      direction="column"
+      htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}
+    >
+      <div
+        style={{
+          padding: '0.875rem 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid #F0F0F0',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span style={{ fontSize: '1.1rem' }}>📦</span>
+          <Paragraph typography="t5" fontWeight="bold" color="grey800">
+            <Paragraph.Text>소모품 목록</Paragraph.Text>
+          </Paragraph>
+          <Badge size="small" color="grey" variant="outline">
+            {supplies.length}개
+          </Badge>
+        </div>
+        <button
+          onClick={onOpenAddSheet}
+          style={{
+            background: 'var(--color-pet-caramel, #c2956a)',
+            color: '#FFF',
+            border: 'none',
+            borderRadius: '20px',
+            padding: '0.4rem 0.85rem',
+            fontSize: '0.82rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.3rem',
+          }}
+        >
+          + 품목 추가
+        </button>
+      </div>
+
+      {loading && (
+        <div
+          style={{
+            padding: '2rem',
+            textAlign: 'center',
+            color: '#999',
+            fontSize: '0.85rem',
+          }}
+        >
+          불러오는 중...
+        </div>
+      )}
+
+      {!loading && supplies.length === 0 && (
+        <div
+          style={{
+            padding: '2.5rem 1rem',
+            textAlign: 'center',
+            color: '#BBB',
+            fontSize: '0.85rem',
+          }}
+        >
+          등록된 소모품이 없습니다
+        </div>
+      )}
+
+      {!loading &&
+        supplies.map((item, idx) => {
+          const daysLeft = getDaysLeft(item.nextPurchaseDate, today);
+          const status = getStatus(daysLeft);
+          const badgeColor = getCategoryBadgeColor(item.categoryName);
+
+          const daysLeftLabel = daysLeft <= 0 ? '소진됨' : `${daysLeft}일 남음`;
+
+          const daysColor =
+            status === 'danger'
+              ? '#E57373'
+              : status === 'warning'
+              ? '#FFA726'
+              : '#8c7d6e';
+
+          return (
+            <div
+              key={item.id}
+              className="group"
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '0.85rem 1rem',
+                borderTop: idx === 0 ? 'none' : '1px solid #F5F5F5',
+                gap: '0.75rem',
+              }}
+            >
+              <Badge size="small" color={badgeColor} variant="outline">
+                {item.categoryName}
+              </Badge>
+
+              <Paragraph
+                typography="t6"
+                fontWeight="semibold"
+                color="grey800"
+                style={{ flex: 1, minWidth: 0 }}
+              >
+                <Paragraph.Text>{item.name}</Paragraph.Text>
+              </Paragraph>
+
+              <span
+                style={{
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  color: daysColor,
+                  flexShrink: 0,
+                  marginRight: '0.25rem',
+                }}
+              >
+                {daysLeftLabel}
+              </span>
+
+              <HoverActionGroup
+                onEdit={() => onEdit(item.id)}
+                onDelete={() => onDelete(item.id)}
+              />
+            </div>
+          );
+        })}
+    </Box>
+  );
+}
