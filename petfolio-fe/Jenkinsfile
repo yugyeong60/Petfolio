@@ -45,7 +45,7 @@ pipeline {
         }
 
         stage('Stop Old Container') {
-            when { branch 'fe/fix/#73-fixDeployFE' }
+            when { branch 'develop-fe' }
             steps {
                 script {
                     echo '🛑 Stopping old container...'
@@ -56,7 +56,7 @@ pipeline {
         }
 
         stage('Deploy') {
-            when { branch 'fe/fix/#73-fixDeployFE' }
+            when { branch 'develop-fe' }
             steps {
                 script {
                     echo "🚀 Deploying version ${BUILD_NUMBER}..."
@@ -73,7 +73,7 @@ pipeline {
 
 
         stage('Health Check') {
-            when { branch 'fe/fix/#73-fixDeployFE' }
+            when { branch 'develop-fe' }
             steps {
                 script {
                     echo '🏥 Checking container health...'
@@ -86,7 +86,7 @@ pipeline {
         }
 
         stage('Cleanup Old Images') {
-            when { branch 'fe/fix/#73-fixDeployFE' }
+            when { branch 'develop-fe' }
             steps {
                 script {
                     sh 'docker image prune -f'
