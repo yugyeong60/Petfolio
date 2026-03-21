@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "front-app"
-        CONTAINER_NAME = "front-container"
+        CONTAINER_NAME = "petfolio-fe"
         HOST_PORT = "3000"
         
         // ✅ Next.js 빌드 시 주입될 환경 변수 리스트
@@ -80,6 +80,7 @@ pipeline {
                     retry(5) {
                         sleep(time: 10, unit: 'SECONDS')
                         sh "curl -f http://172.17.0.1:${HOST_PORT} || curl -f http://localhost:${HOST_PORT}"
+
                     }
                 }
             }
