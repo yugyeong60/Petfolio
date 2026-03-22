@@ -62,9 +62,11 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
   onSave,
   onCancel,
 }) => {
-  const [subItems, setSubItems] = useState<SubItem[]>([
-    { id: genId(), what: transaction.category, whom: [...transaction.pets], amount: transaction.amount },
-  ]);
+  const [subItems, setSubItems] = useState<SubItem[]>(
+    transaction.subItems && transaction.subItems.length > 0
+      ? transaction.subItems
+      : [{ id: genId(), what: transaction.category, whom: [...transaction.pets], amount: transaction.amount }],
+  );
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category' | 'pet'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
 

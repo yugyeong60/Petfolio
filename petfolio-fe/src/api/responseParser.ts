@@ -4,7 +4,7 @@ export const parseResponse = async <T>(response: Response): Promise<T> => {
     if (!response.ok) {
         let errorData;
         try {
-            errorData = await response.json();
+            errorData = await response.clone().json();
         } catch {
             errorData = await response.text();
         }

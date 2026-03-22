@@ -29,6 +29,8 @@ import { handlers as getConsumableDetailHandlers } from './GetConsumableDetail';
 import { handlers as updateConsumableHandlers } from './UpdateConsumable';
 import { handlers as deleteConsumableHandlers } from './DeleteConsumable';
 import { handlers as getProfileHandlers } from './GetProfile';
+import { handlers as getMonthlyLedgerSummaryHandlers } from './GetMonthlyLedgerSummary';
+import { handlers as getDailyLedgerDetailHandlers } from './GetDailyLedgerDetail';
 
 export const handlers = [
 
@@ -63,4 +65,6 @@ export const handlers = [
   ...updateConsumableHandlers,
   ...deleteConsumableHandlers,
   ...getProfileHandlers,
+  ...getMonthlyLedgerSummaryHandlers,
+  ...getDailyLedgerDetailHandlers,
 ];
