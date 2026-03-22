@@ -1,14 +1,14 @@
 export const CATEGORY_COLORS: Record<string, string> = {
-  '사료': 'var(--color-cat-food)',
-  '병원': 'var(--color-cat-hospital)',
-  '간식': 'var(--color-cat-snack)',
-  '미용': 'var(--color-cat-grooming)',
-  '장난감': 'var(--color-cat-toy)',
-  '용품': 'var(--color-cat-supply)',
-  '펫시터': 'var(--color-cat-sitter)',
-  '기타': 'var(--color-cat-etc)',
-  '음식': 'var(--color-cat-food)',
-  '식사': 'var(--color-cat-food)',
+  '사료': '#8B7355',
+  '병원': '#c0564e',
+  '간식': '#6B8E6B',
+  '미용': '#B8860B',
+  '장난감': '#5B7DB1',
+  '용품': '#7B68A0',
+  '펫시터': '#D4845A',
+  '기타': '#888888',
+  '음식': '#8B7355',
+  '식사': '#8B7355',
 };
 
 export const CATEGORY_STICKERS: Record<string, string> = {

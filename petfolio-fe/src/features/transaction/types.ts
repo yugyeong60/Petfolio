@@ -9,6 +9,7 @@ export interface TransactionItem {
   recordedBy?: string;
   categoryColor?: string;
   iconSrc?: string;
+  subItems?: SubItem[];
 }
 
 export interface TransactionListProps {
