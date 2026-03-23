@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.transaction.repository;
+package com.ssafy.petfolio.domain.card;
 
 public interface CardUsageCount {
     Long getCardId();
