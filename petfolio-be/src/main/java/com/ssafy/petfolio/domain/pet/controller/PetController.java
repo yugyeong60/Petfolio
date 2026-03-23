@@ -50,7 +50,7 @@ public class PetController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.PET_CREATE_SUCCESS, responseList));
     }
 
-    @Operation(summary = "사용자 반려동물 목록 조회", description = "사용자가 등록한 반려동물 목록을 조회합니다.")
+    @Operation(summary = "반려동물 목록 조회", description = "사용자가 등록한 반려동물 목록을 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @GetMapping
     public ResponseEntity<ApiResponse<List<PetInfoResponse>>> getPets(
