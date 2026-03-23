@@ -8,6 +8,8 @@ import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
 import com.ssafy.petfolio.domain.auth.store.StoredRefreshToken;
+import com.ssafy.petfolio.domain.card.entity.Card;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.entity.Provider;
 import com.ssafy.petfolio.domain.user.entity.Role;
 import com.ssafy.petfolio.domain.user.entity.User;
@@ -34,6 +36,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final SsafyApiClient ssafyApiClient;
+    private final CardRepository cardRepository;
 
     @Transactional
     public RegisterResponse signup(RegisterRequest request) {
@@ -55,6 +58,16 @@ public class AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
+        Card cashWallet = Card.builder()
+                .user(savedUser)
+                .cardIssuerName("Petfolio")
+                .cardName("현금 지갑")
+                .cardNo("CASH-WALLET")
+                .isManual(true)
+                .build();
+
+        cardRepository.save(cashWallet);
 
         return RegisterResponse.builder()
                 .userId(savedUser.getId())
