@@ -35,7 +35,8 @@ export const handlers = [
         nickname: '꼬러비',
         role: 'USER',
         groupId: 1,
-        imageUrl: 'https://example.com/image.jpg',
+        groupName: '초코네 가족',
+        imageUrl: null,
       },
     }, { status: 200 });
   }),

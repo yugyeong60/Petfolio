@@ -1,69 +1,105 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
+import Lottie from 'lottie-react';
 import { ListRow } from '@/shared/components/common/ListRow';
 import { Badge } from '@/shared/components/common/Badge';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
+import { request } from '@/api/request';
+import { postPetsPicture } from '@/features/user/api/petsPicture';
+import { deletePetImage } from '@/features/user/api/deletePetImage';
 import type { PetItem, PetDetailData } from '@/features/group/types/pet';
 import type { PetView } from '../types';
-
-// ─── Mock data (API 연동 전 임시 데이터) ───
-const MOCK_PETS: PetItem[] = [
-  { id: 1, name: '초코', species: 'DOG', breed: '말티즈', gender: 'MALE', weight: 4.2 },
-  { id: 2, name: '나비', species: 'CAT', breed: '코리안숏헤어', gender: 'FEMALE', weight: 3.8 },
-];
-
-const MOCK_PET_DETAIL: Record<number, PetDetailData> = {
-  1: {
-    id: 1,
-    name: '초코',
-    gender: 'MALE',
-    species: 'DOG',
-    breed: '말티즈',
-    birthdate: '2023-05-15',
-    weight: 4.2,
-    memo: '슬개골 탈구 주의',
-    is_neutered: true,
-    created_at: '2024-01-01',
-  },
-  2: {
-    id: 2,
-    name: '나비',
-    gender: 'FEMALE',
-    species: 'CAT',
-    breed: '코리안숏헤어',
-    birthdate: '2022-03-20',
-    weight: 3.8,
-    memo: '',
-    is_neutered: true,
-    created_at: '2024-01-02',
-  },
-};
+import type { ApiResponse } from '@/types/api';
+import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
+import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 
 export function PetManagementTab() {
   const router = useRouter();
   const [petView, setPetView] = useState<PetView>('list');
   const [selectedPet, setSelectedPet] = useState<PetDetailData | null>(null);
-  
-  // TODO: 실제 API 연동 시 getPets() / getPetDetail(petId) 호출로 교체
-  const [pets] = useState<PetItem[]>(MOCK_PETS);
+  const [pets, setPets] = useState<PetItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSelectPet = (pet: PetItem) => {
-    // TODO: getPetDetail(pet.id) 호출 후 setSelectedPet(data)
-    const detail = MOCK_PET_DETAIL[pet.id] ?? null;
-    setSelectedPet(detail);
-    setPetView('detail');
+  // ─── 반려동물 목록 조회 ───
+  useEffect(() => {
+    const fetchPets = async () => {
+      try {
+        const res = await request<ApiResponse<PetItem[]>>('/api/v1/pets', 'GET');
+        setPets(res.data);
+      } catch (err) {
+        console.error('[반려동물 목록 조회 실패]', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPets();
+  }, []);
+
+  // ─── 상세 조회 ───
+  const handleSelectPet = async (pet: PetItem) => {
+    try {
+      const res = await request<ApiResponse<PetDetailData>>(
+        `/api/v1/pets/${pet.id}`, 'GET'
+      );
+      setSelectedPet(res.data);
+      setImageUrl(null);
+      setPetView('detail');
+    } catch (err) {
+      console.error('[반려동물 상세 조회 실패]', err);
+    }
+  };
+
+  // ─── 삭제 ───
+  const handleDeletePet = async () => {
+    if (!selectedPet) return;
+    if (!confirm(`${selectedPet.name}을(를) 정말 삭제하시겠습니까?`)) return;
+    try {
+      await request<ApiResponse<unknown>>(`/api/v1/pets/${selectedPet.id}`, 'DELETE');
+      setPets(prev => prev.filter(p => p.id !== selectedPet.id));
+      setSelectedPet(null);
+      setPetView('list');
+    } catch (err) {
+      console.error('[반려동물 삭제 실패]', err);
+    }
+  };
+
+  // ─── 이미지 업로드 ───
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedPet || !e.target.files?.[0]) return;
+    try {
+      const res = await postPetsPicture(selectedPet.id, e.target.files[0]);
+      setImageUrl(res.data.url);
+    } catch (err) {
+      console.error('[이미지 업로드 실패]', err);
+    }
+  };
+
+  // ─── 이미지 삭제 ───
+  const handleDeleteImage = async () => {
+    if (!selectedPet) return;
+    try {
+      await deletePetImage(selectedPet.id);
+      setImageUrl(null);
+    } catch (err) {
+      console.error('[이미지 삭제 실패]', err);
+    }
   };
 
   const handleBackToList = () => {
     setSelectedPet(null);
+    setImageUrl(null);
     setPetView('list');
   };
 
+  /* ═══════════════════════════════════════════
+     목록 뷰
+     ═══════════════════════════════════════════ */
   if (petView === 'list') {
     return (
       <div className="flex flex-col gap-2">
-        {/* 펫 목록 */}
         <div
           className="rounded-2xl overflow-hidden"
           style={{
@@ -72,53 +108,61 @@ export function PetManagementTab() {
             boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
           }}
         >
-          {pets.map((pet) => (
-            <ListRow
-              key={pet.id}
-              border="indented"
-              verticalPadding="medium"
-              withArrow
-              withTouchEffect
-              onClick={() => handleSelectPet(pet)}
-              left={
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0"
-                  style={{
-                    background: pet.species === 'DOG'
-                      ? 'rgba(194, 149, 106, 0.15)'
-                      : 'rgba(106, 149, 194, 0.15)',
-                    color: pet.species === 'DOG' ? '#c2956a' : '#6a95c2',
-                  }}
-                >
-                  {pet.species === 'DOG' ? '🐶' : '🐱'}
-                </div>
-              }
-              contents={
-                <div className="flex flex-col gap-0.5">
-                  <Paragraph typography="t5" fontWeight="semibold">
-                    <Paragraph.Text>{pet.name}</Paragraph.Text>
-                  </Paragraph>
-                  <Paragraph typography="t7" color="var(--color-pet-text-secondary, #8c7d6e)">
-                    <Paragraph.Text>
-                      {pet.breed} · {pet.gender === 'MALE' ? '수컷' : '암컷'} · {pet.weight}kg
-                    </Paragraph.Text>
-                  </Paragraph>
-                </div>
-              }
-            />
-          ))}
-
-          {/* 빈 상태 */}
-          {pets.length === 0 && (
+          {loading ? (
+            <div className="py-10 text-center">
+              <Paragraph typography="t6" color="var(--color-pet-text-secondary, #8c7d6e)">
+                <Paragraph.Text>불러오는 중...</Paragraph.Text>
+              </Paragraph>
+            </div>
+          ) : pets.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-[0.85em]" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
                 등록된 반려동물이 없습니다
               </p>
             </div>
+          ) : (
+            pets.map((pet) => (
+              <ListRow
+                key={pet.id}
+                border="indented"
+                verticalPadding="medium"
+                withArrow
+                withTouchEffect
+                onClick={() => handleSelectPet(pet)}
+                left={
+                  <div
+                    className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
+                    style={{
+                      background: pet.species === 'DOG'
+                        ? 'rgba(194, 149, 106, 0.15)'
+                        : 'rgba(106, 149, 194, 0.15)',
+                    }}
+                  >
+                    <Lottie
+                      animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
+                      loop autoplay
+                      style={{ width: 36, height: 36 }}
+                    />
+                  </div>
+                }
+                contents={
+                  <div className="flex flex-col gap-0.5">
+                    <Paragraph typography="t5" fontWeight="semibold">
+                      <Paragraph.Text>{pet.name}</Paragraph.Text>
+                    </Paragraph>
+                    <Paragraph typography="t7" color="var(--color-pet-text-secondary, #8c7d6e)">
+                      <Paragraph.Text>
+                        {pet.breed} · {pet.gender === 'MALE' ? '수컷' : '암컷'} · {pet.weight}kg
+                      </Paragraph.Text>
+                    </Paragraph>
+                  </div>
+                }
+              />
+            ))
           )}
         </div>
 
-        {/* 반려동물 추가 버튼 */}
+        {/* 반려동물 추가 */}
         <button
           className="w-full rounded-2xl py-4 flex items-center justify-center gap-2 text-[0.88em] font-semibold cursor-pointer border-none font-[inherit] transition-all duration-200"
           style={{
@@ -138,6 +182,9 @@ export function PetManagementTab() {
     );
   }
 
+  /* ═══════════════════════════════════════════
+     상세 뷰
+     ═══════════════════════════════════════════ */
   if (petView === 'detail' && selectedPet) {
     return (
       <div
@@ -160,19 +207,35 @@ export function PetManagementTab() {
           목록으로
         </button>
 
-        {/* 펫 헤더 */}
+        {/* 펫 헤더 + 이미지 */}
         <div className="flex items-center justify-between px-5 pb-4 pt-2">
           <div className="flex items-center gap-3">
+            {/* 프로필 이미지 / 아이콘 */}
             <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-2xl flex-shrink-0"
+              className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden cursor-pointer relative"
               style={{
                 background: selectedPet.species === 'DOG'
                   ? 'rgba(194, 149, 106, 0.15)'
                   : 'rgba(106, 149, 194, 0.15)',
               }}
+              onClick={() => fileInputRef.current?.click()}
+              title="이미지 변경"
             >
-              {selectedPet.species === 'DOG' ? '🐶' : '🐱'}
+              {imageUrl ? (
+                <img src={imageUrl} alt={selectedPet.name} className="w-full h-full object-cover" />
+              ) : (
+                <Lottie
+                  animationData={selectedPet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
+                  loop autoplay
+                  style={{ width: 50, height: 50 }}
+                />
+              )}
+              {/* 카메라 오버레이 */}
+              <div className="absolute inset-0 bg-black/0 hover:bg-black/20 flex items-center justify-center transition-colors rounded-full">
+                <span className="opacity-0 hover:opacity-100 text-white text-sm">📷</span>
+              </div>
             </div>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
             <div className="flex flex-col gap-0.5">
               <Paragraph typography="t4" fontWeight="bold">
                 <Paragraph.Text>{selectedPet.name}</Paragraph.Text>
@@ -185,6 +248,17 @@ export function PetManagementTab() {
 
           {/* 수정 / 삭제 버튼 */}
           <div className="flex items-center gap-2">
+            {imageUrl && (
+              <Button
+                size="small"
+                color="dark"
+                variant="weak"
+                onClick={handleDeleteImage}
+                htmlStyle={{ display: 'inline-flex', gap: '4px', fontSize: '0.78rem' }}
+              >
+                🗑 사진삭제
+              </Button>
+            )}
             <Button
               size="small"
               color="dark"
@@ -202,7 +276,7 @@ export function PetManagementTab() {
               size="small"
               color="danger"
               variant="weak"
-              onClick={() => { /* TODO: 삭제 연동 */ }}
+              onClick={handleDeletePet}
               htmlStyle={{ display: 'inline-flex', gap: '4px', fontSize: '0.78rem' }}
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -219,7 +293,7 @@ export function PetManagementTab() {
         {/* 구분선 */}
         <div style={{ height: '1px', background: 'var(--color-pet-border, #ede9e3)', margin: '0 20px' }} />
 
-        {/* 기본 정보 카드 */}
+        {/* 기본 정보 */}
         <div className="grid grid-cols-4 gap-0 px-5 py-4">
           {[
             { label: '생년월일', value: selectedPet.birthdate || '-' },
@@ -247,7 +321,6 @@ export function PetManagementTab() {
             <Paragraph.Text>건강 특이사항</Paragraph.Text>
           </Paragraph>
 
-          {/* 중성화 */}
           <ListRow
             border="none"
             verticalPadding="small"
@@ -264,7 +337,6 @@ export function PetManagementTab() {
             }
           />
 
-          {/* 예방접종 */}
           <ListRow
             border="indented"
             verticalPadding="small"
@@ -279,7 +351,6 @@ export function PetManagementTab() {
             }
           />
 
-          {/* 보유 질환 */}
           {selectedPet.memo && (
             <div className="mt-2">
               <Paragraph typography="t6" style={{ marginBottom: '6px' }}>

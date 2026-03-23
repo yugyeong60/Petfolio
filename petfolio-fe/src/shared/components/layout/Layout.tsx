@@ -5,10 +5,10 @@ import Image from 'next/image';
 import homeIcon from '@/shared/components/ui/menu/home.png';
 import payIcon from '@/shared/components/ui/menu/pay.png';
 import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
-import healthcareIcon from '@/shared/components/ui/menu/healthcare.png';
+import healthcareIcon from '@/shared/components/ui/category/healthcare.png';
 import reportIcon from '@/shared/components/ui/menu/report.png';
-import foodIcon from '@/shared/components/ui/menu/food.png';
-import accountIcon from '@/shared/components/ui/menu/account.png';
+import foodIcon from '@/shared/components/ui/category/food.png';
+import accountIcon from '@/shared/components/ui/account/account.png';
 
 interface LayoutProps {
     children: React.ReactNode;

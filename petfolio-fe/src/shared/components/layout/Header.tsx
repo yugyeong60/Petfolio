@@ -3,7 +3,8 @@ import { useRouter } from 'next/router';
 import Image from 'next/image';
 import { Menu } from '@/shared/components/ui/icon';
 import { useTheme, THEMES } from '@/shared/context/ThemeContext';
-import accountIcon from '@/shared/components/ui/menu/account.png';
+import { useUser } from '@/features/user/context/UserContext';
+import accountIcon from '@/shared/components/ui/account/account.png';
 
 const pageTitles: Record<string, string> = {
     '/': '홈',
@@ -22,6 +23,7 @@ export default function Header({ onToggle }: HeaderProps) {
     const router = useRouter();
     const title = pageTitles[router.pathname] ?? 'Petfolio';
     const { theme, setTheme } = useTheme();
+    const { user } = useUser();
     const [isThemeOpen, setIsThemeOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -117,13 +119,21 @@ export default function Header({ onToggle }: HeaderProps) {
                     type="button"
                     aria-label="마이페이지"
                 >
-                    <Image
-                        src={accountIcon}
-                        alt="프로필"
-                        width={36}
-                        height={36}
-                        style={{ objectFit: 'cover', borderRadius: '50%' }}
-                    />
+                    {user?.imageUrl ? (
+                        <img
+                            src={user.imageUrl}
+                            alt="프로필"
+                            className="w-full h-full object-cover rounded-full"
+                        />
+                    ) : (
+                        <Image
+                            src={accountIcon}
+                            alt="프로필"
+                            width={36}
+                            height={36}
+                            style={{ objectFit: 'cover', borderRadius: '50%' }}
+                        />
+                    )}
                 </button>
             </div>
         </header>

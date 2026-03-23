@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { getProfile, type MemberProfile } from '@/features/user';
+import { useState } from 'react';
+import { useUser } from '@/features/user/context/UserContext';
 import {
   ProfileHeader,
   TabNavigation,
@@ -15,22 +15,17 @@ import {
 
 export default function MyPagePage() {
   const [activeTab, setActiveTab] = useState<Tab>('account');
-  const [profile, setProfile] = useState<MemberProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading } = useUser();
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const res = await getProfile();
-        setProfile(res.data);
-      } catch (err) {
-        console.error('[마이페이지 프로필 로드 실패]', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProfile();
-  }, []);
+  // UserContext → ProfileHeader 호환 객체로 변환
+  const profile = user ? {
+    nickname: user.nickname,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    groupName: user.groupName,
+    imageUrl: user.imageUrl,
+  } : null;
 
   return (
     <div
@@ -52,4 +47,3 @@ export default function MyPagePage() {
     </div>
   );
 }
-

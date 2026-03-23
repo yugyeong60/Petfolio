@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 interface AnalysisData {
     mySpending: number;
     averageSpending: number;
@@ -11,7 +13,13 @@ interface NormalDistributionChartProps {
 }
 
 const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps) => {
+    const [animated, setAnimated] = useState(false);
     const { mySpending, averageSpending, standardDeviation, topPercentage } = analysisData;
+
+    useEffect(() => {
+        const timer = setTimeout(() => setAnimated(true), 50);
+        return () => clearTimeout(timer);
+    }, [analysisData]);
 
     const width = 500;
     const height = 200;
@@ -65,7 +73,14 @@ const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps)
                 </span>
             </div>
 
-            <svg viewBox={`0 0 ${width} ${height + 30}`} className="w-full h-auto">
+            <svg
+                viewBox={`0 0 ${width} ${height + 30}`}
+                className="w-full h-auto overflow-visible"
+                style={{
+                    clipPath: animated ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
+                    transition: 'clip-path 1s ease-out',
+                }}
+            >
                 <defs>
                     <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="var(--color-pet-grad-start)" stopOpacity="0.9" />
