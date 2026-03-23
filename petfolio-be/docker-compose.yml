@@ -21,6 +21,8 @@ services:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
 
       - JWT_SECRET=${JWT_SECRET}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
       - SPRING_PROFILES_ACTIVE=prod
       - JAVA_TOOL_OPTIONS=-Dspring.jpa.hibernate.ddl-auto=update -Djava.security.egd=file:/dev/./urandom
 
