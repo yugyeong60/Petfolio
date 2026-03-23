@@ -49,6 +49,20 @@ spring:
       port: 6379
       password: ${REDIS_PASSWORD}
 
+  mail:
+    host: smtp.gmail.com
+    port: 465
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+
 
 logging:
   level:
