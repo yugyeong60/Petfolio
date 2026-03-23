@@ -5,13 +5,15 @@ spring:
     name: petfolio-be
   mail:
     host: smtp.gmail.com
-    port: 587
+    port: 465
     properties:
       mail:
         smtp:
           auth: true
-          starttls:
+          ssl:
             enable: true
+          starttls:
+            enable: false
 
 app:
   cookie:
