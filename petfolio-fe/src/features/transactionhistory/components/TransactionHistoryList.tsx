@@ -29,14 +29,7 @@ export const TransactionHistoryList: React.FC<TransactionHistoryListProps> = ({
 
       {}
       <div className="flex-1 overflow-y-auto bg-white">
-        {animated && (
-          <style>{`
-            @keyframes txFadeSlide {
-              from { opacity: 0; transform: translateY(0.75em); }
-              to   { opacity: 1; transform: translateY(0); }
-            }
-          `}</style>
-        )}
+        {/* txFadeSlide 키프레임은 globals.css에서 제공됨 */}
 
         {groups.length === 0 ? (
           <div className="py-16 px-6 text-center">

@@ -1,10 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import type { GetServerSideProps } from 'next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar } from '@/features/calendar';
 import type { DaySummary } from '@/features/calendar';
 import { Transaction, TransactionFormRouter as TransactionForm, TransactionEditForm, useLedgerData } from '@/features/transaction';
 import type { TransactionItem, SubItem } from '@/features/transaction';
-import { CATEGORY_COLORS, CATEGORY_STICKERS } from '@/shared/constants/categories';
+import { CATEGORY_COLORS, CATEGORY_IMAGE_URLS } from '@/shared/constants/categories';
 import { useCategories } from '@/shared/context/CategoryContext';
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { getDailyLedgerDetail } from '@/features/calendar/api/getDailyLedgerDetailApi';
@@ -66,14 +67,38 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
   return items;
 };
 
-export default function LedgerPage() {
+interface LedgerPageProps {
+  initialSummaries: Record<string, DaySummary> | null;
+}
+
+export const getServerSideProps: GetServerSideProps<LedgerPageProps> = async () => {
+  const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  const now = new Date();
+  let initialSummaries: Record<string, DaySummary> | null = null;
+  try {
+    const res = await fetch(`${base}/api/v1/transactions/ledger/monthly/summary?year=${now.getFullYear()}&month=${now.getMonth() + 1}`);
+    const json = await res.json();
+    if (json.data) {
+      const summaries: Record<string, DaySummary> = {};
+      for (const day of json.data.days) {
+        summaries[day.date] = { totalAmount: day.dailyTotal };
+      }
+      initialSummaries = summaries;
+    }
+  } catch (e) {
+    console.error('[SSR] 가계부 데이터 로딩 실패:', e);
+  }
+  return { props: { initialSummaries } };
+};
+
+export default function LedgerPage({ initialSummaries }: LedgerPageProps) {
   const today = new Date();
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
 
   // API 데이터 상태
-  const [daySummaries, setDaySummaries] = useState<Record<string, DaySummary>>({});
+  const [daySummaries, setDaySummaries] = useState<Record<string, DaySummary>>(initialSummaries || {});
   const [transactionsByDate, setTransactionsByDate] = useState<Record<string, TransactionItem[]>>({});
   const [loading, setLoading] = useState(false);
 
@@ -115,9 +140,11 @@ export default function LedgerPage() {
     }
   }, [myNickname]);
 
-  // 초기 로드
+  // CSR fallback: only refetch if SSR didn't provide data
   useEffect(() => {
-    fetchMonthlySummary(today.getFullYear(), today.getMonth() + 1);
+    if (!initialSummaries) {
+      fetchMonthlySummary(today.getFullYear(), today.getMonth() + 1);
+    }
   }, []);
 
   // useLedgerData 훅
@@ -187,7 +214,7 @@ export default function LedgerPage() {
               dateString={selectedDate}
               transactionsByDate={transactionsByDate}
               categoryColors={CATEGORY_COLORS}
-              categoryIcons={CATEGORY_STICKERS}
+              categoryIcons={CATEGORY_IMAGE_URLS}
               onClose={handleClose}
               onAdd={() => setViewMode('add')}
               onEdit={handleEdit}

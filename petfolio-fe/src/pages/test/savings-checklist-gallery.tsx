@@ -4,26 +4,7 @@ import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Top } from '@/shared/components/common/Top';
 import { SavingsChecklist, ChecklistItem } from '@/features/savings/components/SavingsChecklist';
 
-const initialItems: ChecklistItem[] = [
-  {
-    id: '1',
-    label: '슬개골(다리)',
-    description: '슬개골 탈구 예방을 위한 미끄럼 방지 매트 설치',
-    isChecked: false,
-  },
-  {
-    id: '2',
-    label: '치석(구강)',
-    description: '매일 꾸준하고 적절한 산책(30분~1시간)',
-    isChecked: false,
-  },
-  {
-    id: '3',
-    label: '산책(활동량)',
-    description: '치석 예방을 위한 양치질 습관화',
-    isChecked: false,
-  },
-];
+const initialItems: ChecklistItem[] = [];
 
 export default function SavingsChecklistGallery() {
   const [items, setItems] = useState<ChecklistItem[]>(initialItems);

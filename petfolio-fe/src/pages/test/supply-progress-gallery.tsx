@@ -5,56 +5,7 @@ import { Top } from '@/shared/components/common/Top';
 import SupplyProgressBar from '@/features/supplies/components/SupplyProgressBar';
 import { Badge } from '@/shared/components/common/Badge';
 
-const supplies = [
-    {
-        id: 2,
-        name: "져키 간식 (소고기)",
-        category: "간식",
-        pet: "초코",
-        lastPurchase: "2026-02-15",
-        cycle: 30,
-    },
-    {
-        id: 4,
-        name: "관절 영양제 (조인트에이드)",
-        category: "약/영양제",
-        pet: "나비",
-        lastPurchase: "2026-03-20",
-        cycle: 60,
-    },
-    {
-        id: 3,
-        name: "로얄캐닌 인도어 4kg",
-        category: "사료",
-        pet: "나비",
-        lastPurchase: "2026-03-03",
-        cycle: 40,
-    },
-    {
-        id: 1,
-        name: "오리젠 퍼피 사료 11.4kg",
-        category: "사료",
-        pet: "초코",
-        lastPurchase: "2026-03-13",
-        cycle: 40,
-    },
-    {
-        id: 5,
-        name: "모래 (후드형)",
-        category: "위생/소모품",
-        pet: "나비",
-        lastPurchase: "2026-03-19",
-        cycle: 30,
-    },
-    {
-        id: 6,
-        name: "넥스가드 스펙트라 (예방약)",
-        category: "약/영양제",
-        pet: "초코",
-        lastPurchase: "2026-03-02",
-        cycle: 30,
-    },
-];
+const supplies: { id: number; name: string; category: string; pet: string; lastPurchase: string; cycle: number }[] = [];
 
 export default function SupplyProgressGallery() {
 

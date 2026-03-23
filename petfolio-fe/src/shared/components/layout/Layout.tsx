@@ -4,10 +4,10 @@ import Image from 'next/image';
 
 import homeIcon from '@/shared/components/ui/menu/home.png';
 import payIcon from '@/shared/components/ui/menu/pay.png';
-import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
-import healthcareIcon from '@/shared/components/ui/category/healthcare.png';
-import reportIcon from '@/shared/components/ui/menu/report.png';
-import foodIcon from '@/shared/components/ui/category/food.png';
+import accountbookIcon from '@/shared/components/ui/menu/account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/healty.png';
+import reportIcon from '@/shared/components/ui/menu/account_report.png';
+import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
 import accountIcon from '@/shared/components/ui/account/account.png';
 
 interface LayoutProps {
@@ -19,7 +19,7 @@ const navItems = [
     { label: '거래관리', href: '/account', pngIcon: payIcon },
     { label: '가계부', href: '/ledger', pngIcon: accountbookIcon },
     { label: '건강관리', href: '/health', pngIcon: healthcareIcon },
-    { label: '소모품', href: '/supplies', pngIcon: foodIcon },
+    { label: '소모품', href: '/supplies', pngIcon: suppliesIcon },
     { label: '리포트', href: '/report', pngIcon: reportIcon },
 ];
 
