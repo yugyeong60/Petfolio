@@ -4,6 +4,8 @@ import com.ssafy.petfolio.domain.card.dto.request.CardLinkRequest;
 import com.ssafy.petfolio.domain.card.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
+import com.ssafy.petfolio.domain.card.CardUsageCount;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -14,7 +16,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +28,7 @@ public class CardService {
     private final CardRepository cardRepository;
     private final UserRepository userRepository;
     private final SsafyApiClient ssafyApiClient;
+    private final TransactionRepository transactionRepository;
 
     @Transactional
     public void linkCard(Integer userId, CardLinkRequest request) {
@@ -58,12 +64,29 @@ public class CardService {
     }
 
     public List<CardSimpleResponse> getMyCards(Integer userId) {
-        return cardRepository.findByUserId(userId).stream()
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startDate = LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0);
+        LocalDateTime endDate = startDate.plusMonths(1);
+
+        // 2. 유저의 카드 목록 조회
+        List<Card> myCards = cardRepository.findByUserId(userId);
+
+        // 이번 달 카드별 결제 횟수
+        List<CardUsageCount> usageCounts = transactionRepository.countMonthlyTransactionsByUserId(userId, startDate, endDate);
+
+        // 4. Map으로 변환
+        Map<Long, Long> countMap = usageCounts.stream()
+                .collect(Collectors.toMap(CardUsageCount::getCardId, CardUsageCount::getUsageCount));
+
+        // 5. 최종 DTO 조립
+        return myCards.stream()
                 .map(card -> new CardSimpleResponse(
                         card.getId(),
                         card.getCardIssuerName(),
                         card.getCardName(),
-                        maskCardNumber(card.getCardNo())
+                        maskCardNumber(card.getCardNo()),
+                        countMap.getOrDefault(card.getId(), 0L),
+                        card.isManual()
                 ))
                 .toList();
     }

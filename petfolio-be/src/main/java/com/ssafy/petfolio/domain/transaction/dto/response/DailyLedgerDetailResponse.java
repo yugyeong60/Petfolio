@@ -12,6 +12,8 @@ public record DailyLedgerDetailResponse(
         String merchantName,
         @Schema(description = "카테고리 이름", example = "장난감")
         String categoryName,
+        @Schema(description = "결제자 ID", example = "1")
+        Integer payerId,
         @Schema(description = "결제자 이름", example = "홍길동")
         String payerName,
         @Schema(description = "결제 금액", example = "5000")

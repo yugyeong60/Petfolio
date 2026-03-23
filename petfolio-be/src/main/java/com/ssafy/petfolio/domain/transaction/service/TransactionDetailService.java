@@ -1,5 +1,8 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.auth.dto.request.ManualLedgerCreateRequest;
+import com.ssafy.petfolio.domain.card.entity.Card;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.pet.entity.Sticker;
 import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
@@ -22,6 +25,7 @@ import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,6 +48,7 @@ public class TransactionDetailService {
     private final PetRepository petRepository;
     private final TransactionDetailPetRepository transactionDetailPetRepository;
     private final StickerRepository stickerRepository;
+    private final CardRepository cardRepository;
 
     @Transactional
     public void bulkClassifyTransaction(Integer userId, Long transactionId, TransactionBulkClassifyRequest request) {
@@ -94,6 +99,42 @@ public class TransactionDetailService {
         }
 
         saveClassificationDetails(transaction, group, request);
+    }
+
+    @Transactional
+    public void createManualLedger(Integer userId, @Valid ManualLedgerCreateRequest request) {
+        // 1. 유저 및 그룹 정보 획득
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        // 2. 해당 유저의 '현금 지갑(isManual = true)' 찾아오기
+        Card cashWallet = cardRepository.findByUserIdAndIsManualTrue(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
+
+        // 3. 수동 결제 내역을 위한 가상 영수증(Transaction) 생성
+        Transaction newTransaction = Transaction.builder()
+                .card(cashWallet)
+                .amount(request.amount())
+                .merchantName(request.merchantName())
+                .transactionDate(request.transactionDate())
+                .build();
+
+        transactionRepository.save(newTransaction);
+
+        // 4. 수동 등록 요청을 기존 벌크 로직이 이해할 수 있게 포장
+        TransactionBulkClassifyRequest.ClassificationDetail detailAdapter =
+                new TransactionBulkClassifyRequest.ClassificationDetail(
+                        request.categoryId(),
+                        request.amount(),
+                        request.memo(),
+                        request.petAllocations()
+                );
+
+        TransactionBulkClassifyRequest wrapperRequest =
+                new TransactionBulkClassifyRequest(List.of(detailAdapter));
+
+        // 5. 공통 로직 호출!
+        saveClassificationDetails(newTransaction, user.getUserGroup(), wrapperRequest);
     }
 
     // 분류 저장 로직을 별도 메서드로 분리
@@ -272,6 +313,7 @@ public class TransactionDetailService {
                     td.getId(),
                     td.getTransaction().getMerchantName(),
                     td.getCategory().getName(),
+                    td.getTransaction().getCard().getUser().getId(),
                     td.getTransaction().getCard().getUser().getName(),
                     td.getAmount(),
                     td.getMemo(),

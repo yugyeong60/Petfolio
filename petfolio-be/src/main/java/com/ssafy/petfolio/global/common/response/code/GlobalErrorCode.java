@@ -45,6 +45,7 @@ public enum GlobalErrorCode implements ErrorCode {
 
     // card
     INVALID_CARD_INFO(400, "유효하지 않은 카드 정보입니다."),
+    CARD_NOT_FOUND(404, "존재하지 않는 카드입니다."),
 
     //s3
     FILE_UPLOAD_FAILED(400, "파일 업로드 실패"),

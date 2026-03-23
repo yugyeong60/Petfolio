@@ -1,5 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.controller;
 
+import com.ssafy.petfolio.domain.auth.dto.request.ManualLedgerCreateRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
@@ -11,6 +12,7 @@ import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -89,5 +91,17 @@ public class TransactionDetailController {
 
         MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(userDetails.getUserId(), year, month);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
+    }
+
+    @Operation(summary = "가계부 수동 등록", description = "현금 지갑을 이용해 지출 내역을 수동으로 등록합니다.")
+    @PostMapping("/ledger/manual")
+    public ResponseEntity<ApiResponse<Void>> createManualLedger(
+            @Valid @RequestBody ManualLedgerCreateRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        transactionDetailService.createManualLedger(userDetails.getUserId(), request);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(GlobalSuccessCode.CREATED, null));
     }
 }
