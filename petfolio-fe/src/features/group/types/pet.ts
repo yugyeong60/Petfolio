@@ -48,6 +48,28 @@ export interface PetDetailData extends PetRegisterItem {
 
 export type UpdatePetRequest = Partial<PetRegisterItem>;
 
+export interface LifeCycleRequest {
+    breed: string;
+    age: number;
+}
+
+export interface LifeCycleResponse {
+    currentStageName: string;
+    lifeStages: {
+        stageName: string;
+        ageRange: string;
+        petMessage: {
+            headline: string;
+            detail: string;
+        };
+        checklist: {
+            category: string;
+            description: string;
+        }[];
+        stageSummary: string;
+    }[];
+}
+
 
 
 

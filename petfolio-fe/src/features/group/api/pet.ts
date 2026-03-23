@@ -1,7 +1,8 @@
 import { request } from '@/api/request';
 import { ApiResponse } from '@/types/api';
-import { PetRegisterItem, PetRegisterResponse, PetItem, GeneratePetImageRequest, PetDetailData, UpdatePetRequest } from '../types/pet';
+import { PetRegisterItem, PetRegisterResponse, PetItem, GeneratePetImageRequest, PetDetailData, UpdatePetRequest, LifeCycleResponse } from '../types/pet';
 
+// 사용자 반려동물 정보 등록
 export const registerPet = async (data: PetRegisterItem[]): Promise<PetRegisterResponse> => {
     return request<PetRegisterResponse, PetRegisterItem[]>(
         '/api/v1/pets',
@@ -50,6 +51,19 @@ export const updatePet = async (petId: number, data: UpdatePetRequest) => {
         `/api/v1/pets/${petId}`,
         'PATCH',
         { body: data }
+    );
+};
+
+/** 반려동물 생애주기 — GET /api/v1/pets/life-cycle */
+export const getLifeCycleApi = async (breed: string, age: number): Promise<ApiResponse<LifeCycleResponse>> => {
+    const params = new URLSearchParams({
+        breed,
+        age: age.toString(),
+    });
+
+    return await request<ApiResponse<LifeCycleResponse>>(
+        `/api/v1/pets/life-cycle?${params.toString()}`,
+        'GET'
     );
 };
 
