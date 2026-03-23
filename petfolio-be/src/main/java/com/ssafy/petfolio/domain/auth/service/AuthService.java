@@ -105,11 +105,6 @@ public class AuthService {
         StoredRefreshToken storedToken = refreshTokenStore.findByToken(refreshToken)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_REFRESH_TOKEN));
 
-        if (storedToken.expiresAt().isBefore(LocalDateTime.now())) {
-            refreshTokenStore.deleteByToken(refreshToken);
-            throw new BusinessException(GlobalErrorCode.REFRESH_TOKEN_EXPIRED);
-        }
-
         User user = userRepository.findById(storedToken.userId())
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
