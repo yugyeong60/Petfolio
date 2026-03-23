@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@/shared/styles/globals.css';
 import Layout from '@/shared/components/layout/Layout';
 import { ThemeProvider } from '@/shared/context/ThemeContext';
+import { CategoryProvider } from '@/shared/context/CategoryContext';
 import { PetProvider } from '@/features/pet';
 import { UserProvider } from '@/features/user/context/UserContext';
+import { CardProvider } from '@/features/finance/context/CardContext';
 
 const queryClient = new QueryClient();
 
@@ -35,15 +37,19 @@ export default function App({ Component, pageProps }: AppProps) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <UserProvider>
-          <PetProvider>
-            {noLayout ? (
-              <Component {...pageProps} />
-            ) : (
-              <Layout>
-                <Component {...pageProps} />
-              </Layout>
-            )}
-          </PetProvider>
+          <CategoryProvider>
+            <PetProvider>
+              <CardProvider>
+                {noLayout ? (
+                  <Component {...pageProps} />
+                ) : (
+                  <Layout>
+                    <Component {...pageProps} />
+                  </Layout>
+                )}
+              </CardProvider>
+            </PetProvider>
+          </CategoryProvider>
         </UserProvider>
       </ThemeProvider>
     </QueryClientProvider>

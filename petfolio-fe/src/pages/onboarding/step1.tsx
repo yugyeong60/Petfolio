@@ -55,7 +55,7 @@ export default function OnboardingStep1() {
     setJoinLoading(true);
     try {
       await joinGroup({ inviteCode: joinCode.trim() });
-      router.push('/onboarding/step2');
+      router.push('/home');
     } catch (err) {
       setJoinError(err instanceof ApiError ? (err.getDataMessage() || '코드를 확인해주세요.') : '네트워크 오류');
     } finally { setJoinLoading(false); }

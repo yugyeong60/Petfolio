@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { request } from '@/api/request';
 import type { Pet } from '../types';
+import type { ApiResponse } from '@/types/api';
 
 interface PetContextValue {
   pets: Pet[];
@@ -23,11 +25,8 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const fetchPets = useCallback(async () => {
     try {
-      const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-      const res = await fetch(`${base}/api/v1/pets`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      setPets(json.data || []);
+      const res = await request<ApiResponse<Pet[]>>('/api/v1/pets', 'GET');
+      setPets(res.data || []);
     } catch (err) {
       console.error('[펫 목록 fetch 실패]', err);
       setPets([]);

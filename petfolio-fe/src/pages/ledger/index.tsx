@@ -4,7 +4,8 @@ import { Calendar } from '@/features/calendar';
 import type { DaySummary } from '@/features/calendar';
 import { Transaction, TransactionFormRouter as TransactionForm, TransactionEditForm, useLedgerData } from '@/features/transaction';
 import type { TransactionItem, SubItem } from '@/features/transaction';
-import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/shared/constants/categories';
+import { CATEGORY_COLORS, CATEGORY_STICKERS } from '@/shared/constants/categories';
+import { useCategories } from '@/shared/context/CategoryContext';
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { getDailyLedgerDetail } from '@/features/calendar/api/getDailyLedgerDetailApi';
 import type { DailyLedgerDetail } from '@/features/calendar/types/calendarApi';
@@ -79,6 +80,9 @@ export default function LedgerPage() {
   // 유저 프로필 (payerName 비교용)
   const { user } = useUser();
   const myNickname = user?.nickname ?? '';
+
+  // 카테고리
+  const { categoryNames } = useCategories();
 
   // 월별 요약 API 호출
   const fetchMonthlySummary = useCallback(async (year: number, month: number) => {
@@ -205,8 +209,8 @@ export default function LedgerPage() {
               mode={viewMode === 'edit' ? 'edit' : 'add'}
               transaction={editingTx ?? undefined}
               dateString={selectedDate}
-              categoryOptions={CATEGORY_LIST}
-              petList={PET_LIST}
+              categoryOptions={categoryNames}
+              petList={[]}
               onSave={(data) => {
                 setEditingTx(null);
                 setViewMode('detail');
