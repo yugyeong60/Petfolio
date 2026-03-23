@@ -1,12 +1,39 @@
-import React from 'react';
-import type { MemberProfile } from '@/features/user';
+import React, { useRef } from 'react';
+import Image from 'next/image';
+import { useUser } from '@/features/user/context/UserContext';
+import { uploadProfileImage, deleteProfileImage } from '@/features/user/api/userProfile';
+import accountImg from '@/shared/components/ui/account/account.png';
 
 interface ProfileHeaderProps {
-  profile: MemberProfile | null;
+  profile: { nickname?: string; name?: string; email?: string; role?: string; groupName?: string; imageUrl?: string } | null;
   loading: boolean;
 }
 
 export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
+  const { refreshUser } = useUser();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files?.[0]) return;
+    try {
+      await uploadProfileImage(e.target.files[0]);
+      await refreshUser();
+    } catch (err) {
+      console.error('[프로필 이미지 업로드 실패]', err);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteProfileImage();
+      await refreshUser();
+    } catch (err) {
+      console.error('[프로필 이미지 삭제 실패]', err);
+    }
+  };
+
+  const hasImage = !loading && profile?.imageUrl;
+
   return (
     <div
       className="mx-4 mt-5 p-4 rounded-2xl flex items-center gap-4"
@@ -16,16 +43,20 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
         border: '1px solid var(--color-pet-border, #ede9e3)',
       }}
     >
-      {/* 아바타 */}
+      {/* 아바타 (클릭하면 사진 업로드) */}
       <div
-        className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 text-white text-2xl"
+        className="w-14 h-14 rounded-full flex-shrink-0 overflow-hidden cursor-pointer relative"
         style={{ background: 'var(--color-pet-caramel, #c2956a)' }}
+        onClick={() => fileInputRef.current?.click()}
+        title="프로필 사진 변경"
       >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
+        {hasImage ? (
+          <img src={profile!.imageUrl!} alt="프로필" className="w-full h-full object-cover" />
+        ) : (
+          <Image src={accountImg} alt="기본 프로필" width={56} height={56} className="w-full h-full object-cover" />
+        )}
       </div>
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
 
       {/* 이름 / 이메일 / 역할 */}
       <div className="flex flex-col gap-0.5 flex-1 min-w-0">
@@ -42,7 +73,6 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           {loading ? '...' : (profile?.email || '이메일 정보 없음')}
         </span>
         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-          {/* 호스트 뱃지 */}
           {!loading && profile?.role === 'HOST' && (
             <span
               className="inline-flex items-center gap-1 text-[0.72em] font-bold px-2 py-0.5 rounded-full"
@@ -62,6 +92,20 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </span>
         </div>
       </div>
+
+      {/* 사진 삭제 버튼 */}
+      {hasImage && (
+        <button
+          onClick={(e) => { e.stopPropagation(); handleDelete(); }}
+          className="text-[0.72em] px-2 py-1 rounded-lg border-none cursor-pointer font-[inherit]"
+          style={{
+            background: 'rgba(224,92,74,0.08)',
+            color: 'var(--color-pet-red, #e05c4a)',
+          }}
+        >
+          사진삭제
+        </button>
+      )}
     </div>
   );
 }

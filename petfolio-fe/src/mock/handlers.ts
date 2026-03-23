@@ -1,6 +1,8 @@
 import { handlers as loginHandlers } from './Login';
 import { handlers as logoutHandlers } from './Logout';
 import { signUpHandlers } from './SignUP';
+import { handlers as refreshTokenHandlers } from './RefreshToken';
+import { handlers as emailVerificationHandlers } from './EmailVerification';
 
 import { handlers as groupHandlers } from './Group';
 
@@ -31,12 +33,17 @@ import { handlers as deleteConsumableHandlers } from './DeleteConsumable';
 import { handlers as getProfileHandlers } from './GetProfile';
 import { handlers as getMonthlyLedgerSummaryHandlers } from './GetMonthlyLedgerSummary';
 import { handlers as getDailyLedgerDetailHandlers } from './GetDailyLedgerDetail';
+import { handlers as dashboardHandlers } from './Dashboard';
+import { handlers as petImageHandlers } from './PetImage';
+import { handlers as userProfileHandlers } from './UserProfile';
 
 export const handlers = [
 
   ...loginHandlers,
   ...logoutHandlers,
   ...signUpHandlers,
+  ...refreshTokenHandlers,
+  ...emailVerificationHandlers,
 
   ...groupHandlers,
 
@@ -67,4 +74,7 @@ export const handlers = [
   ...getProfileHandlers,
   ...getMonthlyLedgerSummaryHandlers,
   ...getDailyLedgerDetailHandlers,
+  ...dashboardHandlers,
+  ...petImageHandlers,
+  ...userProfileHandlers,
 ];

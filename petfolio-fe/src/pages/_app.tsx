@@ -6,6 +6,7 @@ import '@/shared/styles/globals.css';
 import Layout from '@/shared/components/layout/Layout';
 import { ThemeProvider } from '@/shared/context/ThemeContext';
 import { PetProvider } from '@/features/pet';
+import { UserProvider } from '@/features/user/context/UserContext';
 
 const queryClient = new QueryClient();
 
@@ -33,15 +34,17 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <PetProvider>
-          {noLayout ? (
-            <Component {...pageProps} />
-          ) : (
-            <Layout>
+        <UserProvider>
+          <PetProvider>
+            {noLayout ? (
               <Component {...pageProps} />
-            </Layout>
-          )}
-        </PetProvider>
+            ) : (
+              <Layout>
+                <Component {...pageProps} />
+              </Layout>
+            )}
+          </PetProvider>
+        </UserProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

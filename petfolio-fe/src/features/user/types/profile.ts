@@ -1,9 +1,14 @@
-/** 회원 프로필 정보 */
+/** 회원 프로필 정보 (Swagger: GET /api/v1/users/me) */
 export interface MemberProfile {
-  memberId: number;
+  userId: number;
   email: string;
-  name: string;
   nickname: string;
+  role?: 'USER' | 'HOST' | 'MEMBER';
+  groupId?: number;
   groupName?: string;
-  role?: 'HOST' | 'MEMBER';
+  imageUrl?: string;
+  /** @deprecated 이전 API 호환용 */
+  memberId?: number;
+  /** @deprecated 이전 API 호환용 */
+  name?: string;
 }

@@ -8,7 +8,7 @@ import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST, PET_LIST } from '@/s
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { getDailyLedgerDetail } from '@/features/calendar/api/getDailyLedgerDetailApi';
 import type { DailyLedgerDetail } from '@/features/calendar/types/calendarApi';
-import { request } from '@/api/request';
+import { useUser } from '@/features/user/context/UserContext';
 
 type ViewMode = 'calendar' | 'detail' | 'edit' | 'add';
 
@@ -18,7 +18,7 @@ const pageVariants = {
   center: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -20 },
 };
-const pageTransition = { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] };
+const pageTransition = { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] as [number, number, number, number] };
 
 let subItemId = 1;
 const genSubId = () => `sub-${subItemId++}`;
@@ -77,20 +77,8 @@ export default function LedgerPage() {
   const [loading, setLoading] = useState(false);
 
   // 유저 프로필 (payerName 비교용)
-  const [myNickname, setMyNickname] = useState<string>('');
-
-  // 유저 프로필 fetch
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const res = await request<{ status: number; data: { nickname: string } }>('/api/v1/users/me', 'GET');
-        setMyNickname(res.data.nickname);
-      } catch (err) {
-        console.error('[프로필 API fetch 실패]', err);
-      }
-    };
-    fetchProfile();
-  }, []);
+  const { user } = useUser();
+  const myNickname = user?.nickname ?? '';
 
   // 월별 요약 API 호출
   const fetchMonthlySummary = useCallback(async (year: number, month: number) => {

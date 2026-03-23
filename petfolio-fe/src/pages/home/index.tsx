@@ -1,118 +1,209 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Lottie from 'lottie-react';
+import Card from '@/shared/components/common/Card';
+import { Box } from '@/shared/components/common/Box';
+import { Paragraph } from '@/shared/components/common/Paragraph';
+import { Badge } from '@/shared/components/common/Badge';
+import { ListRow } from '@/shared/components/common/ListRow';
+import { useUser } from '@/features/user/context/UserContext';
+import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
+import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 
-const TABS = ['계좌', '건강', '소모품', '모두보기'];
+interface Pet {
+  id: number;
+  name: string;
+  species: string;
+  breed: string;
+  weight: number;
+}
 
-const ACCOUNTS = [
-  { icon: '🐕', iconBg: 'var(--color-pet-grad-end)', name: '초코', sub: '사료·간식·병원', amount: '387,300원' },
-  { icon: '🐈', iconBg: 'var(--color-pet-badge-bg)', name: '나비', sub: '사료·병원·미용', amount: '198,500원' },
-  { icon: '🏦', iconBg: 'var(--color-pet-green-light)', name: '반려 적금', sub: '목표 500,000원', amount: '120,000원' },
-  { icon: '💊', iconBg: 'var(--color-pet-data)', name: '건강 예비비', sub: '비상 의료비', amount: '50,000원' },
-];
+interface DashboardData {
+  spendingAnalysis: { mySpending: number; averageSpending: number; topPercentage: number };
+  monthlySummary: { totalSpending: number; petCount: number; transactionCount: number };
+  ranking: { rank: number; name: string; totalAmount: number }[];
+}
 
 export default function HomePage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState(0);
+  const { user } = useUser();
+  const [pets, setPets] = useState<Pet[]>([]);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [petRes, dashRes] = await Promise.all([
+          fetch('/api/v1/pets'),
+          fetch('/api/v1/dashboard/summary'),
+        ]);
+        const [petJson, dashJson] = await Promise.all([
+          petRes.json(), dashRes.json(),
+        ]);
+        if (petJson.data) setPets(petJson.data);
+        if (dashJson.data) setDashboard(dashJson.data);
+      } catch (e) {
+        console.error('홈 데이터 로딩 실패:', e);
+      }
+    };
+    load();
+  }, []);
+
+  const summary = dashboard?.monthlySummary;
+  const analysis = dashboard?.spendingAnalysis;
+  const ranking = dashboard?.ranking;
 
   return (
-    <div className="flex flex-col gap-3 max-w-[500px] mx-auto font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
+    <div className="max-w-[500px] mx-auto">
+      <Box direction="column" gap="medium" fullWidth>
 
-      <div className="bg-[var(--color-pet-surface)] rounded-2xl overflow-hidden border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+        {/* ─── 인사 ─── */}
+        <Paragraph typography="t4" fontWeight="bold" color="var(--color-pet-text)">
+          {user ? `${user.nickname}님` : '안녕하세요'} 👋
+        </Paragraph>
 
-        <div
-          onClick={() => router.push('/ledger')}
-          className="px-5 pt-[18px] pb-[14px] flex justify-between items-center cursor-pointer"
-        >
-          <span className="text-[1.05em] font-extrabold text-[var(--color-pet-text)]">
-            Petfolio
-          </span>
-          <span className="text-[1em] text-[var(--color-pet-text-subtle)]">›</span>
-        </div>
-
-        {ACCOUNTS.map((acc, i) => (
-          <div
-            key={i}
-            className="px-5 py-[13px] flex items-center gap-3"
-            style={i === 0 ? { borderTop: '1px solid var(--color-pet-border)' } : undefined}
+        {/* ─── 이번 달 총 지출 ─── */}
+        <Card elevation="low" radius="large" clickable onClick={() => router.push('/ledger')}>
+          <Box
+            padding="large"
+            direction="column"
+            gap="small"
+            htmlStyle={{
+              background: 'linear-gradient(135deg, var(--color-pet-grad-start), var(--color-pet-grad-end))',
+            }}
           >
+            <Paragraph typography="st7" color="var(--color-pet-text-sub)">
+              3월에 반려동물에 쓴 돈
+            </Paragraph>
+            <Paragraph typography="t1" fontWeight="bold" color="var(--color-pet-text)">
+              {summary ? `₩${summary.totalSpending.toLocaleString()}` : '—'}
+            </Paragraph>
+            <Box direction="row" gap="large">
+              <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text-sub)">
+                🐾 {summary?.petCount ?? 0}마리 · 💳 {summary?.transactionCount ?? 0}건
+              </Paragraph>
+            </Box>
+          </Box>
+        </Card>
 
-            <div
-              className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-[1.1em] shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.05)]"
-              style={{ background: acc.iconBg }}
+        {/* ─── 반려동물별 지출 ─── */}
+        <Card elevation="low" radius="large" withBorder>
+          {pets.map((pet, idx) => {
+            const amounts = [287300, 198500];
+            return (
+              <ListRow
+                key={pet.id}
+                border={idx === 0 ? 'none' : 'indented'}
+                withArrow
+                withTouchEffect
+                onClick={() => router.push('/account')}
+                left={
+                  <span
+                    className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shadow-sm"
+                    style={{ background: idx === 0 ? 'var(--color-pet-grad-end)' : 'var(--color-pet-badge-bg)' }}
+                  >
+                    <Lottie
+                      animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
+                      loop autoplay
+                      style={{ width: 36, height: 36 }}
+                    />
+                  </span>
+                }
+                contents={
+                  <Box direction="column" gap="xsmall">
+                    <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                      {pet.name}
+                    </Paragraph>
+                    <Paragraph typography="st7" color="var(--color-pet-text-sub)">
+                      {pet.breed} · {pet.weight}kg
+                    </Paragraph>
+                  </Box>
+                }
+                right={
+                  <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                    {amounts[idx]?.toLocaleString()}원
+                  </Paragraph>
+                }
+              />
+            );
+          })}
+        </Card>
+
+        {/* ─── 인사이트 ─── */}
+        {analysis && (
+          <Card elevation="low" radius="large" clickable onClick={() => router.push('/dashboard')}>
+            <Box padding="medium" paddingHorizontal="large" direction="row" alignItems="center">
+              <Box direction="column" gap="xsmall" htmlStyle={{ flex: 1 }}>
+                <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                  📊 상위 {analysis.topPercentage}% 집사예요!
+                </Paragraph>
+                <Paragraph typography="st7" color="var(--color-pet-text-sub)">
+                  평균보다 ₩{(analysis.mySpending - analysis.averageSpending).toLocaleString()} 더 쓰고 있어요
+                </Paragraph>
+              </Box>
+              <Badge size="small" color="blue" variant="fill">
+                리포트 →
+              </Badge>
+            </Box>
+          </Card>
+        )}
+
+        {/* ─── 랭킹 미리보기 ─── */}
+        {ranking && ranking.length > 0 && (
+          <Card elevation="low" radius="large" withBorder clickable onClick={() => router.push('/dashboard')}>
+            <Box padding="medium" paddingHorizontal="large">
+              <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                🏆 이달의 집사 랭킹
+              </Paragraph>
+            </Box>
+            {ranking.slice(0, 3).map((r, idx) => (
+              <ListRow
+                key={r.rank}
+                border={idx === 0 ? 'none' : 'indented'}
+                left={
+                  <Paragraph typography="t5" fontWeight="bold" color={
+                    idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32'
+                  }>
+                    {r.rank}
+                  </Paragraph>
+                }
+                contents={
+                  <Paragraph typography="st6" fontWeight="semibold" color="var(--color-pet-text)">
+                    {r.name}
+                  </Paragraph>
+                }
+                right={
+                  <Paragraph typography="st7" fontWeight="bold" color="var(--color-pet-text-sub)">
+                    {r.totalAmount.toLocaleString()}원
+                  </Paragraph>
+                }
+              />
+            ))}
+          </Card>
+        )}
+
+        {/* ─── 빠른 액션 ─── */}
+        <Box direction="row" gap="small" fullWidth>
+          {[
+            { icon: '📊', label: '리포트', path: '/dashboard' },
+            { icon: '💊', label: '건강', path: '/health' },
+            { icon: '🍖', label: '소모품', path: '/supplies' },
+          ].map((action) => (
+            <Card key={action.label} elevation="low" radius="large" withBorder clickable
+              onClick={() => router.push(action.path)}
+              htmlStyle={{ flex: 1 }}
             >
-              {acc.icon}
-            </div>
-
-            <div className="flex-1">
-              <div className="text-[1.05em] font-bold text-[var(--color-pet-text)]">
-                {acc.amount}
-              </div>
-              <div className="text-[0.72em] text-[var(--color-pet-text-sub)] mt-0.5">
-                {acc.sub}
-              </div>
-            </div>
-
-            <button className="px-3.5 py-[7px] rounded-[10px] bg-[var(--color-pet-badge-bg)] border border-[var(--color-pet-border)] text-[0.76em] font-semibold text-[var(--color-pet-brown-dark)] cursor-pointer font-[inherit] transition-all duration-150">
-              상세
-            </button>
-          </div>
-        ))}
-
-        <div className="flex border-t border-[var(--color-pet-border)] px-3 bg-[var(--color-pet-bg)]">
-          {TABS.map((tab, i) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(i)}
-              className="flex-1 py-3 bg-transparent border-none text-[0.8em] cursor-pointer font-[inherit] transition-all duration-200"
-              style={{
-                fontWeight: activeTab === i ? 700 : 500,
-                color: activeTab === i ? 'var(--color-pet-brown-dark)' : 'var(--color-pet-text-muted)',
-                borderBottom: activeTab === i ? '2px solid var(--color-pet-brown-dark)' : '2px solid transparent',
-              }}
-            >
-              {tab}
-            </button>
+              <Box padding="medium" direction="column" alignItems="center" gap="xsmall">
+                <span className="text-xl">{action.icon}</span>
+                <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text)">
+                  {action.label}
+                </Paragraph>
+              </Box>
+            </Card>
           ))}
-        </div>
-      </div>
+        </Box>
 
-      <div
-        onClick={() => router.push('/ledger')}
-        className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"
-      >
-        <div className="w-[42px] h-[42px] rounded-xl bg-[var(--color-pet-grad-start)] flex items-center justify-center text-[1.1em] shrink-0">
-          💳
-        </div>
-        <div className="flex-1">
-          <div className="text-[1.15em] font-extrabold text-[var(--color-pet-text)]">
-            585,800원
-          </div>
-          <div className="text-[0.72em] text-[var(--color-pet-text-sub)] mt-0.5">
-            3월에 쓴 돈
-          </div>
-        </div>
-        <button className="px-3.5 py-[7px] rounded-[10px] bg-[var(--color-pet-badge-bg)] border border-[var(--color-pet-border)] text-[0.76em] font-semibold text-[var(--color-pet-brown-dark)] cursor-pointer font-[inherit]">
-          내역
-        </button>
-      </div>
-
-      <div
-        onClick={() => router.push('/health')}
-        className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-[18px] flex items-center gap-3.5 cursor-pointer transition-all duration-150 border border-[var(--color-pet-border)] shadow-[0_1px_6px_rgba(0,0,0,0.04)]"
-      >
-        <div className="w-[42px] h-[42px] rounded-full bg-[var(--color-pet-green-light)] flex items-center justify-center text-[1.1em] shrink-0">
-          ✅
-        </div>
-        <div className="flex-1">
-          <span className="text-[0.92em] font-bold text-[var(--color-pet-text)]">
-            건강 체크
-          </span>
-        </div>
-        <span className="px-3 py-[5px] rounded-lg bg-[var(--color-pet-red-light)] text-[0.72em] font-bold text-[var(--color-pet-red)]">
-          접종 예정
-        </span>
-      </div>
-
+      </Box>
     </div>
   );
 }
