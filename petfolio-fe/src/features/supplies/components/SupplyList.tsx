@@ -1,9 +1,12 @@
 import React from 'react';
+import Image from 'next/image';
 import { Box } from '@/shared/components/common/Box';
 import { Badge } from '@/shared/components/common/Badge';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { HoverActionGroup } from '@/features/supplies/components/HoverActionGroup';
 import type { ConsumableItem } from '@/features/supplies/types/consumable';
+import { CATEGORY_IMAGES } from '@/shared/constants/categories';
+import suppliesHeaderImg from '@/shared/components/ui/category/supplies.png';
 import {
   getDaysLeft,
   getStatus,
@@ -38,7 +41,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '1.1rem' }}>📦</span>
+          <Image src={suppliesHeaderImg} alt="소모품" width={22} height={22} className="object-contain" />
           <Paragraph typography="t5" fontWeight="bold" color="grey800">
             <Paragraph.Text>소모품 목록</Paragraph.Text>
           </Paragraph>
@@ -120,6 +123,11 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
                 gap: '0.75rem',
               }}
             >
+              {CATEGORY_IMAGES[item.categoryName] && (
+                <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                  <Image src={CATEGORY_IMAGES[item.categoryName]} alt={item.categoryName} width={28} height={28} className="object-contain" />
+                </div>
+              )}
               <Badge size="small" color={badgeColor} variant="outline">
                 {item.categoryName}
               </Badge>

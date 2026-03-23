@@ -412,3 +412,78 @@ input, button, select, textarea {
   --color-cat-sitter: #8e44ad;
   --color-cat-etc: #8a7ea0;
 }
+
+/* ============================
+   컴포넌트 공통 키프레임 (인라인에서 추출)
+   ============================ */
+
+/* ListRow 컴포넌트 */
+@keyframes listRowBlink {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: rgba(0, 100, 255, 0.1); }
+}
+
+@keyframes listRowShine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.list-row-touchable:active {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.list-row-blink {
+  animation: listRowBlink 1.5s ease-in-out;
+}
+
+.list-row-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255,255,255,0.6),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: listRowShine 1s ease-in-out;
+}
+
+/* ListRow.Skeleton 컴포넌트 */
+@keyframes listRowPulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* ConfirmModal 컴포넌트 (fadeIn, scaleIn 은 상단에 이미 정의됨) */
+
+/* BottomSheet 컴포넌트 */
+@keyframes bottomSheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: bottomSheetSlideUp 0.25s ease-out;
+}
+
+/* TransactionHistoryList 컴포넌트 */
+@keyframes txFadeSlide {
+  from { opacity: 0; transform: translateY(0.75em); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* CardSwiper 컴포넌트 */
+@keyframes cardShake {
+  0%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-1.5deg); }
+  30% { transform: rotate(1.5deg); }
+  50% { transform: rotate(-1deg); }
+  70% { transform: rotate(1deg); }
+  90% { transform: rotate(-0.5deg); }
+}

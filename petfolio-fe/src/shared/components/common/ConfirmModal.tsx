@@ -70,17 +70,7 @@ export default function ConfirmModal({ title, subtitle, actions, onClose }: Conf
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes scaleIn {
-          from { opacity: 0; transform: scale(0.9); }
-          to { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
+      {/* 스타일은 globals.css에서 제공됨 (fadeIn, scaleIn) */}
     </>
   );
 }

@@ -1,23 +1,55 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import type { GetServerSideProps } from 'next';
 import { Calendar } from '@/features/calendar';
 import type { DaySummary } from '@/features/calendar';
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { getDailyLedgerDetail } from '@/features/calendar/api/getDailyLedgerDetailApi';
 import type { DailyLedgerDetail } from '@/features/calendar/types/calendarApi';
 
-const CATEGORY_EMOJI: Record<string, string> = {
-  '장난감': '🧸', '병원비': '🏥', '사료': '🍖', '카페': '☕',
-  '미용': '✂️', '용품': '🛒', '간식': '🍪',
+import Image from 'next/image';
+import { CATEGORY_IMAGES } from '@/shared/constants/categories';
+
+
+interface CalendarPageProps {
+  initialSummaries: Record<string, DaySummary> | null;
+  initialMonthlyTotal: number;
+  ssrYear: number;
+  ssrMonth: number;
+}
+
+export const getServerSideProps: GetServerSideProps<CalendarPageProps> = async () => {
+  const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  let initialSummaries: Record<string, DaySummary> | null = null;
+  let initialMonthlyTotal = 0;
+  try {
+    const res = await fetch(`${base}/api/v1/transactions/ledger/monthly/summary?year=${year}&month=${month}`);
+    const json = await res.json();
+    const data = json.data;
+    if (data) {
+      const summaries: Record<string, DaySummary> = {};
+      for (const day of data.days) {
+        summaries[day.date] = { totalAmount: day.dailyTotal };
+      }
+      initialSummaries = summaries;
+      initialMonthlyTotal = data.monthlyTotalExpense;
+    }
+  } catch (e) {
+    console.error('[SSR] 캘린더 데이터 로딩 실패:', e);
+  }
+  return { props: { initialSummaries, initialMonthlyTotal, ssrYear: year, ssrMonth: month } };
 };
 
-export default function CalendarPage() {
+export default function CalendarPage({ initialSummaries, initialMonthlyTotal, ssrYear, ssrMonth }: CalendarPageProps) {
   const today = new Date();
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
-  const [daySummaries, setDaySummaries] = useState<Record<string, DaySummary>>({});
-  const [monthlyTotal, setMonthlyTotal] = useState(0);
+  const [daySummaries, setDaySummaries] = useState<Record<string, DaySummary>>(initialSummaries || {});
+  const [monthlyTotal, setMonthlyTotal] = useState(initialMonthlyTotal);
   const [loading, setLoading] = useState(false);
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
+  const [currentYear, setCurrentYear] = useState(ssrYear);
+  const [currentMonth, setCurrentMonth] = useState(ssrMonth);
 
   // 일간 상세
   const [dailyDetails, setDailyDetails] = useState<DailyLedgerDetail[]>([]);
@@ -42,6 +74,7 @@ export default function CalendarPage() {
       setLoading(false);
     }
   }, []);
+
 
   // 날짜 클릭 시 일간 상세 조회
   const fetchDailyDetail = useCallback(async (date: string) => {
@@ -132,8 +165,12 @@ export default function CalendarPage() {
             >
               <div className="flex items-start gap-2.5">
                 {/* 카테고리 아이콘 */}
-                <div className="w-9 h-9 rounded-[10px] bg-[var(--color-pet-bg-light)] flex items-center justify-center text-[1.1em] shrink-0">
-                  {CATEGORY_EMOJI[detail.categoryName] || '💰'}
+                <div className="w-9 h-9 rounded-[10px] bg-[var(--color-pet-bg-light)] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  {CATEGORY_IMAGES[detail.categoryName] ? (
+                    <Image src={CATEGORY_IMAGES[detail.categoryName]} alt={detail.categoryName} width={28} height={28} className="object-contain" />
+                  ) : (
+                    <span className="text-[1.1em]">💰</span>
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="text-[0.82em] font-semibold text-[var(--color-pet-text)]">

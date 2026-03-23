@@ -45,3 +45,5 @@ export default function OnboardingChoicePage() {
     </div>
   );
 }
+
+export const getServerSideProps = async () => ({ props: {} });

@@ -1,57 +1,6 @@
 import { Button } from '@/shared/components/common/Button';
 
-const sampleTransactions = [
-  {
-    id: 'tx1',
-    date: '2024-12-13',
-    store: '쿠팡',
-    amount: 11000,
-    category: '위생/소모품',
-    time: '14:00',
-    isPet: true,
-    pets: ['루나'],
-  },
-  {
-    id: 'tx2',
-    date: '2024-12-14',
-    store: '오리젠 쇼핑몰',
-    amount: 22000,
-    category: '사료',
-    time: '14:00',
-    isPet: true,
-    pets: ['루나'],
-  },
-  {
-    id: 'tx3',
-    date: '2024-12-17',
-    store: '펫보험',
-    amount: 15000,
-    category: '보험/저축',
-    time: '09:00',
-    isPet: true,
-    pets: ['루나'],
-  },
-  {
-    id: 'tx4',
-    date: '2024-12-19',
-    store: '펫샵',
-    amount: 15000,
-    category: '간식',
-    time: '16:00',
-    isPet: true,
-    pets: ['루나'],
-  },
-  {
-    id: 'tx5',
-    date: '2024-12-20',
-    store: '동물병원',
-    amount: 80000,
-    category: '의료',
-    time: '10:00',
-    isPet: true,
-    pets: ['루나'],
-  },
-];
+
 
 export default function RestoreTestPage() {
   return (

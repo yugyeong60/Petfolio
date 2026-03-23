@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import type { GetServerSideProps } from 'next';
 import Lottie from 'lottie-react';
 import Card from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
@@ -24,24 +25,47 @@ interface DashboardData {
   ranking: { rank: number; name: string; totalAmount: number }[];
 }
 
-export default function HomePage() {
+interface HomePageProps {
+  initialPets: Pet[] | null;
+  initialDashboard: DashboardData | null;
+}
+
+export const getServerSideProps: GetServerSideProps<HomePageProps> = async () => {
+  const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  let initialPets: Pet[] | null = null;
+  let initialDashboard: DashboardData | null = null;
+  try {
+    const [petRes, dashRes] = await Promise.all([
+      fetch(`${base}/api/v1/pets`),
+      fetch(`${base}/api/v1/dashboard/summary`),
+    ]);
+    const [petJson, dashJson] = await Promise.all([petRes.json(), dashRes.json()]);
+    initialPets = petJson.data ?? null;
+    initialDashboard = dashJson.data ?? null;
+  } catch (e) {
+    console.error('[SSR] 홈 데이터 로딩 실패:', e);
+  }
+  return { props: { initialPets, initialDashboard } };
+};
+
+export default function HomePage({ initialPets, initialDashboard }: HomePageProps) {
   const router = useRouter();
   const { user } = useUser();
-  const [pets, setPets] = useState<Pet[]>([]);
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [pets, setPets] = useState<Pet[]>(initialPets || []);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(initialDashboard);
 
+  // CSR fallback: if SSR didn't provide data
   useEffect(() => {
+    if (initialPets && initialDashboard) return;
     const load = async () => {
       try {
         const [petRes, dashRes] = await Promise.all([
           fetch('/api/v1/pets'),
           fetch('/api/v1/dashboard/summary'),
         ]);
-        const [petJson, dashJson] = await Promise.all([
-          petRes.json(), dashRes.json(),
-        ]);
-        if (petJson.data) setPets(petJson.data);
-        if (dashJson.data) setDashboard(dashJson.data);
+        const [petJson, dashJson] = await Promise.all([petRes.json(), dashRes.json()]);
+        if (!initialPets && petJson.data) setPets(petJson.data);
+        if (!initialDashboard && dashJson.data) setDashboard(dashJson.data);
       } catch (e) {
         console.error('홈 데이터 로딩 실패:', e);
       }
