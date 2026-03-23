@@ -127,7 +127,7 @@ public class PetController {
     }
 
 
-    @Operation(summary = "[GPU 전용] 이미지 저장", description = "AI에서 생성된 이미지를 저장합니다.")
+    @Operation(summary = "[GPU 전용] 이미지 저장", description = "GPU 서버에서 생성된 이미지를 저장합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @PostMapping("/jobs/{jobId}/complete")
     public ResponseEntity<Void> completeJob(
