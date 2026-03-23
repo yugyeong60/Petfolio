@@ -10,7 +10,7 @@ import { createConsumable } from '@/features/supplies/api/createConsumableApi';
 import { updateConsumable } from '@/features/supplies/api/updateConsumableApi';
 import { deleteConsumable } from '@/features/supplies/api/deleteConsumableApi';
 import type { ConsumableItem, ConsumableDetailData } from '@/features/supplies/types/consumable';
-import { CATEGORY_LIST } from '@/shared/constants/categories';
+
 
 /* ══════════════ 유틸 ══════════════ */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -520,7 +520,7 @@ export default function SuppliesPage() {
           </Card>
         ) : (
           <div className="flex flex-col gap-2.5">
-            {items.map(item => {
+            {[...items].sort((a, b) => dday(a.nextPurchaseDate) - dday(b.nextPurchaseDate)).map(item => {
               const cat = catByName(item.categoryName);
               const d = dday(item.nextPurchaseDate);
               const isOpen = expanded === item.id;

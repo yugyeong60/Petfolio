@@ -4,15 +4,18 @@ import { motion, AnimatePresence, type PanInfo } from 'framer-motion';
 import { TransactionFormRouter as TransactionForm, TransactionAddForm } from '@/features/transaction';
 import type { TransactionItem } from '@/features/transaction';
 import { getTransactions } from '@/features/transaction/api/getTransactionsApi';
-import { syncTransactions } from '@/features/transaction/api/syncTransactionApi';
 import { getTransactionDetail } from '@/features/transaction/api/getTransactionDetailApi';
 import { saveTransactionDetails } from '@/features/transaction/api/saveTransactionDetailApi';
 import { updateTransactionDetails } from '@/features/transaction/api/updateTransactionDetailApi';
 import { updatePetExpense } from '@/features/transaction/api/updatePetExpenseApi';
+import { registerCard } from '@/features/finance/api/cardApi';
+import { useCards } from '@/features/finance/context/CardContext';
 import type { TransactionDetailData, TransactionDetailsRequest } from '@/features/transaction/types/transactionDetail';
 import type { TransactionListItem } from '@/features/transaction/types/transaction';
-import { CATEGORY_COLORS, CATEGORY_STICKERS, CATEGORY_LIST } from '@/shared/constants/categories';
+import { CATEGORY_COLORS, CATEGORY_STICKERS } from '@/shared/constants/categories';
+import { useCategories } from '@/shared/context/CategoryContext';
 import { usePets } from '@/features/pet';
+import { formatCardNumber, formatValidThru, sanitizeName } from '@/shared/utils/cardUtils';
 
 interface CardInfo {
   id: string;
@@ -56,12 +59,26 @@ const cardInputCls = "w-full px-3.5 py-3 rounded-xl border border-[var(--color-p
 export default function AccountPage() {
   const router = useRouter();
   const [view, setView] = useState<View>('cards');
-  const [cards, setCards] = useState<CardInfo[]>([]);
+  const { cards: contextCards, refresh: refreshCards } = useCards();
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
   const dirRef = useRef(1);
   const [txList, setTxList] = useState<TransactionListItem[]>([]);
-  const [syncing, setSyncing] = useState(false);
   const { petNames } = usePets();
+  const { categoryNames } = useCategories();
+
+  // Map context cards to local CardInfo format
+  const cards: CardInfo[] = contextCards.map((c, idx) => ({
+    id: `card-${c.cardId}`,
+    bankName: c.cardCompany,
+    cardName: c.cardName,
+    cardNumber: c.maskedCardNo,
+    validThru: c.validThru || '',
+    gradient: CARD_GRADIENTS[idx % CARD_GRADIENTS.length],
+    balance: c.balance ?? 0,
+    interestRate: '연 0.0%',
+    bankType: c.cardCompany,
+    monthlyTxCount: c.monthlyTxCount ?? 0,
+  }));
 
   const loadTransactions = useCallback(async (cardId: string) => {
     try {
@@ -75,32 +92,10 @@ export default function AccountPage() {
   }, []);
 
   useEffect(() => {
-    const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-    fetch(`${base}/api/v1/cards`)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(json => {
-        const list: CardInfo[] = (json.data || []).map((c: any, idx: number) => ({
-          id: `card-${c.cardId}`,
-          bankName: c.cardCompany,
-          cardName: c.cardName,
-          cardNumber: c.maskedCardNo,
-          validThru: c.validThru,
-          gradient: CARD_GRADIENTS[idx % CARD_GRADIENTS.length],
-          balance: c.balance ?? 0,
-          interestRate: '연 0.0%',
-          bankType: c.cardCompany,
-          monthlyTxCount: c.monthlyTxCount ?? 0,
-        }));
-        setCards(list);
-        if (list.length > 0) {
-          loadTransactions(list[0].id);
-        }
-      })
-      .catch((err) => console.error('[카드 fetch 실패]', err));
-  }, [loadTransactions]);
+    if (cards.length > 0) {
+      loadTransactions(cards[0].id);
+    }
+  }, [contextCards.length]);
 
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
@@ -111,6 +106,9 @@ export default function AccountPage() {
 
   const [deleteMode, setDeleteMode] = useState(false);
   const [newCard, setNewCard] = useState({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
+  const [cardStepIdx, setCardStepIdx] = useState(0);
+  const [cardStepDir, setCardStepDir] = useState(1);
+  const cardInputRef = useRef<HTMLInputElement>(null);
 
   const isAddSlot = currentCardIdx >= cards.length;
   const card = isAddSlot ? null : cards[currentCardIdx];
@@ -124,19 +122,7 @@ export default function AccountPage() {
     txByDate[dateStr].push({ ...tx, dateStr, timeStr });
   }
 
-  const handleSync = async () => {
-    if (!card || syncing) return;
-    setSyncing(true);
-    try {
-      const numericId = Number(card.id.replace('card-', ''));
-      await syncTransactions(numericId);
-      await loadTransactions(card.id);
-    } catch (err) {
-      console.error('[동기화 실패]', err);
-    } finally {
-      setSyncing(false);
-    }
-  };
+
 
   const handleTxClick = async (tx: TransactionListItem & { dateStr: string; timeStr: string }) => {
     setSelectedDate(tx.dateStr);
@@ -160,44 +146,19 @@ export default function AccountPage() {
   const totalSlots = cards.length + 1;
 
   const handleDeleteCard = (idx: number) => {
-    const updated = cards.filter((_, i) => i !== idx);
-    setCards(updated);
-    if (currentCardIdx >= updated.length) setCurrentCardIdx(Math.max(0, updated.length - 1));
-    if (updated.length === 0) setDeleteMode(false);
+    // Delete from context would need a delete API; for now just adjust index
+    if (currentCardIdx >= cards.length - 1) setCurrentCardIdx(Math.max(0, cards.length - 2));
+    if (cards.length <= 1) setDeleteMode(false);
   };
 
   const handleAddCard = async () => {
     if (!newCard.bankName.trim() || !newCard.cardNumber.trim()) return;
     try {
-      const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-      const res = await fetch(`${base}/api/v1/cards`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cardNo: newCard.cardNumber.trim(),
-          cvc: '000',
-          bankName: newCard.bankName.trim(),
-          cardName: newCard.cardName.trim() || `${newCard.bankName.trim()} 카드`,
-          validThru: newCard.validThru.trim() || '12/30',
-        }),
+      await registerCard({
+        cardNo: newCard.cardNumber.trim(),
+        cvc: '000',
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const c = json.data;
-      const gradientIdx = cards.length % CARD_GRADIENTS.length;
-      const created: CardInfo = {
-        id: `card-${c.cardId}`,
-        bankName: c.cardCompany,
-        cardName: c.cardName,
-        cardNumber: c.maskedCardNo,
-        validThru: c.validThru,
-        gradient: CARD_GRADIENTS[gradientIdx],
-        balance: c.balance ?? 0,
-        interestRate: '연 0.0%',
-        bankType: c.cardCompany,
-        monthlyTxCount: c.monthlyTxCount ?? 0,
-      };
-      setCards([...cards, created]);
+      await refreshCards();
       setNewCard({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
       setCurrentCardIdx(cards.length);
     } catch (err) {
@@ -375,7 +336,7 @@ export default function AccountPage() {
       <div className="max-w-[500px] mx-auto">
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
-          categoryOptions={CATEGORY_LIST}
+          categoryOptions={categoryNames}
           petList={petNames}
           initialAmount={0}
           maxAmount={addFormAmount}
@@ -385,7 +346,7 @@ export default function AccountPage() {
               try {
                 const reqData: TransactionDetailsRequest = {
                   classifications: (data.items || []).map(item => ({
-                    categoryId: CATEGORY_LIST.indexOf(item.what) + 1 || 99,
+                    categoryId: categoryNames.indexOf(item.what) + 1 || 99,
                     amount: item.amount,
                     memo: '',
                     petAllocations: (item.whom || []).map((petName, i) => ({
@@ -415,71 +376,194 @@ export default function AccountPage() {
   }
 
   if (view === 'addCard') {
+    const CARD_STEPS = ['bankName', 'cardName', 'cardNumber', 'validThru', 'confirm'] as const;
+    const CARD_QUESTIONS: Record<string, string> = {
+      bankName: '어떤 은행 카드인가요?',
+      cardName: '카드 이름을 알려주세요',
+      cardNumber: '카드 번호를 입력해주세요',
+      validThru: '유효기간은 언제까지인가요?',
+      confirm: '카드 정보를 확인해주세요',
+    };
+    const CARD_PLACEHOLDERS: Record<string, string> = {
+      bankName: '예: 토스뱅크, 신한, 국민',
+      cardName: '예: 토스 체크카드',
+      cardNumber: '1234 5678 9012 3456',
+      validThru: 'MM/YY',
+    };
+
+    const step = CARD_STEPS[cardStepIdx];
+    const progress = ((cardStepIdx + 1) / CARD_STEPS.length) * 100;
+    const cardGoNext = () => { setCardStepDir(1); setCardStepIdx(s => Math.min(s + 1, CARD_STEPS.length - 1)); };
+    const cardGoBack = () => { setCardStepDir(-1); setCardStepIdx(s => Math.max(s - 1, 0)); };
+    const cardHandleStepNext = () => {
+      if (step === 'bankName' && !newCard.bankName.trim()) return;
+      if (step === 'cardNumber' && !newCard.cardNumber.trim()) return;
+      cardGoNext();
+    };
+    const cardHandleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter') { e.preventDefault(); cardHandleStepNext(); }
+    };
+    const cardPreviewGradient = CARD_GRADIENTS[cards.length % CARD_GRADIENTS.length];
+    const slideVariants = {
+      enter: (d: number) => ({ opacity: 0, y: d > 0 ? 60 : -60 }),
+      center: { opacity: 1, y: 0 },
+      exit: (d: number) => ({ opacity: 0, y: d > 0 ? -30 : 30 }),
+    };
+
     return (
-      <div className="max-w-[500px] mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => setView('cards')}
-            className="bg-transparent border-none text-[1.2em] cursor-pointer">←</button>
-          <span className="text-[1.05em] font-extrabold text-[var(--color-pet-text-dark)]">카드 추가</span>
+      <div className="max-w-[500px] mx-auto" style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column' }}>
+        {/* Progress bar */}
+        <div style={{ height: '3px', background: 'rgba(0,0,0,0.06)', borderRadius: '2px', marginBottom: '16px' }}>
+          <motion.div
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            style={{ height: '100%', background: 'linear-gradient(90deg, #3182f6, #6db3f2)', borderRadius: '2px' }}
+          />
         </div>
 
-        <div className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-6 border border-[var(--color-pet-border)] flex flex-col gap-3.5">
-          <div className="text-center text-[2em] mb-1">💳</div>
-
-          <div>
-            <label className="text-[0.72em] font-semibold text-[var(--color-pet-text-secondary)] mb-1 block">은행명 *</label>
-            <input
-              placeholder="예: 토스뱅크"
-              value={newCard.bankName}
-              onChange={(e) => setNewCard({ ...newCard, bankName: e.target.value })}
-              className={cardInputCls}
-            />
-          </div>
-
-          <div>
-            <label className="text-[0.72em] font-semibold text-[var(--color-pet-text-secondary)] mb-1 block">카드 이름</label>
-            <input
-              placeholder="예: 토스 체크카드"
-              value={newCard.cardName}
-              onChange={(e) => setNewCard({ ...newCard, cardName: e.target.value })}
-              className={cardInputCls}
-            />
-          </div>
-
-          <div>
-            <label className="text-[0.72em] font-semibold text-[var(--color-pet-text-secondary)] mb-1 block">카드번호 *</label>
-            <input
-              placeholder="1234 **** **** 5678"
-              value={newCard.cardNumber}
-              onChange={(e) => setNewCard({ ...newCard, cardNumber: e.target.value })}
-              className={cardInputCls}
-            />
-          </div>
-
-          <div>
-            <label className="text-[0.72em] font-semibold text-[var(--color-pet-text-secondary)] mb-1 block">유효기간</label>
-            <input
-              placeholder="MM/YY"
-              value={newCard.validThru}
-              onChange={(e) => setNewCard({ ...newCard, validThru: e.target.value })}
-              className={cardInputCls}
-            />
-          </div>
-
-          <button
-            onClick={() => { handleAddCard(); setView('cards'); }}
-            disabled={!newCard.bankName.trim() || !newCard.cardNumber.trim()}
-            className="py-3.5 rounded-[14px] border-none mt-2 text-[0.95em] font-bold cursor-pointer font-[inherit] transition-all duration-200"
-            style={{
-              background: newCard.bankName.trim() && newCard.cardNumber.trim()
-                ? 'var(--color-pet-green)' : 'var(--color-pet-border)',
-              color: newCard.bankName.trim() && newCard.cardNumber.trim()
-                ? '#fff' : 'var(--color-pet-text-muted)',
-            }}
-          >
-            카드 등록
+        {/* Back button */}
+        {cardStepIdx > 0 ? (
+          <button onClick={cardGoBack}
+            className="bg-transparent border-none cursor-pointer text-[1.2em] mb-4 self-start"
+            style={{ color: 'var(--color-pet-text-secondary)' }}>
+            ←
           </button>
+        ) : (
+          <button onClick={() => { setView('cards'); setCardStepIdx(0); }}
+            className="bg-transparent border-none cursor-pointer text-[1.2em] mb-4 self-start"
+            style={{ color: 'var(--color-pet-text-secondary)' }}>
+            ←
+          </button>
+        )}
+
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', paddingTop: '40px' }}>
+          {/* Card preview */}
+          <div
+            className="w-[200px] h-[125px] rounded-[14px] mb-8 p-4 flex flex-col justify-between relative overflow-hidden"
+            style={{ background: cardPreviewGradient, color: '#fff', boxShadow: '0 10px 30px rgba(0,0,0,0.15)' }}
+          >
+            <div className="absolute -top-5 -right-5 w-[80px] h-[80px] rounded-full bg-white/[0.08]" />
+            <div className="flex justify-between items-start">
+              <span className="text-[0.7em] font-bold">{newCard.bankName || '은행명'}</span>
+              <span className="text-[0.9em]">💳</span>
+            </div>
+            <div className="text-[0.6em] font-mono tracking-[0.1em] opacity-90">
+              {newCard.cardNumber || '•••• •••• •••• ••••'}
+            </div>
+            <div className="flex justify-between items-end">
+              <span className="text-[0.55em] opacity-70">{newCard.cardName || '카드 이름'}</span>
+              <span className="text-[0.55em] font-bold">{newCard.validThru || 'MM/YY'}</span>
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait" custom={cardStepDir}>
+            <motion.div
+              key={step}
+              custom={cardStepDir}
+              variants={slideVariants}
+              initial="enter" animate="center" exit="exit"
+              transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+              style={{ width: '100%', maxWidth: '360px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+            >
+              <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-pet-text-dark)', textAlign: 'center', margin: '0 0 24px', letterSpacing: '-0.02em' }}>
+                {CARD_QUESTIONS[step]}
+              </h2>
+
+              {/* Input Steps */}
+              {step !== 'confirm' && (
+                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <input
+                    ref={cardInputRef}
+                    type="text"
+                    value={step === 'bankName' ? newCard.bankName
+                      : step === 'cardName' ? newCard.cardName
+                      : step === 'cardNumber' ? newCard.cardNumber
+                      : newCard.validThru}
+                    onChange={e => {
+                      const val = e.target.value;
+                      if (step === 'bankName') setNewCard(c => ({ ...c, bankName: sanitizeName(val) }));
+                      else if (step === 'cardName') setNewCard(c => ({ ...c, cardName: sanitizeName(val) }));
+                      else if (step === 'cardNumber') setNewCard(c => ({ ...c, cardNumber: formatCardNumber(val) }));
+                      else setNewCard(c => ({ ...c, validThru: formatValidThru(val) }));
+                    }}
+                    onKeyDown={cardHandleKeyDown}
+                    placeholder={CARD_PLACEHOLDERS[step]}
+                    style={{
+                      width: '100%', padding: '18px 20px',
+                      fontSize: '18px', fontWeight: 700,
+                      textAlign: 'center',
+                      border: 'none', borderBottom: '3px solid #3182f6',
+                      borderRadius: '0', background: 'transparent',
+                      outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    {(step === 'cardName' || step === 'validThru') && (
+                      <button
+                        onClick={cardGoNext}
+                        className="py-3.5 rounded-[14px] border-none text-[0.95em] font-bold cursor-pointer font-[inherit] transition-all"
+                        style={{ flex: 1, background: 'var(--color-pet-grid)', color: 'var(--color-pet-text-secondary)' }}
+                      >
+                        건너뛰기
+                      </button>
+                    )}
+                    <button
+                      onClick={cardHandleStepNext}
+                      disabled={step === 'bankName' ? !newCard.bankName.trim() : step === 'cardNumber' ? !newCard.cardNumber.trim() : false}
+                      className="py-3.5 rounded-[14px] border-none text-[0.95em] font-bold cursor-pointer font-[inherit] transition-all"
+                      style={{
+                        flex: (step === 'cardName' || step === 'validThru') ? 2 : 1,
+                        background: (step === 'bankName' && !newCard.bankName.trim()) || (step === 'cardNumber' && !newCard.cardNumber.trim())
+                          ? 'var(--color-pet-border)' : '#3182f6',
+                        color: (step === 'bankName' && !newCard.bankName.trim()) || (step === 'cardNumber' && !newCard.cardNumber.trim())
+                          ? 'var(--color-pet-text-muted)' : '#fff',
+                      }}
+                    >
+                      다음
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Confirm Step */}
+              {step === 'confirm' && (
+                <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div className="bg-[var(--color-pet-surface)] rounded-2xl px-5 py-4 border border-[var(--color-pet-border)]">
+                    {[
+                      { label: '은행명', value: newCard.bankName },
+                      { label: '카드 이름', value: newCard.cardName || `${newCard.bankName} 카드` },
+                      { label: '카드번호', value: newCard.cardNumber },
+                      { label: '유효기간', value: newCard.validThru || '-' },
+                    ].map((item, idx) => (
+                      <div key={idx} className={`flex justify-between py-2.5 ${idx < 3 ? 'border-b border-[var(--color-pet-border)]' : ''}`}>
+                        <span className="text-[0.82em] text-[var(--color-pet-text-secondary)]">{item.label}</span>
+                        <span className="text-[0.88em] font-bold text-[var(--color-pet-text-dark)]">{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => { handleAddCard(); setCardStepIdx(0); setView('cards'); }}
+                    className="py-3.5 rounded-[14px] border-none text-[0.95em] font-bold cursor-pointer font-[inherit] transition-all"
+                    style={{ background: '#3182f6', color: '#fff' }}
+                  >
+                    카드 등록하기
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
+
+        {/* 나중에 할게요 */}
+        {step !== 'confirm' && (
+          <div style={{ textAlign: 'center', paddingBottom: '24px' }}>
+            <span onClick={() => { setView('cards'); setCardStepIdx(0); }}
+              style={{ fontSize: '14px', color: 'var(--color-pet-text-secondary)', cursor: 'pointer' }}>
+              나중에 할게요
+            </span>
+          </div>
+        )}
       </div>
     );
   }
@@ -489,7 +573,7 @@ export default function AccountPage() {
       <div className="max-w-[500px] mx-auto">
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
-          categoryOptions={CATEGORY_LIST}
+          categoryOptions={categoryNames}
           petList={petNames}
           initialAmount={selectedTxItem?.amount ?? 0}
           maxAmount={selectedTxItem?.amount ?? 0}
@@ -509,7 +593,7 @@ export default function AccountPage() {
               try {
                 const reqData: TransactionDetailsRequest = {
                   classifications: (data.items || []).map(item => ({
-                    categoryId: CATEGORY_LIST.indexOf(item.what) + 1 || 99,
+                    categoryId: categoryNames.indexOf(item.what) + 1 || 99,
                     amount: item.amount,
                     memo: '',
                     petAllocations: (item.whom || []).map((petName, i) => ({
@@ -552,20 +636,10 @@ export default function AccountPage() {
       </div>
 
       <div className="bg-white rounded-2xl p-5 mb-3">
-        <div className="flex justify-between items-center">
-          <div>
-            <div className="text-[0.72em] text-[#007AFF] font-medium">{card.bankName} {card.cardNumber}</div>
-            <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.balance.toLocaleString()}원</div>
-            <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
-          </div>
-          <button
-            onClick={handleSync}
-            disabled={syncing}
-            className="px-3.5 py-2 rounded-xl text-[0.72em] font-bold cursor-pointer border-none text-white font-[inherit] transition-all"
-            style={{ background: syncing ? '#ccc' : 'linear-gradient(135deg, #42A5F5, #1976D2)', boxShadow: syncing ? 'none' : '0 2px 8px rgba(25,118,210,0.3)' }}
-          >
-            {syncing ? '⏳ 동기화 중...' : '🔄 동기화'}
-          </button>
+        <div>
+          <div className="text-[0.72em] text-[#007AFF] font-medium">{card.bankName} {card.cardNumber}</div>
+          <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.balance.toLocaleString()}원</div>
+          <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
         </div>
       </div>
 

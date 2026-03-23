@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import BottomSheet from '@/shared/components/common/BottomSheet';
+import { useRouter } from 'next/router';
+import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import { Card } from '@/shared/components/common/Card';
 import { ListRow } from '@/shared/components/common/ListRow';
-import { getInviteCode, refreshInviteCode, getGroupMembers, kickMember, leaveGroup } from '@/features/group/api/group';
+import { getInviteCode, refreshInviteCode, getGroupMembers, delegateHost, kickMember, leaveGroup } from '@/features/group/api/group';
 import { getProfile } from '@/features/user/api/getProfile';
 import type { GroupMember } from '@/features/group/types/group';
 import { InviteCodeSection } from './group/InviteCodeSection';
@@ -12,6 +13,7 @@ import { MemberListSection } from './group/MemberListSection';
 import { LeaveGroupSection } from './group/LeaveGroupSection';
 
 export function GroupManagementTab() {
+  const router = useRouter();
   const [inviteCode, setInviteCode] = useState('');
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [myRole, setMyRole] = useState('');
@@ -20,6 +22,7 @@ export function GroupManagementTab() {
   const [refreshing, setRefreshing] = useState(false);
   const [leaveSheetOpen, setLeaveSheetOpen] = useState(false);
   const [kickTarget, setKickTarget] = useState<GroupMember | null>(null);
+  const [delegateTarget, setDelegateTarget] = useState<GroupMember | null>(null);
 
   const isHost = myRole === 'HOST';
 
@@ -90,10 +93,34 @@ export function GroupManagementTab() {
   const handleLeaveConfirm = async () => {
     setLeaveSheetOpen(false);
     try {
+      if (isHost) {
+        // 호스트: 모든 그룹원을 강퇴한 뒤 탈퇴
+        const nonHostMembers = members.filter(m => m.role !== 'HOST');
+        for (const member of nonHostMembers) {
+          try {
+            await kickMember(member.userId);
+          } catch (e) {
+            console.error(`멤버 ${member.nickname} 강퇴 실패`, e);
+          }
+        }
+      }
+      // 그룹 탈퇴
       await leaveGroup();
-      window.location.reload();
+      router.push('/onboarding');
     } catch (e) {
       console.error('그룹 탈퇴 실패', e);
+    }
+  };
+
+  const handleDelegateConfirm = async () => {
+    if (!delegateTarget) return;
+    setDelegateTarget(null);
+    try {
+      await delegateHost(delegateTarget.userId);
+      // 위임 후 데이터 새로고침 (역할이 변경되므로)
+      await loadData();
+    } catch (e) {
+      console.error('방장 위임 실패', e);
     }
   };
 
@@ -139,13 +166,14 @@ export function GroupManagementTab() {
         groupName={groupName}
         isHost={isHost}
         onKick={setKickTarget}
+        onDelegate={isHost ? setDelegateTarget : undefined}
       />
 
-      <LeaveGroupSection onLeave={() => setLeaveSheetOpen(true)} />
+      <LeaveGroupSection isHost={isHost} onLeave={() => setLeaveSheetOpen(true)} />
 
-      {/* 강퇴 확인 BottomSheet */}
+      {/* 강퇴 확인 모달 */}
       {kickTarget && (
-        <BottomSheet
+        <ConfirmModal
           title={`${kickTarget.nickname || kickTarget.name}님을 강퇴하시겠어요?`}
           subtitle="강퇴된 구성원은 그룹에서 제거됩니다."
           actions={[{ label: '강퇴하기', danger: true, onClick: handleKickConfirm }]}
@@ -153,13 +181,23 @@ export function GroupManagementTab() {
         />
       )}
 
-      {/* 탈퇴 확인 BottomSheet */}
+      {/* 탈퇴/해체 확인 모달 */}
       {leaveSheetOpen && (
-        <BottomSheet
-          title="그룹에서 탈퇴하시겠어요?"
-          subtitle={isHost ? '방장이 탈퇴하면 권한이 위임되거나 그룹이 삭제됩니다.' : '탈퇴 후에는 그룹 정보를 볼 수 없습니다.'}
-          actions={[{ label: '탈퇴하기', danger: true, onClick: handleLeaveConfirm }]}
+        <ConfirmModal
+          title={isHost ? '그룹을 해체하시겠어요?' : '그룹에서 탈퇴하시겠어요?'}
+          subtitle={isHost ? '모든 구성원이 강퇴되고, 그룹이 삭제됩니다.' : '탈퇴 후에는 그룹 정보를 볼 수 없습니다.'}
+          actions={[{ label: isHost ? '해체하기' : '탈퇴하기', danger: true, onClick: handleLeaveConfirm }]}
           onClose={() => setLeaveSheetOpen(false)}
+        />
+      )}
+
+      {/* 위임 확인 모달 */}
+      {delegateTarget && (
+        <ConfirmModal
+          title={`${delegateTarget.nickname || delegateTarget.name}님에게 방장을 위임하시겠어요?`}
+          subtitle="위임 후 당신은 일반 구성원이 됩니다."
+          actions={[{ label: '위임하기', danger: false, onClick: handleDelegateConfirm }]}
+          onClose={() => setDelegateTarget(null)}
         />
       )}
     </div>
