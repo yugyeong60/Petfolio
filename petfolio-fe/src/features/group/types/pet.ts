@@ -70,6 +70,12 @@ export interface LifeCycleResponse {
     }[];
 }
 
+export interface PetImage {
+    categoryId: number;
+    imageUrl: string;
+}
 
-
-
+export interface UploadPetImageResponse {
+    url: string;
+    jobId: string;
+}

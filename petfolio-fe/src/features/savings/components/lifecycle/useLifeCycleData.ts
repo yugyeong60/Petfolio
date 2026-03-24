@@ -4,7 +4,7 @@ import { getPetDetail, getLifeCycleApi } from '@/features/group/api/pet';
 import { getPetsStikers } from '@/features/user/api/myPetsStiker';
 import { LifeCycleResponse } from '@/features/group/types/pet';
 import { PetsStikers } from '@/features/user/types/myPetsStiker';
-import { DUMMY_PET, DUMMY_STICKER, DUMMY_LIFECYCLE_DATA, BODY_PARTS } from './constants';
+import { DUMMY_PET, DUMMY_STICKER, DUMMY_LIFECYCLE_DATA } from './constants';
 
 function calcAgeFromBirthdate(birthdate: string): number {
   const birth = new Date(birthdate);
@@ -27,8 +27,8 @@ export const useLifeCycleData = () => {
   const [lifeCycleData, setLifeCycleData] = useState<LifeCycleResponse | null>(null);
   const [lcLoading, setLcLoading] = useState(false);
 
-  // Modal selection
-  const [selectedPartKey, setSelectedPartKey] = useState<string | null>(null);
+  // Tab selection
+  const [selectedStageIndex, setSelectedStageIndex] = useState<number>(0);
 
   useEffect(() => {
     (async () => {
@@ -73,11 +73,23 @@ export const useLifeCycleData = () => {
     })();
   }, [selectedPetIndex, pets]);
 
+  // When stages load, default to the current stage index based on 'currentStageName' if it exists.
+  useEffect(() => {
+    if (lifeCycleData?.lifeStages) {
+      const index = lifeCycleData.lifeStages.findIndex(
+        s => s.stageName.includes(lifeCycleData.currentStageName)
+      );
+      if (index !== -1) {
+        setSelectedStageIndex(index);
+      } else {
+        setSelectedStageIndex(0);
+      }
+    }
+  }, [lifeCycleData]);
+
   const stickerImageUrl = stickers.length > 0 ? stickers[0].image_url : undefined;
   const stages = lifeCycleData?.lifeStages ?? [];
-  const visibleParts = BODY_PARTS.filter((_, i) => i < stages.length);
-  const selectedPartIndex = selectedPartKey ? visibleParts.findIndex(p => p.key === selectedPartKey) : -1;
-  const selectedStage = selectedPartIndex >= 0 ? stages[selectedPartIndex] : null;
+  const selectedStage = stages[selectedStageIndex] || null;
   const currentPet = pets.length > 0 ? pets[selectedPetIndex] : DUMMY_PET;
 
   return {
@@ -88,11 +100,10 @@ export const useLifeCycleData = () => {
     setSelectedPetIndex,
     lifeCycleData,
     lcLoading,
-    selectedPartKey,
-    setSelectedPartKey,
+    selectedStageIndex,
+    setSelectedStageIndex,
     stickerImageUrl,
     stages,
-    visibleParts,
     selectedStage,
     currentPet,
   };
