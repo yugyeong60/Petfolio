@@ -1,6 +1,8 @@
 package com.ssafy.petfolio.domain.auth.oauth2;
 
 import com.ssafy.petfolio.domain.user.entity.User;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -9,25 +11,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+@RequiredArgsConstructor
 public class CustomOAuth2User implements OAuth2User {
 
+    @Getter
     private final User user;
     private final Map<String, Object> attributes;
+    @Getter
     private final boolean isNewUser;
-
-    public CustomOAuth2User(User user, Map<String, Object> attributes, boolean isNewUser) {
-        this.user = user;
-        this.attributes = attributes;
-        this.isNewUser = isNewUser;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public boolean isNewUser() {
-        return isNewUser;
-    }
 
     @Override
     public Map<String, Object> getAttributes() {

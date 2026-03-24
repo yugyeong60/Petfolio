@@ -1,7 +1,6 @@
 package com.ssafy.petfolio.domain.auth.oauth2;
 
 import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
-import com.ssafy.petfolio.domain.user.entity.Provider;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.global.security.jwt.JwtTokenProvider;
 import com.ssafy.petfolio.global.util.CookieUtil;
