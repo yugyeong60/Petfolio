@@ -1,6 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.repository;
 
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
+import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -44,4 +45,47 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             @io.lettuce.core.dynamic.annotation.Param("startDate") LocalDateTime startDate,
             @io.lettuce.core.dynamic.annotation.Param("endDate") LocalDateTime endDate
     );
+
+    // 1. 멤버별 결제 합계
+    @Query("SELECT u.id AS userId, u.name AS name, u.nickname AS nickname, u.imageUrl AS profileImageUrl, SUM(td.amount) AS totalAmount " +
+            "FROM TransactionDetail td " +
+            "JOIN td.transaction t " +
+            "JOIN t.card c " +
+            "JOIN c.user u " +
+            "WHERE td.group.id = :groupId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY u.id, u.name, u.nickname, u.imageUrl " +
+            "ORDER BY totalAmount DESC")
+    List<ExpenseRankProjection> findMemberRankings(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+    // 2. 카테고리별 결제 합계
+    @Query("SELECT cat.id AS id, cat.name AS name, SUM(td.amount) AS totalAmount " +
+            "FROM TransactionDetail td " +
+            "JOIN td.category cat " +
+            "JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY cat.id, cat.name " +
+            "ORDER BY totalAmount DESC")
+    List<ExpenseRankProjection> findCategoryExpenses(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    // 3. 펫별 결제 합계
+    @Query("SELECT p.id AS id, p.name AS name, SUM(dp.allocatedAmount) AS totalAmount " +
+            "FROM TransactionDetailPet dp " +
+            "JOIN dp.transactionDetail td " +
+            "JOIN dp.pet p " +
+            "JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY p.id, p.name " +
+            "ORDER BY totalAmount DESC")
+    List<ExpenseRankProjection> findPetExpenses(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    // 4. 펫 태깅 없는 일반 결제 합계
+    @Query("SELECT SUM(td.amount) " +
+            "FROM TransactionDetail td " +
+            "JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "AND td.detailPets IS EMPTY")
+    Long findCommonExpense(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 }
