@@ -27,38 +27,38 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .csrf(AbstractHttpConfigurer::disable)
-                .formLogin(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .cors(cors -> cors.configurationSource(corsConfigurationSource))
+            .csrf(AbstractHttpConfigurer::disable)
+            .formLogin(AbstractHttpConfigurer::disable)
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/api/swagger",
+                    "/swagger-ui/**",
+                    "/api/swagger-ui/**",
+                    "/api/v3/api-docs/**",
+                    "/api/v1/auth/**",
+                    "/api/v1/dev/mock/**",
+                    "/api/v1/stickers/jobs/**",
+                    "/api/oauth2/**",
+                    "/api/login/oauth2/**"
+                ).permitAll()
+                .anyRequest().authenticated()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .authorizationEndpoint(auth -> auth
+                    .baseUri("/api/oauth2/authorization")
                 )
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/swagger",
-                                "/swagger-ui/**",
-                                "/api/swagger-ui/**",
-                                "/api/v3/api-docs/**",
-                                "/api/v1/auth/**",
-                                "/api/v1/dev/mock/**",
-                                "/api/v1/pets/jobs/**",
-                                "/api/oauth2/**",
-                                "/api/login/oauth2/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                .redirectionEndpoint(redir -> redir
+                    .baseUri("/api/login/oauth2/code/*")
                 )
-                .oauth2Login(oauth2 -> oauth2
-                        .authorizationEndpoint(auth -> auth
-                                .baseUri("/api/oauth2/authorization")
-                        )
-                        .redirectionEndpoint(redir -> redir
-                                .baseUri("/api/login/oauth2/code/*")
-                        )
-                        .userInfoEndpoint(u -> u.userService(customOAuth2UserService))
-                        .successHandler(oAuth2AuthenticationSuccessHandler)
-                )
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .userInfoEndpoint(u -> u.userService(customOAuth2UserService))
+                .successHandler(oAuth2AuthenticationSuccessHandler)
+            )
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
