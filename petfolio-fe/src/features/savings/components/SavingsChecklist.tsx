@@ -3,7 +3,7 @@ import { Square, CheckSquare } from 'lucide-react';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
-import { adaptive, colors } from '@/shared/styles/colors';
+
 
 export interface ChecklistItem {
   id: string;
@@ -30,9 +30,15 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
 
   return (
     <Box direction="column" gap="medium" className={`w-full ${className}`}>
-      {}
+      <style>{`
+        @keyframes slideUpFade {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+      
       <Box direction="row" alignItems="center" justifyContent="space-between" className="px-1">
-        <div className="bg-white/95 backdrop-blur-sm px-4 py-1.5 rounded-lg shadow-sm border border-gray-100">
+        <div className="bg-white/80 backdrop-blur-md px-4 py-1.5 rounded-xl shadow-sm border border-white/50">
           <Paragraph typography="t5" fontWeight="bold" color="grey800">
             {title}
           </Paragraph>
@@ -42,45 +48,47 @@ export const SavingsChecklist: React.FC<SavingsChecklistProps> = ({
         </Badge>
       </Box>
 
-      {}
       <Box direction="column" gap="small">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <div
             key={item.id}
             onClick={() => onToggle?.(item.id)}
+            style={{ 
+              animation: 'slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards', 
+              animationDelay: `${index * 0.08}s`, 
+              opacity: 0 
+            }}
             className={`
-              flex items-center gap-4 p-5 rounded-2xl border-2
-              cursor-pointer transition-all duration-200 shadow-sm
+              flex items-center gap-4 p-5 rounded-2xl border-[1.5px]
+              cursor-pointer transition-all duration-300
               ${
                 item.isChecked
-                  ? 'bg-green-50/50 border-green-200'
-                  : 'bg-white border-gray-100 hover:border-blue-200'
+                  ? 'bg-[#F0FDF4]/80 border-[#bbf7d0] shadow-sm backdrop-blur-sm'
+                  : 'bg-white/70 border-white hover:bg-white hover:shadow-md hover:border-[#bfdbfe] backdrop-blur-sm shadow-sm'
               }
             `}
           >
-            {}
-            <div className="shrink-0">
+            <div className="shrink-0 transition-transform duration-200 hover:scale-110">
               {item.isChecked ? (
-                <CheckSquare className="w-7 h-7 text-green-500" />
+                <CheckSquare className="w-7 h-7 text-[#10B981]" />
               ) : (
-                <Square className="w-7 h-7 text-gray-300" />
+                <Square className="w-7 h-7 text-gray-300 hover:text-gray-400" />
               )}
             </div>
 
-            {}
             <Box direction="column" gap="none" className="flex-1">
               <Paragraph
-                typography="st6"
+                typography="st5"
                 fontWeight="bold"
-                color={item.isChecked ? 'grey900' : 'grey800'}
-                className={item.isChecked ? 'text-green-600' : ''}
+                color={item.isChecked ? 'grey800' : 'grey800'}
+                className={`transition-colors duration-200 ${item.isChecked ? 'text-[#059669]' : ''}`}
               >
                 {item.label}
               </Paragraph>
               <Paragraph
                 typography="st7"
-                color={item.isChecked ? 'grey500' : 'grey600'}
-                className="leading-snug mt-0.5"
+                color={item.isChecked ? 'grey600' : 'grey500'}
+                className="leading-relaxed mt-1"
               >
                 {item.description}
               </Paragraph>

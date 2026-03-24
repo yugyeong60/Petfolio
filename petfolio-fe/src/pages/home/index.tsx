@@ -2,20 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Lottie from 'lottie-react';
 import Image from 'next/image';
-import Card from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
-import { Paragraph } from '@/shared/components/common/Paragraph';
-import { Badge } from '@/shared/components/common/Badge';
 import { useUser } from '@/features/user/context/UserContext';
-import etcImg from '@/shared/components/ui/category/etc.png';
-import firstAnimation from '@/shared/components/lottle/first.json';
-import secondAnimation from '@/shared/components/lottle/second.json';
-import thirdAnimation from '@/shared/components/lottle/third.json';
-import account1stImg from '@/shared/components/ui/account/account_1st.png';
-import hospitalImg from '@/shared/components/ui/category/hospital.png';
-import suppliesImg from '@/shared/components/ui/category/supplies.png';
+import { SpeechBubble } from '@/features/savings/components/SpeechBubble';
 
-/* ─── 타입 정의 ─── */
+import firstAnimation from '@/shared/components/lottle/first.json';
+import catAnimation from '@/shared/components/lottle/Loader cat.json';
+
+// PNG Icons from Menu/Navigation
+import payIcon from '@/shared/components/ui/menu/pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/healty.png';
+import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
+import reportIcon from '@/shared/components/ui/menu/account_report.png';
+
+// API & Hooks
+import { getDashboardSummary, getMonthlySummary, getRanking } from '@/features/home/api/dashboardApi';
+import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
+import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
+
+/* ─── Types ─── */
+interface DashboardSummary {
+  monthlySummary: { transactionCount: number; totalSpending: number; petCount: number };
+  spendingAnalysis: { topPercentage: number };
+}
+
 interface MonthlySummary {
   yearMonth: string;
   monthlyTotalExpense: number;
@@ -37,137 +48,335 @@ export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
 
+  // 1. Data States
+  const [dashboardData, setDashboardData] = useState<DashboardSummary | null>(null);
   const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
   const [ranking, setRanking] = useState<RankMember[]>([]);
+  const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
+  const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
+
+  // Health / Lifecycle Data
+  const { selectedStage, currentPet } = useLifeCycleData();
 
   useEffect(() => {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
 
-    const load = async () => {
+    const loadData = async () => {
       try {
-        const [summaryRes, rankRes] = await Promise.all([
-          fetch(`/api/v1/dashboard/monthly/summary?year=${year}&month=${month}`),
-          fetch('/api/v1/dashboard/members/rank'),
+        const [dashRes, monthRes, rankRes, supRes] = await Promise.all([
+          getDashboardSummary(),
+          getMonthlySummary(year, month),
+          getRanking(),
+          getConsumables(),
         ]);
-        const [summaryJson, rankJson] = await Promise.all([
-          summaryRes.json(),
-          rankRes.json(),
-        ]);
-        if (summaryJson.data) setMonthlySummary(summaryJson.data);
-        if (rankJson.data) setRanking(rankJson.data);
+        if (dashRes.data) setDashboardData(dashRes.data as DashboardSummary);
+        if (monthRes.data) setMonthlySummary(monthRes.data as MonthlySummary);
+        if (rankRes.data) setRanking(rankRes.data as RankMember[]);
+        if (supRes.data) setSupplies(supRes.data as Array<{ name: string; nextPurchaseDate: string }>);
       } catch (e) {
-        console.error('홈 데이터 로딩 실패:', e);
+        console.error('Failed to load dashboard data:', e);
       }
     };
-    load();
+    loadData();
   }, []);
 
+  // 2. Computed Values
   const totalExpense = monthlySummary?.monthlyTotalExpense ?? 0;
   const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
+  const myRank = sortedRanking.find((r) => r.nickname === user?.nickname) || sortedRanking[0];
+
+  const transactionCount = dashboardData?.monthlySummary?.transactionCount || 0;
+  
+  const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
+  const topCategoryName = topCategory ? topCategory.name : '-';
+
+  const unfinishedHealthTasks = (selectedStage?.checklist as any[])?.filter((item: any) => !item.isChecked).length || 0;
+  const healthSubText = selectedStage?.stageSummary || '예방접종 시기가 다가와요';
+
+  const nowTime = new Date().getTime();
+  const urgentSupplies = supplies.filter((s) => {
+    const nextTime = new Date(s.nextPurchaseDate).getTime();
+    const diffDays = (nextTime - nowTime) / (1000 * 3600 * 24);
+    return diffDays >= 0 && diffDays <= 14; 
+  });
+  const urgentSuppliesText = urgentSupplies.length > 0 
+    ? urgentSupplies.map(s => s.name).join(', ') 
+    : '모든 물품이 충분해요';
+
+  const topPercentage = dashboardData?.spendingAnalysis?.topPercentage || 0;
+
+  // 3. Dynamic AI Messages (Cycling)
+  const petName = currentPet?.name || '아이';
+  const messages = [
+    `이번 달 총 ${totalExpense.toLocaleString()}원을 지출하셨네요!\n현재 그룹 내 ${myRank?.rank || '-'}위를 달리고 있어요! 🐾\n(상위 ${topPercentage}% 수준 지출)`,
+    `이번 달 주된 지출은 [${topCategoryName}] 카테고리네요!\n지출 관리에 참고해 보세요! 🐾`,
+    unfinishedHealthTasks > 0 
+      ? `현재 ${petName}의 건강 지도에 ${unfinishedHealthTasks}건의 체크리스트가 남아있어요!\n함께 챙겨볼까요? 🐾`
+      : `${petName}의 이번 단계 건강 관리를 모두 완료하셨네요! 최고예요! 🐾`,
+    urgentSupplies.length > 0 
+      ? `구매 주기가 다가온 물품이 ${urgentSupplies.length}건 있어요!\n(${urgentSuppliesText}) 🐾`
+      : `현재 모든 소모품 재고가 넉넉하네요!\n안심하셔도 좋습니다. 🐾`
+  ];
+
+  const [expandedCards, setExpandedCards] = useState<Record<number, boolean>>({});
+  const [isTruncated, setIsTruncated] = useState<Record<number, boolean>>({});
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+
+  const cardRef1 = React.useRef<HTMLParagraphElement>(null);
+  const cardRef2 = React.useRef<HTMLParagraphElement>(null);
+  const cardRef3 = React.useRef<HTMLParagraphElement>(null);
+  const cardRef4 = React.useRef<HTMLParagraphElement>(null);
+
+  React.useLayoutEffect(() => {
+    const checkTruncation = () => {
+      const newTruncated: Record<number, boolean> = {};
+      const refs = [cardRef1, cardRef2, cardRef3, cardRef4];
+      
+      refs.forEach((ref, index) => {
+        const id = index + 1;
+        const el = ref.current;
+        if (el) {
+          const wasExpanded = expandedCards[id];
+          if (!wasExpanded) {
+            newTruncated[id] = el.scrollHeight > el.clientHeight + 2; 
+          } else {
+            newTruncated[id] = true; 
+          }
+        }
+      });
+
+      setIsTruncated(prev => {
+        const isSame = Object.keys(newTruncated).every(key => prev[Number(key)] === newTruncated[Number(key)]);
+        if (isSame && Object.keys(prev).length === Object.keys(newTruncated).length) return prev;
+        return { ...prev, ...newTruncated };
+      });
+    };
+
+    const timer = setTimeout(checkTruncation, 100);
+    return () => clearTimeout(timer);
+  }, [dashboardData, monthlySummary, supplies, selectedStage, expandedCards]);
+
+  const toggleCard = (id: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedCards(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleCatClick = () => {
+    if (!isAiSummaryOpen) {
+      setIsAiSummaryOpen(true);
+      setCurrentMessageIndex(0);
+    } else {
+      if (currentMessageIndex === messages.length - 1) {
+        setIsAiSummaryOpen(false);
+      } else {
+        setCurrentMessageIndex((prev) => prev + 1);
+      }
+    }
+  };
 
   return (
-    <div className="max-w-[500px] mx-auto">
-      <Box direction="column" gap="medium" fullWidth>
+    <div className="max-w-[500px] mx-auto h-[calc(100vh-130px)] overflow-hidden flex flex-col relative">
+      <style>{`
+        @keyframes fadeSlideUp {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .dashboard-card {
+          animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          opacity: 0;
+        }
+        @keyframes popIn {
+          0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .speech-bubble-anim {
+          animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+          transform-origin: bottom right;
+        }
+      `}</style>
+      
+      <div className="h-2 shrink-0"></div>
 
-        {/* ─── 이번 달 총 지출 ─── */}
-        <Card elevation="low" radius="large" clickable onClick={() => router.push('/ledger')}>
-          <Box
-            padding="large"
-            direction="column"
-            gap="small"
-            htmlStyle={{
-              background: 'linear-gradient(135deg, var(--color-pet-grad-start), var(--color-pet-grad-end))',
-            }}
+      <Box paddingHorizontal="medium" direction="column" className="flex-1 overflow-y-auto pb-24 flex flex-col pt-2">
+        <div className="grid grid-cols-2 gap-4 mb-4">
+          {/* 1. Transaction */}
+          <div 
+            onClick={() => router.push('/account')}
+            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
+            style={{ animationDelay: '0.0s' }}
           >
-            <Paragraph typography="st7" color="var(--color-pet-text-sub)">
-              {monthlySummary?.yearMonth ? `${parseInt(monthlySummary.yearMonth.split('-')[1])}월에 반려동물에 쓴 돈` : '이번 달 반려동물에 쓴 돈'}
-            </Paragraph>
-            <Paragraph typography="t1" fontWeight="bold" color="var(--color-pet-text)">
-              {totalExpense > 0 ? `₩${totalExpense.toLocaleString()}` : '—'}
-            </Paragraph>
-            <Box direction="row" gap="large">
-              <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text-sub)">
-                {monthlySummary?.petExpenses.length ?? 0}마리 · {monthlySummary?.categoryExpenses.length ?? 0}개 카테고리
-              </Paragraph>
-            </Box>
-          </Box>
-        </Card>
-
-        {/* ─── 인사이트 ─── */}
-        {monthlySummary && (
-          <Card elevation="low" radius="large" clickable onClick={() => router.push('/dashboard')}>
-            <Box padding="medium" paddingHorizontal="large" direction="row" alignItems="center">
-              <Box direction="column" gap="xsmall" htmlStyle={{ flex: 1 }}>
-                <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                  <span className="inline-flex items-center gap-1"><Image src={account1stImg} alt="" width={40} height={40} className="object-contain" /> 이번 달 총 ₩{totalExpense.toLocaleString()} 지출</span>
-                </Paragraph>
-                <Paragraph typography="st7" color="var(--color-pet-text-sub)">
-                  공통 지출 ₩{(monthlySummary.commonExpense ?? 0).toLocaleString()} 포함
-                </Paragraph>
-              </Box>
-              <Badge size="small" color="blue" variant="fill">
-                리포트 →
-              </Badge>
-            </Box>
-          </Card>
-        )}
-
-        {/* ─── 랭킹 미리보기 (포디움) ─── */}
-        {sortedRanking.length > 0 && (
-          <Card elevation="low" radius="large" withBorder clickable onClick={() => router.push('/dashboard')}>
-            <div className="flex items-end justify-center gap-2 px-5 pb-5 pt-4">
-              {/* 2등 */}
-              {sortedRanking[1] && (
-                <div className="flex flex-col items-center flex-1">
-                  <Lottie animationData={secondAnimation} loop autoplay style={{ width: 56, height: 56 }} />
-                  <span className="text-[0.78rem] font-bold mt-1" style={{ color: '#A0A0A0' }}>{sortedRanking[1].nickname}</span>
-                  <span className="text-[0.68rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[1].totalAmount.toLocaleString()}원</span>
-                </div>
-              )}
-              {/* 1등 */}
-              {sortedRanking[0] && (
-                <div className="flex flex-col items-center flex-1">
-                  <Lottie animationData={firstAnimation} loop autoplay style={{ width: 80, height: 80 }} />
-                  <span className="text-[0.85rem] font-bold mt-1" style={{ color: '#FFD700' }}>{sortedRanking[0].nickname}</span>
-                  <span className="text-[0.7rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[0].totalAmount.toLocaleString()}원</span>
-                </div>
-              )}
-              {/* 3등 */}
-              {sortedRanking[2] && (
-                <div className="flex flex-col items-center flex-1">
-                  <Lottie animationData={thirdAnimation} loop autoplay style={{ width: 56, height: 56 }} />
-                  <span className="text-[0.78rem] font-bold mt-1" style={{ color: '#CD7F32' }}>{sortedRanking[2].nickname}</span>
-                  <span className="text-[0.68rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[2].totalAmount.toLocaleString()}원</span>
-                </div>
-              )}
+            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
+              <Image src={payIcon} alt="transaction" width={28} height={28} className="object-contain" />
             </div>
-          </Card>
+            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">거래 내역 관리</h3>
+            <div className="mt-auto pt-2 relative">
+              <p className="text-[0.8rem] font-medium text-indigo-600">이번 달 {transactionCount}건 대기중</p>
+              <div className="flex items-start gap-1">
+                <p 
+                  ref={cardRef1}
+                  className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[1] ? '' : 'line-clamp-1'}`}
+                >
+                  빠른 확인이 필요해요!
+                </p>
+                {isTruncated[1] && (
+                  <button onClick={(e) => toggleCard(1, e)} className="p-1 -mr-1">
+                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[1] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Ledger */}
+          <div 
+            onClick={() => router.push('/ledger')}
+            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
+            style={{ animationDelay: '0.1s' }}
+          >
+            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
+              <Image src={accountbookIcon} alt="ledger" width={28} height={28} className="object-contain" />
+            </div>
+            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">생활 가계부</h3>
+            <div className="mt-auto pt-2">
+              <p className="text-[0.8rem] text-gray-500 line-clamp-1">
+                <span className="font-bold text-emerald-600">{totalExpense.toLocaleString()}원</span> 지출
+              </p>
+              <div className="flex items-start gap-1">
+                <p 
+                  ref={cardRef2}
+                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[2] ? '' : 'line-clamp-1'}`}
+                >
+                  주요 지출: {topCategoryName}
+                </p>
+                {isTruncated[2] && (
+                  <button onClick={(e) => toggleCard(2, e)} className="p-1 -mr-1">
+                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[2] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Health */}
+          <div 
+            onClick={() => router.push('/health')}
+            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
+            style={{ animationDelay: '0.2s' }}
+          >
+            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
+              <Image src={healthcareIcon} alt="health" width={28} height={28} className="object-contain" />
+            </div>
+            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 건강 관리</h3>
+            <div className="mt-auto pt-2">
+              <p className="text-[0.8rem] font-medium text-rose-500">
+                {unfinishedHealthTasks > 0 ? `체크 필요 ${unfinishedHealthTasks}건` : '모두 완료! 🐾'}
+              </p>
+              <div className="flex items-start gap-1">
+                <p 
+                  ref={cardRef3}
+                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
+                >
+                  {healthSubText}
+                </p>
+                {isTruncated[3] && (
+                  <button onClick={(e) => toggleCard(3, e)} className="p-1 -mr-1">
+                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[3] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Supplies */}
+          <div 
+            onClick={() => router.push('/supplies')}
+            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
+            style={{ animationDelay: '0.3s' }}
+          >
+            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
+              <Image src={suppliesIcon} alt="supplies" width={28} height={28} className="object-contain" />
+            </div>
+            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">재고 및 소모품</h3>
+            <div className="mt-auto pt-2">
+              <p className="text-[0.8rem] font-medium text-amber-500">부족 물품 {urgentSupplies.length}건</p>
+              <div className="flex items-start gap-1">
+                <p 
+                  ref={cardRef4}
+                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[4] ? '' : 'line-clamp-1'}`}
+                >
+                  {urgentSuppliesText}
+                </p>
+                {isTruncated[4] && (
+                  <button onClick={(e) => toggleCard(4, e)} className="p-1 -mr-1">
+                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[4] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onClick={() => router.push('/dashboard')}
+          className="dashboard-card relative flex items-center p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-50/30 shrink-0 mb-4"
+          style={{ animationDelay: '0.4s' }}
+        >
+          <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+            <Image src={reportIcon} alt="report" width={32} height={32} className="object-contain" />
+          </div>
+          <div className="ml-5 flex-1">
+            <h3 className="text-[1.1rem] font-bold text-indigo-900 leading-tight">맞춤 소비 리포트</h3>
+            <p className="text-[0.85rem] text-indigo-600/90 mt-1 font-medium">
+              현재 <span className="font-bold">{myRank?.rank || '-'}위</span> 진행 중!
+            </p>
+            <p className="text-[0.75rem] text-indigo-400 mt-0.5">
+              지난주 대비 지출 규모가 12% 감소했어요.
+            </p>
+          </div>
+          <div className="w-16 h-16 shrink-0 opacity-90">
+             <Lottie animationData={firstAnimation} loop autoplay />
+          </div>
+        </div>
+      </Box>
+
+      <div className="absolute bottom-6 right-4 z-50 flex flex-col items-end">
+        {isAiSummaryOpen && (
+          <div className="mb-3 speech-bubble-anim">
+            <SpeechBubble backgroundColor="#4F46E5" borderColor="#4338CA" className="text-white max-w-[280px]">
+              <p className="text-[0.95rem] font-bold leading-relaxed whitespace-pre-wrap">
+                {messages[currentMessageIndex]}
+              </p>
+              <div className="flex gap-1 mt-2 justify-end opacity-60">
+                {messages.map((_, i) => (
+                  <div 
+                    key={i} 
+                    className={`h-1 rounded-full transition-all ${i === currentMessageIndex ? 'w-3 bg-white' : 'w-1 bg-white/50'}`}
+                  />
+                ))}
+              </div>
+            </SpeechBubble>
+          </div>
         )}
 
-        {/* ─── 빠른 액션 ─── */}
-        <Box direction="row" gap="small" fullWidth>
-          {[
-            { img: etcImg, label: '리포트', path: '/dashboard' },
-            { img: hospitalImg, label: '건강', path: '/health' },
-            { img: suppliesImg, label: '소모품', path: '/supplies' },
-          ].map((action) => (
-            <Card key={action.label} elevation="low" radius="large" withBorder clickable
-              onClick={() => router.push(action.path)}
-              htmlStyle={{ flex: 1 }}
-            >
-              <Box padding="medium" direction="column" alignItems="center" gap="xsmall">
-                <Image src={action.img} alt={action.label} width={28} height={28} className="object-contain" />
-                <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text)">
-                  {action.label}
-                </Paragraph>
-              </Box>
-            </Card>
-          ))}
-        </Box>
-
-      </Box>
+        <button 
+          onClick={handleCatClick}
+          className="relative w-20 h-20 flex items-center justify-center transition-transform hover:scale-110 active:scale-90 z-10"
+          aria-label="Toggle AI Summary"
+        >
+          <div className="w-32 h-32 absolute -top-6 -left-6 pointer-events-none">
+            <Lottie animationData={catAnimation} loop autoplay />
+          </div>
+          
+          {!isAiSummaryOpen && (
+            <span className="absolute top-3 right-3 flex h-4 w-4">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-4 w-4 bg-indigo-500"></span>
+            </span>
+          )}
+        </button>
+      </div>
     </div>
   );
 }
