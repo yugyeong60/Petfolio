@@ -71,6 +71,9 @@ public enum GlobalSuccessCode implements SuccessCode {
     EMAIL_SEND_SUCCESS(200, "인증 코드가 발송되었습니다."),
     EMAIL_VERIFY_SUCCESS(200, "이메일 인증이 완료되었습니다."),
 
+    // dashboard
+    DASHBOARD_READ_SUCCESS(200, "대시보드 정보 조회에 성공하였습니다."),
+
     // redis
     JOB_PENDING_SUCCESS(202, "성공적으로 이미지 생성 요청이 접수되었습니다."),
     JOB_NO_CONTENT(204, "요청 업무가 존재하지 않습니다."),

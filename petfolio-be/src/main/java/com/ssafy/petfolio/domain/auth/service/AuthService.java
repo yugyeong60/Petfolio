@@ -63,6 +63,7 @@ public class AuthService {
                 .user(savedUser)
                 .cardIssuerName("Petfolio")
                 .cardName("현금 지갑")
+                .cvc("000")
                 .cardNo("CASH-WALLET")
                 .isManual(true)
                 .build();
