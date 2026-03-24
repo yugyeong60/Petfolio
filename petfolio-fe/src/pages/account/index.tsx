@@ -223,6 +223,7 @@ export default function AccountPage() {
     <AccountTransactionList
       card={card}
       txByDate={txByDate}
+      petNames={petNames}
       onBack={() => setView('cards')}
       onTxClick={handleTxClick}
       onRefresh={() => loadTransactions(card.id)}

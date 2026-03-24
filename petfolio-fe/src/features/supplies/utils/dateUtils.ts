@@ -47,3 +47,13 @@ export const getStatus = (daysLeft: number): 'normal' | 'warning' | 'danger' => 
   if (daysLeft <= 7) return 'warning';
   return 'normal';
 };
+
+export const getElapsedDays = (lastPurchaseDate: string, today: Date): number => {
+  const start = parseDate(lastPurchaseDate);
+  return Math.max(0, Math.ceil((today.getTime() - start.getTime()) / 86400000));
+};
+
+export const getProgressPercent = (elapsedDays: number, cycleDays: number): number => {
+  if (cycleDays <= 0) return 100;
+  return Math.min(100, Math.round((elapsedDays / cycleDays) * 100));
+};
