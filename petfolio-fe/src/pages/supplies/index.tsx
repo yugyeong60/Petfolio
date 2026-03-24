@@ -8,14 +8,16 @@ import { Paragraph } from '@/shared/components/common/Paragraph';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { getConsumableDetail } from '@/features/supplies/api/getConsumableDetailApi';
 import { deleteConsumable } from '@/features/supplies/api/deleteConsumableApi';
-import type { ConsumableItem, ConsumableDetailData } from '@/features/supplies/types/consumable';
+import type { ConsumableItem, ConsumableDetailData, ConsumablePet } from '@/features/supplies/types/consumable';
 import { CATEGORY_META } from '@/shared/constants/categories';
 import { SupplyWizard } from '@/features/supplies/components/SupplyWizard';
+import { Badge } from '@/shared/components/common/Badge';
+import { Box } from '@/shared/components/common/Box';
+import { colors, adaptive } from '@/shared/styles/colors';
+import { Package, PawPrint } from '@/shared/components/ui/icon';
 
 /* ══════════════ 유틸 ══════════════ */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const fmt = (d: Date) =>
-  [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const parse = (s: string) => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
 const dday = (target: string) => Math.ceil((parse(target).getTime() - strip(new Date()).getTime()) / 86400000);
 
@@ -150,23 +152,66 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
 
       {/* 곧 교체 예정 배너 */}
       {soonItems.length > 0 && (
-        <div className="px-5 mb-4">
-          <Card elevation="medium" radius="large" padding="medium"
-            htmlStyle={{ background: 'linear-gradient(135deg, #e8f0fe 0%, #f0f4ff 100%)' }}>
-            <div className="text-[18px] font-bold text-[var(--color-pet-text-dark)] mb-1">{soonItems.length}개 소모품,</div>
-            <div className="text-[18px] font-bold text-[var(--color-pet-text-dark)] mb-3">곧 교체 예정이에요 🐾</div>
-            <div className="flex gap-2 mb-2 flex-wrap">
-              <span className="text-[12px] px-2.5 py-1 rounded-full bg-white/70 font-semibold text-[var(--color-pet-text)]">이번 달 교체 <b>{soonItems.length}</b>개</span>
-              <span className="text-[12px] px-2.5 py-1 rounded-full bg-white/70 font-semibold text-[var(--color-pet-text)]">총 등록 <b>{items.length}</b>개</span>
+        <div className="px-5 mb-6">
+          <Card
+            elevation="high"
+            radius="large"
+            padding="medium"
+            htmlStyle={{
+              background: `linear-gradient(135deg, ${colors.blue100} 0%, ${colors.white} 100%)`,
+              border: `1px solid ${colors.blue100}`,
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Decorative Background Icon */}
+            <div style={{ position: 'absolute', right: '-12px', top: '-12px', opacity: 0.05 }}>
+              <Package size="large" color={colors.blue500} style={{ width: '100px', height: '100px' }} />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+
+            <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.4rem' }}>
+              <Paragraph typography="t2" fontWeight="bold">
+                <span style={{ color: colors.blue600 }}>{soonItems.length}개</span> 소모품,
+              </Paragraph>
+            </Box>
+            <Paragraph typography="t3" fontWeight="bold" color={adaptive.grey800} style={{ marginBottom: '1rem' }}>
+              곧 교체 예정이에요 <PawPrint size="small" color={colors.blue500} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
+            </Paragraph>
+
+            <Box direction="row" gap="xsmall" htmlStyle={{ marginBottom: '1.25rem' }}>
+              <Badge color="blue" variant="fill" size="small">
+                이번 달 교체 {soonItems.length}개
+              </Badge>
+              <Badge color="grey" variant="fill" size="small">
+                총 등록 {items.length}개
+              </Badge>
+            </Box>
+
+            <div className="grid grid-cols-2 gap-2.5">
               {soonItems.slice(0, 2).map(s => {
                 const d = dday(s.nextPurchaseDate);
+                const urgencyColor = d <= 1 ? colors.red500 : d <= 3 ? '#f59e0b' : colors.blue500;
+                
                 return (
-                  <Card key={s.id} elevation="low" radius="medium" padding="small"
-                    htmlStyle={{ background: 'rgba(255,255,255,0.85)' }}>
-                    <div className="text-[13px] font-bold text-[var(--color-pet-text-dark)]">{d <= 0 ? '교체 필요!' : `${d}일 뒤`}</div>
-                    <div className="text-[11px] text-[var(--color-pet-text-secondary)] mt-0.5 truncate">{s.name}</div>
+                  <Card
+                    key={s.id}
+                    elevation="low"
+                    radius="medium"
+                    padding="small"
+                    htmlStyle={{
+                      background: colors.white,
+                      borderLeft: `4px solid ${urgencyColor}`,
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                    }}
+                  >
+                    <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.2rem' }}>
+                       <Paragraph typography="st6" fontWeight="bold" style={{ color: urgencyColor }}>
+                         {d <= 0 ? '교체 필요!' : `${d}일 뒤`}
+                       </Paragraph>
+                    </Box>
+                    <Paragraph typography="st7" color={adaptive.grey600} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {s.name}
+                    </Paragraph>
                   </Card>
                 );
               })}
@@ -231,7 +276,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
                           <div className="flex gap-1.5 flex-wrap mb-3">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
                               style={{ background: cat.bg, color: cat.color }}>{cat.emoji} {cat.name}</span>
-                            {detail?.pets?.map(p => (
+                            {detail?.pets?.map((p: ConsumablePet) => (
                               <span key={p.petId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f0f4ff] text-[#3182f6]">🐾 {p.petName}</span>
                             ))}
                           </div>

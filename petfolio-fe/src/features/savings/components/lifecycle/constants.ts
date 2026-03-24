@@ -16,11 +16,11 @@ export const BODY_PARTS: BodyPartInfo[] = [
 
 // ─── Body Part Positions (percentages for overlay) ──────────────────────────────────
 export const PART_POSITIONS: Record<string, { top: string; left: string }> = {
-  head:  { top: '15%', left: '50%' },
-  chest: { top: '40%', left: '50%' },
-  waist: { top: '65%', left: '50%' },
-  legs:  { top: '85%', left: '50%' },
-  whole: { top: '50%', left: '80%' }, // placed to the side
+  head:  { top: '25%', left: '50%' },   // 머리 (위 중앙)
+  chest: { top: '55%', left: '38%' },   // 가슴 (중간 왼쪽)
+  waist: { top: '50%', left: '68%' },   // 허리 (중간 오른쪽)
+  legs:  { top: '82%', left: '42%' },   // 다리 (아래쪽 중심부)
+  whole: { top: '15%', left: '85%' },   // 전신 (배지처럼 우측 상단 배치)
 };
 
 // ─── Dummy Fallback Data ──────────────────────────────────────────────────────
