@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.controller;
 
-import com.ssafy.petfolio.domain.transaction.dto.UpdatePetExpenseRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
 import com.ssafy.petfolio.domain.transaction.service.TransactionService;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
@@ -8,13 +8,10 @@ import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
-import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Pageable;

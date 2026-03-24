@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.transaction.dto;
+package com.ssafy.petfolio.domain.transaction.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
-import com.ssafy.petfolio.domain.transaction.dto.UpdatePetExpenseRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
