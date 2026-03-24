@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { validateEmail, validatePassword } from '@/features/auth/utils/validation';
 import { login } from '@/features/auth/api/login';
 import { setAccessToken } from '@/api/tokenManager';
-import { ApiError } from '@/api/request';
+import { request, ApiError } from '@/api/request';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 
@@ -39,7 +39,21 @@ export const LoginForm: React.FC = () => {
     try {
       const res = await login({ email, password });
       setAccessToken(res.data.accessToken);
-      await router.replace('/home');
+
+      // 로그인 후 사용자 정보 조회 → groupId 유무로 분기
+      try {
+        const userRes = await request<{ status: number; data: { groupId?: number | null } }>(
+          '/api/v1/users/me', 'GET'
+        );
+        if (userRes.data?.groupId) {
+          await router.replace('/home');
+        } else {
+          await router.replace('/onboarding');
+        }
+      } catch {
+        // 사용자 정보 조회 실패 시 기본적으로 홈으로
+        await router.replace('/home');
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         setGeneralError(err.getDataMessage() || err.message || '로그인에 실패했습니다.');

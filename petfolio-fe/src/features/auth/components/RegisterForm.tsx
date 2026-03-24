@@ -193,7 +193,7 @@ export const RegisterForm: React.FC = () => {
           </Button>
         </div>
         {regErrors.email && (
-          <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
+          <Paragraph typography="t7" color="#dc2626" textAlign="center" style={{ marginTop: '4px' }}>
             <Paragraph.Text>{regErrors.email}</Paragraph.Text>
           </Paragraph>
         )}
@@ -225,7 +225,8 @@ export const RegisterForm: React.FC = () => {
       {emailMsg && (
         <Paragraph typography="t7"
           color={emailVerified ? '#16a34a' : '#dc2626'}
-          style={{ paddingLeft: '4px', marginBottom: '4px' }}>
+          textAlign="center"
+          style={{ marginBottom: '4px' }}>
           <Paragraph.Text>{emailMsg}</Paragraph.Text>
         </Paragraph>
       )}

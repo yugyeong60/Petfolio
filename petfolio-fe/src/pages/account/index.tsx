@@ -14,6 +14,7 @@ import { usePets } from '@/features/pet';
 import { CardSwiper, type CardInfo } from '@/features/finance/components/CardSwiper';
 import { CardRegisterFlow } from '@/features/finance/components/CardRegisterFlow';
 import { AccountTransactionList } from '@/features/transactionhistory/components/AccountTransactionList';
+import { useToast } from '@/shared/context/ToastContext';
 
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
@@ -33,6 +34,7 @@ export default function AccountPage() {
   const [txList, setTxList] = useState<TransactionListItem[]>([]);
   const { petNames } = usePets();
   const { categoryNames } = useCategories();
+  const { showToast } = useToast();
 
   const cards: CardInfo[] = contextCards.map((c, idx) => ({
     id: `card-${c.cardId}`,
@@ -54,6 +56,7 @@ export default function AccountPage() {
       setTxList(res.data?.content || []);
     } catch (err) {
       console.error('[거래내역 fetch 실패]', err);
+      showToast('거래내역을 불러오지 못했어요');
       setTxList([]);
     }
   }, []);
@@ -107,14 +110,20 @@ export default function AccountPage() {
     if (cards.length <= 1) setDeleteMode(false);
   };
 
-  const handleAddCard = async (data: { bankName: string; cardNumber: string }) => {
-    if (!data.bankName.trim() || !data.cardNumber.trim()) return;
+  const handleAddCard = async (data: { bankName: string; cardNumber: string; cvc: string }) => {
+    if (!data.cardNumber.trim() || !data.cvc.trim()) return;
     try {
-      await registerCard({ cardNo: data.cardNumber.trim(), cvc: '000' });
+      // 숫자만 추출 후 하이픈 형식으로 변환: 1234-5678-9012-3456
+      const digits = data.cardNumber.replace(/\D/g, '');
+      const cardNo = digits.replace(/(\d{4})(?=\d)/g, '$1-');
+      console.log('[카드 등록 요청]', { cardNo, cvc: data.cvc });
+      await registerCard({ cardNo, cvc: data.cvc });
       await refreshCards();
       setCurrentCardIdx(cards.length);
+      setView('cards');
     } catch (err) {
       console.error('[카드 등록 실패]', err);
+      showToast('카드 등록에 실패했어요. 카드 정보를 확인해주세요');
     }
   };
 
@@ -151,7 +160,7 @@ export default function AccountPage() {
     return (
       <CardRegisterFlow
         gradientIndex={cards.length}
-        onRegister={(data) => { handleAddCard(data); setView('cards'); }}
+        onRegister={(data) => { handleAddCard({ bankName: data.bankName, cardNumber: data.cardNumber, cvc: data.cvc }); }}
         onCancel={() => setView('cards')}
       />
     );

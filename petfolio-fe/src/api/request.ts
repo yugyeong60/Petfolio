@@ -30,6 +30,7 @@ export const request = async <T, B = unknown>(
         method,
         headers,
         credentials: 'include',
+        redirect: 'manual',  // 302 자동 추적 방지 (OAuth 리다이렉트 대응)
     };
 
     if (body && method !== 'GET') {
@@ -39,6 +40,11 @@ export const request = async <T, B = unknown>(
 
     try {
         const response = await fetch(url, config);
+
+        // 302 리다이렉트 → 인증 만료로 처리
+        if (response.type === 'opaqueredirect' || response.status === 302) {
+            return handle401<T, B>(path, method, options, headers, _isRetry);
+        }
 
         if (response.status === 401) {
             return handle401<T, B>(path, method, options, headers, _isRetry);

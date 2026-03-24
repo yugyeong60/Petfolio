@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/router';
-import Lottie from 'lottie-react';
 import Image from 'next/image';
 import { Box } from '@/shared/components/common/Box';
 import { useUser } from '@/features/user/context/UserContext';
@@ -35,18 +34,28 @@ interface MonthlySummary {
   commonExpense: number;
 }
 
-interface RankMember {
-  userId: number;
-  name: string;
-  nickname: string;
-  profileImageUrl: string;
-  totalAmount: number;
-  rank: number;
-}
+const PLANETS = [
+  { img: spaceDog,     label: '건강',     path: '/health',    size: 140 },
+  { img: catPlanet,    label: '대시보드', path: '/dashboard', size: 120 },
+  { img: catAstronaut, label: '가계부',   path: '/ledger',    size: 115 },
+  { img: dogFood,      label: '소모품',   path: '/supplies',  size: 105 },
+  { img: catReport,    label: '리포트',   path: '/report',    size: 100 },
+];
+
+// 흩어질 위치 (px offset from center) — 화면 안에 들어오도록 수정
+const SCATTERED_POS = [
+  { x: 0,    y: -120 },   // 건강 - 상단 중앙
+  { x: 130,  y: -30 },    // 대시보드 - 우측
+  { x: -130, y: -10 },    // 가계부 - 좌측
+  { x: 100,  y: 120 },    // 소모품 - 우하단
+  { x: -90,  y: 140 },    // 리포트 - 좌하단
+];
 
 export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
+  const [scattered, setScattered] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // 1. Data States
   const [dashboardData, setDashboardData] = useState<DashboardSummary | null>(null);

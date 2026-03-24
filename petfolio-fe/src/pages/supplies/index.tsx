@@ -1,14 +1,22 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import type { GetServerSideProps } from 'next';
 import Image from 'next/image';
+import accountRest from '@/shared/components/ui/category/account_rest.png';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Effect, pipe } from 'effect';
 import { request } from '@/api/request';
 import { Card } from '@/shared/components/common/Card';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { getConsumableDetail } from '@/features/supplies/api/getConsumableDetailApi';
-import { deleteConsumable } from '@/features/supplies/api/deleteConsumableApi';
+import { getConsumablesEffect } from '@/features/supplies/api/getConsumables.effect';
+import { getConsumableDetailEffect } from '@/features/supplies/api/getConsumableDetail.effect';
+import { deleteConsumableEffect } from '@/features/supplies/api/deleteConsumable.effect';
+import { effectRequest } from '@/api/effect/request';
+import type { HttpError } from '@/api/effect/errors';
+import { EffectErrorBanner } from '@/shared/components/common/EffectErrorBanner';
+import { useEffectMutation } from '@/shared/hooks/useEffectMutation';
 import type { ConsumableItem, ConsumableDetailData, ConsumablePet } from '@/features/supplies/types/consumable';
 import { CATEGORY_META } from '@/shared/constants/categories';
 import { SupplyWizard } from '@/features/supplies/components/SupplyWizard';
@@ -83,18 +91,36 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
   const [editData, setEditData] = useState<ConsumableDetailData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
 
+  // ─── Effect 에러 상태 (UI에 표시) ───
+  const [effectError, setEffectError] = useState<HttpError | null>(null);
+
+  // ─── Effect 기반 삭제 mutation ───
+  const { mutate: deleteEffect, error: deleteError } = useEffectMutation(
+    (id: number) => deleteConsumableEffect(id)
+  );
+
+  // ─── Effect 기반 데이터 로드 ───
   const load = useCallback(async () => {
     setLoading(true);
-    try {
-      const [cRes, pRes] = await Promise.all([
-        getConsumables(),
-        request<{ data: { id: number; name: string; imageUrl?: string }[] }>('/api/v1/pets', 'GET'),
-      ]);
-      setItems(cRes.data ?? []);
-      setPets(pRes.data ?? []);
-    } catch (e) {
-      console.warn('데이터 로드 실패:', e);
-    } finally { setLoading(false); }
+    setEffectError(null);
+    const program = pipe(
+      Effect.all([
+        getConsumablesEffect(),
+        effectRequest('/api/v1/pets', 'GET'),
+      ], { concurrency: 2 }),
+      Effect.map(([cRes, pRes]: [any, any]) => ({
+        items: cRes?.data ?? [],
+        pets: pRes?.data ?? [],
+      }))
+    );
+    const exit = await Effect.runPromiseExit(program);
+    if (exit._tag === 'Success') {
+      setItems(exit.value.items);
+      setPets(exit.value.pets);
+    } else if (exit.cause._tag === 'Fail') {
+      setEffectError(exit.cause.error as HttpError);
+    }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -102,14 +128,17 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
     load();
   }, [load]);
 
+  // ─── Effect 기반 상세 조회 ───
   const toggleExpand = async (id: number) => {
     if (expanded === id) { setExpanded(null); return; }
     setExpanded(id);
     if (!detailCache[id]) {
-      try {
-        const res = await getConsumableDetail(id);
-        setDetailCache(prev => ({ ...prev, [id]: res.data }));
-      } catch {}
+      const exit = await Effect.runPromiseExit(getConsumableDetailEffect(id));
+      if (exit._tag === 'Success') {
+        setDetailCache(prev => ({ ...prev, [id]: (exit.value as any).data }));
+      } else if (exit.cause._tag === 'Fail') {
+        setEffectError(exit.cause.error as HttpError);
+      }
     }
   };
 
@@ -121,9 +150,13 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
     } catch { setEditData(null); setShowForm(true); }
   };
 
+  // ─── Effect 기반 삭제 ───
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    try { await deleteConsumable(deleteTarget.id); } catch {}
+    const result = await deleteEffect(deleteTarget.id);
+    if (deleteError) {
+      setEffectError(deleteError);
+    }
     setDeleteTarget(null);
     load();
   };
@@ -144,6 +177,15 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
 
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--color-pet-bg)' }}>
+
+      {/* ─── Effect 에러 배너 (타입별 자동 UI) ─── */}
+      <div className="px-5 pt-2">
+        <EffectErrorBanner
+          error={effectError}
+          onRetry={load}
+          onDismiss={() => setEffectError(null)}
+        />
+      </div>
 
 
       {/* 곧 교체 예정 배너 */}
@@ -228,7 +270,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
         ) : items.length === 0 ? (
           <Card elevation="low" radius="large" padding="large">
             <div className="text-center py-6">
-              <div className="text-[48px] mb-3">📦</div>
+              <Image src={accountRest} alt="소모품 없음" width={100} height={100} style={{ objectFit: 'contain', margin: '0 auto 0.75rem' }} />
               <Paragraph typography="t5" color="var(--color-pet-text-secondary)" textAlign="center">
                 <Paragraph.Text>등록된 소모품이 없어요</Paragraph.Text>
               </Paragraph>
