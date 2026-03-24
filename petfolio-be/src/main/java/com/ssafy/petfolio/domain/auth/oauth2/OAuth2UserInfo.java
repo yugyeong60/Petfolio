@@ -11,10 +11,12 @@ public class OAuth2UserInfo {
     }
 
     public String getEmail() {
-        return (String) attributes.get("email");
+        Object value = attributes.get("email");
+        return value != null ? (String) value : "";
     }
 
     public String getName() {
-        return (String) attributes.get("name");
+        Object value = attributes.get("name");
+        return value != null ? (String) value : "";
     }
 }
