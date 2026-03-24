@@ -1,71 +1,62 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import type { GetServerSideProps } from 'next';
 import Lottie from 'lottie-react';
+import Image from 'next/image';
 import Card from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
-import { ListRow } from '@/shared/components/common/ListRow';
 import { useUser } from '@/features/user/context/UserContext';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import etcImg from '@/shared/components/ui/category/etc.png';
+import firstAnimation from '@/shared/components/lottle/first.json';
+import secondAnimation from '@/shared/components/lottle/second.json';
+import thirdAnimation from '@/shared/components/lottle/third.json';
+import account1stImg from '@/shared/components/ui/account/account_1st.png';
+import hospitalImg from '@/shared/components/ui/category/hospital.png';
+import suppliesImg from '@/shared/components/ui/category/supplies.png';
 
-interface Pet {
-  id: number;
+/* ─── 타입 정의 ─── */
+interface MonthlySummary {
+  yearMonth: string;
+  monthlyTotalExpense: number;
+  categoryExpenses: { id: number; name: string; amount: number }[];
+  petExpenses: { id: number; name: string; amount: number }[];
+  commonExpense: number;
+}
+
+interface RankMember {
+  userId: number;
   name: string;
-  species: string;
-  breed: string;
-  weight: number;
+  nickname: string;
+  profileImageUrl: string;
+  totalAmount: number;
+  rank: number;
 }
 
-interface DashboardData {
-  spendingAnalysis: { mySpending: number; averageSpending: number; topPercentage: number };
-  monthlySummary: { totalSpending: number; petCount: number; transactionCount: number };
-  ranking: { rank: number; name: string; totalAmount: number }[];
-}
-
-interface HomePageProps {
-  initialPets: Pet[] | null;
-  initialDashboard: DashboardData | null;
-}
-
-export const getServerSideProps: GetServerSideProps<HomePageProps> = async () => {
-  const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-  let initialPets: Pet[] | null = null;
-  let initialDashboard: DashboardData | null = null;
-  try {
-    const [petRes, dashRes] = await Promise.all([
-      fetch(`${base}/api/v1/pets`),
-      fetch(`${base}/api/v1/dashboard/summary`),
-    ]);
-    const [petJson, dashJson] = await Promise.all([petRes.json(), dashRes.json()]);
-    initialPets = petJson.data ?? null;
-    initialDashboard = dashJson.data ?? null;
-  } catch (e) {
-    console.error('[SSR] 홈 데이터 로딩 실패:', e);
-  }
-  return { props: { initialPets, initialDashboard } };
-};
-
-export default function HomePage({ initialPets, initialDashboard }: HomePageProps) {
+export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
-  const [pets, setPets] = useState<Pet[]>(initialPets || []);
-  const [dashboard, setDashboard] = useState<DashboardData | null>(initialDashboard);
 
-  // CSR fallback: if SSR didn't provide data
+  const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
+  const [ranking, setRanking] = useState<RankMember[]>([]);
+
   useEffect(() => {
-    if (initialPets && initialDashboard) return;
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+
     const load = async () => {
       try {
-        const [petRes, dashRes] = await Promise.all([
-          fetch('/api/v1/pets'),
-          fetch('/api/v1/dashboard/summary'),
+        const [summaryRes, rankRes] = await Promise.all([
+          fetch(`/api/v1/dashboard/monthly/summary?year=${year}&month=${month}`),
+          fetch('/api/v1/dashboard/members/rank'),
         ]);
-        const [petJson, dashJson] = await Promise.all([petRes.json(), dashRes.json()]);
-        if (!initialPets && petJson.data) setPets(petJson.data);
-        if (!initialDashboard && dashJson.data) setDashboard(dashJson.data);
+        const [summaryJson, rankJson] = await Promise.all([
+          summaryRes.json(),
+          rankRes.json(),
+        ]);
+        if (summaryJson.data) setMonthlySummary(summaryJson.data);
+        if (rankJson.data) setRanking(rankJson.data);
       } catch (e) {
         console.error('홈 데이터 로딩 실패:', e);
       }
@@ -73,18 +64,12 @@ export default function HomePage({ initialPets, initialDashboard }: HomePageProp
     load();
   }, []);
 
-  const summary = dashboard?.monthlySummary;
-  const analysis = dashboard?.spendingAnalysis;
-  const ranking = dashboard?.ranking;
+  const totalExpense = monthlySummary?.monthlyTotalExpense ?? 0;
+  const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
 
   return (
     <div className="max-w-[500px] mx-auto">
       <Box direction="column" gap="medium" fullWidth>
-
-        {/* ─── 인사 ─── */}
-        <Paragraph typography="t4" fontWeight="bold" color="var(--color-pet-text)">
-          {user ? `${user.nickname}님` : '안녕하세요'} 👋
-        </Paragraph>
 
         {/* ─── 이번 달 총 지출 ─── */}
         <Card elevation="low" radius="large" clickable onClick={() => router.push('/ledger')}>
@@ -97,72 +82,29 @@ export default function HomePage({ initialPets, initialDashboard }: HomePageProp
             }}
           >
             <Paragraph typography="st7" color="var(--color-pet-text-sub)">
-              3월에 반려동물에 쓴 돈
+              {monthlySummary?.yearMonth ? `${parseInt(monthlySummary.yearMonth.split('-')[1])}월에 반려동물에 쓴 돈` : '이번 달 반려동물에 쓴 돈'}
             </Paragraph>
             <Paragraph typography="t1" fontWeight="bold" color="var(--color-pet-text)">
-              {summary ? `₩${summary.totalSpending.toLocaleString()}` : '—'}
+              {totalExpense > 0 ? `₩${totalExpense.toLocaleString()}` : '—'}
             </Paragraph>
             <Box direction="row" gap="large">
               <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text-sub)">
-                🐾 {summary?.petCount ?? 0}마리 · 💳 {summary?.transactionCount ?? 0}건
+                {monthlySummary?.petExpenses.length ?? 0}마리 · {monthlySummary?.categoryExpenses.length ?? 0}개 카테고리
               </Paragraph>
             </Box>
           </Box>
         </Card>
 
-        {/* ─── 반려동물별 지출 ─── */}
-        <Card elevation="low" radius="large" withBorder>
-          {pets.map((pet, idx) => {
-            const amounts = [287300, 198500];
-            return (
-              <ListRow
-                key={pet.id}
-                border={idx === 0 ? 'none' : 'indented'}
-                withArrow
-                withTouchEffect
-                onClick={() => router.push('/account')}
-                left={
-                  <span
-                    className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shadow-sm"
-                    style={{ background: idx === 0 ? 'var(--color-pet-grad-end)' : 'var(--color-pet-badge-bg)' }}
-                  >
-                    <Lottie
-                      animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-                      loop autoplay
-                      style={{ width: 36, height: 36 }}
-                    />
-                  </span>
-                }
-                contents={
-                  <Box direction="column" gap="xsmall">
-                    <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                      {pet.name}
-                    </Paragraph>
-                    <Paragraph typography="st7" color="var(--color-pet-text-sub)">
-                      {pet.breed} · {pet.weight}kg
-                    </Paragraph>
-                  </Box>
-                }
-                right={
-                  <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                    {amounts[idx]?.toLocaleString()}원
-                  </Paragraph>
-                }
-              />
-            );
-          })}
-        </Card>
-
         {/* ─── 인사이트 ─── */}
-        {analysis && (
+        {monthlySummary && (
           <Card elevation="low" radius="large" clickable onClick={() => router.push('/dashboard')}>
             <Box padding="medium" paddingHorizontal="large" direction="row" alignItems="center">
               <Box direction="column" gap="xsmall" htmlStyle={{ flex: 1 }}>
                 <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                  📊 상위 {analysis.topPercentage}% 집사예요!
+                  <span className="inline-flex items-center gap-1"><Image src={account1stImg} alt="" width={40} height={40} className="object-contain" /> 이번 달 총 ₩{totalExpense.toLocaleString()} 지출</span>
                 </Paragraph>
                 <Paragraph typography="st7" color="var(--color-pet-text-sub)">
-                  평균보다 ₩{(analysis.mySpending - analysis.averageSpending).toLocaleString()} 더 쓰고 있어요
+                  공통 지출 ₩{(monthlySummary.commonExpense ?? 0).toLocaleString()} 포함
                 </Paragraph>
               </Box>
               <Badge size="small" color="blue" variant="fill">
@@ -172,53 +114,51 @@ export default function HomePage({ initialPets, initialDashboard }: HomePageProp
           </Card>
         )}
 
-        {/* ─── 랭킹 미리보기 ─── */}
-        {ranking && ranking.length > 0 && (
+        {/* ─── 랭킹 미리보기 (포디움) ─── */}
+        {sortedRanking.length > 0 && (
           <Card elevation="low" radius="large" withBorder clickable onClick={() => router.push('/dashboard')}>
-            <Box padding="medium" paddingHorizontal="large">
-              <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                🏆 이달의 집사 랭킹
-              </Paragraph>
-            </Box>
-            {ranking.slice(0, 3).map((r, idx) => (
-              <ListRow
-                key={r.rank}
-                border={idx === 0 ? 'none' : 'indented'}
-                left={
-                  <Paragraph typography="t5" fontWeight="bold" color={
-                    idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32'
-                  }>
-                    {r.rank}
-                  </Paragraph>
-                }
-                contents={
-                  <Paragraph typography="st6" fontWeight="semibold" color="var(--color-pet-text)">
-                    {r.name}
-                  </Paragraph>
-                }
-                right={
-                  <Paragraph typography="st7" fontWeight="bold" color="var(--color-pet-text-sub)">
-                    {r.totalAmount.toLocaleString()}원
-                  </Paragraph>
-                }
-              />
-            ))}
+            <div className="flex items-end justify-center gap-2 px-5 pb-5 pt-4">
+              {/* 2등 */}
+              {sortedRanking[1] && (
+                <div className="flex flex-col items-center flex-1">
+                  <Lottie animationData={secondAnimation} loop autoplay style={{ width: 56, height: 56 }} />
+                  <span className="text-[0.78rem] font-bold mt-1" style={{ color: '#A0A0A0' }}>{sortedRanking[1].nickname}</span>
+                  <span className="text-[0.68rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[1].totalAmount.toLocaleString()}원</span>
+                </div>
+              )}
+              {/* 1등 */}
+              {sortedRanking[0] && (
+                <div className="flex flex-col items-center flex-1">
+                  <Lottie animationData={firstAnimation} loop autoplay style={{ width: 80, height: 80 }} />
+                  <span className="text-[0.85rem] font-bold mt-1" style={{ color: '#FFD700' }}>{sortedRanking[0].nickname}</span>
+                  <span className="text-[0.7rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[0].totalAmount.toLocaleString()}원</span>
+                </div>
+              )}
+              {/* 3등 */}
+              {sortedRanking[2] && (
+                <div className="flex flex-col items-center flex-1">
+                  <Lottie animationData={thirdAnimation} loop autoplay style={{ width: 56, height: 56 }} />
+                  <span className="text-[0.78rem] font-bold mt-1" style={{ color: '#CD7F32' }}>{sortedRanking[2].nickname}</span>
+                  <span className="text-[0.68rem] font-semibold" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>{sortedRanking[2].totalAmount.toLocaleString()}원</span>
+                </div>
+              )}
+            </div>
           </Card>
         )}
 
         {/* ─── 빠른 액션 ─── */}
         <Box direction="row" gap="small" fullWidth>
           {[
-            { icon: '📊', label: '리포트', path: '/dashboard' },
-            { icon: '💊', label: '건강', path: '/health' },
-            { icon: '🍖', label: '소모품', path: '/supplies' },
+            { img: etcImg, label: '리포트', path: '/dashboard' },
+            { img: hospitalImg, label: '건강', path: '/health' },
+            { img: suppliesImg, label: '소모품', path: '/supplies' },
           ].map((action) => (
             <Card key={action.label} elevation="low" radius="large" withBorder clickable
               onClick={() => router.push(action.path)}
               htmlStyle={{ flex: 1 }}
             >
               <Box padding="medium" direction="column" alignItems="center" gap="xsmall">
-                <span className="text-xl">{action.icon}</span>
+                <Image src={action.img} alt={action.label} width={28} height={28} className="object-contain" />
                 <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text)">
                   {action.label}
                 </Paragraph>

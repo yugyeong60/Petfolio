@@ -85,10 +85,7 @@ export function PetManagementTab() {
           className="w-full rounded-2xl py-4 flex items-center justify-center gap-2 text-[0.88em] font-semibold cursor-pointer border-none font-[inherit] transition-all duration-200"
           style={{ background: 'transparent', border: '2px dashed var(--color-pet-border, #ede9e3)', color: 'var(--color-pet-text-secondary, #8c7d6e)' }}
           onClick={() => router.push('/onboarding/step2?from=mypage')}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          반려동물 추가
+          ＋ 반려동물 추가
         </button>
       </div>
     );

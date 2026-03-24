@@ -1,25 +1,16 @@
 import Lottie from 'lottie-react';
 import Image from 'next/image';
 import type { RankingEntry, RankingPodiumProps } from '../types';
+import { RANK_PROFILES, DEFAULT_PROFILE } from '@/shared/constants/memberProfiles';
 
 import firstAnim from '@/shared/components/lottle/first.json';
 import secondAnim from '@/shared/components/lottle/second.json';
 import thirdAnim from '@/shared/components/lottle/third.json';
 
-import profile1 from '@/shared/components/ui/account/account_1st.png';
-import profile2 from '@/shared/components/ui/account/account_happy.png';
-import profile3 from '@/shared/components/ui/account/account_with_dog.png';
-
 const RANK_LOTTIE: Record<number, any> = {
     1: firstAnim,
     2: secondAnim,
     3: thirdAnim,
-};
-
-const RANK_PROFILE: Record<number, typeof profile1> = {
-    1: profile1,
-    2: profile2,
-    3: profile3,
 };
 
 const formatAmount = (val: number) => val.toLocaleString();
@@ -58,7 +49,7 @@ const RankingPodium = ({ entries }: RankingPodiumProps) => {
 
                         {/* 프로필 이미지 */}
                         <div className="w-16 h-16 rounded-xl overflow-hidden border-[3px] border-white/40 shadow-lg shrink-0 bg-white/20">
-                            <Image src={RANK_PROFILE[1]} alt={first.name} width={64} height={64} className="w-full h-full object-cover" />
+                            <Image src={RANK_PROFILES[first.rank] ?? DEFAULT_PROFILE} alt={first.name} width={64} height={64} className="w-full h-full object-cover" />
                         </div>
 
                         {/* 이름 + 금액 */}
@@ -103,7 +94,7 @@ const RankingPodium = ({ entries }: RankingPodiumProps) => {
 
                             {/* 프로필 이미지 */}
                             <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-[var(--color-pet-border)] shrink-0 bg-white">
-                                <Image src={RANK_PROFILE[entry.rank] ?? RANK_PROFILE[3]} alt={entry.name} width={48} height={48} className="w-full h-full object-cover" />
+                                <Image src={RANK_PROFILES[entry.rank] ?? DEFAULT_PROFILE} alt={entry.name} width={48} height={48} className="w-full h-full object-cover" />
                             </div>
 
                             {/* 이름 + 금액 */}

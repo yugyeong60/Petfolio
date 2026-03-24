@@ -46,9 +46,7 @@ const InlineDropdown: React.FC<{
         >
           <span>{opt}</span>
           {isSelected(opt) && (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
-              <path d="M5 13L9 17L19 7" />
-            </svg>
+            <span className="text-blue-500 font-bold">✓</span>
           )}
         </button>
       ))}
@@ -224,10 +222,6 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
                   className="flex items-center gap-1 text-xs font-medium text-pet-red/80 hover:text-pet-red border-none bg-transparent cursor-pointer transition-colors"
                   onClick={() => removeSubItem(item.id)}
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
                   삭제
                 </button>
               )}
@@ -249,9 +243,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
                 <span className="text-sm text-pet-text-muted">어떤 것을</span>
                 <span className={`flex items-center gap-1 text-sm font-medium ${item.what ? 'text-blue-500' : 'text-pet-text-muted'}`}>
                   {item.what || '선택'}
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-40">
-                    <path d="M6 9L12 15L18 9" />
-                  </svg>
+                  <span className="text-[12px] opacity-40">▾</span>
                 </span>
               </button>
               {openDropdown?.kind === 'category' && openDropdown.itemId === item.id && (

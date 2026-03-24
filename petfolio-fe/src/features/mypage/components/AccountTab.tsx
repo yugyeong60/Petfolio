@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import Image from 'next/image';
+import type { StaticImageData } from 'next/image';
 import { logout } from '@/features/auth/api/logout';
 import { changePassword, changeNickname, withdrawAccount } from '@/features/user/api/userProfile';
 import { useUser } from '@/features/user/context/UserContext';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
+
+import account6Img from '@/shared/components/ui/category/account6.png';
+import account7Img from '@/shared/components/ui/category/account7.png';
+import logoutImg from '@/shared/components/ui/category/logout.png';
+import trashImg from '@/shared/components/ui/category/trash.png';
 
 type Modal = 'none' | 'password' | 'nickname';
 
@@ -52,41 +59,25 @@ export function AccountTab() {
 
   const inputCls = "w-full px-4 py-3 text-[14px] outline-none rounded-xl font-[inherit] bg-[var(--color-pet-bg,#faf9f7)] border border-[var(--color-pet-border,#ede9e3)]";
 
-  const menuItems = [
+  const menuItems: { id: string; label: string; icon: StaticImageData; danger?: boolean; onClick: () => void }[] = [
     {
       id: 'nickname', label: '닉네임 변경',
-      icon: (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
-        </svg>
-      ),
+      icon: account6Img,
       onClick: () => { setModal('nickname'); setNewNickname(user?.nickname || ''); },
     },
     {
       id: 'password', label: '비밀번호 변경',
-      icon: (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      ),
+      icon: account7Img,
       onClick: () => setModal('password'),
     },
     {
       id: 'logout', label: '로그아웃',
-      icon: (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
-        </svg>
-      ),
+      icon: logoutImg,
       onClick: handleLogout,
     },
     {
       id: 'withdraw', label: '회원 탈퇴', danger: true,
-      icon: (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-        </svg>
-      ),
+      icon: trashImg,
       onClick: async () => {
         if (!confirm('정말 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
         try {
@@ -121,13 +112,9 @@ export function AccountTab() {
             }}
           >
             <span
-              className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[0.9em] flex-shrink-0"
-              style={{
-                background: item.danger ? 'rgba(224,92,74,0.10)' : 'var(--color-pet-bg, #faf9f7)',
-                color: item.danger ? 'var(--color-pet-red, #e05c4a)' : 'var(--color-pet-text-secondary, #8c7d6e)',
-              }}
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0"
             >
-              {item.icon}
+              <Image src={item.icon} alt="" width={40} height={40} className="object-contain" />
             </span>
             <span
               className="flex-1 text-[0.9em] font-semibold"
@@ -135,10 +122,12 @@ export function AccountTab() {
             >
               {item.label}
             </span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-              style={{ color: item.danger ? 'var(--color-pet-red, #e05c4a)' : 'var(--color-pet-text-muted, #b0a090)', opacity: 0.7, flexShrink: 0 }}>
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
+            <span
+              className="text-[0.9em] flex-shrink-0"
+              style={{ color: item.danger ? 'var(--color-pet-red, #e05c4a)' : 'var(--color-pet-text-muted, #b0a090)', opacity: 0.7 }}
+            >
+              ›
+            </span>
           </button>
         ))}
       </div>

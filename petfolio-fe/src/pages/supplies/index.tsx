@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import type { GetServerSideProps } from 'next';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { request } from '@/api/request';
 import { Card } from '@/shared/components/common/Card';
@@ -141,12 +142,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
 
   return (
     <div className="min-h-screen pb-24" style={{ background: 'var(--color-pet-bg)' }}>
-      {/* 헤더 */}
-      <div className="px-5 pt-6 pb-4">
-        <Paragraph typography="t1" fontWeight="bold">
-          <Paragraph.Text>소모품</Paragraph.Text>
-        </Paragraph>
-      </div>
+
 
       {/* 곧 교체 예정 배너 */}
       {soonItems.length > 0 && (
@@ -205,19 +201,37 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
                   onClick={() => toggleExpand(item.id)}
                   htmlStyle={{ cursor: 'pointer' }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-[40px] h-[40px] rounded-xl flex items-center justify-center text-[20px]"
-                      style={{ background: cat.bg }}>{cat.emoji}</div>
+                    <div className="w-[40px] h-[40px] rounded-xl flex items-center justify-center overflow-hidden p-1"
+                      style={{ background: cat.bg }}><Image src={cat.image} alt={cat.name} width={28} height={28} className="object-contain" /></div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[15px] font-bold text-[var(--color-pet-text-dark)] truncate">{item.name}</div>
-                      <div className="text-[12px] text-[var(--color-pet-text-secondary)] mt-0.5">{item.purchaseCycleDays}일 주기</div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-bold"
-                        style={{ color: d <= 0 ? '#dc2626' : d <= 3 ? '#f59e0b' : d <= 7 ? '#3182f6' : 'var(--color-pet-text-secondary)' }}>
-                        {d <= 0 ? '교체 필요' : `D-${d}`}
-                      </span>
-                      <span className="text-[14px] text-[var(--color-pet-text-dim)] transition-transform duration-200"
-                        style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="text-[15px] font-bold text-[var(--color-pet-text-dark)] truncate">{item.name}</div>
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                          <span className="text-[13px] font-bold"
+                            style={{ color: d <= 0 ? '#dc2626' : d <= 3 ? '#f59e0b' : d <= 7 ? '#3182f6' : 'var(--color-pet-text-secondary)' }}>
+                            {d <= 0 ? '교체 필요' : `D-${d}`}
+                          </span>
+                          <span className="text-[14px] text-[var(--color-pet-text-dim)] transition-transform duration-200"
+                            style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+                        </div>
+                      </div>
+                      {/* 주기 프로그레스 바 */}
+                      {(() => {
+                        const elapsed = Math.max(0, Math.ceil((strip(new Date()).getTime() - parse(item.lastPurchaseDate).getTime()) / 86400000));
+                        const pct = item.purchaseCycleDays > 0 ? Math.min(100, Math.round((elapsed / item.purchaseCycleDays) * 100)) : 100;
+                        const barColor = d <= 0 ? '#dc2626' : d <= 3 ? '#f59e0b' : d <= 7 ? '#3182f6' : '#66BB6A';
+                        const bgColor = d <= 0 ? '#fef2f2' : d <= 3 ? '#fffbeb' : d <= 7 ? '#eff6ff' : '#f0fdf4';
+                        return (
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <div style={{ flex: 1, height: '5px', borderRadius: '3px', background: bgColor, overflow: 'hidden' }}>
+                              <div style={{ width: `${pct}%`, height: '100%', borderRadius: '3px', background: barColor, transition: 'width 0.3s ease' }} />
+                            </div>
+                            <span className="text-[10px] font-semibold shrink-0" style={{ color: 'var(--color-pet-text-secondary)' }}>
+                              {item.purchaseCycleDays}일 주기
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -230,7 +244,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
                         <div className="mt-3 pt-3 border-t border-[var(--color-pet-border)]">
                           <div className="flex gap-1.5 flex-wrap mb-3">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
-                              style={{ background: cat.bg, color: cat.color }}>{cat.emoji} {cat.name}</span>
+                              style={{ background: cat.bg, color: cat.color }}><Image src={cat.image} alt={cat.name} width={14} height={14} className="object-contain inline" /> {cat.name}</span>
                             {detail?.pets?.map(p => (
                               <span key={p.petId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f0f4ff] text-[#3182f6]">🐾 {p.petName}</span>
                             ))}
