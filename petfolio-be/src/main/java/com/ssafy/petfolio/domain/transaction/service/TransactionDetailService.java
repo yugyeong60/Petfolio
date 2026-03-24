@@ -10,6 +10,8 @@ import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailRespo
 import com.ssafy.petfolio.domain.transaction.dto.response.DailySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
+import com.ssafy.petfolio.domain.transaction.general.DailySumProjection;
+import com.ssafy.petfolio.domain.transaction.general.TopCategoryProjection;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
@@ -28,6 +30,7 @@ import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -242,32 +245,59 @@ public class TransactionDetailService {
     public MonthlySummaryResponse getMonthlySummary(Integer userId, int year, int month) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
-        UserGroup group = user.getUserGroup();
+        Integer groupId = user.getUserGroup().getId();
 
-        if (group == null) throw new BusinessException(GlobalErrorCode.GROUP_NOT_FOUND);
-        Integer groupId = group.getId();
+        // 1. 날짜 세팅 (이번 달 & 저번 달)
+        LocalDateTime currentStart = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime currentEnd = currentStart.plusMonths(1);
+        LocalDateTime lastStart = currentStart.minusMonths(1);
 
+        // 2. DB에서 일별 합계 & 최다 소비 카테고리 꺼내기
+        List<DailySumProjection> currentDailySums = transactionDetailRepository.findDailySums(groupId, currentStart, currentEnd);
+        List<DailySumProjection> lastDailySums = transactionDetailRepository.findDailySums(groupId, lastStart, currentStart);
 
-        LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
-        LocalDateTime endDate = startDate.plusMonths(1);
+        List<TopCategoryProjection> topCategoryList = transactionDetailRepository.findTopCategory(groupId, currentStart, currentEnd, PageRequest.of(0, 1));
 
-        List<TransactionDetail> details = transactionDetailRepository.findMonthlySummaryByGroupId(groupId, startDate, endDate);
+        // 3. 최다 소비 카테고리 매핑 (데이터 없으면 null)
+        MonthlySummaryResponse.TopCategoryStat topCategoryStat = topCategoryList.isEmpty() ? null :
+                new MonthlySummaryResponse.TopCategoryStat(
+                        topCategoryList.get(0).getCategoryId(),
+                        topCategoryList.get(0).getCategoryName(),
+                        topCategoryList.get(0).getTotalAmount()
+                );
 
-        Map<String, Long> dailySumMap = details.stream()
-                .collect(Collectors.groupingBy(
-                        td -> td.getTransaction().getTransactionDate().toLocalDate().toString(),
-                        Collectors.summingLong(TransactionDetail::getAmount) // 그룹핑된 애들의 amount를 다 더해버림
-                ));
+        // 4. 누적합(Cumulative Sum) 그래프 데이터 계산 (내가 만든 꿀 유틸 메서드 호출!)
+        int currentMonthLastDay = currentStart.toLocalDate().lengthOfMonth();
+        int lastMonthLastDay = lastStart.toLocalDate().lengthOfMonth();
 
-        List<DailySummaryResponse> dailyResponses = dailySumMap.entrySet().stream()
-                .map(entry -> new DailySummaryResponse(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(DailySummaryResponse::date))
+        List<MonthlySummaryResponse.DailyCumulativeStat> currentTrend = calculateCumulativeTrend(currentDailySums, currentMonthLastDay);
+        List<MonthlySummaryResponse.DailyCumulativeStat> lastTrend = calculateCumulativeTrend(lastDailySums, lastMonthLastDay);
+
+        // 5. 기존 캘린더 렌더링용 일별 리스트 (이것도 DB에서 가져온 걸로 깔끔하게 매핑)
+        List<DailySummaryResponse> dailyResponses = currentDailySums.stream()
+                .map(d -> new DailySummaryResponse(currentStart.withDayOfMonth(d.getDay()).toLocalDate().toString(), d.getDailyTotal()))
                 .toList();
 
         long monthlyTotal = dailyResponses.stream().mapToLong(DailySummaryResponse::dailyTotal).sum();
         String yearMonthStr = String.format("%04d-%02d", year, month);
 
-        return new MonthlySummaryResponse(yearMonthStr, monthlyTotal, dailyResponses);
+        return new MonthlySummaryResponse(yearMonthStr, monthlyTotal, topCategoryStat, lastTrend, currentTrend, dailyResponses);
+    }
+
+    // 일별 지출을 받아서 1일부터 말일까지 '누적합' 배열로 만들어주는 유틸 로직
+    private List<MonthlySummaryResponse.DailyCumulativeStat> calculateCumulativeTrend(List<DailySumProjection> dailySums, int lastDayOfMonth) {
+        Map<Integer, Long> sumMap = dailySums.stream()
+                .collect(Collectors.toMap(DailySumProjection::getDay, DailySumProjection::getDailyTotal));
+
+        List<MonthlySummaryResponse.DailyCumulativeStat> trend = new ArrayList<>();
+        long cumulativeSum = 0L;
+
+        // 1일부터 그 달의 마지막 날까지 쭉 돌면서 누적! (지출 없는 날도 그래프 선은 이어져야 하니까 이전 값 유지)
+        for (int i = 1; i <= lastDayOfMonth; i++) {
+            cumulativeSum += sumMap.getOrDefault(i, 0L);
+            trend.add(new MonthlySummaryResponse.DailyCumulativeStat(i, cumulativeSum));
+        }
+        return trend;
     }
 
     @Transactional(readOnly = true)
