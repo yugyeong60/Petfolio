@@ -1,10 +1,13 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
-import com.ssafy.petfolio.domain.transaction.dto.response.GroupMonthlySummaryResponse;
-import com.ssafy.petfolio.domain.transaction.dto.response.MemberRankResponse;
+import com.ssafy.petfolio.domain.pet.entity.Pet;
+import com.ssafy.petfolio.domain.pet.repository.PetRepository;
+import com.ssafy.petfolio.domain.transaction.dto.response.*;
+import com.ssafy.petfolio.domain.transaction.general.EmptyStatProjection;
 import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
 import com.ssafy.petfolio.domain.transaction.general.PetCategoryExpenseProjection;
-import com.ssafy.petfolio.domain.transaction.general.PetDetailExpenseResponse;
+import com.ssafy.petfolio.domain.transaction.general.StatProjection;
+import com.ssafy.petfolio.domain.transaction.repository.BreedMonthlyStatisticRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -27,6 +30,8 @@ public class DashboardService {
 
     private final UserRepository userRepository;
     private final TransactionDetailRepository transactionDetailRepository;
+    private final PetRepository petRepository;
+    private final BreedMonthlyStatisticRepository statisticRepository;
 
     // 1. 이번 달 그룹원 랭킹 조회
     public List<MemberRankResponse> getMemberRankings(Integer userId) {
@@ -125,4 +130,57 @@ public class DashboardService {
                 .toList();
     }
 
+    public PetPercentileResponse getPetCompareStats(Integer userId, int year, int month, Integer petId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        // 1. 🛡️ 권한 검증
+        Pet pet = petRepository.findById(petId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+        if (!pet.getUserGroup().getId().equals(user.getUserGroup().getId())) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endDate = startDate.plusMonths(1);
+        String yearMonth = String.format("%04d-%02d", year, month);
+
+        // 2. 🗄️ 내 펫의 '이번 달 총 지출액' 가져오기 (카테고리 없음!)
+        Long myTotalAmount = transactionDetailRepository.findTotalExpenseByPetId(petId, startDate, endDate);
+        if (myTotalAmount == null) myTotalAmount = 0L; // 결제 내역 없으면 0원
+
+        // 3. 🗄️ 배치 테이블에서 '종(Species)' 전체 총액 평균/표준편차 가져오기
+        StatProjection speciesStat = statisticRepository.findTotalStatBySpecies(yearMonth, pet.getBreed().getSpecies())
+                .orElse(new EmptyStatProjection());
+
+        // 4. 🗄️ 배치 테이블에서 '품종(Breed)' 전체 총액 평균/표준편차 가져오기
+        StatProjection breedStat = statisticRepository.findTotalStatByBreedId(yearMonth, pet.getBreed().getId())
+                .orElse(new EmptyStatProjection());
+
+        // 5. Z-Score(표준점수) 계산 로직
+        Double speciesZScore = calculateZScore(myTotalAmount, speciesStat.getAverageAmount(), speciesStat.getStandardDeviation());
+        Double breedZScore = calculateZScore(myTotalAmount, breedStat.getAverageAmount(), breedStat.getStandardDeviation());
+
+        // 6. DTO 리턴
+        return new PetPercentileResponse(
+                petId,
+                pet.getName(),
+                myTotalAmount,
+                pet.getBreed().getSpecies().name(),
+                speciesStat.getAverageAmount(),
+                speciesStat.getStandardDeviation(),
+                speciesZScore,
+                pet.getBreed().getName(),
+                breedStat.getAverageAmount(),
+                breedStat.getStandardDeviation(),
+                breedZScore
+        );
+    }
+
+    private Double calculateZScore(Long myAmount, Long average, Long stdDev) {
+        if (stdDev == null || stdDev == 0L) {
+            return 0.0;
+        }
+        return (double) (myAmount - average) / stdDev;
+    }
 }

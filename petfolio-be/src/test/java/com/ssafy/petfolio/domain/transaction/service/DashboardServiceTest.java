@@ -9,9 +9,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.ssafy.petfolio.domain.pet.entity.Breed;
+import com.ssafy.petfolio.domain.pet.entity.Pet;
+import com.ssafy.petfolio.domain.pet.entity.Species;
+import com.ssafy.petfolio.domain.pet.repository.PetRepository;
 import com.ssafy.petfolio.domain.transaction.dto.response.GroupMonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.MemberRankResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.PetPercentileResponse;
 import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
+import com.ssafy.petfolio.domain.transaction.general.StatProjection;
+import com.ssafy.petfolio.domain.transaction.repository.BreedMonthlyStatisticRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
@@ -35,6 +42,13 @@ class DashboardServiceTest {
 
     @Mock
     private TransactionDetailRepository transactionDetailRepository;
+
+    @Mock
+    private PetRepository petRepository;
+
+    @Mock
+    private BreedMonthlyStatisticRepository statisticRepository;
+
 
     @Test
     @DisplayName("이번 달 그룹원 랭킹을 금액 내림차순으로 정확히 조회한다")
@@ -143,5 +157,68 @@ class DashboardServiceTest {
         assertThat(response.petExpenses().get(0).amount()).isEqualTo(60000L);
 
         assertThat(response.commonExpense()).isEqualTo(20000L); // 공통 지출 2만 원
+    }
+
+    @Test
+    @DisplayName("펫의 총 지출과 대분류/소분류 평균을 가져와 Z-Score를 계산한다.")
+    void getPetCompareStats_Success() {
+        // given
+        Integer userId = 100;
+        Integer petId = 1000;
+
+        // 1. 유저, 펫, 품종 세팅
+        UserGroup group = UserGroup.builder().build();
+        ReflectionTestUtils.setField(group, "id", 1);
+
+        User user = User.builder().build();
+        ReflectionTestUtils.setField(user, "id", userId);
+        ReflectionTestUtils.setField(user, "userGroup", group);
+
+        Breed breed = Breed.builder().build();
+        ReflectionTestUtils.setField(breed, "id", 10);
+        ReflectionTestUtils.setField(breed, "species", Species.DOG);
+        ReflectionTestUtils.setField(breed, "name", "말티즈");
+
+        Pet pet = Pet.builder().build();
+        ReflectionTestUtils.setField(pet, "id", petId);
+        ReflectionTestUtils.setField(pet, "name", "구름이");
+        ReflectionTestUtils.setField(pet, "userGroup", group); // 권한 통과
+        ReflectionTestUtils.setField(pet, "breed", breed);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(petRepository.findById(petId)).thenReturn(Optional.of(pet));
+
+        // 2. 구름이 이번 달 총 지출 (150,000원)
+        when(transactionDetailRepository.findTotalExpenseByPetId(eq(petId), any(LocalDateTime.class), any(LocalDateTime.class)))
+                .thenReturn(150000L);
+
+        // 3. 종(강아지 전체) 통계 모킹: 평균 10만, 표준편차 2.5만
+        StatProjection speciesStat = mock(StatProjection.class);
+        when(speciesStat.getAverageAmount()).thenReturn(100000L);
+        when(speciesStat.getStandardDeviation()).thenReturn(25000L);
+        when(statisticRepository.findTotalStatBySpecies(anyString(), eq(Species.DOG)))
+                .thenReturn(Optional.of(speciesStat));
+
+        // 4. 품종(말티즈 전체) 통계 모킹: 평균 12만, 표준편차 3만
+        StatProjection breedStat = mock(StatProjection.class);
+        when(breedStat.getAverageAmount()).thenReturn(120000L);
+        when(breedStat.getStandardDeviation()).thenReturn(30000L);
+        when(statisticRepository.findTotalStatByBreedId(anyString(), eq(10)))
+                .thenReturn(Optional.of(breedStat));
+
+        // when
+        PetPercentileResponse response = dashboardService.getPetCompareStats(userId, 2026, 3, petId);
+
+        // then
+        assertThat(response.petName()).isEqualTo("구름이");
+        assertThat(response.myTotalAmount()).isEqualTo(150000L);
+
+        // 💡 강아지 전체 Z-Score 검증: (150,000 - 100,000) / 25,000 = 2.0
+        assertThat(response.speciesName()).isEqualTo("DOG");
+        assertThat(response.speciesZScore()).isEqualTo(2.0);
+
+        // 💡 말티즈 전체 Z-Score 검증: (150,000 - 120,000) / 30,000 = 1.0
+        assertThat(response.breedName()).isEqualTo("말티즈");
+        assertThat(response.breedZScore()).isEqualTo(1.0);
     }
 }

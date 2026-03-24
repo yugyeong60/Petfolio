@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.transaction.general;
+package com.ssafy.petfolio.domain.transaction.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;

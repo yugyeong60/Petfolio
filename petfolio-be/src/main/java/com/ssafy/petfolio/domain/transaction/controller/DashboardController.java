@@ -1,8 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.controller;
 
-import com.ssafy.petfolio.domain.transaction.dto.response.GroupMonthlySummaryResponse;
-import com.ssafy.petfolio.domain.transaction.dto.response.MemberRankResponse;
-import com.ssafy.petfolio.domain.transaction.general.PetDetailExpenseResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.*;
 import com.ssafy.petfolio.domain.transaction.service.DashboardService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -52,6 +50,18 @@ public class DashboardController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         List<PetDetailExpenseResponse> response = dashboardService.getPetDetailExpenses(userDetails.getUserId(), year, month);
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.DASHBOARD_READ_SUCCESS, response));
+    }
+
+    @Operation(summary = "특정 펫 지출 vs 동일 견종/묘종 평균 비교", description = "선택한 펫의 지출을 전체 유저의 동일 견종/묘종 평균 지출과 비교합니다.")
+    @GetMapping("/monthly/compare/pets/{petId}")
+    public ResponseEntity<ApiResponse<PetPercentileResponse>> getPetCompareStats(
+            @PathVariable("petId") Integer petId,
+            @RequestParam("year") int year,
+            @RequestParam("month") int month,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        PetPercentileResponse response = dashboardService.getPetCompareStats(userDetails.getUserId(), year, month, petId);
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.DASHBOARD_READ_SUCCESS, response));
     }
 }
