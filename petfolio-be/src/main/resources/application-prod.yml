@@ -71,3 +71,8 @@ logging:
 jwt:
   access-token-expiration: 31536000000
   refresh-token-expiration: 31536000000
+
+oauth2:
+  redirect-uri:
+    onboarding: https://j14a608.p.ssafy.io/onboarding
+    home: https://j14a608.p.ssafy.io/home

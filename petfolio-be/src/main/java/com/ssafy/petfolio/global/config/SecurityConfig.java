@@ -1,5 +1,7 @@
 package com.ssafy.petfolio.global.config;
 
+import com.ssafy.petfolio.domain.auth.oauth2.CustomOAuth2UserService;
+import com.ssafy.petfolio.domain.auth.oauth2.OAuth2AuthenticationSuccessHandler;
 import com.ssafy.petfolio.global.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +21,8 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CorsConfigurationSource corsConfigurationSource;
+    private final CustomOAuth2UserService customOAuth2UserService;
+    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -38,9 +42,15 @@ public class SecurityConfig {
                                 "/api/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/dev/mock/**",
-                                "api/v1/pets/jobs/**"
+                                "api/v1/pets/jobs/**",
+                                "/oauth2/**",
+                                "/login/oauth2/**"
                         ).permitAll()
                         .anyRequest().authenticated()
+                )
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(u -> u.userService(customOAuth2UserService))
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

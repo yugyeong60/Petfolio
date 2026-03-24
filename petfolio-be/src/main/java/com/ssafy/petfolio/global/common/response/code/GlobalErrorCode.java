@@ -24,6 +24,7 @@ public enum GlobalErrorCode implements ErrorCode {
     REFRESH_TOKEN_EXPIRED(401, "Refresh Token이 만료되었습니다. 다시 로그인해 주세요."),
     INVALID_CURRENT_PASSWORD(400, "현재 비밀번호가 올바르지 않습니다."),
     SOCIAL_LOGIN_NO_PASSWORD(400, "소셜 로그인 사용자는 비밀번호를 변경할 수 없습니다."),
+    SOCIAL_LOGIN_NOT_SUPPORTED(400, "이미 이메일/비밀번호로 가입된 계정입니다. 일반 로그인을 이용해 주세요."),
     // group
     GROUP_NOT_FOUND(404, "존재하지 않는 모임입니다."),
     GROUP_HOST_ONLY(403, "그룹장만 수행할 수 있습니다."),

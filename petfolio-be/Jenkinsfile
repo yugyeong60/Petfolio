@@ -22,6 +22,8 @@ pipeline {
         REDIS_PASSWORD = credentials('REDIS_PASSWORD')
         MAIL_USERNAME = credentials('MAIL_USERNAME')
         MAIL_PASSWORD = credentials('MAIL_PASSWORD')
+        GOOGLE_CLIENT_ID = credentials('GOOGLE_CLIENT_ID')
+        GOOGLE_CLIENT_SECRET = credentials('GOOGLE_CLIENT_SECRET')
 
     }
 
@@ -86,6 +88,8 @@ pipeline {
                         echo "REDIS_PASSWORD=${env.REDIS_PASSWORD}" >> .env
                         echo "MAIL_USERNAME=${env.MAIL_USERNAME}" >> .env
                         echo "MAIL_PASSWORD=${env.MAIL_PASSWORD}" >> .env
+                        echo "GOOGLE_CLIENT_ID=${env.GOOGLE_CLIENT_ID}" >> .env
+                        echo "GOOGLE_CLIENT_SECRET=${env.GOOGLE_CLIENT_SECRET}" >> .env
                     """
 
                     sh """

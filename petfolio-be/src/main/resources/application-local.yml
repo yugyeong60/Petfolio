@@ -10,6 +10,11 @@ app:
   cookie:
     secure: false  # 로컬 HTTP 환경에서도 Cookie 동작 허용 (프로덕션에서는 true)
 
+oauth2:
+  redirect-uri:
+    onboarding: http://localhost:5173/onboarding
+    home: http://localhost:5173/home
+
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
