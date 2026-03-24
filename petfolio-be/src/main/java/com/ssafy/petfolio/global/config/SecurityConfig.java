@@ -42,13 +42,19 @@ public class SecurityConfig {
                                 "/api/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/dev/mock/**",
-                                "api/v1/pets/jobs/**",
-                                "/oauth2/**",
-                                "/login/oauth2/**"
+                                "/api/v1/pets/jobs/**",
+                                "/api/oauth2/**",
+                                "/api/login/oauth2/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth2 -> oauth2
+                        .authorizationEndpoint(auth -> auth
+                                .baseUri("/api/oauth2/authorization")
+                        )
+                        .redirectionEndpoint(redir -> redir
+                                .baseUri("/api/login/oauth2/code/*")
+                        )
                         .userInfoEndpoint(u -> u.userService(customOAuth2UserService))
                         .successHandler(oAuth2AuthenticationSuccessHandler)
                 )
