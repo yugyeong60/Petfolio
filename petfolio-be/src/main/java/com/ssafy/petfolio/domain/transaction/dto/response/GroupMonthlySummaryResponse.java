@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.user.entity;
+package com.ssafy.petfolio.domain.transaction.dto.response;
 
 import java.util.List;
 
