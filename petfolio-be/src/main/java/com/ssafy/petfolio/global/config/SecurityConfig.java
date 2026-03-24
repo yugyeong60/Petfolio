@@ -42,7 +42,7 @@ public class SecurityConfig {
                                 "/api/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/dev/mock/**",
-                                "api/v1/pets/jobs/**",
+                                "/api/v1/pets/jobs/**",
                                 "/api/oauth2/**",
                                 "/api/login/oauth2/**"
                         ).permitAll()
