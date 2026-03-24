@@ -34,7 +34,7 @@ public class StickerController {
 
     @Operation(summary = "반려동물 이미지 업로드", description = "반려동물의 프로필 이미지를 업로드합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
-    @PostMapping(path = "{petId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/{petId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<PetImageUploadResponse>> uploadPetImage(
         @PathVariable Integer petId,
         @RequestPart(value = "file") MultipartFile file) {
@@ -57,7 +57,7 @@ public class StickerController {
 
     @Operation(summary = "반려동물 이미지(스티커 8개 조회", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
-    @GetMapping("{petId}/image")
+    @GetMapping("/{petId}/image")
     public ResponseEntity<ApiResponse<List<StickerResponse>>> getPetImages(
         @AuthenticationPrincipal CustomUserDetails userDetails,
         @PathVariable Integer petId) {
@@ -69,7 +69,7 @@ public class StickerController {
 
     @Operation(summary = "반려동물 이미지 삭제", description = "반려동물의 프로필 이미지를 삭제합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
-    @DeleteMapping("{petId}/image")
+    @DeleteMapping("/{petId}/image")
     public ResponseEntity<ApiResponse<Void>> deletePetImage(
         @PathVariable Integer petId) {
 
