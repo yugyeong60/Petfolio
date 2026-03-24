@@ -39,6 +39,7 @@ public class UserService {
                 .nickname(user.getNickname())
                 .role(user.getRole())
                 .groupId(user.getUserGroup() != null ? user.getUserGroup().getId() : null)
+                .groupName(user.getUserGroup() != null ? user.getUserGroup().getName() : null)
                 .imageUrl(user.getImageUrl())
                 .build();
     }
