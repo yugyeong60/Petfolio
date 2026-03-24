@@ -79,7 +79,7 @@ def build_base_prompt(feature_result: dict) -> str:
     prompt = f"""
 Sticker, cute dog character,{feature_summary},
 front-facing head, seated body in slight 3/4 view,
-minimal black lineart, plain white body, rounded soft shape,
+minimal black lineart, simple clean body shape, rounded soft shape,
 tiny black eyes, small black nose,
 no clothes, no accessories, no props,
 adorable pet sticker, white outline border,
@@ -140,7 +140,7 @@ def generate_image(
     negative_prompt: str,
     output_path: str | Path,
     seed: int = DEFAULT_SEED,
-) -> str:
+) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -165,14 +165,14 @@ def generate_image(
     image.save(output_path)
     print(f"🎉 생성 완료! '{output_path}' 저장됨.")
 
-    return str(output_path)
+    return output_path
 
 
 def generate_base_character(
     feature_result: dict,
     output_path: str | Path,
     seed: int = DEFAULT_SEED,
-) -> str:
+) -> Path:
     prompt = build_base_prompt(feature_result=feature_result)
     negative_prompt = build_negative_prompt()
 
