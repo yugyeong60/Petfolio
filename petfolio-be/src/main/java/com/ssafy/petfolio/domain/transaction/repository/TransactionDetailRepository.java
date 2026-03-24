@@ -1,8 +1,8 @@
 package com.ssafy.petfolio.domain.transaction.repository;
 
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
-import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
-import com.ssafy.petfolio.domain.transaction.general.PetCategoryExpenseProjection;
+import com.ssafy.petfolio.domain.transaction.general.*;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,8 +11,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TransactionDetailRepository extends JpaRepository<TransactionDetail, Long> {
+
     List<TransactionDetail> findByTransactionId(Long id);
     boolean existsByTransactionId(Long id);
+
     @Query("SELECT td FROM TransactionDetail td " +
             "JOIN FETCH td.category c " +
             "LEFT JOIN FETCH td.detailPets dp " +
@@ -102,4 +104,46 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             "GROUP BY p.id, p.name, cat.id, cat.name " +
             "ORDER BY p.id ASC, amount DESC")
     List<PetCategoryExpenseProjection> findPetCategoryExpenses(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT p.breed.species AS species, p.breed.id AS breedId, " +
+            "CAST(COALESCE(SUM(dp.allocatedAmount) / (CASE WHEN COUNT(DISTINCT p.id) = 0L THEN 1L ELSE COUNT(DISTINCT p.id) END), 0L) AS long) AS averageAmount, " +
+            "CAST(COALESCE(STDDEV_SAMP(dp.allocatedAmount), 0L) AS long) AS standardDeviation " +
+            "FROM TransactionDetailPet dp " +
+            "JOIN dp.transactionDetail td " +
+            "JOIN dp.pet p " +
+            "JOIN td.transaction t " + // 카테고리 조인 삭제됨!
+            "WHERE t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY p.breed.species, p.breed.id")
+    List<BatchStatProjection> calculateBreedMonthlyAverage(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT COALESCE(SUM(dp.allocatedAmount), 0L) " +
+            "FROM TransactionDetailPet dp " +
+            "JOIN dp.transactionDetail td " +
+            "JOIN td.transaction t " +
+            "WHERE dp.pet.id = :petId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate")
+    Long findTotalExpenseByPetId(
+            @Param("petId") Integer petId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT DAY(t.transactionDate) AS day, SUM(td.amount) AS dailyTotal " +
+            "FROM TransactionDetail td JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY DAY(t.transactionDate)")
+    List<DailySumProjection> findDailySums(
+            @Param("groupId") Integer groupId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT cat.id AS categoryId, cat.name AS categoryName, SUM(td.amount) AS totalAmount " +
+            "FROM TransactionDetail td JOIN td.category cat JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY cat.id, cat.name ORDER BY SUM(td.amount) DESC")
+    List<TopCategoryProjection> findTopCategory(
+            @Param("groupId") Integer groupId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate,
+            Pageable pageable);
+
 }
