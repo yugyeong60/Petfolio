@@ -3,6 +3,8 @@ package com.ssafy.petfolio.domain.transaction.service;
 import com.ssafy.petfolio.domain.transaction.dto.response.GroupMonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.MemberRankResponse;
 import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
+import com.ssafy.petfolio.domain.transaction.general.PetCategoryExpenseProjection;
+import com.ssafy.petfolio.domain.transaction.general.PetDetailExpenseResponse;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -15,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +45,7 @@ public class DashboardService {
         int rank = 1;
         for (ExpenseRankProjection proj : projections) {
             rankings.add(new MemberRankResponse(
-                    proj.getUserId(),
+                    proj.getId(),
                     proj.getName(),
                     proj.getNickname(),
                     proj.getProfileImageUrl(),
@@ -61,7 +65,7 @@ public class DashboardService {
         LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime endDate = startDate.plusMonths(1);
 
-        // 쿼리 병렬로 쏠 필요 없이 호출
+        // 쿼리 호출
         List<ExpenseRankProjection> catProjections = transactionDetailRepository.findCategoryExpenses(groupId, startDate, endDate);
         List<ExpenseRankProjection> petProjections = transactionDetailRepository.findPetExpenses(groupId, startDate, endDate);
         Long commonExpenseRaw = transactionDetailRepository.findCommonExpense(groupId, startDate, endDate);
@@ -70,14 +74,55 @@ public class DashboardService {
         Long commonExpense = (commonExpenseRaw != null) ? commonExpenseRaw : 0L;
 
         List<GroupMonthlySummaryResponse.ExpenseStat> catStats = catProjections.stream()
-                .map(p -> new GroupMonthlySummaryResponse.ExpenseStat(p.getUserId(), p.getName(), p.getTotalAmount())).toList();
+                .map(p -> new GroupMonthlySummaryResponse.ExpenseStat(p.getId(), p.getName(), p.getTotalAmount())).toList();
 
         List<GroupMonthlySummaryResponse.ExpenseStat> petStats = petProjections.stream()
-                .map(p -> new GroupMonthlySummaryResponse.ExpenseStat(p.getUserId(), p.getName(), p.getTotalAmount())).toList();
+                .map(p -> new GroupMonthlySummaryResponse.ExpenseStat(p.getId(), p.getName(), p.getTotalAmount())).toList();
 
         Long totalExpense = catStats.stream().mapToLong(GroupMonthlySummaryResponse.ExpenseStat::amount).sum();
         String yearMonthStr = String.format("%04d-%02d", year, month);
 
         return new GroupMonthlySummaryResponse(yearMonthStr, totalExpense, catStats, petStats, commonExpense);
     }
+
+    public List<PetDetailExpenseResponse> getPetDetailExpenses(Integer userId, int year, int month) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+        Integer groupId = user.getUserGroup().getId();
+
+        LocalDateTime startDate = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endDate = startDate.plusMonths(1);
+
+        // 1. 다중 그룹핑된 평면 데이터 싹 긁어오기
+        List<PetCategoryExpenseProjection> projections =
+                transactionDetailRepository.findPetCategoryExpenses(groupId, startDate, endDate);
+
+        // 2. Java Stream으로 petId 기준 그룹핑 (Map<petId, List<Projection>>)
+        Map<Integer, List<PetCategoryExpenseProjection>> groupedByPet = projections.stream()
+                .collect(Collectors.groupingBy(PetCategoryExpenseProjection::getPetId));
+
+        // 3. 프론트가 렌더링하기 좋은 계층형 DTO로 최종 조립
+        return groupedByPet.entrySet().stream()
+                .map(entry -> {
+                    List<PetCategoryExpenseProjection> petProjections = entry.getValue();
+
+                    // 펫 기본 정보 (리스트의 첫 번째 요소에서 추출)
+                    Integer petId = entry.getKey();
+                    String petName = petProjections.get(0).getPetName();
+
+                    // 펫별 총합 계산
+                    Long totalAmount = petProjections.stream()
+                            .mapToLong(PetCategoryExpenseProjection::getAmount).sum();
+
+                    // 내부 카테고리 리스트 조립
+                    List<PetDetailExpenseResponse.CategoryStat> categoryStats = petProjections.stream()
+                            .map(p -> new PetDetailExpenseResponse.CategoryStat(p.getCategoryId(), p.getCategoryName(), p.getAmount()))
+                            .toList();
+
+                    return new PetDetailExpenseResponse(petId, petName, totalAmount, categoryStats);
+                })
+                .sorted((a, b) -> b.totalAmount().compareTo(a.totalAmount())) // 총액 기준 내림차순 정렬
+                .toList();
+    }
+
 }

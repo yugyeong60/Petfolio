@@ -2,6 +2,7 @@ package com.ssafy.petfolio.domain.transaction.repository;
 
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
 import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
+import com.ssafy.petfolio.domain.transaction.general.PetCategoryExpenseProjection;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -47,7 +48,7 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
     );
 
     // 1. 멤버별 결제 합계
-    @Query("SELECT u.id AS userId, u.name AS name, u.nickname AS nickname, u.imageUrl AS profileImageUrl, SUM(td.amount) AS totalAmount " +
+    @Query("SELECT u.id AS id, u.name AS name, u.nickname AS nickname, u.imageUrl AS profileImageUrl, SUM(td.amount) AS totalAmount " +
             "FROM TransactionDetail td " +
             "JOIN td.transaction t " +
             "JOIN t.card c " +
@@ -57,6 +58,7 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             "GROUP BY u.id, u.name, u.nickname, u.imageUrl " +
             "ORDER BY totalAmount DESC")
     List<ExpenseRankProjection> findMemberRankings(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
     // 2. 카테고리별 결제 합계
     @Query("SELECT cat.id AS id, cat.name AS name, SUM(td.amount) AS totalAmount " +
             "FROM TransactionDetail td " +
@@ -88,4 +90,16 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
             "AND td.detailPets IS EMPTY")
     Long findCommonExpense(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT p.id AS petId, p.name AS petName, cat.id AS categoryId, cat.name AS categoryName, SUM(dp.allocatedAmount) AS amount " +
+            "FROM TransactionDetailPet dp " +
+            "JOIN dp.transactionDetail td " +
+            "JOIN dp.pet p " +
+            "JOIN td.category cat " +
+            "JOIN td.transaction t " +
+            "WHERE td.group.id = :groupId " +
+            "AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
+            "GROUP BY p.id, p.name, cat.id, cat.name " +
+            "ORDER BY p.id ASC, amount DESC")
+    List<PetCategoryExpenseProjection> findPetCategoryExpenses(@Param("groupId") Integer groupId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 }

@@ -107,9 +107,11 @@ public class TransactionDetailService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
-        // 2. 해당 유저의 '현금 지갑(isManual = true)' 찾아오기
+        // 2. 해당 유저의 '현금 지갑' 찾아오기
         Card cashWallet = cardRepository.findByUserIdAndIsManualTrue(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
+
+        String manualUniqueNo = "MANUAL-" + java.util.UUID.randomUUID().toString(); // 수동 등록 거래임을 나타내는 고유 번호 생성 (예: "MANUAL-xxxx-xxxx-xxxx")
 
         // 3. 수동 결제 내역을 위한 가상 영수증(Transaction) 생성
         Transaction newTransaction = Transaction.builder()
@@ -117,6 +119,9 @@ public class TransactionDetailService {
                 .amount(request.amount())
                 .merchantName(request.merchantName())
                 .transactionDate(request.transactionDate())
+                .transactionUniqueNo(manualUniqueNo)
+                .isClassified(true) // 수동 등록은 처음부터 분류된 상태로 생성
+                .isPetExpense(true) // 수동 등록은 펫 관련 지출로 간주
                 .build();
 
         transactionRepository.save(newTransaction);
