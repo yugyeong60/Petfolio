@@ -2,16 +2,16 @@ package com.ssafy.petfolio.domain.pet.entity;
 
 import com.ssafy.petfolio.global.entity.BaseEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "breeds", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"species", "name"})
 })
+@Builder
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Breed extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
