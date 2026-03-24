@@ -12,11 +12,13 @@ public class OAuth2UserInfo {
 
     public String getEmail() {
         Object value = attributes.get("email");
-        return value != null ? (String) value : "";
+        if (value == null) throw new IllegalArgumentException("OAuth2 이메일 정보가 없습니다.");
+        return (String) value;
     }
 
     public String getName() {
         Object value = attributes.get("name");
-        return value != null ? (String) value : "";
+        if (value == null) throw new IllegalArgumentException("OAuth2 이름 정보가 없습니다.");
+        return (String) value;
     }
 }
