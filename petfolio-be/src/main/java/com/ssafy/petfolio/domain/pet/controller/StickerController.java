@@ -55,7 +55,7 @@ public class StickerController {
         return ResponseEntity.ok(emitter);
     }
 
-    @Operation(summary = "반려동물 이미지(스티커 8개) 조회", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")
+    @Operation(summary = "반려동물 이미지(스티커 8개 조회", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @GetMapping("{petId}/image")
     public ResponseEntity<ApiResponse<List<StickerResponse>>> getPetImages(
@@ -96,24 +96,12 @@ public class StickerController {
     @Operation(summary = "[GPU 전용] 이미지 저장", description = "GPU 서버에서 생성된 이미지를 저장합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @PostMapping("/jobs/{jobId}/complete")
-    public ResponseEntity<Void> completeJob(
+    public ResponseEntity<ApiResponse<Void>> completeJob(
         @PathVariable String jobId,
         @RequestBody GpuAnswerRequest requestDto) {
 
-        if ("SUCCESS".equals(requestDto.getStatus())) {
-            petImageService.completeJob(jobId, requestDto);
+        petImageService.processGpuJobResult(jobId, requestDto);
 
-            List<String> generatedImages = requestDto.getOutputs().stream()
-                .map(GpuAnswerRequest.OutputDto::getOutputImagePath)
-                .collect(Collectors.toList());
-
-            petSseService.sendToClient(jobId, "complete", generatedImages);
-        } else {
-            // 실패했을 경우의 예외 처리 (재시도 로직 등)
-            System.out.println("GPU 작업 실패: " + jobId);
-            petSseService.sendToClient(jobId, "error", "GPU 이미지 생성 실패");
-        }
-
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.JOB_COMPLETED));
     }
 }

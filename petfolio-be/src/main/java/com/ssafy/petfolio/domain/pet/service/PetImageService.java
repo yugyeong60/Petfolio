@@ -42,6 +42,7 @@ public class PetImageService {
     private final StickerRepository stickerRepository;
     private final PetAccessValidator petAccessValidator;
     private final PetRepository petRepository;
+    private final PetSseService petSseService;
 
     private static final String PENDING_QUEUE_KEY = "gpu:jobs:pending";
 
@@ -84,32 +85,22 @@ public class PetImageService {
     }
 
     @Transactional
-    public void completeJob(String jobId, GpuAnswerRequest requestDto) {
+    public void processGpuJobResult(String jobId, GpuAnswerRequest requestDto) {
+        if ("SUCCESS".equals(requestDto.getStatus())) {
+            saveGeneratedStickers(requestDto);
+            List<String> generatedImages =  requestDto.getOutputs().stream()
+                .map(GpuAnswerRequest.OutputDto::getOutputImagePath)
+                .collect(Collectors.toList());
 
-        Pet pet = petRepository.findById(requestDto.getPetId())
-            .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+            petSseService.sendToClient(jobId, "complete", generatedImages);
 
-        // 2. 8개의 결과물을 Sticker 엔티티 리스트로 변환
-        List<Sticker> stickers = new ArrayList<>();
-
-        for (GpuAnswerRequest.OutputDto output : requestDto.getOutputs()) {
-
-            Sticker sticker = Sticker.builder()
-                .pet(pet)
-                .categoryId(output.getTagId())
-                .imageUrl(output.getOutputImagePath())
-                .build();
-
-            stickers.add(sticker);
+        } else {
+            log.error("❌ [작업 실패] GPU 작업 실패 Job ID: {}", jobId);
+            petSseService.sendToClient(jobId, "error", "GPU 이미지 생성 실패");
+            // 실패했을 경우의 예외 처리 (재시도 로직)
+            Integer petId = requestDto.getPetId();
+            createJob(petId);
         }
-
-        stickerRepository.saveAll(stickers);
-
-        // 4. (선택) Redis에 PENDING/PROCESSING으로 남아있던 상태 정리 로직 추가
-        // redisTemplate.opsForHash().delete("gpu:jobs:processing", jobId);
-
-        System.out.println("✅ [작업 완료] Job ID: " + jobId + " / 8개 스티커 DB 저장 완료!");
-
     }
 
     @Transactional(readOnly = true)
@@ -162,4 +153,18 @@ public class PetImageService {
         return new PetCategoryImageCheckResponse(jobId, "PENDING");
     }
 
+    private void saveGeneratedStickers(GpuAnswerRequest requestDto) {
+        Pet pet = petRepository.findById(requestDto.getPetId())
+            .orElseThrow(() -> new BusinessException(GlobalErrorCode.PET_NOT_FOUND));
+
+        List<Sticker> stickers = requestDto.getOutputs().stream()
+            .map(output -> Sticker.builder()
+                .pet(pet)
+                .categoryId(output.getTagId())
+                .imageUrl(output.getOutputImagePath())
+                .build())
+            .collect(Collectors.toList());
+
+        stickerRepository.saveAll(stickers);
+    }
 }

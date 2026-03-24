@@ -75,10 +75,12 @@ public enum GlobalSuccessCode implements SuccessCode {
     // dashboard
     DASHBOARD_READ_SUCCESS(200, "대시보드 정보 조회에 성공하였습니다."),
 
-    // redis
+    // img
     JOB_PENDING_SUCCESS(202, "성공적으로 이미지 생성 요청이 접수되었습니다."),
     JOB_NO_CONTENT(204, "요청 업무가 존재하지 않습니다."),
-    JOB_SUCCESS(200, "요청 업무가 존재합니다.");
+    JOB_SUCCESS(200, "요청 업무가 존재합니다."),
+    JOB_COMPLETED(201, "이미지 8개가 성공적으로 생성되었습니다.");
+
     // ..
 
     private final int status;
