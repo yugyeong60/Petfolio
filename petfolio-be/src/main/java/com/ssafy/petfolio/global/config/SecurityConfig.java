@@ -44,7 +44,8 @@ public class SecurityConfig {
                     "/api/v1/dev/mock/**",
                     "/api/v1/stickers/jobs/**",
                     "/api/oauth2/**",
-                    "/api/login/oauth2/**"
+                    "/api/login/oauth2/**",
+                    "/error"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
