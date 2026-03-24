@@ -7,6 +7,7 @@ import com.ssafy.petfolio.domain.pet.dto.request.PetUpdateRequest;
 import com.ssafy.petfolio.domain.pet.dto.response.PetCategoryImageCheckResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetDetailResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.PetInfoResponse;
+import com.ssafy.petfolio.domain.pet.dto.response.StickerResponse;
 import com.ssafy.petfolio.domain.pet.dto.request.gpu.GpuAnswerRequest;
 import com.ssafy.petfolio.domain.pet.dto.response.gpu.GpuRedisCheckResponse;
 import com.ssafy.petfolio.domain.pet.entity.*;
@@ -118,6 +119,11 @@ public class PetService {
         pet.delete();
     }
 
+    @Transactional
+    public void deleteStickersByPetId(Integer petId) {
+        stickerRepository.deleteByPetId(petId);
+    }
+
     @Transactional(readOnly = true)
     public PetCategoryImageCheckResponse createJob(Integer petId) {
 
@@ -191,7 +197,16 @@ public class PetService {
 
     }
 
-
+    @Transactional(readOnly = true)
+    public List<StickerResponse> getPetStickers(Integer petId, Integer userId) {
+        UserGroup userGroup = getUserGroup(userId);
+        Pet pet = getAuthorizedPet(petId, userGroup);
+        
+        List<Sticker> stickers = stickerRepository.findByPetId(pet.getId());
+        return stickers.stream()
+                .map(StickerResponse::from)
+                .collect(Collectors.toList());
+    }
 
     public UserGroup getUserGroup(int userId) {
         User user = userRepository.findById(userId)

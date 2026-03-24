@@ -51,6 +51,7 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // image
     IMAGE_SUCCESS(200, "이미지 업로드에 성공하였습니다."),
+    IMAGE_READ_SUCCESS(200, "이미지 조회에 성공하였습니다."),
     IMAGE_DELETE_SUCCESS(200,"이미지 삭제에 성공하였습니다."),
 
     // consumable
