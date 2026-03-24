@@ -5,20 +5,18 @@ import requests
 
 from app.config import INPUT_DIR, OUTPUT_DIR, S3_BASE_FOLDER
 from app.schemas import (
-    PendingJobResponse,
+    PendingJobData,
     StickerOutput,
     JobCompleteRequest,
-    JobFailRequest,
 )
-from app.spring_client import send_complete_callback, send_fail_callback
+from app.spring_client import send_complete_callback
 from app.image_service import run_full_pipeline
 from app.s3_client import upload_file
 from app.breed_mapper import map_breed_to_english
 
 
 # job 1건 처리
-def process_job(job: PendingJobResponse) -> None:
-
+def process_job(job: PendingJobData) -> None:
     print(f"[job] start jobId={job.jobId}, petId={job.petId}")
 
     try:
@@ -63,15 +61,15 @@ def process_job(job: PendingJobResponse) -> None:
     except Exception as e:
         print(f"[job] fail jobId={job.jobId}, error={e}")
 
-        fail_payload = JobFailRequest(
+        fail_payload = JobCompleteRequest(
             job_id=job.jobId,
             pet_id=job.petId,
             status="FAIL",
-            message=str(e),
+            outputs=[],
         )
 
         try:
-            send_fail_callback(fail_payload)
+            send_complete_callback(fail_payload)
         except Exception as callback_error:
             print(f"[job] fail callback error: {callback_error}")
 

@@ -16,13 +16,11 @@ DEBUG_DIR.mkdir(parents=True, exist_ok=True)
 # Spring 서버 
 BASE_URL = os.getenv("SPRING_BASE_URL", "https://j14a608.p.ssafy.io")
 
-POLL_PATH = "/api/v1/pets/jobs/pending"
-COMPLETE_PATH = "/api/v1/pets/jobs/{jobId}/complete"
-FAIL_PATH = "/api/v1/pets/jobs/{jobId}/fail"
+POLL_PATH = "/api/v1/stickers/jobs/pending"
+COMPLETE_PATH = "/api/v1/stickers/jobs/{jobId}/complete"
 
 POLL_URL = f"{BASE_URL}{POLL_PATH}"
 COMPLETE_URL_TEMPLATE = f"{BASE_URL}{COMPLETE_PATH}"
-FAIL_URL_TEMPLATE = f"{BASE_URL}{FAIL_PATH}"
 
 HEADERS = {
     "Content-Type": "application/json",
