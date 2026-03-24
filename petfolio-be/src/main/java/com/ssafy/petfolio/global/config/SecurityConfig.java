@@ -1,11 +1,15 @@
 package com.ssafy.petfolio.global.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.petfolio.domain.auth.oauth2.CustomOAuth2UserService;
 import com.ssafy.petfolio.domain.auth.oauth2.OAuth2AuthenticationSuccessHandler;
+import com.ssafy.petfolio.global.common.response.ApiResponse;
+import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -23,6 +27,7 @@ public class SecurityConfig {
     private final CorsConfigurationSource corsConfigurationSource;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
+    private final ObjectMapper objectMapper;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -57,6 +62,18 @@ public class SecurityConfig {
                 )
                 .userInfoEndpoint(u -> u.userService(customOAuth2UserService))
                 .successHandler(oAuth2AuthenticationSuccessHandler)
+            )
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(GlobalErrorCode.UNAUTHORIZED.getStatus());
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.setCharacterEncoding("UTF-8");
+                    response.getWriter().write(
+                            objectMapper.writeValueAsString(
+                                    ApiResponse.error(GlobalErrorCode.UNAUTHORIZED)
+                            )
+                    );
+                })
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
