@@ -356,9 +356,9 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                         onClick={() => { if (selectedNeutered !== null) return; setSelectedNeutered(val); setCurrentPet(p => ({ ...p, is_neutered: val })); setTimeout(() => { setSelectedNeutered(null); goNext(); }, 500); }}
                         style={{ flex: 1, padding: '20px 16px', borderRadius: '16px', border: isSelected ? '3px solid #3182f6' : '3px solid transparent', cursor: selectedNeutered !== null ? 'default' : 'pointer', background: isSelected ? '#f0f6ff' : 'white', fontSize: '16px', fontWeight: 700, color: '#1a1a2e', boxShadow: isSelected ? '0 4px 20px rgba(0,0,0,0.1)' : '0 2px 12px rgba(0,0,0,0.06)', transition: 'all 0.25s ease', transform: isSelected ? 'scale(1.05)' : 'scale(1)', opacity: selectedNeutered !== null && !isSelected ? 0.4 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                         {val ? (
-                          <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#e8f5e9" stroke="#4caf50" strokeWidth="2"/><path d="M13 20l5 5 9-10" stroke="#4caf50" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+                          <span style={{ fontSize: '40px' }}>✅</span>
                         ) : (
-                          <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#fce4ec" stroke="#e91e63" strokeWidth="2"/><path d="M14 14l12 12M26 14l-12 12" stroke="#e91e63" strokeWidth="2.5" strokeLinecap="round"/></svg>
+                          <span style={{ fontSize: '40px' }}>❌</span>
                         )}
                         {val ? '했어요' : '안 했어요'}
                       </button>

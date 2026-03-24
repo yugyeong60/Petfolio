@@ -1,6 +1,8 @@
 import React from 'react';
+import Image from 'next/image';
 import { Card } from '@/shared/components/common/Card';
 import { ListRow } from '@/shared/components/common/ListRow';
+import trashImg from '@/shared/components/ui/category/trash.png';
 
 interface LeaveGroupSectionProps {
   isHost?: boolean;
@@ -16,11 +18,7 @@ export function LeaveGroupSection({ isHost, onLeave }: LeaveGroupSectionProps) {
         withTouchEffect
         onClick={onLeave}
         left={
-          <svg width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="var(--color-pet-red, #e05c5c)" strokeWidth="2">
-            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
+          <Image src={trashImg} alt="" width={44} height={44} style={{ objectFit: 'contain' }} />
         }
         contents={
           <div>

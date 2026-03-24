@@ -11,6 +11,8 @@ import {
   getDaysLeft,
   getStatus,
   getCategoryBadgeColor,
+  getElapsedDays,
+  getProgressPercent,
 } from '../utils/dateUtils';
 
 interface SupplyListProps {
@@ -21,6 +23,12 @@ interface SupplyListProps {
   onEdit: (id: number) => void;
   onOpenAddSheet: () => void;
 }
+
+const PROGRESS_COLORS = {
+  normal: { bar: '#66BB6A', bg: '#E8F5E9' },
+  warning: { bar: '#FFA726', bg: '#FFF3E0' },
+  danger: { bar: '#E57373', bg: '#FFEBEE' },
+} as const;
 
 export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenAddSheet }: SupplyListProps) {
   return (
@@ -41,7 +49,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Image src={suppliesHeaderImg} alt="소모품" width={22} height={22} className="object-contain" />
+          <Image src={suppliesHeaderImg} alt="소모품" width={40} height={40} className="object-contain" />
           <Paragraph typography="t5" fontWeight="bold" color="grey800">
             <Paragraph.Text>소모품 목록</Paragraph.Text>
           </Paragraph>
@@ -100,8 +108,13 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
           const daysLeft = getDaysLeft(item.nextPurchaseDate, today);
           const status = getStatus(daysLeft);
           const badgeColor = getCategoryBadgeColor(item.categoryName);
+          const elapsed = getElapsedDays(item.lastPurchaseDate, today);
+          const percent = getProgressPercent(elapsed, item.purchaseCycleDays);
+          const colors = PROGRESS_COLORS[status];
 
-          const daysLeftLabel = daysLeft <= 0 ? '소진됨' : `${daysLeft}일 남음`;
+          const cycleLabel = daysLeft <= 0
+            ? '소진됨'
+            : `${elapsed}/${item.purchaseCycleDays}일`;
 
           const daysColor =
             status === 'danger'
@@ -141,17 +154,47 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
                 <Paragraph.Text>{item.name}</Paragraph.Text>
               </Paragraph>
 
-              <span
+              {/* 주기 프로그레스 바 */}
+              <div
                 style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  color: daysColor,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
                   flexShrink: 0,
-                  marginRight: '0.25rem',
+                  minWidth: '120px',
                 }}
               >
-                {daysLeftLabel}
-              </span>
+                <div
+                  style={{
+                    flex: 1,
+                    height: '6px',
+                    borderRadius: '3px',
+                    background: colors.bg,
+                    overflow: 'hidden',
+                    minWidth: '60px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${percent}%`,
+                      height: '100%',
+                      borderRadius: '3px',
+                      background: colors.bar,
+                      transition: 'width 0.3s ease',
+                    }}
+                  />
+                </div>
+                <span
+                  style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: daysColor,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {cycleLabel}
+                </span>
+              </div>
 
               <HoverActionGroup
                 onEdit={() => onEdit(item.id)}

@@ -41,7 +41,7 @@ export function MemberListSection({ members, groupName, isHost, onKick, onDelega
               key={member.userId}
               border={idx === 0 ? 'none' : 'indented'}
               verticalPadding="medium"
-              left={<MemberAvatar imageUrl={member.imageUrl} name={member.name} />}
+              left={<MemberAvatar imageUrl={member.imageUrl} name={member.name} userId={member.userId} />}
               contents={
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.1em' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4em' }}>
@@ -63,17 +63,13 @@ export function MemberListSection({ members, groupName, isHost, onKick, onDelega
                     {onDelegate && (
                       <button type="button" onClick={() => onDelegate(member)} aria-label={`${member.nickname} 위임`}
                         title="방장 위임"
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#FFB300', padding: '0.25em', display: 'flex', alignItems: 'center' }}>
-                        <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01z" />
-                        </svg>
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#FFB300', padding: '0.25em', display: 'flex', alignItems: 'center', fontSize: '1.2em' }}>
+                        ⭐
                       </button>
                     )}
                     <button type="button" onClick={() => onKick(member)} aria-label={`${member.nickname} 강퇴`}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-pet-text-muted, #b0a090)', padding: '0.25em', display: 'flex', alignItems: 'center', gap: '0.25em' }}>
-                      <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M18 6L6 18M6 6l12 12" />
-                      </svg>
+                      ✕
                     </button>
                   </div>
                 ) : null

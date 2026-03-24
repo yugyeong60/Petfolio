@@ -6,12 +6,7 @@ import { DynamicPolygonChart } from '@/features/finance';
 import type { DashboardData } from '@/features/finance/types/dashboard';
 
 const PawIcon = () => (
-  <svg viewBox="0 0 40 40" className="w-10 h-10 fill-pet-paw opacity-50">
-    <ellipse cx="20" cy="26" rx="8" ry="7" />
-    <circle cx="12" cy="16" r="4" />
-    <circle cx="20" cy="13" r="4" />
-    <circle cx="28" cy="16" r="4" />
-  </svg>
+  <span className="text-[2.5rem] opacity-50">🐾</span>
 );
 
 /** 카테고리별 지출 분석 섹션 */

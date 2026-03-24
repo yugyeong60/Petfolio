@@ -1,8 +1,11 @@
 import React from 'react';
+import Image from 'next/image';
+import { MEMBER_PROFILES, DEFAULT_PROFILE } from '@/shared/constants/memberProfiles';
 
 interface MemberAvatarProps {
   imageUrl?: string;
   name: string;
+  userId?: number;
 }
 
 const avatarStyle: React.CSSProperties = {
@@ -19,7 +22,18 @@ const avatarStyle: React.CSSProperties = {
   overflow: 'hidden',
 };
 
-export function MemberAvatar({ imageUrl, name }: MemberAvatarProps) {
+export function MemberAvatar({ imageUrl, name, userId }: MemberAvatarProps) {
+  // userId가 있으면 로컬 프로필 이미지 사용
+  const localProfile = userId ? MEMBER_PROFILES[userId] : undefined;
+
+  if (localProfile) {
+    return (
+      <div style={avatarStyle}>
+        <Image src={localProfile} alt={name} width={48} height={48} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      </div>
+    );
+  }
+
   if (imageUrl) {
     return (
       <div style={avatarStyle}>
@@ -31,10 +45,7 @@ export function MemberAvatar({ imageUrl, name }: MemberAvatarProps) {
 
   return (
     <div style={avatarStyle}>
-      <svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill="none">
-        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12Z" fill="currentColor" opacity="0.6" />
-        <path d="M12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z" fill="currentColor" opacity="0.6" />
-      </svg>
+      <Image src={DEFAULT_PROFILE} alt={name} width={48} height={48} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
     </div>
   );
 }

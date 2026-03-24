@@ -6,13 +6,14 @@ import { updatePetExpense } from '@/features/transaction/api/updatePetExpenseApi
 interface AccountTransactionListProps {
   card: { bankName: string; cardName: string; cardNumber: string; balance: number; interestRate: string };
   txByDate: Record<string, (TransactionListItem & { dateStr: string; timeStr: string })[]>;
+  petNames: string[];
   onBack: () => void;
   onTxClick: (tx: TransactionListItem & { dateStr: string; timeStr: string }) => void;
   onRefresh: () => void;
 }
 
 export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
-  card, txByDate, onBack, onTxClick, onRefresh,
+  card, txByDate, petNames, onBack, onTxClick, onRefresh,
 }) => {
   return (
     <div className="max-w-[500px] mx-auto">
@@ -79,7 +80,6 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                           </div>
                           <div className="text-[0.65em] mt-px text-[var(--color-pet-text-secondary)]">
                             {tx.categoryName} · {tx.timeStr}
-                            {tx.isPetExpense && <span className="ml-1">🐾</span>}
                           </div>
                         </div>
                       </div>
@@ -96,10 +96,7 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                                 console.error('[반려동물 지출 해제 실패]', err);
                               }
                             }}>
-                            🐾 AI분류
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-                              <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
+                            🐾 AI분류 ✕
                           </button>
                         )}
                         <div className={`text-[0.85em] font-bold ${tx.isClassified && !tx.isPetExpense ? 'text-[#9e9e9e]' : 'text-[var(--color-pet-text-dark)]'}`}>

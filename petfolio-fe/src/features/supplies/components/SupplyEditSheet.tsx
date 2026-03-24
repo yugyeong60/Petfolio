@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
@@ -15,12 +16,9 @@ interface SupplyEditSheetProps {
   onSave: () => void;
 }
 
-const CATEGORIES = [
-  { id: 1, name: '사료', emoji: '🍖' },
-  { id: 2, name: '간식', emoji: '🦴' },
-  { id: 3, name: '약/영양제', emoji: '💊' },
-  { id: 4, name: '위생/소모품', emoji: '🧴' },
-];
+import { CATEGORY_META } from '@/shared/constants/categories';
+
+const CATEGORIES = CATEGORY_META;
 
 export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: SupplyEditSheetProps) {
   const [name, setName] = useState('');
@@ -176,7 +174,7 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                           cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s',
                         }}
                       >
-                        <span>{cat.emoji}</span>
+                        <Image src={cat.image} alt={cat.name} width={20} height={20} className="object-contain" />
                         <span>{cat.name}</span>
                       </button>
                     ))}
