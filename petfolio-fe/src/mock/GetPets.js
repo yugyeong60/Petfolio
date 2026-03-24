@@ -28,6 +28,14 @@ export const handlers = [
             breed: "코리안 숏헤어",
             gender: "FEMALE",
             weight: 3.2
+          },
+          {
+            id: 3,
+            name: "치즈",
+            species: "CAT",
+            breed: "코리안 숏헤어",
+            gender: "FEMALE",
+            weight: 4.2
           }
         ]
       },
