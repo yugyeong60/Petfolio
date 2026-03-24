@@ -7,21 +7,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OVERLAYS_DIR = BASE_DIR / "assets" / "overlays"
 
 
-# =========================
 # tag_id -> overlay / anchor 매핑
-# =========================
 OVERLAY_CONFIG = {
-    1: {"file": "1.png", "anchor": "front_paw", "scale": 0.90, "offset": (0, 10)},
-    2: {"file": "2.png", "anchor": "mouth",     "scale": 0.75, "offset": (0, 0)},
-    3: {"file": "3.png", "anchor": "paw",       "scale": 0.85, "offset": (0, 5)},
-    4: {"file": "4.png", "anchor": "ear",       "scale": 0.85, "offset": (0, -20)},
-    5: {"file": "5.png", "anchor": "mouth",     "scale": 0.75, "offset": (0, 0)},
-    6: {"file": "6.png", "anchor": "front_paw", "scale": 0.95, "offset": (0, 10)},
-    7: {"file": "7.png", "anchor": "back_body", "scale": 1.10, "offset": (0, 0)},
-    8: {"file": "8.png", "anchor": "back_body", "scale": 1.10, "offset": (0, -20)},
+    1: {"file": "1.png", "anchor": "front_paw", "scale": 6, "offset": (0, 18)},
+    2: {"file": "2.png", "anchor": "mouth",     "scale": 6, "offset": (-60, 140)},
+    3: {"file": "3.png", "anchor": "paw",       "scale": 6, "offset": (0, 10)},
+    4: {"file": "4.png", "anchor": "ear",       "scale": 5, "offset": (0, -28)},
+    5: {"file": "5.png", "anchor": "mouth",     "scale": 6, "offset": (-40, 180)},
+    6: {"file": "6.png", "anchor": "front_paw", "scale": 7, "offset": (0, 18)},
+    7: {"file": "7.png", "anchor": "back_body", "scale": 1.00, "offset": (0, 0)},
+    8: {"file": "8.png", "anchor": "back_body", "scale": 4, "offset": (0, -28)},
 }
 
-# detection이 없을 때 대충 붙일 위치
+# detection이 없을 때 붙일 위치
 FALLBACK_ANCHORS = {
     "front_paw": (0.42, 0.78),
     "mouth": (0.50, 0.35),
@@ -31,9 +29,6 @@ FALLBACK_ANCHORS = {
 }
 
 
-# =========================
-# 기본 유틸
-# =========================
 def load_rgba_image(image_path: str | Path) -> Image.Image:
     return Image.open(image_path).convert("RGBA")
 
@@ -93,9 +88,7 @@ def get_anchor_box_size(
     return int(width * 0.15), int(height * 0.15)
 
 
-# =========================
 # 크기 계산
-# =========================
 def compute_overlay_size(
     overlay_img: Image.Image,
     anchor_box_size: Tuple[int, int],
@@ -107,7 +100,6 @@ def compute_overlay_size(
     ratio = overlay_img.height / overlay_img.width
     target_h = max(1, int(target_w * ratio))
 
-    # 너무 작아지는 거 방지
     target_w = max(target_w, 24)
     target_h = max(target_h, 24)
 
@@ -127,9 +119,7 @@ def resize_overlay(
     return overlay_img.resize((target_w, target_h), Image.LANCZOS)
 
 
-# =========================
 # 위치 계산
-# =========================
 def compute_paste_position(
     anchor_point: Tuple[int, int],
     overlay_size: Tuple[int, int],
@@ -158,9 +148,7 @@ def clamp_position(
     return x, y
 
 
-# =========================
 # 합성
-# =========================
 def alpha_composite_overlay(
     base_img: Image.Image,
     overlay_img: Image.Image,

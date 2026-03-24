@@ -15,12 +15,13 @@ from app.config import (
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
+# 재현성 확보용 seed
+DEFAULT_SEED = 20260323
+
 _TXT2IMG_PIPELINE = None
 
 
-# =========================
 # 1) feature summary
-# =========================
 def normalize_feature_phrase(text: str) -> str:
     text = str(text).strip().lower()
     text = text.strip(",. ")
@@ -71,44 +72,36 @@ def build_feature_summary(feature_result: dict) -> str:
     return breed
 
 
-# =========================
 # 2) prompt
-# =========================
 def build_base_prompt(feature_result: dict) -> str:
     feature_summary = build_feature_summary(feature_result)
 
     prompt = f"""
-Sticker, cute dog character, {feature_summary},
-head facing forward, torso rotated in a 3/4 side view, not fully frontal,
-body turned slightly to the left,
-one front paw slightly forward, the other tucked naturally,
-rounded soft body shape, tail curled beside the body,
-calm neutral expression, floppy ears hanging down,
-simple clean lineart, flat colors, minimal details,
-adorable pet sticker, die-cut sticker, white outline border,
-plain background, mascot style, clean silhouette
+Sticker, cute dog character,{feature_summary},
+front-facing head, seated body in slight 3/4 view,
+minimal black lineart, plain white body, rounded soft shape,
+tiny black eyes, small black nose,
+no clothes, no accessories, no props,
+adorable pet sticker, white outline border,
+no background, clean silhouette,
+flat sticker illustration
 """.strip()
 
     return re.sub(r"\s+", " ", prompt)
 
-
+    
 def build_negative_prompt() -> str:
     return (
         "realistic, photo, photography, 3d render, hyperrealistic, "
-        "fully front-facing body, symmetrical front body pose, straight frontal pose, "
-        "full profile face, back view, top view, "
-        "standing pose, running pose, jumping pose, lying down, "
-        "open mouth, tongue out, aggressive expression, "
-        "detailed fur strands, complex background, scenery, shadow, "
-        "text, watermark, logo, extra limbs, extra eyes, extra ears, "
-        "multiple animals, duplicate dog, deformed face, bad anatomy, horror, "
-        "dirty sketch, cluttered composition"
+        "clothes, shirt, dress, costume, uniform, hat, ribbon, collar, accessories, props, "
+        "food, toy, furniture, background scenery, shadow, "
+        "text, watermark, logo, "
+        "multiple animals, extra limbs, extra eyes, extra ears, deformed face, bad anatomy, "
+        "detailed fur strands, complex background, cluttered composition"
     )
 
 
-# =========================
 # 3) model loader
-# =========================
 def get_txt2img_pipeline():
     global _TXT2IMG_PIPELINE
 
@@ -141,18 +134,22 @@ def get_txt2img_pipeline():
     return _TXT2IMG_PIPELINE
 
 
-# =========================
 # 4) generate
-# =========================
 def generate_image(
     prompt: str,
     negative_prompt: str,
     output_path: str | Path,
+    seed: int = DEFAULT_SEED,
 ) -> str:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     pipe = get_txt2img_pipeline()
+
+    if DEVICE == "cuda":
+        generator = torch.Generator(device="cuda").manual_seed(seed)
+    else:
+        generator = torch.Generator().manual_seed(seed)
 
     print("✨ 5단계: 기본 캐릭터 생성 중...")
     image = pipe(
@@ -162,6 +159,7 @@ def generate_image(
         guidance_scale=GUIDANCE_SCALE,
         width=BASE_IMAGE_SIZE,
         height=BASE_IMAGE_SIZE,
+        generator=generator,
     ).images[0]
 
     image.save(output_path)
@@ -173,6 +171,7 @@ def generate_image(
 def generate_base_character(
     feature_result: dict,
     output_path: str | Path,
+    seed: int = DEFAULT_SEED,
 ) -> str:
     prompt = build_base_prompt(feature_result=feature_result)
     negative_prompt = build_negative_prompt()
@@ -181,9 +180,11 @@ def generate_base_character(
     print(prompt)
     print("\n[Negative Prompt]")
     print(negative_prompt)
+    print(f"\n[Seed]\n{seed}")
 
     return generate_image(
         prompt=prompt,
         negative_prompt=negative_prompt,
         output_path=output_path,
+        seed=seed,
     )
