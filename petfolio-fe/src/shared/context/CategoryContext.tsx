@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { getCategories } from '@/features/transaction/api/getCategoriesApi';
 import type { CategoryItem } from '@/features/transaction/types/category';
+
+const NO_FETCH_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
 
 interface CategoryContextValue {
   categories: CategoryItem[];
@@ -21,10 +24,15 @@ const CategoryContext = createContext<CategoryContextValue>({
 export const useCategories = () => useContext(CategoryContext);
 
 export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const router = useRouter();
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (NO_FETCH_PAGES.includes(router.pathname)) {
+      setLoading(false);
+      return;
+    }
     const load = async () => {
       try {
         const res = await getCategories();
@@ -36,7 +44,7 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     };
     load();
-  }, []);
+  }, [router.pathname]);
 
   const categoryNames = categories.map(c => c.categoryName);
   const categoryMap = categories.reduce<Record<number, string>>((acc, c) => {

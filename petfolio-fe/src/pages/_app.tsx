@@ -9,6 +9,7 @@ import { CategoryProvider } from '@/shared/context/CategoryContext';
 import { PetProvider } from '@/features/pet';
 import { UserProvider } from '@/features/user/context/UserContext';
 import { CardProvider } from '@/features/finance/context/CardContext';
+import { ToastProvider } from '@/shared/context/ToastContext';
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ export default function App({ Component, pageProps }: AppProps) {
   if (!mswReady) return null;
 
   return (
+    <ToastProvider>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <UserProvider>
@@ -53,5 +55,6 @@ export default function App({ Component, pageProps }: AppProps) {
         </UserProvider>
       </ThemeProvider>
     </QueryClientProvider>
+    </ToastProvider>
   );
 }

@@ -1,25 +1,21 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Image from 'next/image';
 import Tab from '@/shared/components/common/Tab';
 import Card from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Button } from '@/shared/components/common/Button';
-import type { DashboardData } from '@/features/finance/types/dashboard';
+import { request } from '@/api/request';
 import { SummaryCard } from '@/features/finance/components/SummaryCard';
 import { CategorySpendingSection } from '@/features/finance/components/CategorySpendingSection';
 import { SpendingComparisonSection } from '@/features/finance/components/SpendingComparisonSection';
 import { RankingSection } from '@/features/finance/components/RankingSection';
+import { useToast } from '@/shared/context/ToastContext';
+import type { RankingEntry } from '@/features/finance';
 
 const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
 
-interface Pet {
-  id: number;
-  name: string;
-  species: string;
-  breed: string;
-  weight: number;
-}
+/* ─── API 응답 타입 ─── */
+interface Pet { id: number; name: string; species: string; breed: string; weight: number; }
 
 interface MonthlySummary {
   yearMonth: string;
@@ -36,48 +32,107 @@ interface PetDetail {
   categoryDetails: { categoryId: number; categoryName: string; amount: number }[];
 }
 
+interface MemberRank {
+  userId: number;
+  name: string;
+  nickname: string;
+  profileImageUrl: string;
+  totalAmount: number;
+  rank: number;
+}
+
+interface PetCompare {
+  petId: number;
+  petName: string;
+  myTotalAmount: number;
+  speciesName: string;
+  speciesAverage: number;
+  speciesStdDev: number;
+  speciesZScore: number;
+  breedName: string;
+  breedAverage: number;
+  breedStdDev: number;
+  breedZScore: number;
+}
+
 export default function DashboardPage() {
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
   const [selectedPetFilter, setSelectedPetFilter] = useState<string>('ALL');
 
-  const [data, setData] = useState<DashboardData | null>(null);
   const [pets, setPets] = useState<Pet[]>([]);
   const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
   const [petsDetail, setPetsDetail] = useState<PetDetail[]>([]);
+  const [ranking, setRanking] = useState<RankingEntry[]>([]);
+  const [petCompare, setPetCompare] = useState<PetCompare | null>(null);
+  const [loading, setLoading] = useState(true);
   const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const { showToast } = useToast();
 
+  /* ─── 펫 목록 조회 ─── */
   useEffect(() => {
-    fetch('/api/v1/pets')
-      .then(r => r.json())
+    request<{ data: Pet[] }>('/api/v1/pets', 'GET')
       .then(j => { if (j.data) setPets(j.data); })
       .catch(console.error);
   }, []);
 
+  /* ─── 월별 데이터 로딩 ─── */
   const loadData = useCallback(async (year: number, month: number) => {
+    setLoading(true);
     try {
-      const [dashRes, summaryRes, petsDetailRes] = await Promise.all([
-        fetch('/api/v1/dashboard/summary'),
-        fetch(`/api/v1/dashboard/monthly/summary?year=${year}&month=${month}`),
-        fetch(`/api/v1/dashboard/monthly/pets-detail?year=${year}&month=${month}`),
+      const results = await Promise.allSettled([
+        request<{ data: MonthlySummary }>(`/api/v1/dashboard/monthly/summary?year=${year}&month=${month}`, 'GET'),
+        request<{ data: PetDetail[] }>(`/api/v1/dashboard/monthly/pets-detail?year=${year}&month=${month}`, 'GET'),
+        request<{ data: MemberRank[] }>('/api/v1/dashboard/members/rank', 'GET'),
       ]);
-      const [dashJson, summaryJson, petsDetailJson] = await Promise.all([
-        dashRes.json(),
-        summaryRes.json(),
-        petsDetailRes.json(),
-      ]);
-      if (dashJson.data) setData(dashJson.data);
-      if (summaryJson.data) setMonthlySummary(summaryJson.data);
-      if (petsDetailJson.data) setPetsDetail(petsDetailJson.data);
+
+      // 월별 요약
+      if (results[0].status === 'fulfilled' && results[0].value.data) {
+        setMonthlySummary(results[0].value.data);
+      }
+      // 펫별 상세
+      if (results[1].status === 'fulfilled' && results[1].value.data) {
+        setPetsDetail(results[1].value.data);
+      }
+      // 랭킹 (MemberRank → RankingEntry 변환)
+      if (results[2].status === 'fulfilled' && results[2].value.data) {
+        const rankData: RankingEntry[] = results[2].value.data.map((m: MemberRank) => ({
+          rank: m.rank,
+          name: m.nickname || m.name,
+          imageUrl: m.profileImageUrl || '',
+          totalAmount: m.totalAmount,
+          spending: m.totalAmount,
+        }));
+        setRanking(rankData);
+      }
     } catch (err) {
       console.error('대시보드 데이터 로딩 실패:', err);
+      showToast('대시보드 데이터를 불러오지 못했어요');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadData(selectedYear, selectedMonth);
   }, [selectedYear, selectedMonth, loadData]);
+
+  /* ─── 펫 비교 데이터 로딩 ─── */
+  useEffect(() => {
+    if (selectedPetFilter === 'ALL' || !pets.length) {
+      setPetCompare(null);
+      return;
+    }
+    const pet = pets.find(p => p.name === selectedPetFilter);
+    if (!pet) return;
+
+    request<{ data: PetCompare }>(
+      `/api/v1/dashboard/monthly/compare/pets/${pet.id}?year=${selectedYear}&month=${selectedMonth}`, 'GET'
+    )
+      .then(res => { if (res.data) setPetCompare(res.data); })
+      .catch(err => console.error('펫 비교 데이터 실패:', err));
+  }, [selectedPetFilter, pets, selectedYear, selectedMonth]);
 
   const goMonth = (dir: -1 | 1) => {
     let y = selectedYear;
@@ -88,29 +143,49 @@ export default function DashboardPage() {
     setSelectedMonth(m);
   };
 
-  /* ─── 펫별 필터링 ─── */
-  const filteredDashboardData = useMemo(() => {
-    if (!data || !monthlySummary) return data;
-    if (selectedPetFilter === 'ALL') {
-      return {
-        ...data,
-        monthlySummary: {
-          ...data.monthlySummary,
-          totalSpending: monthlySummary.monthlyTotalExpense,
-          petCount: monthlySummary.petExpenses.length,
-        },
-      };
-    }
+  /* ─── 필터 관련 데이터 가공 ─── */
+  const filteredSummary = useMemo(() => {
+    if (!monthlySummary) return null;
+    if (selectedPetFilter === 'ALL') return monthlySummary;
     const petExpense = monthlySummary.petExpenses.find(pe => pe.name === selectedPetFilter);
     return {
-      ...data,
-      monthlySummary: {
-        ...data.monthlySummary,
-        totalSpending: petExpense?.amount ?? 0,
-        petCount: petExpense ? 1 : 0,
-      },
+      ...monthlySummary,
+      monthlyTotalExpense: petExpense?.amount ?? 0,
     };
-  }, [data, monthlySummary, selectedPetFilter]);
+  }, [monthlySummary, selectedPetFilter]);
+
+  const categorySpending = useMemo(() => {
+    if (!monthlySummary) return { data: [], labels: [] };
+    const expenses = selectedPetFilter !== 'ALL'
+      ? petsDetail.find(p => p.petName === selectedPetFilter)?.categoryDetails.map(c => ({ name: c.categoryName, amount: c.amount })) ?? []
+      : monthlySummary.categoryExpenses;
+    return {
+      data: expenses.map(e => e.amount),
+      labels: expenses.map(e => e.name),
+    };
+  }, [monthlySummary, petsDetail, selectedPetFilter]);
+
+  const spendingAnalysis = useMemo(() => {
+    if (!petCompare) {
+      return { mySpending: 0, averageSpending: 0, standardDeviation: 0, comparisonCount: 0, topPercentage: 0 };
+    }
+    // z-score로 상위 퍼센트 계산
+    const zScore = petCompare.breedZScore;
+    const topPct = Math.max(0, Math.min(100, Math.round((1 - Math.abs(zScore) * 0.3) * 100)));
+    return {
+      mySpending: petCompare.myTotalAmount,
+      averageSpending: petCompare.breedAverage,
+      standardDeviation: petCompare.breedStdDev,
+      comparisonCount: 0,
+      topPercentage: topPct,
+    };
+  }, [petCompare]);
+
+  const monthlySummaryForCard = useMemo(() => ({
+    totalSpending: filteredSummary?.monthlyTotalExpense ?? 0,
+    petCount: monthlySummary?.petExpenses.length ?? 0,
+    transactionCount: 0,
+  }), [filteredSummary, monthlySummary]);
 
   const petFilterOptions = useMemo(() => {
     const options: { key: string; label: string }[] = [{ key: 'ALL', label: '전체' }];
@@ -118,7 +193,7 @@ export default function DashboardPage() {
     return options;
   }, [pets]);
 
-  if (!filteredDashboardData) {
+  if (loading) {
     return (
       <Box direction="column" alignItems="center" justifyContent="center"
         htmlStyle={{ minHeight: '60vh' }}
@@ -130,7 +205,6 @@ export default function DashboardPage() {
     );
   }
 
-  const { categorySpending, spendingAnalysis, ranking } = filteredDashboardData;
   const activeTab = TABS[activeTabIdx];
 
   return (
@@ -195,7 +269,7 @@ export default function DashboardPage() {
         {/* ─── 탭 콘텐츠 ─── */}
         {activeTab === '랭킹' && (
           <Box direction="column" gap="medium" fullWidth>
-            <SummaryCard monthlySummary={filteredDashboardData.monthlySummary} month={selectedMonth} petName={selectedPetFilter !== 'ALL' ? selectedPetFilter : undefined} />
+            <SummaryCard monthlySummary={monthlySummaryForCard} month={selectedMonth} petName={selectedPetFilter !== 'ALL' ? selectedPetFilter : undefined} />
             <RankingSection ranking={ranking} />
           </Box>
         )}

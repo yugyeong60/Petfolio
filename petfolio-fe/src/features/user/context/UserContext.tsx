@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/router';
 import { request } from '@/api/request';
 import type { MemberProfile } from '@/features/user/types/profile';
+
+const NO_FETCH_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
 
 interface UserContextValue {
   user: MemberProfile | null;
@@ -17,10 +20,15 @@ const UserContext = createContext<UserContextValue>({
 });
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<MemberProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
+    if (NO_FETCH_PAGES.includes(router.pathname)) {
+      setLoading(false);
+      return;
+    }
     try {
       const res = await request<{ status: number; data: MemberProfile }>(
         '/api/v1/users/me',
@@ -32,7 +40,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [router.pathname]);
 
   useEffect(() => {
     refreshUser();

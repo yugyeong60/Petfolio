@@ -2,15 +2,17 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
+import Image from 'next/image';
 import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import { Card } from '@/shared/components/common/Card';
 import { ListRow } from '@/shared/components/common/ListRow';
 import { getInviteCode, refreshInviteCode, getGroupMembers, delegateHost, kickMember, leaveGroup } from '@/features/group/api/group';
-import { getProfile } from '@/features/user/api/getProfile';
+import { request } from '@/api/request';
 import type { GroupMember } from '@/features/group/types/group';
 import { InviteCodeSection } from './group/InviteCodeSection';
 import { MemberListSection } from './group/MemberListSection';
 import { LeaveGroupSection } from './group/LeaveGroupSection';
+import accountWithDog from '@/shared/components/ui/category/account_with_dog.png';
 
 export function GroupManagementTab() {
   const router = useRouter();
@@ -29,15 +31,16 @@ export function GroupManagementTab() {
   // ── 데이터 로딩 ──
   const loadData = useCallback(async () => {
     try {
-      // 1. 프로필 정보를 먼저 가져와 그룹 가입 여부를 확인합니다.
-      const profileRes = await getProfile();
-      const profile = profileRes.data;
-      
-      setMyRole(profile?.role ?? '');
-      setGroupName(profile?.groupName ?? '');
+      // 1. /api/v1/users/me 로 그룹 소속 여부 확인
+      const userRes = await request<{ status: number; data: { groupId?: number | null; groupName?: string | null } }>(
+        '/api/v1/users/me', 'GET'
+      );
+      const user = userRes.data;
 
-      // 2. 그룹에 소속되어 있다고 판단되는 경우에만 상세 정보를 가져옵니다. (403 방지)
-      if (profile?.groupName && profile.groupName !== 'null' && profile.groupName !== 'undefined') {
+      // 2. 그룹에 소속되어 있으면 멤버 + 초대코드 조회
+      if (user?.groupId) {
+        setGroupName(user.groupName || `그룹 #${user.groupId}`);
+
         const results = await Promise.allSettled([
           getGroupMembers(),
           getInviteCode(),
@@ -46,19 +49,23 @@ export function GroupManagementTab() {
         const [membersRes, inviteRes] = results;
 
         if (membersRes.status === 'fulfilled') {
-          setMembers(membersRes.value.data?.members ?? []);
+          const memberList = membersRes.value.data?.members ?? [];
+          setMembers(memberList);
+          // 내 role 확인 (members 목록에서)
+          const me = memberList.find((m: GroupMember) => m.role === 'HOST');
+          if (me) setMyRole('HOST');
         } else {
-          console.warn('멤버 목록 로딩 실패 (정상 처리됨):', membersRes.reason?.message || membersRes.reason);
+          console.warn('멤버 목록 로딩 실패:', membersRes.reason?.message || membersRes.reason);
         }
 
         if (inviteRes.status === 'fulfilled') {
           setInviteCode(inviteRes.value.data?.inviteCode ?? '');
         } else {
-          console.warn('초대 코드 로딩 실패 (정상 처리됨):', inviteRes.reason?.message || inviteRes.reason);
+          console.warn('초대 코드 로딩 실패:', inviteRes.reason?.message || inviteRes.reason);
         }
       }
     } catch (e: unknown) {
-      console.warn('데이터 로딩 실패 (정상 처리됨):', (e as Error)?.message || e);
+      console.warn('데이터 로딩 실패:', (e as Error)?.message || e);
     } finally {
       setLoading(false);
     }
@@ -140,7 +147,13 @@ export function GroupManagementTab() {
   if (!groupName) {
     return (
       <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🏠</div>
+        <Image
+          src={accountWithDog}
+          alt="강아지"
+          width={120}
+          height={120}
+          style={{ objectFit: 'contain', margin: '0 auto 1rem' }}
+        />
         <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-pet-text, #3d2c1e)', marginBottom: '0.5rem' }}>
           소속된 그룹이 없습니다
         </div>
@@ -151,7 +164,7 @@ export function GroupManagementTab() {
     );
   }
 
-  // ── 렌더 ──
+  // ── 렌더 (그룹 있을 때 — 그룹원이 없어도 그룹 정보 + 초대 코드 표시) ──
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingBottom: '2rem' }}>
       <InviteCodeSection
@@ -161,13 +174,27 @@ export function GroupManagementTab() {
         onRefresh={handleRefresh}
       />
 
-      <MemberListSection
-        members={members}
-        groupName={groupName}
-        isHost={isHost}
-        onKick={setKickTarget}
-        onDelegate={isHost ? setDelegateTarget : undefined}
-      />
+      {members.length > 0 ? (
+        <MemberListSection
+          members={members}
+          groupName={groupName}
+          isHost={isHost}
+          onKick={setKickTarget}
+          onDelegate={isHost ? setDelegateTarget : undefined}
+        />
+      ) : (
+        <Card elevation="low" radius="large">
+          <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>👥</div>
+            <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-pet-text, #3d2c1e)', marginBottom: '0.25rem' }}>
+              {groupName}
+            </div>
+            <p style={{ fontSize: '0.8rem', color: 'var(--color-pet-text-muted, #b0a090)', margin: 0 }}>
+              아직 참여한 그룹원이 없어요.<br />초대 코드를 공유해 보세요!
+            </p>
+          </div>
+        </Card>
+      )}
 
       <LeaveGroupSection isHost={isHost} onLeave={() => setLeaveSheetOpen(true)} />
 

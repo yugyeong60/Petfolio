@@ -13,27 +13,29 @@ const CARD_GRADIENTS = [
 
 interface CardRegisterFlowProps {
   gradientIndex: number;
-  onRegister: (data: { bankName: string; cardName: string; cardNumber: string; validThru: string }) => void;
+  onRegister: (data: { bankName: string; cardName: string; cardNumber: string; validThru: string; cvc: string }) => void;
   onCancel: () => void;
 }
 
-const CARD_STEPS = ['bankName', 'cardName', 'cardNumber', 'validThru', 'confirm'] as const;
+const CARD_STEPS = ['bankName', 'cardName', 'cardNumber', 'cvc', 'validThru', 'confirm'] as const;
 const CARD_QUESTIONS: Record<string, string> = {
   bankName: '어떤 은행 카드인가요?',
   cardName: '카드 이름을 알려주세요',
   cardNumber: '카드 번호를 입력해주세요',
+  cvc: 'CVC 번호를 입력해주세요',
   validThru: '유효기간은 언제까지인가요?',
   confirm: '카드 정보를 확인해주세요',
 };
 const CARD_PLACEHOLDERS: Record<string, string> = {
   bankName: '예: 토스뱅크, 신한, 국민',
   cardName: '예: 토스 체크카드',
-  cardNumber: '1234 5678 9012 3456',
+  cardNumber: '1234-5678-9012-3456',
+  cvc: '카드 뒷면 3자리',
   validThru: 'MM/YY',
 };
 
 export const CardRegisterFlow: React.FC<CardRegisterFlowProps> = ({ gradientIndex, onRegister, onCancel }) => {
-  const [newCard, setNewCard] = useState({ bankName: '', cardName: '', cardNumber: '', validThru: '' });
+  const [newCard, setNewCard] = useState({ bankName: '', cardName: '', cardNumber: '', cvc: '', validThru: '' });
   const [stepIdx, setStepIdx] = useState(0);
   const [stepDir, setStepDir] = useState(1);
   const cardInputRef = useRef<HTMLInputElement>(null);
@@ -117,12 +119,14 @@ export const CardRegisterFlow: React.FC<CardRegisterFlowProps> = ({ gradientInde
                   value={step === 'bankName' ? newCard.bankName
                     : step === 'cardName' ? newCard.cardName
                     : step === 'cardNumber' ? newCard.cardNumber
+                    : step === 'cvc' ? newCard.cvc
                     : newCard.validThru}
                   onChange={e => {
                     const val = e.target.value;
                     if (step === 'bankName') setNewCard(c => ({ ...c, bankName: sanitizeName(val) }));
                     else if (step === 'cardName') setNewCard(c => ({ ...c, cardName: sanitizeName(val) }));
                     else if (step === 'cardNumber') setNewCard(c => ({ ...c, cardNumber: formatCardNumber(val) }));
+                    else if (step === 'cvc') setNewCard(c => ({ ...c, cvc: val.replace(/\D/g, '').slice(0, 3) }));
                     else setNewCard(c => ({ ...c, validThru: formatValidThru(val) }));
                   }}
                   onKeyDown={handleKeyDown}
