@@ -13,7 +13,6 @@ import com.ssafy.petfolio.domain.transaction.dto.response.GroupMonthlySummaryRes
 import com.ssafy.petfolio.domain.transaction.dto.response.MemberRankResponse;
 import com.ssafy.petfolio.domain.transaction.general.ExpenseRankProjection;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
-import com.ssafy.petfolio.domain.transaction.service.DashboardService;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -55,16 +54,16 @@ class DashboardServiceTest {
 
         // 2. Projection 인터페이스 모킹 (가짜 구현체 만들기)
         ExpenseRankProjection rank1 = mock(ExpenseRankProjection.class);
-        when(rank1.getUserId()).thenReturn(2);
+        when(rank1.getId()).thenReturn(2);
         when(rank1.getName()).thenReturn("김싸피");
         when(rank1.getNickname()).thenReturn("싸피짱");
         when(rank1.getProfileImageUrl()).thenReturn("img1.png");
         when(rank1.getTotalAmount()).thenReturn(100000L); // 1등 (10만 원)
 
         ExpenseRankProjection rank2 = mock(ExpenseRankProjection.class);
-        when(rank2.getUserId()).thenReturn(userId);
-        when(rank2.getName()).thenReturn("정승호");
-        when(rank2.getNickname()).thenReturn("승호");
+        when(rank2.getId()).thenReturn(userId);
+        when(rank2.getName()).thenReturn("이싸피");
+        when(rank2.getNickname()).thenReturn("싸피왕");
         when(rank2.getProfileImageUrl()).thenReturn("img2.png");
         when(rank2.getTotalAmount()).thenReturn(50000L); // 2등 (5만 원)
 
@@ -107,7 +106,7 @@ class DashboardServiceTest {
 
         // 1. 카테고리 통계 모킹
         ExpenseRankProjection catProj = mock(ExpenseRankProjection.class);
-        when(catProj.getUserId()).thenReturn(10);
+        when(catProj.getId()).thenReturn(10);
         when(catProj.getName()).thenReturn("사료/간식");
         when(catProj.getTotalAmount()).thenReturn(80000L);
 
@@ -116,7 +115,7 @@ class DashboardServiceTest {
 
         // 2. 펫 통계 모킹
         ExpenseRankProjection petProj = mock(ExpenseRankProjection.class);
-        when(petProj.getUserId()).thenReturn(100);
+        when(petProj.getId()).thenReturn(100);
         when(petProj.getName()).thenReturn("구름이");
         when(petProj.getTotalAmount()).thenReturn(60000L);
 
