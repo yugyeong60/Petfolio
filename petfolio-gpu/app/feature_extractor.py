@@ -13,9 +13,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 _VLM_PIPELINE = None
 
 
-# =========================
 # 1) 유틸
-# =========================
 def clean_feature_text(text: str) -> str:
     text = text.strip()
     text = re.sub(r"```json\s*|\s*```", "", text, flags=re.IGNORECASE)
@@ -31,11 +29,8 @@ def try_parse_json(text: str):
     except Exception:
         return None
 
-
+# 프롬프트에 넣기 좋게 짧고 안정적인 표현으로 정리
 def normalize_feature_phrase(text: str) -> str:
-    """
-    프롬프트에 넣기 좋게 짧고 안정적인 표현으로 정리
-    """
     text = text.strip().lower()
     text = text.strip(",. ")
     text = re.sub(r"\s+", " ", text)
@@ -63,11 +58,8 @@ def deduplicate_features(features: list[str]) -> list[str]:
 
     return result
 
-
+# JSON 파싱 실패 시 문자열을 강제로 특징 리스트로 변환
 def extract_features_from_text(text: str, max_features: int = 4) -> list[str]:
-    """
-    JSON 파싱 실패 시 문자열을 강제로 특징 리스트로 변환
-    """
     text = clean_feature_text(text)
 
     # 쉼표 기준 우선 분리
@@ -92,11 +84,8 @@ def extract_features_from_text(text: str, max_features: int = 4) -> list[str]:
     cleaned = deduplicate_features(cleaned)
     return cleaned[:max_features]
 
-
+# 최종적으로 breed + 최대 4개 특징을 dict 형태로 반환
 def build_feature_result(parsed_or_text, breed_text: str, max_features: int = 4) -> dict:
-    """
-    최종적으로 breed + 최대 4개 특징을 dict 형태로 반환
-    """
     features = []
 
     if isinstance(parsed_or_text, dict):
@@ -116,9 +105,7 @@ def build_feature_result(parsed_or_text, breed_text: str, max_features: int = 4)
     }
 
 
-# =========================
 # 2) Qwen2.5-VL 로더
-# =========================
 def get_vlm_pipeline():
     global _VLM_PIPELINE
 
@@ -134,25 +121,8 @@ def get_vlm_pipeline():
     return _VLM_PIPELINE
 
 
-# =========================
 # 3) 특징 추출
-# =========================
 def analyze_pet_features(image_path: str | Path, breed_text: str) -> dict:
-    """
-    입력 이미지 + 품종 정보를 바탕으로
-    고정되어야 할 외형 특징 최대 4개를 추출한다.
-
-    반환 예시:
-    {
-      "breed": "Welsh Corgi",
-      "features": [
-        "tan white coat",
-        "upright ears",
-        "round dark eyes",
-        "short muzzle"
-      ]
-    }
-    """
     image_path = Path(image_path)
 
     if not image_path.exists():

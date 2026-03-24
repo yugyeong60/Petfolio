@@ -10,16 +10,15 @@ from app.config import (
 from app.schemas import PendingJobResponse, JobCompleteRequest, JobFailRequest
 
 
+# Spring 서버 > pending job 1전 조회
 def poll_job() -> PendingJobResponse | None:
-    """
-    Spring 서버에서 pending job 1건을 조회한다.
-    
-    반환:
-    - PendingJobResponse: 작업 있음
-    - None: 작업 없음
-    예외:
-    - requests.RequestException: HTTP 요청 실패
-    - ValueError: 응답 파싱 실패
+    """    
+        반환:
+        - PendingJobResponse: 작업 있음
+        - None: 작업 없음
+        예외:
+        - requests.RequestException: HTTP 요청 실패
+        - ValueError: 응답 파싱 실패
     """
     response = requests.get(
         POLL_URL,
@@ -39,10 +38,8 @@ def poll_job() -> PendingJobResponse | None:
     return job
 
 
+# 성공 결과 전송
 def send_complete_callback(payload: JobCompleteRequest) -> None:
-    """
-    작업 성공 결과를 Spring 서버로 전송한다.
-    """
     url = COMPLETE_URL_TEMPLATE.format(jobId=payload.job_id)
 
     response = requests.post(
@@ -56,7 +53,7 @@ def send_complete_callback(payload: JobCompleteRequest) -> None:
 
     response.raise_for_status()
 
-
+# 실패 결과 전송
 def send_fail_callback(payload: JobFailRequest) -> None:
     """
     작업 실패 결과를 Spring 서버로 전송한다.
