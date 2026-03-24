@@ -1,6 +1,6 @@
 import { request } from '@/api/request';
 import { ApiResponse } from '@/types/api';
-import { PetRegisterItem, PetRegisterResponse, PetItem, GeneratePetImageRequest, PetDetailData, UpdatePetRequest, LifeCycleResponse } from '../types/pet';
+import { PetRegisterItem, PetRegisterResponse, PetItem, GeneratePetImageRequest, PetDetailData, UpdatePetRequest, LifeCycleResponse, PetImage, UploadPetImageResponse } from '../types/pet';
 
 // 사용자 반려동물 정보 등록
 export const registerPet = async (data: PetRegisterItem[]): Promise<PetRegisterResponse> => {
@@ -27,7 +27,6 @@ export const generatePetImage = async (data: GeneratePetImageRequest): Promise<s
         { body: data }
     );
 };
-
 
 /** 반려동물 상세 조회 — GET /api/v1/pets/{petId} */
 export const getPetDetail = async (petId: number) => {
@@ -67,3 +66,30 @@ export const getLifeCycleApi = async (breed: string, age: number): Promise<ApiRe
     );
 };
 
+/** 반려동물 이미지(스티커 8개) 조회 — GET /api/v1/pets/{petId}/image */
+export const getPetImages = async (petId: number) => {
+    return request<ApiResponse<PetImage[]>>(
+        `/api/v1/pets/${petId}/image`,
+        'GET'
+    );
+};
+
+/** 반려동물 이미지 업로드 — POST /api/v1/pets/{petId}/image */
+export const uploadPetImage = async (petId: number, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return request<ApiResponse<UploadPetImageResponse>, FormData>(
+        `/api/v1/pets/${petId}/image`,
+        'POST',
+        { body: formData }
+    );
+};
+
+/** 반려동물 이미지 삭제 — DELETE /api/v1/pets/{petId}/image */
+export const deletePetImage = async (petId: number) => {
+    return request<ApiResponse<void>>(
+        `/api/v1/pets/${petId}/image`,
+        'DELETE'
+    );
+};
