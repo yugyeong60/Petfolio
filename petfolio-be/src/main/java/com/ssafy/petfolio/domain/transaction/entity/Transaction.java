@@ -48,4 +48,8 @@ public class Transaction extends BaseEntity {
     public void updatePetExpense(boolean isPetExpense) {
         this.isPetExpense = isPetExpense;
     }
+
+    public void updateCategory(Category category) {
+        this.category = category;
+    }
 }

@@ -5,6 +5,7 @@ import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.pet.entity.Sticker;
 import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
+import com.ssafy.petfolio.domain.transaction.dto.request.AiFeedbackRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.TransactionBulkClassifyRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.DailySummaryResponse;
@@ -25,6 +26,7 @@ import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailReposit
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
+import com.ssafy.petfolio.global.common.service.AiAsyncService;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import jakarta.validation.Valid;
@@ -52,6 +54,7 @@ public class TransactionDetailService {
     private final TransactionDetailPetRepository transactionDetailPetRepository;
     private final StickerRepository stickerRepository;
     private final CardRepository cardRepository;
+    private final AiAsyncService aiAsyncService;
 
     @Transactional
     public void bulkClassifyTransaction(Integer userId, Long transactionId, TransactionBulkClassifyRequest request) {
@@ -64,17 +67,33 @@ public class TransactionDetailService {
         Transaction transaction = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.TRANSACTION_NOT_FOUND));
 
-        boolean isAlreadyClassified = transactionDetailRepository.existsByTransactionId(transactionId);
-        if (isAlreadyClassified) {
+        if (transactionDetailRepository.existsByTransactionId(transactionId)) {
             throw new BusinessException(GlobalErrorCode.ALREADY_CLASSIFIED);
         }
 
-        long newClassifiedAmount = request.getTotalClassifiedAmount();
-        if (newClassifiedAmount > transaction.getAmount()) {
+        if (request.getTotalClassifiedAmount() > transaction.getAmount()) {
             throw new BusinessException(GlobalErrorCode.TRANSACTION_EXCEED);
         }
 
+        Boolean predictedIsPet = transaction.getIsPetExpense();
+
+        Integer primaryCategoryId = request.classifications().stream()
+                .max(Comparator.comparing(TransactionBulkClassifyRequest.ClassificationDetail::amount))
+                .map(TransactionBulkClassifyRequest.ClassificationDetail::categoryId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_INPUT_VALUE));
+
+        Category primaryCategory = categoryRepository.findById(primaryCategoryId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        transaction.updateCategory(primaryCategory);
+
         saveClassificationDetails(transaction, group, request);
+
+        List<AiFeedbackRequest.FinalTag> finalTags = request.classifications().stream()
+                .map(c -> new AiFeedbackRequest.FinalTag(c.categoryId(), c.amount()))
+                .toList();
+
+        aiAsyncService.sendFeedbackAsync(transaction, user.getId().toString(), predictedIsPet, finalTags);
     }
 
     @Transactional
