@@ -3,9 +3,7 @@ package com.ssafy.petfolio.global.common;
 import com.ssafy.petfolio.domain.user.dto.request.*;
 import com.ssafy.petfolio.domain.card.dto.request.*;
 import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberCreateResponse;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyMemberSearchResponse;
-import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
+import com.ssafy.petfolio.domain.user.dto.response.*;
 import com.ssafy.petfolio.global.common.dto.SsafyHeader;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
@@ -142,5 +140,49 @@ public class SsafyApiClient {
                 .body(request)
                 .retrieve()
                 .body(SsafyTransactionHistoryResponse.class);
+    }
+
+    /**
+     * 수시입출금 계좌 생성
+     */
+    public String createDemandDepositAccount(String userKey) {
+        String apiName = "createDemandDepositAccount";
+
+        SsafyAccountCreateRequest request = new SsafyAccountCreateRequest(
+                SsafyHeader.create(apiName, apiKey, userKey),
+                "001-1-a13dce75fb6d4c" // 고정값
+        );
+
+        log.info("SSAFY 계좌 생성 API 호출. Target UserKey: {}", userKey);
+        SsafyAccountCreateResponse response = ssafyRestClient.post()
+                .uri("edu/demandDeposit/createDemandDepositAccount")
+                .body(request)
+                .retrieve()
+                .body(SsafyAccountCreateResponse.class);
+
+        return response.REC().accountNo();
+    }
+
+    /**
+     * 신용카드 생성
+     */
+    public SsafyCardCreateResponse.Rec createCreditCard(String userKey, String accountNo) {
+        String apiName = "createCreditCard";
+
+        SsafyCardCreateRequest request = new SsafyCardCreateRequest(
+                SsafyHeader.create(apiName, apiKey, userKey),
+                "1001-2812dfc38f99476", // 고정값 (상품 고유번호)
+                accountNo, // 위에서 만든 계좌번호 연결
+                "4" // 출금일
+        );
+
+        log.info("SSAFY 카드 생성 API 호출. Target AccountNo: {}", accountNo);
+        SsafyCardCreateResponse response = ssafyRestClient.post()
+                .uri("edu/creditCard/createCreditCard")
+                .body(request)
+                .retrieve()
+                .body(SsafyCardCreateResponse.class);
+
+        return response.REC();
     }
 }

@@ -56,7 +56,7 @@ public class TransactionService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
         Card card = cardRepository.findById(cardId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
         String userKey = user.getUserTokens();
 
         // 카테고리 캐싱 (이것도 전체 조회라 데이터 많으면 측정해봐야 함)

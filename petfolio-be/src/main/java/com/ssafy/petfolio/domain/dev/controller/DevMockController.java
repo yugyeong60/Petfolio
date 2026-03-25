@@ -1,11 +1,15 @@
 package com.ssafy.petfolio.domain.dev.controller;
 
 import com.ssafy.petfolio.domain.dev.service.DevMockService;
+import com.ssafy.petfolio.domain.user.dto.response.MockCardCreateResponse;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,7 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "DevMock", description = "개발용 목데이터 생성 API")
-@Profile({"local"})
 @RestController
 @RequestMapping("/api/v1/dev/mock")
 @RequiredArgsConstructor
@@ -25,21 +28,33 @@ public class DevMockController {
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성 성공")})
     @PostMapping("/transactions")
     public ResponseEntity<ApiResponse<Void>> createMockTransactions(
-            @RequestParam Integer userId,
-            @RequestParam Integer cardId,
-            @RequestParam(defaultValue = "10") int count) {
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam String cardNo,
+            @RequestParam String cvc,
+            @RequestParam(defaultValue = "5") @Min(1) @Max(10) int count) {
 
-        devMockService.generateMockTransactions(userId, cardId, count);
+        devMockService.generateMockTransactions(userDetails.getUserId(), cardNo, cvc, count);
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
     }
 
-    @Operation(summary = "목 가맹점 생성", description = "기본 가맹점 데이터들을 생성합니다.")
-    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성 성공")})
-    @PostMapping("/merchants")
-    public ResponseEntity<ApiResponse<Void>> createMockMerchants() {
-        devMockService.createMockMerchants();
+//    @Operation(summary = "목 가맹점 생성", description = "기본 가맹점 데이터들을 생성합니다.")
+//    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성 성공")})
+//    @PostMapping("/merchants")
+//    public ResponseEntity<ApiResponse<Void>> createMockMerchants() {
+//        devMockService.createMockMerchants();
+//
+//        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
+//    }
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
+    @Operation(summary = "목(Mock) 계좌 및 카드 자동 발급", description = "SSAFY 금융망을 통해 유저의 계좌를 생성하고, 해당 계좌와 연결된 카드를 발급받아 번호와 CVC를 반환합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "발급 성공")})
+    @PostMapping("/cards")
+    public ResponseEntity<ApiResponse<MockCardCreateResponse>> createMockCard(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        MockCardCreateResponse response = devMockService.createMockAccountAndCard(userDetails.getUserId());
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
 }
