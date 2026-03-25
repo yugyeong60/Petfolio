@@ -1,16 +1,19 @@
 import { ApiResponse } from '@/types/api';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+import { getAccessToken } from '@/api/tokenManager';
 
 /** 안전한 fetch 래퍼 — 404/500 등에서 throw하지 않고 빈 데이터 반환 */
 async function safeFetch<T>(path: string): Promise<ApiResponse<T>> {
     try {
-        const res = await fetch(`${API_BASE_URL}${path}`, {
+        const token = getAccessToken();
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(path, {
             method: 'GET',
             credentials: 'include',
+            headers,
         });
         if (!res.ok) {
-            // 모임 없음(404) 등은 조용히 무시
             return { status: res.status, message: '', data: null as T };
         }
         return await res.json();

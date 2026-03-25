@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { request } from '@/api/request';
+import { getAccessToken } from '@/api/tokenManager';
 import type { Pet, StickerImage } from '../types';
 import type { ApiResponse } from '@/types/api';
 import { uploadPetImage } from '../api/uploadPetImageApi';
@@ -71,12 +72,16 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // ─── 특정 펫의 스티커 목록 로드 (404 = 스티커 없음, 조용히 무시) ───
   const fetchStickers = useCallback(async (petId: number) => {
     try {
+      const token = getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
       const res = await fetch(`/api/v1/stickers/${petId}/image`, {
         method: 'GET',
         credentials: 'include',
+        headers,
       });
       if (!res.ok) {
-        // 404 등은 스티커가 아직 없는 것이므로 무시
         return;
       }
       const json = await res.json();

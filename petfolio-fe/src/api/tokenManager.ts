@@ -31,7 +31,9 @@ export const refreshAccessToken = async (): Promise<string> => {
     // 302 리다이렉트 또는 실패 → 세션 만료
     if (response.type === 'opaqueredirect' || response.status === 302 || !response.ok) {
         clearAccessToken();
-        window.location.href = '/login';
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+            window.location.href = '/login';
+        }
         throw new ApiError(response.status || 401, '세션이 만료되었습니다. 다시 로그인해주세요.');
     }
 

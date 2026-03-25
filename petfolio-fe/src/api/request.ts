@@ -69,7 +69,9 @@ const handle401 = async <T, B = unknown>(
 
     if (_isRetry) {
         clearAccessToken();
-        window.location.href = '/login';
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+            window.location.href = '/login';
+        }
         throw new ApiError(401, '인증이 만료되었습니다.');
     }
 
