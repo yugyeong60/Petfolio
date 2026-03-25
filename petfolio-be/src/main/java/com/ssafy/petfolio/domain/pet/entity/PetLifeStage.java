@@ -26,7 +26,7 @@ public class PetLifeStage {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     // 품종과의 관계 (N:1)
     @ManyToOne(fetch = FetchType.LAZY)

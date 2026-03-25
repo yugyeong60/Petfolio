@@ -28,7 +28,7 @@ public class PetLifeStageChecklist extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_id", nullable = false)
@@ -44,15 +44,14 @@ public class PetLifeStageChecklist extends BaseEntity {
 
     @Getter
     @NoArgsConstructor
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     public static class ItemStatus {
         private String category;
-        private String description;
         private Boolean isChecked;
 
         @Builder
-        public ItemStatus(String category, String description, Boolean isChecked) {
+        public ItemStatus(String category, Boolean isChecked) {
             this.category = category;
-            this.description = description;
             this.isChecked = isChecked;
         }
         
