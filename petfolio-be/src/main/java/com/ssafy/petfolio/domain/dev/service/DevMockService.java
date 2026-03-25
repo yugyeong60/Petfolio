@@ -1,6 +1,8 @@
 package com.ssafy.petfolio.domain.dev.service;
 
 import com.ssafy.petfolio.domain.card.entity.Card;
+import com.ssafy.petfolio.domain.user.dto.response.MockCardCreateResponse;
+import com.ssafy.petfolio.domain.user.dto.response.SsafyCardCreateResponse;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -31,11 +33,9 @@ public class DevMockService {
     @Value("${mock.merchants.general}")
     private List<String> generalMerchantIds;
 
-    public void generateMockTransactions(Integer userId, Integer cardId, int count) {
+    public void generateMockTransactions(Integer userId, String cardNo, String cvc, int count) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
-        Card card = cardRepository.findById(cardId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
         String userKey = user.getUserTokens();
         Random random = new Random();
 
@@ -58,7 +58,7 @@ public class DevMockService {
             log.info("[Mock Data] 가맹점ID: {}, 금액: {}원 결제 API 호출", selectedMerchantId, paymentBalance);
 
             ssafyApiClient.createCreditCardTransaction(
-                    userKey, card.getCardNo(), card.getCvc(), selectedMerchantId, paymentBalance
+                    userKey, cardNo, cvc, selectedMerchantId, paymentBalance
             );
 
             try {
@@ -93,5 +93,23 @@ public class DevMockService {
         }
 
         log.info("가맹점 자동 생성 완료.");
+    }
+
+    public MockCardCreateResponse createMockAccountAndCard(Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
+
+        String userKey = user.getUserTokens();
+
+        // 1. 계좌 생성 후 계좌번호 추출
+        String accountNo = ssafyApiClient.createDemandDepositAccount(userKey);
+        log.info("[Mock] 계좌 생성 완료: {}", accountNo);
+
+        // 2. 추출한 계좌번호로 카드 생성
+        SsafyCardCreateResponse.Rec cardRec = ssafyApiClient.createCreditCard(userKey, accountNo);
+        log.info("[Mock] 카드 생성 완료: {} (CVC: {})", cardRec.cardNo(), cardRec.cvc());
+
+        // 3. 보기 좋게 DTO로 말아서 리턴
+        return new MockCardCreateResponse(cardRec.cardNo(), cardRec.cvc(), accountNo);
     }
 }

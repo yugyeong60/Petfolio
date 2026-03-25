@@ -1,4 +1,3 @@
 package com.ssafy.petfolio.domain.user.dto.response;
 
-public class MockCardCreateResponse {
-}
+public record MockCardCreateResponse(String cardNo, String cvc, String accountNo) {}
