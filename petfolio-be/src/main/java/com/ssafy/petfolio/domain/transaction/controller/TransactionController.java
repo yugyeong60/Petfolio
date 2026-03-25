@@ -9,6 +9,7 @@ import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -42,18 +43,21 @@ public class TransactionController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS, syncedCount));
     }
 
-    @Operation(summary = "카드별 결제 내역 조회", description = "특정 카드의 결제 내역을 조회합니다. (페이징 지원)")
+    @Operation(summary = "카드별 결제 내역 조회", description = "특정 카드의 결제 내역을 무한 스크롤로 조회합니다. (최신순 정렬 고정)")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "조회 성공")})
     @GetMapping("/{cardId}/transactions")
     public ResponseEntity<ApiResponse<SliceResponse<TransactionSimpleResponse>>> getCardTransactions(
             @PathVariable Integer cardId,
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PageableDefault(size = 20, sort = "transactionDate", direction = Sort.Direction.DESC) Pageable pageable) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
         Integer userId = userDetails.getUserId();
 
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "transactionDate"));
+
         SliceResponse<TransactionSimpleResponse> response =
-                transactionService.getTransactionsByCard(cardId, userId, pageable);
+                transactionService.getTransactionsByCard(cardId, userId, pageRequest);
 
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, response));
     }
