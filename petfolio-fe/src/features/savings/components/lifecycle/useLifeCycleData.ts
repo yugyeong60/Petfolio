@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { usePets } from '@/features/pet';
 import { getPetDetail, getLifeCycleApi, getLifeCycleByPetIdApi, updateLifeCycleChecklistApi } from '@/features/group/api/pet';
 import { LifeCycleResponse } from '@/features/group/types/pet';
-import { DUMMY_PET, DUMMY_LIFECYCLE_DATA } from './constants';
 
 function calcAgeFromBirthdate(birthdate: string): number {
   const birth = new Date(birthdate);
@@ -24,14 +23,14 @@ export const useLifeCycleData = () => {
   const [selectedStageIndex, setSelectedStageIndex] = useState<number>(0);
 
   const fetchLifeCycle = async () => {
-    const pet = pets.length > 0 ? pets[selectedPetIndex] : DUMMY_PET;
-    if (!pet) return;
-
-    // 실제 펫이 없으면 API 호출 없이 더미 데이터 사용
+    // 실제 펫이 없으면 API 호출 없이 중단 (더미 데이터 사용 안 함)
     if (pets.length === 0) {
-      setLifeCycleData(DUMMY_LIFECYCLE_DATA);
+      setLifeCycleData(null);
       return;
     }
+
+    const pet = pets[selectedPetIndex];
+    if (!pet) return;
 
     setLcLoading(true);
     setLifeCycleData(null);
@@ -77,23 +76,6 @@ export const useLifeCycleData = () => {
     const pet = pets.length > 0 ? pets[selectedPetIndex] : null;
     if (!pet || !pet.id) return false;
     
-    // 전체 체크리스트 객체 전송 (PUT 방식 전체 덮어쓰기 대비)
-    let fullStatuses: { category: string; isChecked: boolean }[] = [];
-    if (lifeCycleData) {
-      const stage = lifeCycleData.lifeStages.find(s => s.lifeStageId === lifeStageId);
-      if (stage) {
-        fullStatuses = stage.checklist.map(item => ({
-          category: item.category,
-          // 변경 대상이면 최신 isChecked를, 아니면 원래 값을 넣습니다.
-          isChecked: item.category === category ? isChecked : item.isChecked
-        }));
-      }
-    }
-    // 혹시 데이터를 못 찾아서 배열이 비었을 땐 fallback으로 하나만 보냄
-    if (fullStatuses.length === 0) {
-      fullStatuses = [{ category, isChecked }];
-    }
-
     // 낙관적 업데이트(Optimistic Update): UI 반응을 즉시 반영
     const previousData = lifeCycleData;
     if (lifeCycleData) {
@@ -118,7 +100,7 @@ export const useLifeCycleData = () => {
     try {
       // API call to update checklist (백그라운드에서 조용히 처리)
       await updateLifeCycleChecklistApi(pet.id, lifeStageId, {
-        statuses: fullStatuses
+        statuses: [{ category, isChecked }]
       });
       // API 호출 성공: 화면 깜빡임을 유발하는 fetchLifeCycle() 전체 조회를 생략합니다.
       return true;
@@ -148,7 +130,7 @@ export const useLifeCycleData = () => {
 
   const stages = lifeCycleData?.lifeStages ?? [];
   const selectedStage = stages[selectedStageIndex] || null;
-  const currentPet = pets.length > 0 ? pets[selectedPetIndex] : DUMMY_PET;
+  const currentPet = pets.length > 0 ? pets[selectedPetIndex] : null;
 
   return {
     pets,

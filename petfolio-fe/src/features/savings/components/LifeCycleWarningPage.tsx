@@ -224,9 +224,15 @@ const LifeCycleWarningPage: React.FC = () => {
           <Paragraph typography="t5" fontWeight="bold" color={adaptive.grey800} textAlign="center" style={{ marginBottom: '0.5rem' }}>
             건강 관리 데이터를 불러올 수 없어요
           </Paragraph>
-          <Paragraph typography="st6" color={adaptive.grey500} textAlign="center">
-            해당 품종({currentPetTyped?.breed || '알 수 없음'})과 나이에 맞는<br/>생애주기 정보가 아직 준비되지 않았거나<br/>서버 연결 문제가 발생했습니다.
-          </Paragraph>
+          {pets.length === 0 ? (
+            <Paragraph typography="st6" color={adaptive.grey500} textAlign="center">
+              먼저 소중한 반려동물을 등록하여<br/>건강 지도와 맞춤 관리 기능을 시작해보세요.
+            </Paragraph>
+          ) : (
+            <Paragraph typography="st6" color={adaptive.grey500} textAlign="center">
+              해당 품종({currentPetTyped?.breed || '알 수 없음'})과 나이에 맞는<br/>생애주기 정보가 아직 준비되지 않았거나<br/>서버 연결 문제가 발생했습니다.
+            </Paragraph>
+          )}
         </Box>
       )}
     </div>
