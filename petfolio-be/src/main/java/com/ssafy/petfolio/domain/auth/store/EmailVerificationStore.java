@@ -47,7 +47,7 @@ public class EmailVerificationStore {
     }
 
     public boolean isVerified(String email) {
-        return Boolean.TRUE.equals(redisTemplate.hasKey(verifiedKey(email)));
+        return redisTemplate.hasKey(verifiedKey(email));
     }
 
     public void deleteVerified(String email) {
