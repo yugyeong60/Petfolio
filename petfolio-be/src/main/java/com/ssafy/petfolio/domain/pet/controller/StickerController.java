@@ -55,7 +55,7 @@ public class StickerController {
         return ResponseEntity.ok(emitter);
     }
 
-    @Operation(summary = "반려동물 이미지(스티커 8개 조회", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")
+    @Operation(summary = "반려동물 이미지(스티커 8개 조회)", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @GetMapping("/{petId}/image")
     public ResponseEntity<ApiResponse<List<StickerResponse>>> getPetImages(
