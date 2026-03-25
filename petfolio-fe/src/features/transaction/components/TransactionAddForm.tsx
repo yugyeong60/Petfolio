@@ -28,10 +28,20 @@ const InlineDropdown: React.FC<{
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full mt-1 z-50 min-w-[140px] bg-pet-surface rounded-xl border border-pet-border shadow-lg overflow-hidden"
+      className="absolute right-0 top-full mt-1 z-[60] min-w-[140px] max-h-[240px] overflow-y-auto bg-pet-surface rounded-xl border border-pet-border shadow-lg custom-scrollbar"
+      style={{
+        scrollbarWidth: 'thin',
+        scrollbarColor: 'var(--color-pet-border) transparent'
+      }}
     >
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--color-pet-border); border-radius: 10px; }
+      `}</style>
+      
       {multi && (
-        <div className="px-4 py-2 text-[11px] text-pet-text-muted border-b border-pet-border/50">
+        <div className="px-4 py-2 text-[11px] text-pet-text-muted border-b border-pet-border/50 sticky top-0 bg-pet-surface z-10">
           여러 개 선택 가능
         </div>
       )}

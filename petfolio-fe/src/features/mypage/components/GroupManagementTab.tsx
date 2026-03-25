@@ -32,7 +32,7 @@ export function GroupManagementTab() {
   const loadData = useCallback(async () => {
     try {
       // 1. /api/v1/users/me 로 그룹 소속 여부 확인
-      const userRes = await request<{ status: number; data: { groupId?: number | null; groupName?: string | null } }>(
+      const userRes = await request<{ status: number; data: { userId: number; role?: string; groupId?: number | null; groupName?: string | null } }>(
         '/api/v1/users/me', 'GET'
       );
       const user = userRes.data;
@@ -51,9 +51,10 @@ export function GroupManagementTab() {
         if (membersRes.status === 'fulfilled') {
           const memberList = membersRes.value.data?.members ?? [];
           setMembers(memberList);
-          // 내 role 확인 (members 목록에서)
-          const me = memberList.find((m: GroupMember) => m.role === 'HOST');
-          if (me) setMyRole('HOST');
+          // 내 role 확인 (members 목록에서 본인 userId 매칭)
+          const me = memberList.find((m: GroupMember) => m.userId === user.userId);
+          if (me) setMyRole(me.role);
+          else if (user.role) setMyRole(user.role);
         } else {
           console.warn('멤버 목록 로딩 실패:', membersRes.reason?.message || membersRes.reason);
         }

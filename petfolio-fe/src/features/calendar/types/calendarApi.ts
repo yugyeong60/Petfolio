@@ -3,9 +3,21 @@ export interface DailyLedger {
   dailyTotal: number;
 }
 
+export interface TrendItem {
+  day: number;
+  cumulativeAmount: number;
+}
+
 export interface MonthlyLedgerSummary {
   yearMonth: string;
   monthlyTotalExpense: number;
+  topCategory: {
+    categoryId: number;
+    categoryName: string;
+    totalAmount: number;
+  } | null;
+  lastMonthTrend: TrendItem[];
+  currentMonthTrend: TrendItem[];
   days: DailyLedger[];
 }
 
@@ -17,5 +29,5 @@ export interface DailyLedgerDetail {
   amount: number;
   memo: string;
   petNames: string[];
-  stickerImageUrl: string;
+  stickerImageUrl: string | null;
 }

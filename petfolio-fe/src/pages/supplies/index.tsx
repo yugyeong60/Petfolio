@@ -24,6 +24,7 @@ import { Badge } from '@/shared/components/common/Badge';
 import { Box } from '@/shared/components/common/Box';
 import { colors, adaptive } from '@/shared/styles/colors';
 import { Package, PawPrint } from '@/shared/components/ui/icon';
+import { usePets } from '@/features/pet';
 
 /* ══════════════ 유틸 ══════════════ */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -60,30 +61,24 @@ const DeleteConfirm = ({ name, onCancel, onConfirm }: {
 /* ══════════════ 메인 페이지 ══════════════ */
 interface SuppliesPageProps {
   initialItems: ConsumableItem[] | null;
-  initialPets: { id: number; name: string; imageUrl?: string }[] | null;
 }
 
 export const getServerSideProps: GetServerSideProps<SuppliesPageProps> = async () => {
   const base = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
   let initialItems: ConsumableItem[] | null = null;
-  let initialPets: { id: number; name: string; imageUrl?: string }[] | null = null;
   try {
-    const [cRes, pRes] = await Promise.all([
-      fetch(`${base}/api/v1/consumables`),
-      fetch(`${base}/api/v1/pets`),
-    ]);
-    const [cJson, pJson] = await Promise.all([cRes.json(), pRes.json()]);
+    const cRes = await fetch(`${base}/api/v1/consumables`);
+    const cJson = await cRes.json();
     initialItems = cJson.data ?? null;
-    initialPets = pJson.data ?? null;
   } catch (e) {
     console.error('[SSR] 소모품 데이터 로딩 실패:', e);
   }
-  return { props: { initialItems, initialPets } };
+  return { props: { initialItems } };
 };
 
-export default function SuppliesPage({ initialItems, initialPets }: SuppliesPageProps) {
+export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   const [items, setItems] = useState<ConsumableItem[]>(initialItems || []);
-  const [pets, setPets] = useState<{ id: number; name: string; imageUrl?: string }[]>(initialPets || []);
+  const { pets: globalPets } = usePets();
   const [loading, setLoading] = useState(!initialItems);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [detailCache, setDetailCache] = useState<Record<number, ConsumableDetailData>>({});
@@ -103,20 +98,10 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
   const load = useCallback(async () => {
     setLoading(true);
     setEffectError(null);
-    const program = pipe(
-      Effect.all([
-        getConsumablesEffect(),
-        effectRequest('/api/v1/pets', 'GET'),
-      ], { concurrency: 2 }),
-      Effect.map(([cRes, pRes]: [any, any]) => ({
-        items: cRes?.data ?? [],
-        pets: pRes?.data ?? [],
-      }))
-    );
-    const exit = await Effect.runPromiseExit(program);
+    const exit = await Effect.runPromiseExit(getConsumablesEffect());
+    
     if (exit._tag === 'Success') {
-      setItems(exit.value.items);
-      setPets(exit.value.pets);
+      setItems((exit.value as any).data ?? []);
     } else if (exit.cause._tag === 'Fail') {
       setEffectError(exit.cause.error as HttpError);
     }
@@ -124,7 +109,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
   }, []);
 
   useEffect(() => {
-    if (initialItems && initialPets) return;
+    if (initialItems) return;
     load();
   }, [load]);
 
@@ -169,7 +154,7 @@ export default function SuppliesPage({ initialItems, initialPets }: SuppliesPage
     return <SupplyWizard
       mode={editData ? 'edit' : 'create'}
       initial={editData ?? undefined}
-      pets={pets}
+      pets={globalPets}
       onClose={() => { setShowForm(false); setEditData(null); }}
       onSave={() => { setShowForm(false); setEditData(null); load(); }}
     />;

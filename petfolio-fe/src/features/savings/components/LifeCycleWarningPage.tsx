@@ -40,6 +40,42 @@ const LifeCycleWarningPage: React.FC = () => {
         paddingBottom: '8rem',
       }}
     >
+      {/* ── Top Pet Selector (Instagram Story Style) ────────────── */}
+      {pets.length > 1 && (
+        <div style={{ display: 'flex', gap: '1rem', overflowX: 'auto', padding: '0.5rem 0.25rem 1.25rem 0.25rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
+          {pets.map((p, idx) => {
+            const isSelected = selectedPetIndex === idx;
+            return (
+              <div 
+                key={p.id} 
+                onClick={() => setSelectedPetIndex(idx)}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: isSelected ? 1 : 0.6, transition: 'opacity 0.2s' }}
+              >
+                <div style={{ 
+                  width: '60px', height: '60px', borderRadius: '50%', padding: '3px',
+                  background: isSelected ? 'linear-gradient(45deg, #8FBC8F, #3cb371)' : 'transparent',
+                  transition: 'all 0.2s ease',
+                }}>
+                  <div style={{ 
+                    width: '100%', height: '100%', borderRadius: '50%', backgroundColor: p.species === 'DOG' ? 'rgba(194,149,106,0.15)' : 'rgba(106,149,194,0.15)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid white'
+                  }}>
+                    {p.imageUrl ? (
+                      <img src={p.imageUrl} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay style={{ width: 44, height: 44 }} />
+                    )}
+                  </div>
+                </div>
+                <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? adaptive.grey900 : adaptive.grey500 }}>
+                  {p.name.length > 4 ? p.name.substring(0, 4) + '..' : p.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* ── Header Area ─────────────────────────────────────────── */}
       <Box
         direction="row"
@@ -81,31 +117,7 @@ const LifeCycleWarningPage: React.FC = () => {
         )}
       </Box>
 
-      {/* Pet Selector (If multiple pets exist) */}
-      {pets.length > 1 && (
-        <Box htmlStyle={{ marginBottom: '1rem', padding: '0 0.5rem' }}>
-          <select
-            value={selectedPetIndex}
-            onChange={e => setSelectedPetIndex(Number(e.target.value))}
-            style={{
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: adaptive.grey700,
-              backgroundColor: colors.white,
-              border: `1px solid ${adaptive.grey300}`,
-              borderRadius: '0.625rem',
-              padding: '0.4rem 0.8rem',
-              cursor: 'pointer',
-              outline: 'none',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
-            }}
-          >
-            {pets.map((p, i) => (
-              <option key={p.id} value={i}>{p.name}</option>
-            ))}
-          </select>
-        </Box>
-      )}
+      {/* Pet Selector Dropdown removed and placed as avatars at the top */}
 
       {/* ── Stages Tab Bar ─────────────────────────────────────── */}
       {!lcLoading && stages.length > 0 && (
@@ -149,8 +161,7 @@ const LifeCycleWarningPage: React.FC = () => {
         <Box padding="xlarge" alignItems="center" justifyContent="center">
           <Paragraph typography="st6" color={adaptive.grey500}>데이터를 불러오는 중입니다...</Paragraph>
         </Box>
-      ) : (
-        selectedStage && currentPetTyped && (
+      ) : selectedStage && currentPetTyped ? (
           <div style={{ animation: 'fadeInTab 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }}>
             <style>{`
               @keyframes fadeInTab {
@@ -160,16 +171,7 @@ const LifeCycleWarningPage: React.FC = () => {
             `}</style>
             
             <Box direction="column" gap="medium">
-              <LifeCycleChecklistView
-                key={`${currentPetTyped.id}-${selectedStageIndex}`} 
-                title="건강 관리 체크리스트"
-                stageName={selectedStage.stageName.split(' ')[0]} 
-                checklist={selectedStage.checklist}
-                petId={currentPetTyped.id}
-                stickerImageUrl={stickerImageUrl}
-              />
-
-              {/* Summary Footer Box (Glassmorphism) */}
+              {/* Stage Guide Box (Glassmorphism) */}
               <Box
                 direction="row"
                 gap="small"
@@ -179,7 +181,7 @@ const LifeCycleWarningPage: React.FC = () => {
                   backdropFilter: 'blur(12px)',
                   border: '1px solid rgba(255, 255, 255, 0.8)',
                   borderRadius: '1.25rem',
-                  marginTop: '0.5rem',
+                  marginBottom: '0.5rem',
                   boxShadow: '0 8px 32px rgba(0,0,0,0.04)',
                   alignItems: 'flex-start'
                 }}
@@ -191,9 +193,27 @@ const LifeCycleWarningPage: React.FC = () => {
                   {selectedStage.petMessage?.detail || selectedStage.stageSummary}
                 </Paragraph>
               </Box>
+
+              <LifeCycleChecklistView
+                key={`${currentPetTyped.id}-${selectedStageIndex}`} 
+                title="건강 관리 체크리스트"
+                stageName={selectedStage.stageName.split(' ')[0]} 
+                checklist={selectedStage.checklist}
+                petId={currentPetTyped.id}
+                stickerImageUrl={stickerImageUrl}
+              />
             </Box>
           </div>
-        )
+      ) : (
+        <Box padding="xlarge" alignItems="center" justifyContent="center" htmlStyle={{ marginTop: '2rem' }}>
+          <div style={{ fontSize: '3rem', marginBottom: '1rem', opacity: 0.8 }}>🏥</div>
+          <Paragraph typography="t5" fontWeight="bold" color={adaptive.grey800} textAlign="center" style={{ marginBottom: '0.5rem' }}>
+            건강 관리 데이터를 불러올 수 없어요
+          </Paragraph>
+          <Paragraph typography="st6" color={adaptive.grey500} textAlign="center">
+            해당 품종({currentPetTyped?.breed || '알 수 없음'})과 나이에 맞는<br/>생애주기 정보가 아직 준비되지 않았거나<br/>서버 연결 문제가 발생했습니다.
+          </Paragraph>
+        </Box>
       )}
     </div>
   );

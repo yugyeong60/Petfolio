@@ -35,7 +35,7 @@ const PetSticker = ({ imageUrl, size=64 }: { imageUrl?: string; size?: number })
   </div>
 );
 
-type FormStep = 'pet' | 'category' | 'info';
+type FormStep = 'pet' | 'category' | 'info1' | 'info2';
 
 interface SupplyWizardProps {
   mode: 'create' | 'edit';
@@ -56,6 +56,14 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
   const [url, setUrl] = useState(initial?.purchaseUrl ?? '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // info1 검증
+  const handleNextInfo1 = () => {
+    if (!name.trim()) { setError('이름을 입력해주세요'); return; }
+    if (numCycle <= 0) { setError('교체 주기를 입력해주세요'); return; }
+    setError('');
+    setStep('info2');
+  };
 
   const numCycle = Number(cycle) || 0;
   const nextDate = useMemo(() => {
@@ -81,11 +89,11 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
     finally { setSaving(false); }
   };
 
-  const stepIdx = step === 'pet' ? 0 : step === 'category' ? 1 : 2;
-  const progress = ((stepIdx + 1) / 3) * 100;
+  const stepIdx = step === 'pet' ? 0 : step === 'category' ? 1 : step === 'info1' ? 2 : 3;
+  const progress = ((stepIdx + 1) / 4) * 100;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--color-pet-bg)] flex flex-col overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-[var(--color-pet-bg)] flex flex-col overflow-y-auto pb-4">
       {/* 프로그레스 + 닫기 */}
       <div className="sticky top-0 z-10 bg-[var(--color-pet-bg)]">
         <div className="h-1 bg-[var(--color-pet-border)]">
@@ -94,7 +102,7 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
         {step === 'pet' ? (
           <button onClick={onClose} className="absolute top-3 left-4 bg-transparent border-none text-[20px] cursor-pointer text-[var(--color-pet-text-secondary)]">✕</button>
         ) : (
-          <button onClick={() => setStep(step === 'info' ? 'category' : 'pet')} className="absolute top-3 left-4 bg-transparent border-none text-[14px] font-semibold cursor-pointer text-[var(--color-pet-text-secondary)] flex items-center gap-1">
+          <button onClick={() => setStep(step === 'info2' ? 'info1' : step === 'info1' ? 'category' : 'pet')} className="absolute top-3 left-4 bg-transparent border-none text-[14px] font-semibold cursor-pointer text-[var(--color-pet-text-secondary)] flex items-center gap-1">
             ← 이전
           </button>
         )}
@@ -163,15 +171,17 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
                 </Card>
               ))}
             </div>
-            <div className="w-full max-w-[400px] mt-6">
-              <Button display="block" size="xlarge" color="primary" onClick={() => setStep('info')}>다음</Button>
+
+            {/* 하단 고정 다음 버튼 */}
+            <div className="w-full max-w-[400px] sticky bottom-0 mt-auto pt-4 pb-4 bg-[var(--color-pet-bg)] z-10">
+              <Button display="block" size="xlarge" color="primary" onClick={() => setStep('info1')}>다음</Button>
             </div>
           </motion.div>
         )}
 
-        {/* Step 3: 소모품 정보 */}
-        {step === 'info' && (
-          <motion.div key="info" variants={pageVariants} initial="enter" animate="center" exit="exit"
+        {/* Step 3: 소모품 정보 (기본) */}
+        {step === 'info1' && (
+          <motion.div key="info1" variants={pageVariants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.35 }}
             className="min-h-[calc(100vh-60px)] flex flex-col items-center px-6 pt-8 pb-10">
             <div className="text-[48px] mb-4">📋</div>
@@ -179,22 +189,49 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
               <Paragraph.Text>소모품 정보를 입력해주세요</Paragraph.Text>
             </Paragraph>
             <Paragraph typography="t5" color="var(--color-pet-text-secondary)" textAlign="center" style={{ marginBottom: 28 }}>
-              <Paragraph.Text>마지막 단계예요!</Paragraph.Text>
+              <Paragraph.Text>기본 이름과 교체 주기를 적어주세요.</Paragraph.Text>
             </Paragraph>
             <div className="w-full max-w-[400px] flex flex-col gap-4">
               <Card elevation="low" radius="large" padding="medium">
                 <div className="text-[14px] font-bold text-[var(--color-pet-text-dark)] mb-2.5">✏️ 소모품 이름</div>
                 <input type="text" value={name} onChange={e => { setName(e.target.value); setError(''); }}
-                  placeholder="예: 오리젠 퍼피 사료 11.4kg" className={inputCls} />
+                  placeholder="예: 오리젠 퍼피 사료 11.4kg" className={inputCls} autoFocus />
               </Card>
               <Card elevation="low" radius="large" padding="medium">
                 <div className="text-[14px] font-bold text-[var(--color-pet-text-dark)] mb-2.5">🔄 교체 주기</div>
                 <div className="relative mb-3">
-                  <input type="number" min="1" value={cycle} onChange={e => setCycle(e.target.value)}
+                  <input type="number" min="1" value={cycle} onChange={e => { setCycle(e.target.value); setError(''); }}
                     placeholder="주기" className={`${inputCls} pr-10`} />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-[var(--color-pet-text-secondary)]">일</span>
                 </div>
               </Card>
+
+              {error && (
+                <Paragraph typography="t7" color="#dc2626" textAlign="center">
+                  <Paragraph.Text>{error}</Paragraph.Text>
+                </Paragraph>
+              )}
+            </div>
+
+            <div className="w-full max-w-[400px] sticky bottom-0 mt-auto pt-4 pb-4 bg-[var(--color-pet-bg)] z-10">
+              <Button display="block" size="xlarge" color="primary" onClick={handleNextInfo1}>다음</Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Step 4: 소모품 정보 (상세) */}
+        {step === 'info2' && (
+          <motion.div key="info2" variants={pageVariants} initial="enter" animate="center" exit="exit"
+            transition={{ duration: 0.35 }}
+            className="min-h-[calc(100vh-60px)] flex flex-col items-center px-6 pt-8 pb-10">
+            <div className="text-[48px] mb-4">📅</div>
+            <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
+              <Paragraph.Text>마지막 구매 정보를 입력해주세요</Paragraph.Text>
+            </Paragraph>
+            <Paragraph typography="t5" color="var(--color-pet-text-secondary)" textAlign="center" style={{ marginBottom: 28 }}>
+              <Paragraph.Text>이제 등록만 하시면 끝나요!</Paragraph.Text>
+            </Paragraph>
+            <div className="w-full max-w-[400px] flex flex-col gap-4">
               <Card elevation="low" radius="large" padding="medium">
                 <div className="text-[14px] font-bold text-[var(--color-pet-text-dark)] mb-2.5">📅 마지막 구매일</div>
                 <MiniCal value={lastDate} onChange={setLastDate} />
@@ -215,40 +252,14 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
                   placeholder="https://..." className={inputCls} />
               </Card>
 
-              {/* 미리보기 */}
-              {name.trim() && (
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-                  <div style={{ marginBottom: 8 }}>
-                    <span className="text-[13px] font-semibold text-[var(--color-pet-text-secondary)]">👀 미리보기</span>
-                  </div>
-                  <Card elevation="medium" radius="large" padding="medium"
-                    htmlStyle={{ background: 'linear-gradient(135deg, #f8faff 0%, #fff 100%)' }}>
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-[48px] h-[48px] rounded-2xl flex items-center justify-center overflow-hidden p-1"
-                        style={{ background: (CATS.find(c => c.id === catId) ?? CATS[0]).bg }}>
-                        <Image src={(CATS.find(c => c.id === catId) ?? CATS[0]).image} alt="" width={36} height={36} className="object-contain" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[15px] font-bold text-[var(--color-pet-text-dark)] truncate">{name.trim()}</div>
-                        <div className="text-[12px] text-[var(--color-pet-text-secondary)] mt-0.5">{cycle}일 주기</div>
-                        <div className="flex gap-1.5 mt-2 flex-wrap">
-                          {(() => { const c = CATS.find(c => c.id === catId) ?? CATS[0];
-                            return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ background: c.bg, color: c.color }}><Image src={c.image} alt={c.name} width={14} height={14} className="object-contain" /> {c.name}</span>; })()}
-                          {selPets.map(pid => { const p = pets.find(x=>x.id===pid);
-                            return p ? <span key={pid} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f0f4ff] text-[#3182f6]">🐾 {p.name}</span> : null; })}
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
-              )}
-
               {error && (
                 <Paragraph typography="t7" color="#dc2626" textAlign="center">
                   <Paragraph.Text>{error}</Paragraph.Text>
                 </Paragraph>
               )}
+            </div>
 
+            <div className="w-full max-w-[400px] sticky bottom-0 mt-auto pt-4 pb-4 bg-[var(--color-pet-bg)] z-10">
               <Button display="block" size="xlarge" color="primary" loading={saving} onClick={handleSave}>
                 {isEdit ? '수정하기' : '등록하기'}
               </Button>

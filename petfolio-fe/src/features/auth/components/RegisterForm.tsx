@@ -156,23 +156,7 @@ export const RegisterForm: React.FC = () => {
 
   return (
     <form onSubmit={handleRegister} noValidate className="flex flex-col gap-1">
-      {regFields.map((f) => (
-        <div key={f.key} className="mb-2">
-          <input type={f.type}
-            value={regForm[f.key as keyof typeof regForm]}
-            onChange={updateReg(f.key)}
-            placeholder={f.placeholder}
-            className={inputClassName(!!regErrors[f.key])}
-          />
-          {regErrors[f.key] && (
-            <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
-              <Paragraph.Text>{regErrors[f.key]}</Paragraph.Text>
-            </Paragraph>
-          )}
-        </div>
-      ))}
-
-      {/* 이메일 인증 영역 */}
+      {/* 이메일 인증 영역 (맨 위) */}
       <div className="mb-2">
         <div className="flex gap-2">
           <input type="text"
@@ -230,6 +214,22 @@ export const RegisterForm: React.FC = () => {
           <Paragraph.Text>{emailMsg}</Paragraph.Text>
         </Paragraph>
       )}
+
+      {regFields.map((f) => (
+        <div key={f.key} className="mb-2">
+          <input type={f.type}
+            value={regForm[f.key as keyof typeof regForm]}
+            onChange={updateReg(f.key)}
+            placeholder={f.placeholder}
+            className={inputClassName(!!regErrors[f.key])}
+          />
+          {regErrors[f.key] && (
+            <Paragraph typography="t7" color="#dc2626" style={{ marginTop: '4px', paddingLeft: '4px' }}>
+              <Paragraph.Text>{regErrors[f.key]}</Paragraph.Text>
+            </Paragraph>
+          )}
+        </div>
+      ))}
 
       {regGeneral && (
         <Paragraph typography="t7" color="#dc2626" textAlign="center" style={{ padding: '8px 0' }}>

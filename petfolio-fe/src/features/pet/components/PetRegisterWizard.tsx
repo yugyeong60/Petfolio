@@ -26,6 +26,20 @@ const EMPTY_PET: PetFormData = {
   birthdate: '', weight: '', memo: '', is_neutered: false,
 };
 
+const VALID_DOG_BREEDS = [
+  '말티즈', '푸들', '믹스', '포메라니안', '비숑 프리제', '치와와', '시추',
+  '요크셔테리어', '닥스훈트', '페키니즈', '시바이누', '미니어쳐 슈나우져',
+  '제페니즈 스피츠', '불독', '웰시코기 펨브로크', '보더콜리',
+  '아메리칸 코커스파니엘', '비글', '말라뮤트', '도베르만', '롯트와일러',
+  '러프콜리', '사모예드', '셰퍼트', '허스키', '골든리트리버',
+  '진도개', '삽살개', '제주개', '풍산개',
+];
+
+const VALID_CAT_BREEDS = [
+  '믹스', '코리안숏헤어', '아메리칸숏헤어', '러시안블루', '페르시안', '스코티쉬폴드',
+  '샴', '터키쉬앙고라', '노르웨이숲', '랙돌',
+];
+
 type QuestionStep =
   | 'species' | 'name' | 'gender' | 'breed'
   | 'birthdate' | 'weight' | 'memo' | 'neutered' | 'addMore' | 'summary';
@@ -65,6 +79,7 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
   const [selectedGender, setSelectedGender] = useState<string | null>(null);
   const [selectedNeutered, setSelectedNeutered] = useState<boolean | null>(null);
   const [tagInput, setTagInput] = useState('');
+  const [breedError, setBreedError] = useState('');
 
   const inputRef = useRef<HTMLInputElement>(null);
   const monthRef = useRef<HTMLInputElement>(null);
@@ -259,19 +274,70 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
               )}
 
               {/* 품종 */}
-              {currentStep === 'breed' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <input ref={inputRef} type="text" value={currentPet.breed}
-                    onChange={e => setCurrentPet(p => ({ ...p, breed: e.target.value }))}
-                    onKeyDown={handleKeyDown}
-                    placeholder={currentPet.species === 'DOG' ? '예: 푸들, 시바견' : '예: 러시안블루, 코숏'}
-                    style={{ width: '100%', padding: '18px 20px', fontSize: '18px', fontWeight: 600, textAlign: 'center', border: 'none', borderBottom: '3px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)' }} />
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <Button display="block" size="xlarge" color="light" onClick={goNext} htmlStyle={{ flex: 1 }}>건너뛰기</Button>
-                    <Button display="block" size="xlarge" color="primary" onClick={goNext} htmlStyle={{ flex: 2 }}>다음</Button>
+              {currentStep === 'breed' && (() => {
+                const validBreeds = currentPet.species === 'DOG' ? VALID_DOG_BREEDS : VALID_CAT_BREEDS;
+                const breedValue = currentPet.breed.trim();
+
+                // "모르겠다" 류 입력 → 믹스견 자동 매핑
+                const unknownKeywords = ['모르', '모름', '모르겠', '잘 모', '글쎄', '없', '기타', '혼합', '잡종'];
+                const isUnknownInput = unknownKeywords.some(kw => breedValue.includes(kw));
+                const mixBreed = '믹스';
+
+                const suggestions = breedValue && !isUnknownInput
+                  ? validBreeds.filter(b => b.includes(breedValue) && b !== breedValue)
+                  : breedValue ? [] : validBreeds;
+                const isValidBreed = validBreeds.includes(breedValue);
+
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div style={{ position: 'relative' }}>
+                      <input ref={inputRef} type="text" value={currentPet.breed}
+                        onChange={e => { setCurrentPet(p => ({ ...p, breed: e.target.value })); setBreedError(''); }}
+                        onKeyDown={e => { if (e.key === 'Enter' && isValidBreed) goNext(); }}
+                        placeholder={currentPet.species === 'DOG' ? '예: 푸들, 말티즈' : '예: 러시안블루, 코리안숏헤어'}
+                        style={{ width: '100%', padding: '18px 20px', fontSize: '18px', fontWeight: 600, textAlign: 'center', border: 'none', borderBottom: `3px solid ${breedError ? '#dc2626' : isValidBreed ? '#16a34a' : '#3182f6'}`, borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)' }} />
+                      {/* 자동완성 드롭다운 */}
+                      {suggestions.length > 0 && !isValidBreed && (
+                        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'white', borderRadius: '0 0 12px 12px', boxShadow: '0 4px 16px rgba(0,0,0,0.1)', zIndex: 20, maxHeight: '200px', overflowY: 'auto' }}>
+                          {suggestions.map(s => (
+                            <button key={s} type="button"
+                              onClick={() => { setCurrentPet(p => ({ ...p, breed: s })); setBreedError(''); }}
+                              style={{ width: '100%', padding: '12px 20px', fontSize: '15px', fontWeight: 500, textAlign: 'center', border: 'none', borderBottom: '1px solid #f0f0f0', background: 'transparent', cursor: 'pointer', color: '#1a1a2e' }}>
+                              {breedValue ? s.split(breedValue).reduce((acc: React.ReactNode[], part, i) => {
+                                if (i > 0) acc.push(<span key={`h${i}`} style={{ color: '#3182f6', fontWeight: 700 }}>{breedValue}</span>);
+                                acc.push(part);
+                                return acc;
+                              }, [] as React.ReactNode[]) : s}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {breedError && (
+                      <p style={{ fontSize: '13px', color: '#dc2626', textAlign: 'center', margin: 0, fontWeight: 600 }}>{breedError}</p>
+                    )}
+                    {isValidBreed && (
+                      <p style={{ fontSize: '13px', color: '#16a34a', textAlign: 'center', margin: 0, fontWeight: 600 }}>✓ 등록 가능한 품종입니다</p>
+                    )}
+                    {isUnknownInput && (
+                      <button type="button"
+                        onClick={() => { setCurrentPet(p => ({ ...p, breed: mixBreed })); setBreedError(''); }}
+                        style={{ padding: '14px', borderRadius: '12px', border: '2px solid #3182f6', background: '#f0f6ff', cursor: 'pointer', fontSize: '15px', fontWeight: 600, color: '#3182f6', textAlign: 'center' }}>
+                        🐾 잘 모르시겠다면 &quot;{mixBreed}&quot;(으)로 등록할게요!
+                      </button>
+                    )}
+                    <Button display="block" size="xlarge" color="primary"
+                      disabled={!isValidBreed}
+                      onClick={() => {
+                        if (!isValidBreed) {
+                          setBreedError('등록 가능한 품종을 입력해주세요.');
+                          return;
+                        }
+                        goNext();
+                      }}>다음</Button>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* 생일 */}
               {currentStep === 'birthdate' && (() => {
@@ -317,21 +383,29 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
               })()}
 
               {/* 몸무게 */}
-              {currentStep === 'weight' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '8px' }}>
-                    <input ref={inputRef} type="number" value={currentPet.weight}
-                      onChange={e => setCurrentPet(p => ({ ...p, weight: e.target.value }))}
-                      onKeyDown={handleKeyDown} placeholder="0.0" step="0.1" min="0"
-                      style={{ width: '120px', padding: '18px 12px', fontSize: '32px', fontWeight: 800, textAlign: 'center', border: 'none', borderBottom: '3px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)' }} />
-                    <span style={{ fontSize: '20px', fontWeight: 700, color: '#888' }}>kg</span>
+              {currentStep === 'weight' && (() => {
+                const w = parseFloat(currentPet.weight) || 0;
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', width: '100%', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '12px' }}>
+                      <input ref={inputRef} type="text" inputMode="decimal" value={currentPet.weight}
+                        onChange={e => {
+                          const val = e.target.value.replace(/[^0-9.]/g, '');
+                          setCurrentPet(p => ({ ...p, weight: val }));
+                        }}
+                        onKeyDown={e => { if (e.key === 'Enter' && w > 0) goNext(); }}
+                        placeholder="0.0"
+                        style={{ width: '140px', padding: '16px 12px', fontSize: '48px', fontWeight: 800, textAlign: 'center', border: 'none', borderBottom: '4px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)', letterSpacing: '-1px' }} />
+                      <span style={{ fontSize: '28px', fontWeight: 700, color: '#888' }}>kg</span>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
+                      <Button display="block" size="xlarge" color="light" onClick={goNext} htmlStyle={{ flex: 1, height: '56px', fontSize: '18px' }}>건너뛰기</Button>
+                      <Button display="block" size="xlarge" color="primary" onClick={goNext} disabled={w <= 0} htmlStyle={{ flex: 2, height: '56px', fontSize: '18px' }}>다음</Button>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <Button display="block" size="xlarge" color="light" onClick={goNext} htmlStyle={{ flex: 1 }}>건너뛰기</Button>
-                    <Button display="block" size="xlarge" color="primary" onClick={goNext} htmlStyle={{ flex: 2 }}>다음</Button>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* 메모 (태그 입력) */}
               {currentStep === 'memo' && (() => {
@@ -402,18 +476,24 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
 
               {/* 중성화 */}
               {currentStep === 'neutered' && (
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div style={{ display: 'flex', gap: '16px', width: '100%' }}>
                   {([true, false] as const).map(val => {
                     const isSelected = selectedNeutered === val;
                     return (
                       <button key={String(val)}
                         onClick={() => { if (selectedNeutered !== null) return; setSelectedNeutered(val); setCurrentPet(p => ({ ...p, is_neutered: val })); setTimeout(() => { setSelectedNeutered(null); goNext(); }, 500); }}
-                        style={{ flex: 1, padding: '20px 16px', borderRadius: '16px', border: isSelected ? '3px solid #3182f6' : '3px solid transparent', cursor: selectedNeutered !== null ? 'default' : 'pointer', background: isSelected ? '#f0f6ff' : 'white', fontSize: '16px', fontWeight: 700, color: '#1a1a2e', boxShadow: isSelected ? '0 4px 20px rgba(0,0,0,0.1)' : '0 2px 12px rgba(0,0,0,0.06)', transition: 'all 0.25s ease', transform: isSelected ? 'scale(1.05)' : 'scale(1)', opacity: selectedNeutered !== null && !isSelected ? 0.4 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                        {val ? (
-                          <span style={{ fontSize: '40px' }}>✅</span>
-                        ) : (
-                          <span style={{ fontSize: '40px' }}>❌</span>
-                        )}
+                        style={{ flex: 1, padding: '24px 16px', borderRadius: '20px', border: isSelected ? '3px solid #3182f6' : '3px solid transparent', cursor: selectedNeutered !== null ? 'default' : 'pointer', background: isSelected ? '#f0f6ff' : 'white', fontSize: '18px', fontWeight: 700, color: isSelected ? '#3182f6' : '#1a1a2e', boxShadow: isSelected ? '0 8px 24px rgba(49,130,246,0.15)' : '0 4px 16px rgba(0,0,0,0.06)', transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)', transform: isSelected ? 'scale(1.03)' : 'scale(1)', opacity: selectedNeutered !== null && !isSelected ? 0.5 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: val ? (isSelected ? '#3182f6' : '#e8f0fe') : (isSelected ? '#ef4444' : '#fee2e2'), display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.3s ease' }}>
+                          {val ? (
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M20 6L9 17L4 12" stroke={isSelected ? "white" : "#3182f6"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                          ) : (
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M18 6L6 18M6 6L18 18" stroke={isSelected ? "white" : "#ef4444"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                          )}
+                        </div>
                         {val ? '했어요' : '안 했어요'}
                       </button>
                     );

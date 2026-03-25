@@ -50,6 +50,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loading, setLoading] = useState(true);
   const [stickerImages, setStickerImages] = useState<Record<number, StickerImage[]>>({});
   const [stickerStatus, setStickerStatus] = useState<Record<number, StickerJobStatus>>({});
+  const [completedPet, setCompletedPet] = useState<{ id: number, name: string } | null>(null);
   const eventSourcesRef = useRef<Record<number, EventSource>>({});
 
   const fetchPets = useCallback(async () => {
@@ -63,11 +64,10 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setPets(petList);
     } catch (err) {
       console.error('[펫 목록 fetch 실패]', err);
-      setPets([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [router.pathname]);
 
   // ─── 특정 펫의 스티커 목록 로드 (404 = 스티커 없음, 조용히 무시) ───
   const fetchStickers = useCallback(async (petId: number) => {
@@ -110,12 +110,15 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [stickerImages]);
 
   useEffect(() => {
-    fetchPets();
+    // pathname 변경 시 NO_FETCH_PAGES가 아니라면 패치 시도
+    if (!NO_FETCH_PAGES.includes(router.pathname)) {
+      fetchPets();
+    }
     return () => {
       // 언마운트 시 모든 SSE 연결 해제
       Object.values(eventSourcesRef.current).forEach(es => es.close());
     };
-  }, [fetchPets]);
+  }, [router.pathname, fetchPets]);
 
   // 펫 로드 후 각 펫의 스티커 자동 로드
   useEffect(() => {
@@ -159,6 +162,14 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
             es.close();
             delete eventSourcesRef.current[petId];
+            
+            // 완료 시 팝업 띄우기
+            setPets(currentPets => {
+              const petName = currentPets.find(p => p.id === petId)?.name || '반려동물';
+              setCompletedPet({ id: petId, name: petName });
+              return currentPets;
+            });
+
             // 완료 시 전체 스티커 목록 다시 로드 (9개 전체)
             fetchStickers(petId);
             return;
@@ -211,6 +222,26 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       fetchStickers,
     }}>
       {children}
+      {/* 전역 SSE 완료 모달 */}
+      {completedPet && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.5)' }}>
+          <div className="bg-white rounded-2xl w-full max-w-[340px] p-6 shadow-xl flex flex-col items-center">
+            <div className="text-[40px] mb-3">✨</div>
+            <div className="text-[1.1rem] font-bold text-[#3d2c1e] mb-1">
+              완료되었어요!
+            </div>
+            <div className="text-[0.88rem] text-[#8c7d6e] text-center mb-6">
+              {completedPet.name}의 AI 배경 제거 및 9가지 스티커 세트 생성이 모두 끝났습니다.
+            </div>
+            <button
+              onClick={() => setCompletedPet(null)}
+              className="w-full py-3.5 rounded-xl border-none bg-[#3182f6] text-white font-bold text-[0.95rem] cursor-pointer hover:bg-[#1b6de8] transition-colors"
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      )}
     </PetContext.Provider>
   );
 };

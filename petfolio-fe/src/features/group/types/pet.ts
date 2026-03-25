@@ -45,7 +45,8 @@ export interface GeneratePetImageRequest {
 export interface PetDetailData extends PetRegisterItem {
     id: number;
     created_at: string;
-    imageUrl?: string;
+    image_url?: string;    // API 응답 필드 (snake_case)
+    imageUrl?: string;     // 프론트 편의용 alias
 }
 
 export type UpdatePetRequest = Partial<PetRegisterItem>;

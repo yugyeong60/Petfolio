@@ -46,6 +46,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
+  // ─── 그룹 미가입 시 온보딩으로 리다이렉트 ───
+  useEffect(() => {
+    if (loading || !user) return;
+    if (NO_FETCH_PAGES.includes(router.pathname)) return;
+    if (!user.groupId) {
+      router.replace('/onboarding');
+    }
+  }, [user, loading, router.pathname]);
+
   return (
     <UserContext.Provider value={{ user, loading, refreshUser, setUser }}>
       {children}

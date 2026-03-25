@@ -20,8 +20,26 @@ export function PetManagementTab() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setPets(globalPets as PetItem[]);
-    setLoading(false);
+    const enrichWithImages = async () => {
+      const enriched = await Promise.all(
+        globalPets.map(async (p) => {
+          try {
+            const res = await getPetDetail(p.id);
+            return { ...p, imageUrl: res.data?.image_url || undefined } as PetItem;
+          } catch {
+            return p as PetItem;
+          }
+        })
+      );
+      setPets(enriched);
+      setLoading(false);
+    };
+    if (globalPets.length > 0) {
+      enrichWithImages();
+    } else {
+      setPets([]);
+      setLoading(false);
+    }
   }, [globalPets]);
 
   const handleSelectPet = async (pet: PetItem) => {

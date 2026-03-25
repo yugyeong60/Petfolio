@@ -12,10 +12,14 @@ import { RankingSection } from '@/features/finance/components/RankingSection';
 import { useToast } from '@/shared/context/ToastContext';
 import type { RankingEntry } from '@/features/finance';
 
+import Lottie from 'lottie-react';
+import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
+import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+
 const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
 
 /* ─── API 응답 타입 ─── */
-interface Pet { id: number; name: string; species: string; breed: string; weight: number; }
+interface Pet { id: number; name: string; species: string; breed: string; weight: number; imageUrl?: string; }
 
 interface MonthlySummary {
   yearMonth: string;
@@ -214,46 +218,90 @@ export default function DashboardPage() {
         {/* ─── 필터 섹션 ─── */}
         <Card elevation="low" radius="large" withBorder>
           <Box padding="medium" direction="column" gap="small">
-            {/* 월 네비게이션 */}
-            <Box direction="row" alignItems="center" justifyContent="center" gap="medium">
-              <Button size="small" variant="weak" color="dark"
-                onClick={() => goMonth(-1)} aria-label="이전 달"
-                htmlStyle={{ borderRadius: '50%', width: 36, height: 36, padding: 0 }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-              </Button>
-              <Paragraph typography="st5" fontWeight="bold" color="var(--color-pet-text)">
-                {selectedYear}년 {selectedMonth}월
-              </Paragraph>
-              <Button size="small" variant="weak" color="dark"
-                onClick={() => goMonth(1)} aria-label="다음 달"
-                htmlStyle={{ borderRadius: '50%', width: 36, height: 36, padding: 0 }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-              </Button>
+            {/* ─── 월 네비게이션과 필터 섹션 분리 (UI 개선) ─── */}
+            <Box direction="row" alignItems="center" justifyContent="space-between" htmlStyle={{ marginBottom: '0.5rem' }}>
+              <div style={{ flex: 1 }} />
+              <Box direction="row" alignItems="center" justifyContent="center" gap="medium" htmlStyle={{ flex: 2 }}>
+                <Button size="small" variant="weak" color="dark"
+                  onClick={() => goMonth(-1)} aria-label="이전 달"
+                  htmlStyle={{ borderRadius: '50%', width: 36, height: 36, padding: 0 }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                </Button>
+                <Paragraph 
+                  typography="st5" 
+                  fontWeight="bold" 
+                  color="var(--color-pet-text)"
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  {selectedYear}년 {selectedMonth}월
+                </Paragraph>
+                <Button size="small" variant="weak" color="dark"
+                  onClick={() => goMonth(1)} aria-label="다음 달"
+                  htmlStyle={{ borderRadius: '50%', width: 36, height: 36, padding: 0 }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                </Button>
+              </Box>
+              <div style={{ flex: 1 }} />
             </Box>
 
-            {/* 반려동물 필터 칩 */}
-            <Box direction="row" gap="xsmall" justifyContent="center" htmlStyle={{ flexWrap: 'wrap' }}>
-              {petFilterOptions.map((opt) => (
-                <Button
-                  key={opt.key}
-                  size="small"
-                  variant={selectedPetFilter === opt.key ? 'fill' : 'weak'}
-                  color={selectedPetFilter === opt.key ? 'dark' : 'dark'}
-                  onClick={() => setSelectedPetFilter(opt.key)}
-                  htmlStyle={{
-                    borderRadius: 20,
-                    minWidth: 64,
-                    ...(selectedPetFilter !== opt.key && {
-                      border: '1px solid var(--color-pet-border, #ede9e3)',
-                    }),
-                  }}
-                >
-                  {opt.label}
-                </Button>
-              ))}
-            </Box>
+            {/* 반려동물 필터 칩 (Instagram Story Style) */}
+            <div style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', justifyContent: 'center' }}>
+              {/* '전체' 옵션 렌더링 */}
+              <div 
+                onClick={() => setSelectedPetFilter('ALL')}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: selectedPetFilter === 'ALL' ? 1 : 0.7, transition: 'opacity 0.2s' }}
+              >
+                <div style={{ 
+                  width: '60px', height: '60px', borderRadius: '50%', padding: '3px',
+                  background: selectedPetFilter === 'ALL' ? 'linear-gradient(45deg, #a8a29e, #d6d3d1)' : 'transparent',
+                  transition: 'all 0.2s ease',
+                }}>
+                  <div style={{ 
+                    width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fcfcfc',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: selectedPetFilter === 'ALL' ? '2px solid white' : '1.5px solid #e5e7eb'
+                  }}>
+                    <span style={{ fontSize: '14px', fontWeight: 800, color: '#78716c', letterSpacing: '-0.5px' }}>ALL</span>
+                  </div>
+                </div>
+                <span style={{ fontSize: '0.8rem', fontWeight: selectedPetFilter === 'ALL' ? 700 : 500, color: selectedPetFilter === 'ALL' ? 'var(--color-pet-text)' : 'var(--color-pet-text-muted)' }}>
+                  전체
+                </span>
+              </div>
+
+              {/* 개별 펫 프로필 렌더링 */}
+              {pets.map((p) => {
+                const isSelected = selectedPetFilter === p.name;
+                return (
+                  <div 
+                    key={p.id} 
+                    onClick={() => setSelectedPetFilter(p.name)}
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: isSelected ? 1 : 0.7, transition: 'opacity 0.2s' }}
+                  >
+                    <div style={{ 
+                      width: '60px', height: '60px', borderRadius: '50%', padding: '3px',
+                      background: isSelected ? 'linear-gradient(45deg, #8FBC8F, #3cb371)' : 'transparent',
+                      transition: 'all 0.2s ease',
+                    }}>
+                      <div style={{ 
+                        width: '100%', height: '100%', borderRadius: '50%', backgroundColor: p.species === 'DOG' ? 'rgba(194,149,106,0.15)' : 'rgba(106,149,194,0.15)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: isSelected ? '2px solid white' : '1.5px solid #e5e7eb'
+                      }}>
+                        {p.imageUrl ? (
+                          <img src={p.imageUrl} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay style={{ width: 44, height: 44 }} />
+                        )}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--color-pet-text)' : 'var(--color-pet-text-muted)' }}>
+                      {p.name.length > 4 ? p.name.substring(0, 4) + '..' : p.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </Box>
         </Card>
 

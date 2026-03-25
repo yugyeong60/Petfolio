@@ -22,10 +22,11 @@ interface PetDetailViewProps {
 
 export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDeleted, onUpdated }) => {
   const [selectedPet, setSelectedPet] = useState<PetDetailData>(pet);
-  const [imageUrl, setImageUrl] = useState<string | null>(pet.imageUrl || null);
+  const [imageUrl, setImageUrl] = useState<string | null>(pet.image_url || pet.imageUrl || null);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<UpdatePetRequest>({});
   const [deleteTarget, setDeleteTarget] = useState<PetDetailData | null>(null);
+  const [deletingImage, setDeletingImage] = useState(false);
   const [memoTagInput, setMemoTagInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,6 +60,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
       await updatePet(selectedPet.id, editForm);
       const res = await getPetDetail(selectedPet.id);
       setSelectedPet(res.data);
+      if (res.data.image_url) setImageUrl(res.data.image_url);
       setEditing(false);
       onUpdated();
     } catch (err) {
@@ -84,6 +86,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
 
   const handleDeleteImage = async () => {
     try {
+      setDeletingImage(false);
       await deletePetImage(selectedPet.id);
       setImageUrl(null);
       await fetchStickers(selectedPet.id);
@@ -129,12 +132,11 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
           <div className="flex items-center gap-4">
             {/* 아바타 */}
             <div
-              className="w-[72px] h-[72px] rounded-[20px] flex items-center justify-center flex-shrink-0 overflow-hidden cursor-pointer relative group"
+              className="w-[72px] h-[72px] rounded-[20px] flex items-center justify-center flex-shrink-0 overflow-hidden relative group"
               style={{
                 background: 'var(--color-pet-bg, #faf9f7)',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
               }}
-              onClick={() => fileInputRef.current?.click()}
               title="이미지 변경"
             >
               {imageUrl ? (
@@ -154,12 +156,26 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
                   </span>
                 </div>
               )}
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 flex items-center justify-center transition-colors rounded-[20px]">
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 flex items-center justify-center transition-colors rounded-[20px]" onClick={() => fileInputRef.current?.click()}>
                 <svg className="opacity-0 group-hover:opacity-100 transition-opacity" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                   <circle cx="12" cy="13" r="4" />
                 </svg>
               </div>
+
+              {/* 사진 삭제 오버레이 버튼 고민 */}
+              {imageUrl && (
+                <button 
+                  onClick={(e) => { e.stopPropagation(); setDeletingImage(true); }}
+                  className="absolute top-1 left-1 w-6 h-6 bg-[#e05c4a] rounded-full flex items-center justify-center border-2 border-white cursor-pointer z-10 shadow-sm"
+                  title="사진 삭제"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              )}
             </div>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
 
@@ -191,10 +207,6 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
 
           {/* 액션 버튼 */}
           <div className="flex items-center gap-2 mt-4">
-            {imageUrl && (
-              <Button size="small" color="dark" variant="weak" onClick={handleDeleteImage}
-                htmlStyle={{ display: 'inline-flex', gap: '4px', fontSize: '0.78rem' }}>사진삭제</Button>
-            )}
             <div className="flex-1" />
             {editing ? (
               <>
@@ -374,6 +386,16 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
           subtitle="삭제된 반려동물 정보는 복구할 수 없습니다."
           actions={[{ label: '삭제하기', danger: true, onClick: handleDeleteConfirm }]}
           onClose={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {/* 사진 삭제 확인 모달 */}
+      {deletingImage && (
+        <ConfirmModal
+          title="사진을 삭제하시겠어요?"
+          subtitle="실물 사진이 삭제되면 기본 애니메이션으로 대체됩니다."
+          actions={[{ label: '삭제하기', danger: true, onClick: handleDeleteImage }]}
+          onClose={() => setDeletingImage(false)}
         />
       )}
     </div>

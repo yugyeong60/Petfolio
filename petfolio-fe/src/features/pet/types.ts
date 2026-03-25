@@ -5,6 +5,7 @@ export interface Pet {
   breed: string;
   gender: 'MALE' | 'FEMALE';
   weight: number;
+  imageUrl?: string;
   stickerUrl?: string;
 }
 

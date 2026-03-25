@@ -38,5 +38,5 @@ export interface LedgerDailyDetailItem {
   amount: number;
   memo: string;
   petNames: string[];
-  stickerImageUrl: string;
+  stickerImageUrl: string | null;
 }

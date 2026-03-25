@@ -34,7 +34,8 @@ const TransactionForm: React.FC<TransactionFormProps> = (props) => {
           isPet: true,
           pets: data.pets || [],
           recordedBy: '',
-        });
+          items: (data as any).items,
+        } as any);
       }}
       onCancel={onCancel}
     />
