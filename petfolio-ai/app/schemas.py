@@ -43,11 +43,21 @@ class AnalyzeRequest(BaseModel):
     amount: int = Field(ge=0)
 
 
+class AnalyzeItem(BaseModel):
+    transaction_id: str
+    merchant_name: str
+    amount: int = Field(ge=0)
+
+
+class AnalyzeBatchRequest(BaseModel):
+    user_uuid: str
+    transactions: List[AnalyzeItem]
+
+
 class AnalyzeResponse(BaseModel):
     transaction_id: str
     is_pet: bool
     primary_tag: TagType | None = None
-    candidate_tags: List[TagType] = Field(default_factory=list)
 
 
 class FeedbackTag(BaseModel):
@@ -78,4 +88,3 @@ class BinaryClassificationResult(BaseModel):
 
 class TagRecommendationResult(BaseModel):
     primary_tag: TagType
-    candidate_tags: List[TagType] = Field(default_factory=list)
