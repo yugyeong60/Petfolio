@@ -201,8 +201,7 @@ class TaggingService:
             Your tasks:
             1. The transaction is already determined to be PET.
             2. Recommend exactly one primary tag.
-            3. Also recommend candidate tags.
-            4. Use only these tags:
+            3. Use only these tags:
             FOOD, TREATS, MEDICAL, GROOMING, TOYS, SUPPLIES, PET_SITTER, OTHERS
 
             Priority order for retrieved history:
@@ -213,8 +212,7 @@ class TaggingService:
 
             Return JSON only in this format:
             {
-              "primary_tag": "MEDICAL",
-              "candidate_tags": ["TOYS", "SUPPLIES"]
+              "primary_tag": "MEDICAL"
             }
         """
 

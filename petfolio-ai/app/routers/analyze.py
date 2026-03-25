@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.schemas import (
     AnalyzeRequest,
+    AnalyzeBatchRequest,
     AnalyzeResponse,
     TAG_NAME_TO_CODE,
     TagType,
@@ -55,8 +56,9 @@ def _to_tag_type(tag_name: str) -> TagType:
     return TagType(code)
 
 
-@router.post("", response_model=AnalyzeResponse)
-def analyze(request: AnalyzeRequest):
+from concurrent.futures import ThreadPoolExecutor
+
+def process_analyze_request(request: AnalyzeRequest) -> AnalyzeResponse:
     normalized_merchant = _normalize_merchant_name(request.merchant_name)
     query_text = f"{request.merchant_name} {request.amount}"
     query_embedding = embedding_service.create_embedding(query_text)
@@ -101,9 +103,7 @@ def analyze(request: AnalyzeRequest):
             transaction_id=request.transaction_id,
             is_pet=False,
             primary_tag=None,
-            candidate_tags=[],
         )
-
     # 2차 검색: 태그 추천용
     retrieved_contexts: list[dict] = []
     seen_transaction_ids: set[str] = set()
@@ -181,11 +181,30 @@ def analyze(request: AnalyzeRequest):
     )
 
     primary_tag_name = tag_result.get("primary_tag", "OTHERS")
-    candidate_tag_names = tag_result.get("candidate_tags", [])
 
     return AnalyzeResponse(
         transaction_id=request.transaction_id,
         is_pet=True,
         primary_tag=_to_tag_type(primary_tag_name),
-        candidate_tags=[_to_tag_type(tag) for tag in candidate_tag_names],
     )
+
+
+@router.post("", response_model=AnalyzeResponse)
+def analyze(request: AnalyzeRequest):
+    return process_analyze_request(request)
+
+
+@router.post("/batch", response_model=list[AnalyzeResponse])
+def analyze_batch(payload: AnalyzeBatchRequest):
+    requests = [
+        AnalyzeRequest(
+            transaction_id=tx.transaction_id,
+            user_uuid=payload.user_uuid,
+            merchant_name=tx.merchant_name,
+            amount=tx.amount,
+        )
+        for tx in payload.transactions
+    ]
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        results = list(executor.map(process_analyze_request, requests))
+    return results
