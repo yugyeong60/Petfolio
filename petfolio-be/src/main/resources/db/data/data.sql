@@ -56,7 +56,8 @@ INSERT IGNORE INTO breeds (id, species, name, created_at, updated_at) VALUES
                                                                    (36, 'CAT', '샴', NOW(), NOW()),
                                                                    (37, 'CAT', '터키쉬앙고라', NOW(), NOW()),
                                                                    (38, 'CAT', '노르웨이숲', NOW(), NOW()),
-                                                                   (39, 'CAT', '랙돌', NOW(), NOW());
+                                                                   (39, 'CAT', '랙돌', NOW(), NOW()),
+                                                                    (40,'CAT', '믹스묘', NOW(), NOW());
 
 
 -- ==========================================
