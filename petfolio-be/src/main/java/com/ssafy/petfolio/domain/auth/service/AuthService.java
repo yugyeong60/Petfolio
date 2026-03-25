@@ -4,8 +4,8 @@ import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResult;
-import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
+import com.ssafy.petfolio.domain.auth.store.EmailVerificationStore;
 import com.ssafy.petfolio.domain.auth.store.RefreshTokenStore;
 import com.ssafy.petfolio.domain.auth.store.StoredRefreshToken;
 import com.ssafy.petfolio.domain.card.entity.Card;
@@ -33,13 +33,18 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final RefreshTokenStore refreshTokenStore;
+    private final EmailVerificationStore emailVerificationStore;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final SsafyApiClient ssafyApiClient;
     private final CardRepository cardRepository;
 
     @Transactional
-    public RegisterResponse signup(RegisterRequest request) {
+    public LoginResult signup(RegisterRequest request) {
+        if (!emailVerificationStore.isVerified(request.getEmail())) {
+            throw new BusinessException(GlobalErrorCode.EMAIL_NOT_VERIFIED);
+        }
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException(GlobalErrorCode.EMAIL_ALREADY_EXISTS);
         }
@@ -69,11 +74,23 @@ public class AuthService {
                 .build();
 
         cardRepository.save(cashWallet);
+        emailVerificationStore.deleteVerified(request.getEmail());
 
-        return RegisterResponse.builder()
+        String accessToken = jwtTokenProvider.createAccessToken(savedUser.getId(), savedUser.getRole().name());
+        String refreshToken = jwtTokenProvider.createRefreshToken(savedUser.getId());
+        LocalDateTime refreshTokenExpiresAt = jwtTokenProvider.getExpiration(refreshToken);
+
+        refreshTokenStore.save(savedUser, refreshToken, refreshTokenExpiresAt);
+
+        LoginResponse body = LoginResponse.builder()
+                .accessToken(accessToken)
                 .userId(savedUser.getId())
                 .email(savedUser.getEmail())
+                .nickname(savedUser.getNickname())
+                .imageUrl(savedUser.getImageUrl())
                 .build();
+
+        return new LoginResult(body, refreshToken);
     }
 
     /**

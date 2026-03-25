@@ -35,8 +35,23 @@ public class EmailVerificationStore {
         return Optional.ofNullable(value).map(Object::toString);
     }
 
+    private static final String VERIFIED_PREFIX = "email:verified:";
+    private static final Duration VERIFIED_TTL  = Duration.ofMinutes(30);
+
     public void deleteCode(String email) {
         redisTemplate.delete(codeKey(email));
+    }
+
+    public void saveVerified(String email) {
+        redisTemplate.opsForValue().set(verifiedKey(email), "true", VERIFIED_TTL);
+    }
+
+    public boolean isVerified(String email) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(verifiedKey(email)));
+    }
+
+    public void deleteVerified(String email) {
+        redisTemplate.delete(verifiedKey(email));
     }
 
     /**
@@ -80,6 +95,10 @@ public class EmailVerificationStore {
 
     private String failKey(String email) {
         return FAIL_PREFIX + hash(email);
+    }
+
+    private String verifiedKey(String email) {
+        return VERIFIED_PREFIX + hash(email);
     }
 
     private String hash(String email) {
