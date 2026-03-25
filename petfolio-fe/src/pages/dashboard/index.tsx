@@ -66,8 +66,8 @@ interface PetCompare {
 }
 
 export default function DashboardPage() {
-  const { getStickerByCategory, fetchStickers, stickerImages } = usePets();
-  
+  const { getStickerByCategory, fetchStickers, stickerImages, pets: contextPets } = usePets();
+
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
@@ -82,18 +82,12 @@ export default function DashboardPage() {
   const [activeTabIdx, setActiveTabIdx] = useState(0);
   const { showToast } = useToast();
 
-  /* ─── 펫 목록 조회 ─── */
+  /* ─── PetContext에서 이미 로드된 펫 목록 사용 (이중 호출 방지) ─── */
   useEffect(() => {
-    request<{ data: Pet[] }>('/api/v1/pets', 'GET')
-      .then(j => { 
-        if (j.data) {
-          setPets(j.data);
-          // Load stickers for each pet
-          j.data.forEach(p => fetchStickers(p.id));
-        }
-      })
-      .catch(console.error);
-  }, [fetchStickers]);
+    if (contextPets.length > 0) {
+      setPets(contextPets);
+    }
+  }, [contextPets]);
 
   /* ─── 월별 데이터 로딩 ─── */
   const loadData = useCallback(async (year: number, month: number) => {

@@ -12,6 +12,8 @@ interface CardInfo {
   interestRate: string;
   bankType: string;
   monthlyTxCount: number;
+  /** 현금(직접 등록) 카드 여부 */
+  isCash?: boolean;
 }
 
 interface CardSwiperProps {

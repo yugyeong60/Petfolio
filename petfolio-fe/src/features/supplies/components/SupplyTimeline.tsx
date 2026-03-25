@@ -75,7 +75,7 @@ export function SupplyTimeline({
       radius="large"
       padding="none"
       direction="column"
-      htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}
+      htmlStyle={{ border: '1px solid var(--color-supply-border)', overflow: 'hidden' }}
     >
       <div
         style={{
@@ -83,7 +83,7 @@ export function SupplyTimeline({
           display: 'flex',
           alignItems: 'center',
           gap: '0.75rem',
-          borderBottom: '1px solid #F0F0F0',
+          borderBottom: '1px solid var(--color-supply-divider)',
         }}
       >
         <button
@@ -93,14 +93,14 @@ export function SupplyTimeline({
             border: 'none',
             cursor: 'pointer',
             fontSize: '1.1rem',
-            color: '#666',
+            color: 'var(--color-pet-text-sub)',
             padding: '0.25rem',
           }}
         >
           {'<'}
         </button>
         <span
-          style={{ fontWeight: 700, fontSize: '0.95rem', color: '#333', flex: 1 }}
+          style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--color-pet-text-dark)', flex: 1 }}
         >
           {formatWeekLabel()}
         </span>
@@ -111,7 +111,7 @@ export function SupplyTimeline({
             border: 'none',
             cursor: 'pointer',
             fontSize: '1.1rem',
-            color: '#666',
+            color: 'var(--color-pet-text-sub)',
             padding: '0.25rem',
           }}
         >
@@ -127,8 +127,8 @@ export function SupplyTimeline({
           <div
             style={{
               display: 'flex',
-              borderBottom: '1px solid #F0F0F0',
-              background: '#FAFAFA',
+              borderBottom: '1px solid var(--color-supply-divider)',
+              background: 'var(--color-supply-row-bg)',
               height: '40px',
             }}
           >
@@ -146,14 +146,14 @@ export function SupplyTimeline({
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRight: '1px solid #F5F5F5',
+                    borderRight: '1px solid #f5f5f5',
                     gap: '1px',
                   }}
                 >
                   <span
                     style={{
                       fontSize: '9px',
-                      color: isSunday ? '#FF8A8A' : isSaturday ? '#7BA7E6' : '#AAA',
+                      color: isSunday ? 'var(--color-supply-sunday)' : isSaturday ? 'var(--color-supply-saturday)' : 'var(--color-ui-faint)',
                     }}
                   >
                     {DOW[date.getDay()]}
@@ -162,8 +162,8 @@ export function SupplyTimeline({
                     style={{
                       fontSize: '12px',
                       fontWeight: isToday ? 'bold' : '500',
-                      color: isToday ? '#FFF' : isSunday ? '#FF8A8A' : '#999',
-                      backgroundColor: isToday ? '#E57373' : 'transparent',
+                      color: isToday ? '#fff' : isSunday ? 'var(--color-supply-sunday)' : 'var(--color-ui-muted)',
+                      backgroundColor: isToday ? 'var(--color-supply-today)' : 'transparent',
                       width: '20px',
                       height: '20px',
                       display: 'flex',
@@ -214,7 +214,7 @@ export function SupplyTimeline({
                     top: 0,
                     bottom: 0,
                     width: '1px',
-                    backgroundColor: '#E57373',
+                    backgroundColor: 'var(--color-supply-today)',
                     left: `${leftPct}%`,
                     transform: 'translateX(-50%)',
                     zIndex: 10,
@@ -230,7 +230,7 @@ export function SupplyTimeline({
                   alignItems: 'center',
                   justifyContent: 'center',
                   height: '80px',
-                  color: '#999',
+                  color: 'var(--color-ui-muted)',
                   fontSize: '0.85rem',
                 }}
               >
@@ -245,7 +245,7 @@ export function SupplyTimeline({
                   alignItems: 'center',
                   justifyContent: 'center',
                   height: '80px',
-                  color: '#BBB',
+                  color: 'var(--color-ui-dim)',
                   fontSize: '0.85rem',
                 }}
               >

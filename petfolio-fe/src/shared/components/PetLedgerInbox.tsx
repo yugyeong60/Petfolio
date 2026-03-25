@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TransactionAddForm from '@/features/transaction/components/TransactionAddForm';
 import { useCategories } from '@/shared/context/CategoryContext';
@@ -45,16 +45,16 @@ export default function PetLedgerInbox({ transactions, onUpdate }: Props) {
   const [filter, setFilter] = useState<'all' | 'suggested' | 'confirmed' | 'rejected'>('all');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
 
-  const counts = {
+  const counts = useMemo(() => ({
     suggested: transactions.filter(t => getStatus(t) === 'suggested').length,
     confirmed: transactions.filter(t => getStatus(t) === 'confirmed').length,
     rejected: transactions.filter(t => getStatus(t) === 'rejected').length,
-  };
+  }), [transactions]);
 
-  const filtered = transactions.filter(t => {
+  const filtered = useMemo(() => transactions.filter(t => {
     if (filter === 'all') return true;
     return getStatus(t) === filter;
-  });
+  }), [transactions, filter]);
 
   const handleConfirmQuick = (tx: Transaction) => setEditingTx(tx);
 

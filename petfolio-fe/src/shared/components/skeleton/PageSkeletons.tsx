@@ -274,37 +274,63 @@ export const SuppliesSkeleton: React.FC = () => (
    Health (건강) 페이지 스켈레톤
    ───────────────────────────────────────────── */
 export const HealthSkeleton: React.FC = () => (
-  <div className="max-w-[500px] mx-auto" style={{ padding: '20px 16px' }}>
-    <Skeleton width="35%" height={24} style={{ marginBottom: 20 }} />
+  <div style={{
+    minHeight: '100vh',
+    background: 'linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)',
+    padding: '1rem',
+    boxSizing: 'border-box',
+    paddingBottom: '8rem',
+  }}>
+    {/* 헤더: 펫 아바타 + 이름 + 뱃지 */}
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', padding: '0 0.25rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <SkeletonCircle size={44} />
+        <div>
+          <Skeleton width={130} height={18} style={{ marginBottom: 6 }} />
+          <Skeleton width={100} height={12} />
+        </div>
+      </div>
+      <Skeleton width={90} height={28} borderRadius={20} />
+    </div>
 
-    {/* 펫 선택 */}
-    <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-      {Array.from({ length: 3 }).map((_, i) => (
-        <Skeleton key={i} width={80} height={36} borderRadius={18} />
+    {/* 나이대 탭 바 */}
+    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', padding: '0 0.25rem' }}>
+      {Array.from({ length: 4 }).map((_, i) => (
+        <Skeleton key={i} height={40} borderRadius={16} style={{ flex: '1 0 auto', minWidth: 70 }} />
       ))}
     </div>
 
-    {/* 건강 카드 */}
-    <SkeletonCard height={160}>
-      <Skeleton width="40%" height={16} style={{ marginBottom: 16 }} />
-      <div style={{ display: 'flex', gap: 16 }}>
+    {/* 가이드 박스 */}
+    <SkeletonCard>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        <SkeletonCircle size={32} />
         <div style={{ flex: 1 }}>
-          <Skeleton width="100%" height={12} style={{ marginBottom: 8 }} />
-          <Skeleton width="80%" height={12} style={{ marginBottom: 8 }} />
-          <Skeleton width="60%" height={12} />
+          <Skeleton width="95%" height={14} style={{ marginBottom: 8 }} />
+          <Skeleton width="70%" height={14} />
         </div>
-        <SkeletonCircle size={80} />
       </div>
     </SkeletonCard>
 
-    {/* 일정 리스트 */}
-    <div style={{ marginTop: 16 }}>
-      <Skeleton width="30%" height={16} style={{ marginBottom: 12 }} />
-      <SkeletonCard>
-        <SkeletonListItem />
-        <SkeletonListItem />
-      </SkeletonCard>
+    {/* 체크리스트 타이틀 + 완료 뱃지 */}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 12 }}>
+      <Skeleton width={140} height={18} />
+      <Skeleton width={60} height={24} borderRadius={12} />
     </div>
+
+    {/* 체크리스트 아이템 3개 */}
+    {Array.from({ length: 3 }).map((_, i) => (
+      <div key={i} style={{ marginBottom: 10 }}>
+        <SkeletonCard>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Skeleton width={24} height={24} borderRadius={6} />
+            <div style={{ flex: 1 }}>
+              <Skeleton width="30%" height={14} style={{ marginBottom: 6 }} />
+              <Skeleton width="80%" height={12} />
+            </div>
+          </div>
+        </SkeletonCard>
+      </div>
+    ))}
   </div>
 );
 

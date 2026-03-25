@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { getCategories } from '@/features/transaction/api/getCategoriesApi';
 import type { CategoryItem } from '@/features/transaction/types/category';
@@ -28,6 +28,7 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
     if (NO_FETCH_PAGES.includes(router.pathname)) {
       setLoading(false);
@@ -44,13 +45,14 @@ export const CategoryProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     };
     load();
-  }, [router.pathname]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const categoryNames = categories.map(c => c.categoryName);
-  const categoryMap = categories.reduce<Record<number, string>>((acc, c) => {
+  const categoryNames = useMemo(() => categories.map(c => c.categoryName), [categories]);
+  const categoryMap = useMemo(() => categories.reduce<Record<number, string>>((acc, c) => {
     acc[c.categoryId] = c.categoryName;
     return acc;
-  }, {});
+  }, {}), [categories]);
 
   return (
     <CategoryContext.Provider value={{ categories, categoryNames, categoryMap, loading }}>

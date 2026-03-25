@@ -25,9 +25,9 @@ interface SupplyListProps {
 }
 
 const PROGRESS_COLORS = {
-  normal: { bar: '#66BB6A', bg: '#E8F5E9' },
-  warning: { bar: '#FFA726', bg: '#FFF3E0' },
-  danger: { bar: '#E57373', bg: '#FFEBEE' },
+  normal: { bar: 'var(--color-status-success)', bg: 'var(--color-status-success-bg)' },
+  warning: { bar: 'var(--color-status-warning)', bg: 'var(--color-status-warning-bg)' },
+  danger: { bar: 'var(--color-status-danger)', bg: 'var(--color-status-danger-bg)' },
 } as const;
 
 export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenAddSheet }: SupplyListProps) {
@@ -37,7 +37,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
       radius="large"
       padding="none"
       direction="column"
-      htmlStyle={{ border: '1px solid #EAEAEA', overflow: 'hidden' }}
+      htmlStyle={{ border: '1px solid var(--color-supply-border)', overflow: 'hidden' }}
     >
       <div
         style={{
@@ -45,7 +45,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #F0F0F0',
+          borderBottom: '1px solid var(--color-supply-divider)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -61,7 +61,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
           onClick={onOpenAddSheet}
           style={{
             background: 'var(--color-pet-caramel, #c2956a)',
-            color: '#FFF',
+            color: '#fff',
             border: 'none',
             borderRadius: '20px',
             padding: '0.4rem 0.85rem',
@@ -82,7 +82,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
           style={{
             padding: '2rem',
             textAlign: 'center',
-            color: '#999',
+            color: 'var(--color-ui-muted)',
             fontSize: '0.85rem',
           }}
         >
@@ -95,7 +95,7 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
           style={{
             padding: '2.5rem 1rem',
             textAlign: 'center',
-            color: '#BBB',
+            color: 'var(--color-ui-dim)',
             fontSize: '0.85rem',
           }}
         >
@@ -118,10 +118,10 @@ export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenA
 
           const daysColor =
             status === 'danger'
-              ? '#E57373'
+              ? 'var(--color-status-danger)'
               : status === 'warning'
-              ? '#FFA726'
-              : '#8c7d6e';
+              ? 'var(--color-status-warning)'
+              : 'var(--color-pet-brown)';
 
           return (
             <div

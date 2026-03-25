@@ -26,10 +26,6 @@ export const CardProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const fetchCards = useCallback(async () => {
-    if (NO_FETCH_PAGES.includes(router.pathname)) {
-      setLoading(false);
-      return;
-    }
     try {
       const res = await request<ApiResponse<CardItem[]>>('/api/v1/cards', 'GET');
       setCards(res.data || []);
@@ -39,11 +35,17 @@ export const CardProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoading(false);
     }
-  }, [router.pathname]);
+  }, []);
 
+  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
+    if (NO_FETCH_PAGES.includes(router.pathname)) {
+      setLoading(false);
+      return;
+    }
     fetchCards();
-  }, [fetchCards]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <CardContext.Provider value={{ cards, loading, refresh: fetchCards }}>

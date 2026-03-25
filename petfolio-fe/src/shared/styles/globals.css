@@ -88,6 +88,45 @@
   --color-cat-sitter: #D4845A;
   --color-cat-etc: #888888;
 
+  /* 상태 색상 (소모품/공통) */
+  --color-status-success: #66BB6A;
+  --color-status-success-bg: #E8F5E9;
+  --color-status-warning: #FFA726;
+  --color-status-warning-bg: #FFF3E0;
+  --color-status-danger: #E57373;
+  --color-status-danger-bg: #FFEBEE;
+
+  /* 트랜잭션 분류 */
+  --color-tx-include: #4CD964;
+  --color-tx-exclude: #FF3B30;
+  --color-tx-confirmed-bg: #f5f5f5;
+  --color-tx-ai-bg: #E8F5E9;
+  --color-tx-ai-text: #2E7D32;
+
+  /* 건강/라이프사이클 */
+  --color-health-primary: #8FBC8F;
+  --color-health-primary-dark: #3cb371;
+  --color-health-guide-bg: #ecfdf5;
+  --color-health-guide-text: #10b981;
+
+  /* 소모품 타임라인 */
+  --color-supply-today: #E57373;
+  --color-supply-sunday: #FF8A8A;
+  --color-supply-saturday: #7BA7E6;
+  --color-supply-border: #EAEAEA;
+  --color-supply-row-bg: #FAFAFA;
+  --color-supply-divider: #F0F0F0;
+
+  /* 일반 UI 보조 색상 */
+  --color-ui-blue: #007AFF;
+  --color-ui-blue-primary: #3182f6;
+  --color-ui-muted: #999;
+  --color-ui-dim: #BBB;
+  --color-ui-faint: #AAA;
+  --color-ui-surface: #f9f9f9;
+  --color-ui-light-border: #e0e0e0;
+  --color-ui-error: #dc2626;
+
   /* 스플래시 애니메이션 */
   --animate-fadeIn: fadeIn 0.8s ease-out forwards;
   --animate-scaleUp: scaleUp 0.6s ease-out forwards;

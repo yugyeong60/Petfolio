@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { usePets } from '@/features/pet';
 import { getPetDetail, getLifeCycleApi, getLifeCycleByPetIdApi, updateLifeCycleChecklistApi } from '@/features/group/api/pet';
 import { LifeCycleResponse } from '@/features/group/types/pet';
@@ -128,8 +128,8 @@ export const useLifeCycleData = () => {
     }
   }, [lifeCycleData]);
 
-  const stages = lifeCycleData?.lifeStages ?? [];
-  const selectedStage = stages[selectedStageIndex] || null;
+  const stages = useMemo(() => lifeCycleData?.lifeStages ?? [], [lifeCycleData]);
+  const selectedStage = useMemo(() => stages[selectedStageIndex] || null, [stages, selectedStageIndex]);
   const currentPet = pets.length > 0 ? pets[selectedPetIndex] : null;
 
   return {

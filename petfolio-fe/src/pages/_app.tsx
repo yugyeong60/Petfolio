@@ -94,7 +94,7 @@ export default function App({ Component, pageProps }: AppProps) {
                 ) : (
                   <Layout>
                     {SkeletonComponent ? (
-                      <div style={{ position: 'absolute', inset: 0, zIndex: 50, background: 'var(--color-pet-layout-bg, #FFFAF5)' }}>
+                      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, minHeight: 'calc(100vh - 120px)', zIndex: 40, background: 'var(--color-pet-layout-bg, #FFFAF5)' }}>
                         <SkeletonComponent />
                       </div>
                     ) : (

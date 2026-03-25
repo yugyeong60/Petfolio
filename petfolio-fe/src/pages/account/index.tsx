@@ -27,6 +27,11 @@ const CARD_GRADIENTS = [
   'linear-gradient(135deg, #2C3E50 0%, #34495E 50%, #1C2833 100%)',
 ];
 
+/** 현금 카드 판별: cardId=5 또는 카드사명이 '현금'인 경우 */
+const CASH_CARD_ID = 5;
+const isCashCard = (cardId: number, cardCompany?: string) =>
+  cardId === CASH_CARD_ID || cardCompany === '현금';
+
 type View = 'cards' | 'list' | 'add' | 'edit' | 'addCard';
 
 export default function AccountPage() {
@@ -49,16 +54,22 @@ export default function AccountPage() {
     interestRate: '연 0.0%',
     bankType: c.cardCompany,
     monthlyTxCount: c.monthlyTxCount ?? 0,
+    isCash: isCashCard(c.cardId, c.cardCompany),
   }));
 
   const loadTransactions = useCallback(async (cardId: string) => {
     try {
       const numericId = Number(cardId.replace('card-', ''));
-      // 거래 내역 DB와 동기화
-      try {
-        await syncTransactions(numericId);
-      } catch (syncErr) {
-        console.warn('[동기화 중 오류 발생] 무시하고 계속 진행:', syncErr);
+      const matchedCard = contextCards.find(c => c.cardId === numericId);
+      const cash = isCashCard(numericId, matchedCard?.cardCompany);
+
+      // 현금 카드는 동기화 스킵 → 바로 거래 내역 조회
+      if (!cash) {
+        try {
+          await syncTransactions(numericId);
+        } catch (syncErr) {
+          console.warn('[동기화 중 오류 발생] 무시하고 계속 진행:', syncErr);
+        }
       }
 
       const res = await getTransactions(numericId);
@@ -68,7 +79,7 @@ export default function AccountPage() {
       showToast('거래내역을 불러오지 못했어요');
       setTxList([]);
     }
-  }, [showToast]);
+  }, [showToast, contextCards]);
 
   useEffect(() => {
     if (cards.length > 0) loadTransactions(cards[0].id);

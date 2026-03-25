@@ -1,5 +1,4 @@
-import { LifeCycleResponse } from '@/features/group/types/pet';
-import { PetsStikers } from '@/features/user/types/myPetsStiker';
+
 
 export interface BodyPartInfo {
   key: string;

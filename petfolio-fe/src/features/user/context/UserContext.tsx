@@ -25,10 +25,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    if (NO_FETCH_PAGES.includes(router.pathname)) {
-      setLoading(false);
-      return;
-    }
     try {
       const res = await request<{ status: number; data: MemberProfile }>(
         '/api/v1/users/me',
@@ -40,11 +36,17 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [router.pathname]);
+  }, []);
 
+  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
+    if (NO_FETCH_PAGES.includes(router.pathname)) {
+      setLoading(false);
+      return;
+    }
     refreshUser();
-  }, [refreshUser]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ─── 그룹 미가입 시 온보딩으로 리다이렉트 ───
   useEffect(() => {

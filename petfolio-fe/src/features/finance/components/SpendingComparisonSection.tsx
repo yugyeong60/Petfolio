@@ -2,7 +2,7 @@ import React from 'react';
 import Card from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
-import { NormalDistributionChart, StatBox } from '@/features/finance';
+import { StatBox } from '@/features/finance';
 import type { DashboardData } from '@/features/finance/types/dashboard';
 
 const formatMoney = (val: number) => {
@@ -28,12 +28,6 @@ export const SpendingComparisonSection = ({ spendingAnalysis, showChart = true }
           지출 비교
         </Paragraph>
       </Box>
-
-      {showChart && hasData && (
-        <Box paddingHorizontal="medium" paddingVertical="xsmall">
-          <NormalDistributionChart analysisData={spendingAnalysis} />
-        </Box>
-      )}
 
       {!hasData && (
         <Box padding="large" direction="column" alignItems="center">

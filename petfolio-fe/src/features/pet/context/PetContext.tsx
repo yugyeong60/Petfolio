@@ -54,10 +54,6 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const eventSourcesRef = useRef<Record<number, EventSource>>({});
 
   const fetchPets = useCallback(async () => {
-    if (NO_FETCH_PAGES.includes(router.pathname)) {
-      setLoading(false);
-      return;
-    }
     try {
       const res = await request<ApiResponse<Pet[]>>('/api/v1/pets', 'GET');
       const petList = res.data || [];
@@ -67,7 +63,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } finally {
       setLoading(false);
     }
-  }, [router.pathname]);
+  }, []);
 
   // ─── 특정 펫의 스티커 목록 로드 (404 = 스티커 없음, 조용히 무시) ───
   const fetchStickers = useCallback(async (petId: number) => {
@@ -109,22 +105,28 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return original?.imageUrl;
   }, [stickerImages]);
 
+  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
-    // pathname 변경 시 NO_FETCH_PAGES가 아니라면 패치 시도
     if (!NO_FETCH_PAGES.includes(router.pathname)) {
       fetchPets();
+    } else {
+      setLoading(false);
     }
     return () => {
       // 언마운트 시 모든 SSE 연결 해제
       Object.values(eventSourcesRef.current).forEach(es => es.close());
     };
-  }, [router.pathname, fetchPets]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // 펫 로드 후 각 펫의 스티커 자동 로드
+  // 펫 로드 후 각 펫의 스티커 자동 로드 (캐싱: 이미 로드된 펫은 스킵)
   useEffect(() => {
     pets.forEach(pet => {
-      fetchStickers(pet.id);
+      if (!stickerImages[pet.id]) {
+        fetchStickers(pet.id);
+      }
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pets, fetchStickers]);
 
   // ─── 스티커 업로드 + SSE 추적 ───

@@ -54,7 +54,7 @@ export default function Layout({ children }: LayoutProps) {
                 </div>
             </header>
 
-            <main className="px-4 pt-3 pb-4">
+            <main className="relative px-4 pt-3 pb-4">
                 {children}
             </main>
 

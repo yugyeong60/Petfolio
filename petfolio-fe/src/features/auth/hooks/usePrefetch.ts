@@ -39,7 +39,8 @@ export const usePrefetch = () => {
     };
 
     run();
-  }, [router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return { status, phase };
 };
