@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface PetLifeStageChecklistRepository extends JpaRepository<PetLifeStageChecklist, Long> {
+public interface PetLifeStageChecklistRepository extends JpaRepository<PetLifeStageChecklist, Integer> {
     
     Optional<PetLifeStageChecklist> findByPetAndPetLifeStage(Pet pet, PetLifeStage petLifeStage);
     
