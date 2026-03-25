@@ -61,6 +61,7 @@ public class EmailService {
 
         verificationStore.deleteCode(email);
         verificationStore.resetFailCount(email);
+        verificationStore.saveVerified(email);
     }
 
     private String generateCode() {

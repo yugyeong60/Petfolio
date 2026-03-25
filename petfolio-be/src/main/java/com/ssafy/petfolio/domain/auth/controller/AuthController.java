@@ -6,7 +6,6 @@ import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResult;
-import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.service.AuthService;
 import com.ssafy.petfolio.domain.auth.service.EmailService;
@@ -95,9 +94,13 @@ public class AuthController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "회원가입 성공")
     })
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<RegisterResponse>> signup(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<ApiResponse<LoginResponse>> signup(
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletResponse response) {
+        LoginResult result = authService.signup(request);
+        addRefreshTokenCookie(response, result.getRefreshToken());
         return ResponseEntity.status(GlobalSuccessCode.SIGNUP_SUCCESS.getStatus())
-                .body(ApiResponse.success(GlobalSuccessCode.SIGNUP_SUCCESS, authService.signup(request)));
+                .body(ApiResponse.success(GlobalSuccessCode.SIGNUP_SUCCESS, result.getBody()));
     }
 
     // ─── 이메일 인증 ──────────────────────────────────────────────────────────
