@@ -31,9 +31,16 @@ export const useLifeCycleData = () => {
   const [selectedStageIndex, setSelectedStageIndex] = useState<number>(0);
 
   useEffect(() => {
+    const pet = pets.length > 0 ? pets[selectedPetIndex] : null;
+    if (!pet) {
+      setStickers([DUMMY_STICKER]);
+      setStickersLoading(false);
+      return;
+    }
+
     (async () => {
       try {
-        const res = await getPetsStikers();
+        const res = await getPetsStikers(pet.id);
         setStickers(res.data?.length ? res.data : [DUMMY_STICKER]);
       } catch (e) {
         console.error('[stickers fetch error]', e);
@@ -42,7 +49,7 @@ export const useLifeCycleData = () => {
         setStickersLoading(false);
       }
     })();
-  }, []);
+  }, [pets, selectedPetIndex]);
 
   useEffect(() => {
     const pet = pets.length > 0 ? pets[selectedPetIndex] : DUMMY_PET;

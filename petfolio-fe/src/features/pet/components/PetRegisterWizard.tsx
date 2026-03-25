@@ -64,6 +64,7 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
   const [selectedSpecies, setSelectedSpecies] = useState<string | null>(null);
   const [selectedGender, setSelectedGender] = useState<string | null>(null);
   const [selectedNeutered, setSelectedNeutered] = useState<boolean | null>(null);
+  const [tagInput, setTagInput] = useState('');
 
   const inputRef = useRef<HTMLInputElement>(null);
   const monthRef = useRef<HTMLInputElement>(null);
@@ -332,19 +333,72 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                 </div>
               )}
 
-              {/* 메모 */}
-              {currentStep === 'memo' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <input ref={inputRef} type="text" value={currentPet.memo}
-                    onChange={e => setCurrentPet(p => ({ ...p, memo: e.target.value }))}
-                    onKeyDown={handleKeyDown} placeholder="예: 알레르기 있음, 겁이 많음"
-                    style={{ width: '100%', padding: '18px 20px', fontSize: '16px', fontWeight: 500, textAlign: 'center', border: 'none', borderBottom: '3px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)' }} />
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <Button display="block" size="xlarge" color="light" onClick={goNext} htmlStyle={{ flex: 1 }}>건너뛰기</Button>
-                    <Button display="block" size="xlarge" color="primary" onClick={goNext} htmlStyle={{ flex: 2 }}>다음</Button>
+              {/* 메모 (태그 입력) */}
+              {currentStep === 'memo' && (() => {
+                const tags = currentPet.memo ? currentPet.memo.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+                const addTag = () => {
+                  const val = tagInput.trim();
+                  if (!val || tags.includes(val)) return;
+                  const newTags = [...tags, val];
+                  setCurrentPet(p => ({ ...p, memo: newTags.join(', ') }));
+                  setTagInput('');
+                };
+
+                const removeTag = (idx: number) => {
+                  const newTags = tags.filter((_, i) => i !== idx);
+                  setCurrentPet(p => ({ ...p, memo: newTags.join(', ') }));
+                };
+
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {/* 기존 태그 목록 */}
+                    {tags.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+                        {tags.map((tag, idx) => (
+                          <span key={idx} style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '6px',
+                            padding: '8px 14px', borderRadius: '20px',
+                            background: '#f0f6ff', color: '#3182f6',
+                            fontSize: '14px', fontWeight: 600,
+                          }}>
+                            {tag}
+                            <button onClick={() => removeTag(idx)} style={{
+                              background: 'none', border: 'none', cursor: 'pointer',
+                              color: '#3182f6', fontSize: '16px', lineHeight: 1, padding: 0,
+                              display: 'flex', alignItems: 'center',
+                            }}>×</button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {/* 입력 + 추가 버튼 */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input ref={inputRef} type="text" value={tagInput}
+                        onChange={e => setTagInput(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (tagInput.trim()) addTag();
+                            else goNext();
+                          }
+                        }}
+                        placeholder="예: 알레르기 있음"
+                        style={{ flex: 1, padding: '14px 20px', fontSize: '16px', fontWeight: 500, textAlign: 'center', border: 'none', borderBottom: '3px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)' }} />
+                      <button onClick={addTag} style={{
+                        width: '44px', height: '44px', borderRadius: '50%', border: 'none',
+                        background: '#3182f6', color: 'white', fontSize: '24px', fontWeight: 700,
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        flexShrink: 0, transition: 'transform 0.15s',
+                      }} title="추가">＋</button>
+                    </div>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <Button display="block" size="xlarge" color="light" onClick={goNext} htmlStyle={{ flex: 1 }}>건너뛰기</Button>
+                      <Button display="block" size="xlarge" color="primary" onClick={goNext} htmlStyle={{ flex: 2 }}>다음</Button>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* 중성화 */}
               {currentStep === 'neutered' && (

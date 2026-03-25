@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { request } from '@/api/request';
-import type { Pet } from '../types';
+import type { Pet, StickerImage } from '../types';
 import type { ApiResponse } from '@/types/api';
 import { uploadPetImage } from '../api/uploadPetImageApi';
+import { getDefaultStickerImage } from '../utils/defaultStickerImages';
 import type { StickerJobStatus } from '../api/useStickerJobStream';
 
 const NO_FETCH_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
@@ -13,12 +14,18 @@ interface PetContextValue {
   petNames: string[];
   loading: boolean;
   refresh: () => Promise<void>;
-  /** petId → stickerUrl 매핑 */
-  stickerUrls: Record<number, string>;
+  /** petId → 카테고리별 스티커 이미지 배열 */
+  stickerImages: Record<number, StickerImage[]>;
+  /** 특정 펫의 특정 카테고리 스티커 URL 조회 */
+  getStickerByCategory: (petId: number, categoryId: number) => string | undefined;
+  /** 특정 펫의 원본 업로드 이미지 URL 조회 */
+  getOriginalImage: (petId: number) => string | undefined;
   /** 스티커 업로드 + SSE 추적 */
   uploadSticker: (petId: number, file: File) => Promise<void>;
   /** 특정 펫의 스티커 상태 */
   stickerStatus: Record<number, StickerJobStatus>;
+  /** 특정 펫의 스티커 목록 로드 */
+  fetchStickers: (petId: number) => Promise<void>;
 }
 
 const PetContext = createContext<PetContextValue>({
@@ -26,9 +33,12 @@ const PetContext = createContext<PetContextValue>({
   petNames: [],
   loading: true,
   refresh: async () => {},
-  stickerUrls: {},
+  stickerImages: {},
+  getStickerByCategory: () => undefined,
+  getOriginalImage: () => undefined,
   uploadSticker: async () => {},
   stickerStatus: {},
+  fetchStickers: async () => {},
 });
 
 export const usePets = () => useContext(PetContext);
@@ -37,7 +47,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const router = useRouter();
   const [pets, setPets] = useState<Pet[]>([]);
   const [loading, setLoading] = useState(true);
-  const [stickerUrls, setStickerUrls] = useState<Record<number, string>>({});
+  const [stickerImages, setStickerImages] = useState<Record<number, StickerImage[]>>({});
   const [stickerStatus, setStickerStatus] = useState<Record<number, StickerJobStatus>>({});
   const eventSourcesRef = useRef<Record<number, EventSource>>({});
 
@@ -50,12 +60,6 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await request<ApiResponse<Pet[]>>('/api/v1/pets', 'GET');
       const petList = res.data || [];
       setPets(petList);
-      // 기존 stickerUrl이 있으면 state에 반영
-      const urls: Record<number, string> = {};
-      petList.forEach(p => {
-        if (p.stickerUrl) urls[p.id] = p.stickerUrl;
-      });
-      setStickerUrls(prev => ({ ...prev, ...urls }));
     } catch (err) {
       console.error('[펫 목록 fetch 실패]', err);
       setPets([]);
@@ -63,6 +67,42 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setLoading(false);
     }
   }, []);
+
+  // ─── 특정 펫의 스티커 목록 로드 (404 = 스티커 없음, 조용히 무시) ───
+  const fetchStickers = useCallback(async (petId: number) => {
+    try {
+      const res = await fetch(`/api/v1/stickers/${petId}/image`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        // 404 등은 스티커가 아직 없는 것이므로 무시
+        return;
+      }
+      const json = await res.json();
+      if (json.data && Array.isArray(json.data)) {
+        setStickerImages(prev => ({ ...prev, [petId]: json.data }));
+      }
+    } catch {
+      // 네트워크 에러 등 조용히 무시
+    }
+  }, []);
+
+  // ─── 헬퍼: 카테고리별 스티커 URL 조회 (없으면 디폴트 이미지) ───
+  const getStickerByCategory = useCallback((petId: number, categoryId: number): string | undefined => {
+    const stickers = stickerImages[petId];
+    const found = stickers?.find(s => s.categoryId === categoryId)?.imageUrl;
+    return found || getDefaultStickerImage(categoryId);
+  }, [stickerImages]);
+
+  // ─── 헬퍼: 원본 이미지 (categoryId 없는 것 또는 첫 번째) ───
+  const getOriginalImage = useCallback((petId: number): string | undefined => {
+    const stickers = stickerImages[petId];
+    if (!stickers || stickers.length === 0) return undefined;
+    // categoryId가 0이거나, 가장 작은 categoryId를 원본으로 간주
+    const original = stickers.find(s => s.categoryId === 0) || stickers[0];
+    return original?.imageUrl;
+  }, [stickerImages]);
 
   useEffect(() => {
     fetchPets();
@@ -72,21 +112,25 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [fetchPets]);
 
+  // 펫 로드 후 각 펫의 스티커 자동 로드
+  useEffect(() => {
+    pets.forEach(pet => {
+      fetchStickers(pet.id);
+    });
+  }, [pets, fetchStickers]);
+
   // ─── 스티커 업로드 + SSE 추적 ───
   const uploadSticker = useCallback(async (petId: number, file: File) => {
     setStickerStatus(prev => ({ ...prev, [petId]: 'uploading' }));
 
     try {
       const res = await uploadPetImage(petId, file);
-      const { url, jobId } = res.data;
-
-      // 업로드된 원본 URL 저장
-      if (url) {
-        setStickerUrls(prev => ({ ...prev, [petId]: url }));
-      }
+      const { jobId } = res.data;
 
       if (!jobId) {
         setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
+        // jobId 없으면 바로 스티커 목록 갱신
+        await fetchStickers(petId);
         return;
       }
 
@@ -107,11 +151,11 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           // 완료: 스티커 URL 수신
           if (data.status === 'completed' || data.resultUrl || data.url) {
-            const stickerUrl = data.resultUrl || data.url || url;
-            setStickerUrls(prev => ({ ...prev, [petId]: stickerUrl }));
             setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
             es.close();
             delete eventSourcesRef.current[petId];
+            // 완료 시 전체 스티커 목록 다시 로드 (9개 전체)
+            fetchStickers(petId);
             return;
           }
 
@@ -122,16 +166,12 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             delete eventSourcesRef.current[petId];
             return;
           }
-
-          // timeout 이벤트는 무시 (keep-alive)
         } catch {
           // 파싱 실패 무시
         }
       };
 
       es.onerror = () => {
-        // 에러 시 현재 상태가 아직 processing이면 completed로 전환
-        // (서버가 완료 후 연결을 끊는 경우)
         setStickerStatus(prev => {
           if (prev[petId] === 'processing') {
             return { ...prev, [petId]: 'completed' };
@@ -140,13 +180,15 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
         es.close();
         delete eventSourcesRef.current[petId];
+        // 연결 종료 시도 스티커 갱신
+        fetchStickers(petId);
       };
 
     } catch (err) {
       console.error('[스티커 업로드 실패]', err);
       setStickerStatus(prev => ({ ...prev, [petId]: 'failed' }));
     }
-  }, []);
+  }, [fetchStickers]);
 
   const petNames = pets.map(p => p.name);
 
@@ -156,9 +198,12 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       petNames,
       loading,
       refresh: fetchPets,
-      stickerUrls,
+      stickerImages,
+      getStickerByCategory,
+      getOriginalImage,
       uploadSticker,
       stickerStatus,
+      fetchStickers,
     }}>
       {children}
     </PetContext.Provider>

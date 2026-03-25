@@ -44,16 +44,33 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
       }}
     >
       {/* 아바타 (클릭하면 사진 업로드) */}
-      <div
-        className="w-14 h-14 rounded-full flex-shrink-0 overflow-hidden cursor-pointer relative"
-        style={{ background: 'var(--color-pet-caramel, #c2956a)' }}
-        onClick={() => fileInputRef.current?.click()}
-        title="프로필 사진 변경"
-      >
-        {hasImage ? (
-          <img src={profile!.imageUrl!} alt="프로필" className="w-full h-full object-cover" />
-        ) : (
-          <Image src={accountImg} alt="기본 프로필" width={56} height={56} className="w-full h-full object-cover" />
+      <div className="relative flex-shrink-0">
+        <div
+          className="w-14 h-14 rounded-full overflow-hidden cursor-pointer"
+          style={{ background: 'var(--color-pet-caramel, #c2956a)' }}
+          onClick={() => fileInputRef.current?.click()}
+          title="프로필 사진 변경"
+        >
+          {hasImage ? (
+            <img src={profile!.imageUrl!} alt="프로필" className="w-full h-full object-cover" />
+          ) : (
+            <Image src={accountImg} alt="기본 프로필" width={56} height={56} className="w-full h-full object-cover" />
+          )}
+        </div>
+        {/* 사진 삭제 X 버튼 */}
+        {hasImage && (
+          <button
+            onClick={(e) => { e.stopPropagation(); handleDelete(); }}
+            className="absolute -top-1 -left-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white cursor-pointer p-0 shadow-sm transition-transform hover:scale-110"
+            style={{ background: 'var(--color-pet-red, #e05c4a)' }}
+            title="사진 삭제"
+            type="button"
+          >
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="2" y1="2" x2="10" y2="10" />
+              <line x1="10" y1="2" x2="2" y2="10" />
+            </svg>
+          </button>
         )}
       </div>
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
@@ -92,20 +109,6 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </span>
         </div>
       </div>
-
-      {/* 사진 삭제 버튼 */}
-      {hasImage && (
-        <button
-          onClick={(e) => { e.stopPropagation(); handleDelete(); }}
-          className="text-[0.72em] px-2 py-1 rounded-lg border-none cursor-pointer font-[inherit]"
-          style={{
-            background: 'rgba(224,92,74,0.08)',
-            color: 'var(--color-pet-red, #e05c4a)',
-          }}
-        >
-          사진삭제
-        </button>
-      )}
     </div>
   );
 }

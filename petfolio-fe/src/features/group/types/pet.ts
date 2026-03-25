@@ -33,6 +33,7 @@ export interface PetItem {
     breed: string;
     gender: 'MALE' | 'FEMALE';
     weight: number;
+    imageUrl?: string;
 }
 
 export interface GeneratePetImageRequest {
@@ -44,6 +45,7 @@ export interface GeneratePetImageRequest {
 export interface PetDetailData extends PetRegisterItem {
     id: number;
     created_at: string;
+    imageUrl?: string;
 }
 
 export type UpdatePetRequest = Partial<PetRegisterItem>;

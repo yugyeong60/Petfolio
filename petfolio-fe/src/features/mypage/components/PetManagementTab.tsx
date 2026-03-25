@@ -63,9 +63,14 @@ export function PetManagementTab() {
                 onClick={() => handleSelectPet(pet)}
                 left={
                   <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
-                    style={{ background: pet.species === 'DOG' ? 'rgba(194, 149, 106, 0.15)' : 'rgba(106, 149, 194, 0.15)' }}>
-                    <Lottie animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-                      loop autoplay style={{ width: 36, height: 36 }} />
+                    style={{ background: pet.imageUrl ? 'transparent' : (pet.species === 'DOG' ? 'rgba(194, 149, 106, 0.15)' : 'rgba(106, 149, 194, 0.15)') }}>
+                    {pet.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={pet.imageUrl} alt={pet.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <Lottie animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
+                        loop autoplay style={{ width: 36, height: 36 }} />
+                    )}
                   </div>
                 }
                 contents={

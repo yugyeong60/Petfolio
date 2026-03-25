@@ -1,11 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Lottie from 'lottie-react';
 import Image from 'next/image';
 import { Badge } from '@/shared/components/common/Badge';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { getPetDetail, deletePet, updatePet } from '@/features/group/api/pet';
-import { postPetsPicture } from '@/features/user/api/petsPicture';
+import { usePets } from '@/features/pet/context/PetContext';
 import { deletePetImage } from '@/features/user/api/deletePetImage';
 import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import type { PetDetailData, UpdatePetRequest } from '@/features/group/types/pet';
@@ -22,11 +22,19 @@ interface PetDetailViewProps {
 
 export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDeleted, onUpdated }) => {
   const [selectedPet, setSelectedPet] = useState<PetDetailData>(pet);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(pet.imageUrl || null);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<UpdatePetRequest>({});
   const [deleteTarget, setDeleteTarget] = useState<PetDetailData | null>(null);
+  const [memoTagInput, setMemoTagInput] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // PetContext에서 스티커 관련 전역 상태 사용
+  const { uploadSticker, stickerStatus, getOriginalImage, fetchStickers } = usePets();
+  const currentStickerStatus = stickerStatus[selectedPet.id] || 'idle';
+
+  // 상세 조회의 imageUrl(실물 사진)을 우선 사용
+  // Context 스티커 이미지는 다른 곳(가계부 등)에서 카테고리별로 사용
 
   const inputStyle: React.CSSProperties = {
     width: '100%', padding: '10px 14px', fontSize: '0.85rem', fontWeight: 600,
@@ -71,18 +79,14 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
-    try {
-      const res = await postPetsPicture(selectedPet.id, e.target.files[0]);
-      setImageUrl(res.data.url);
-    } catch (err) {
-      console.error('[이미지 업로드 실패]', err);
-    }
+    await uploadSticker(selectedPet.id, e.target.files[0]);
   };
 
   const handleDeleteImage = async () => {
     try {
       await deletePetImage(selectedPet.id);
       setImageUrl(null);
+      await fetchStickers(selectedPet.id);
     } catch (err) {
       console.error('[이미지 삭제 실패]', err);
     }
@@ -141,6 +145,14 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
                   animationData={isDog ? happyDogAnimation : blinkingKittyAnimation}
                   loop autoplay style={{ width: 56, height: 56 }}
                 />
+              )}
+              {/* 업로드/처리 중 오버레이 */}
+              {(currentStickerStatus === 'uploading' || currentStickerStatus === 'processing') && (
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-[20px]">
+                  <span className="text-white text-[0.6rem] font-semibold animate-pulse">
+                    {currentStickerStatus === 'uploading' ? '업로드 중...' : '생성 중...'}
+                  </span>
+                </div>
               )}
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 flex items-center justify-center transition-colors rounded-[20px]">
                 <svg className="opacity-0 group-hover:opacity-100 transition-opacity" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -300,23 +312,57 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
         )}
 
         {/* 메모 / 보유 질환 */}
-        {editing ? (
-          <div className="mt-1">
-            <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>메모</span>
-            <input type="text" value={editForm.memo || ''} onChange={e => setEditForm(f => ({ ...f, memo: e.target.value }))}
-              style={{ ...inputStyle, marginTop: '6px' }} placeholder="예: 알레르기 있음" />
-          </div>
-        ) : selectedPet.memo ? (
-          <div
-            className="py-3 px-3.5 rounded-xl"
-            style={{ background: 'rgba(224,92,74,0.06)' }}
-          >
-            <span className="text-[0.72rem] font-medium block mb-1.5" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
-              보유 질환
+        {editing ? (() => {
+          const tags = (editForm.memo || '').split(',').map(t => t.trim()).filter(Boolean);
+          const addTag = () => {
+            const val = memoTagInput.trim();
+            if (!val || tags.includes(val)) return;
+            const newTags = [...tags, val];
+            setEditForm(f => ({ ...f, memo: newTags.join(', ') }));
+            setMemoTagInput('');
+          };
+          const removeTag = (idx: number) => {
+            const newTags = tags.filter((_, i) => i !== idx);
+            setEditForm(f => ({ ...f, memo: newTags.join(', ') }));
+          };
+          return (
+            <div className="mt-1">
+              <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>특이사항</span>
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {tags.map((tag, idx) => (
+                    <span key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[0.78rem] font-semibold"
+                      style={{ background: 'rgba(224,92,74,0.08)', color: 'var(--color-pet-red, #e05c4a)' }}>
+                      {tag}
+                      <button onClick={() => removeTag(idx)} className="bg-transparent border-none cursor-pointer p-0 flex items-center" style={{ color: 'var(--color-pet-red, #e05c4a)', fontSize: '14px' }}>×</button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-2 mt-2">
+                <input type="text" value={memoTagInput}
+                  onChange={e => setMemoTagInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
+                  style={{ ...inputStyle, flex: 1 }} placeholder="예: 집을 좋아함" />
+                <button onClick={addTag}
+                  className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 border-none cursor-pointer text-white text-lg font-bold"
+                  style={{ background: 'var(--color-pet-red, #e05c4a)' }} title="추가">＋</button>
+              </div>
+            </div>
+          );
+        })() : selectedPet.memo ? (
+          <div className="py-3 px-3.5 rounded-xl" style={{ background: 'rgba(224,92,74,0.06)' }}>
+            <span className="text-[0.72rem] font-medium block mb-2" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
+              보유 질환 / 특이사항
             </span>
-            <span className="text-[0.85rem] font-semibold" style={{ color: 'var(--color-pet-red, #e05c4a)' }}>
-              {selectedPet.memo}
-            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {selectedPet.memo.split(',').map(t => t.trim()).filter(Boolean).map((tag, idx) => (
+                <span key={idx} className="inline-flex items-center px-3 py-1.5 rounded-full text-[0.82rem] font-semibold"
+                  style={{ background: 'rgba(224,92,74,0.1)', color: 'var(--color-pet-red, #e05c4a)' }}>
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
         ) : null}
       </div>

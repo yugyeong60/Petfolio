@@ -1,12 +1,30 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { Box } from '@/shared/components/common/Box';
 import { useUser } from '@/features/user/context/UserContext';
 import { SpeechBubble } from '@/features/savings/components/SpeechBubble';
 
 import firstAnimation from '@/shared/components/lottle/first.json';
 import catAnimation from '@/shared/components/lottle/Loader cat.json';
+
+// Home planet images
+import spaceDog from '@/shared/components/ui/home/spacedog.png';
+import catPlanet from '@/shared/components/ui/home/cat_planet.png';
+import catAstronaut from '@/shared/components/ui/home/cute-cat-astronaut-riding-fish-rocket-cartoon-vector-icon-illustration-animal-science-isolated-flat.png';
+import dogFood from '@/shared/components/ui/home/dog_food.png';
+import catReport from '@/shared/components/ui/home/cat_report.png';
+
+// Lottie (SSR-safe)
+const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
+
+// Types
+interface RankMember {
+  rank: number;
+  nickname: string;
+  totalExpense: number;
+}
 
 // PNG Icons from Menu/Navigation
 import payIcon from '@/shared/components/ui/menu/pay.png';
@@ -16,7 +34,7 @@ import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
 import reportIcon from '@/shared/components/ui/menu/account_report.png';
 
 // API & Hooks
-import { getDashboardSummary, getMonthlySummary, getRanking } from '@/features/home/api/dashboardApi';
+import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 
@@ -58,7 +76,6 @@ export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // 1. Data States
-  const [dashboardData, setDashboardData] = useState<DashboardSummary | null>(null);
   const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
   const [ranking, setRanking] = useState<RankMember[]>([]);
   const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
@@ -71,32 +88,35 @@ export default function HomePage() {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
+    const petId = currentPet?.id;
 
     const loadData = async () => {
       try {
-        const [dashRes, monthRes, rankRes, supRes] = await Promise.all([
-          getDashboardSummary(),
-          getMonthlySummary(year, month),
+        const [rankRes, supRes] = await Promise.all([
           getRanking(),
           getConsumables(),
         ]);
-        if (dashRes.data) setDashboardData(dashRes.data as DashboardSummary);
-        if (monthRes.data) setMonthlySummary(monthRes.data as MonthlySummary);
         if (rankRes.data) setRanking(rankRes.data as RankMember[]);
         if (supRes.data) setSupplies(supRes.data as Array<{ name: string; nextPurchaseDate: string }>);
+
+        // petId가 있을 때만 월간 비교 API 호출
+        if (petId) {
+          const monthRes = await getMonthlyCompare(petId, year, month);
+          if (monthRes.data) setMonthlySummary(monthRes.data as MonthlySummary);
+        }
       } catch (e) {
         console.error('Failed to load dashboard data:', e);
       }
     };
     loadData();
-  }, []);
+  }, [currentPet]);
 
   // 2. Computed Values
   const totalExpense = monthlySummary?.monthlyTotalExpense ?? 0;
   const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
   const myRank = sortedRanking.find((r) => r.nickname === user?.nickname) || sortedRanking[0];
 
-  const transactionCount = dashboardData?.monthlySummary?.transactionCount || 0;
+  const transactionCount = 0; // TODO: dashboard/summary API 완성 후 연결
   
   const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
   const topCategoryName = topCategory ? topCategory.name : '-';
@@ -114,7 +134,7 @@ export default function HomePage() {
     ? urgentSupplies.map(s => s.name).join(', ') 
     : '모든 물품이 충분해요';
 
-  const topPercentage = dashboardData?.spendingAnalysis?.topPercentage || 0;
+  const topPercentage = 0; // TODO: dashboard/summary API 완성 후 연결
 
   // 3. Dynamic AI Messages (Cycling)
   const petName = currentPet?.name || '아이';
@@ -165,7 +185,7 @@ export default function HomePage() {
 
     const timer = setTimeout(checkTruncation, 100);
     return () => clearTimeout(timer);
-  }, [dashboardData, monthlySummary, supplies, selectedStage, expandedCards]);
+  }, [monthlySummary, supplies, selectedStage, expandedCards]);
 
   const toggleCard = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
