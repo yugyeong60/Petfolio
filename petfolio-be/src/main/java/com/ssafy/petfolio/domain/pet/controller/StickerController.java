@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 @Tag(name = "Sticker", description = "카테고리 스티커 관리 API")
 @RestController

@@ -38,6 +38,8 @@ public enum GlobalErrorCode implements ErrorCode {
     // pet
     BREED_NOT_FOUND(404, "존재하지 않는 종입니다."),
     PET_NOT_FOUND(404, "존재하지 않은 반려동물입니다."),
+    LIFE_STAGE_NOT_FOUND(404, "존재하지 않는 생애주기입니다."),
+    INVALID_LIFE_STAGE_FOR_PET(400, "해당 반려동물에게 적용할 수 없는 생애주기입니다."),
 
     // transaction
     TRANSACTION_NOT_FOUND(404, "존재하지 않는 거래 내역입니다."),

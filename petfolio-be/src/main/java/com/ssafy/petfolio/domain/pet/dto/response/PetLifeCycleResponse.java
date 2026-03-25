@@ -13,6 +13,7 @@ public class PetLifeCycleResponse {
     @Getter
     @Builder
     public static class LifeStageDto {
+        private Integer lifeStageId;
         private String stageName;
         private String ageRange;
         private PetMessage petMessage;
@@ -32,6 +33,7 @@ public class PetLifeCycleResponse {
     public static class ChecklistItemDto {
         private String category;
         private String description;
+        private Boolean isChecked;
     }
 }
 

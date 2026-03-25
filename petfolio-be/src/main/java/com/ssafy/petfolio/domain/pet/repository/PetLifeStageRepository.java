@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface PetLifeStageRepository extends JpaRepository<PetLifeStage, Long> {
+public interface PetLifeStageRepository extends JpaRepository<PetLifeStage, Integer> {
 
     /**
      * 특정 품종의 나이대에 맞는 생애주기 정보를 조회
