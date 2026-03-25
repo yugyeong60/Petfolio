@@ -10,5 +10,6 @@ export const deleteTransactionDetailsEffect = (
 ): Effect.Effect<unknown, HttpError> =>
   effectRequest(
     `/api/v1/transactions/${transactionId}/details`,
-    'DELETE'
+    'PUT',
+    { body: { classifications: [] } }
   );

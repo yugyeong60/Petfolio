@@ -3,7 +3,7 @@ import type { GetServerSideProps } from 'next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar } from '@/features/calendar';
 import type { DaySummary } from '@/features/calendar';
-import { Transaction, TransactionFormRouter as TransactionForm, TransactionEditForm, useLedgerData } from '@/features/transaction';
+import { Transaction, TransactionAddForm, useLedgerData } from '@/features/transaction';
 import type { TransactionItem, SubItem } from '@/features/transaction';
 import { CATEGORY_COLORS, CATEGORY_IMAGE_URLS } from '@/shared/constants/categories';
 import { request } from '@/api/request';
@@ -21,6 +21,7 @@ import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
 import { Button } from '@/shared/components/common/Button';
 import { useRouter } from 'next/router';
+import { LedgerSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 type ViewMode = 'calendar' | 'detail' | 'edit' | 'add';
 
@@ -36,22 +37,23 @@ let subItemId = 1;
 const genSubId = () => `sub-${subItemId++}`;
 
 /** 거래 단위 그룹핑: merchant+payer 기준 → 하나의 TransactionItem (subItems 포함) */
-const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: string): TransactionItem[] => {
+const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: string, myUserId: number): TransactionItem[] => {
   const groups = new Map<string, DailyLedgerDetail[]>();
   for (const d of details) {
-    const key = `${d.merchantName}__${d.payerName}`;
+    const key = `${d.merchantName}__${(d as any).payerId || d.payerName}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(d);
   }
 
   const items: TransactionItem[] = [];
-  let id = 1;
   for (const [, group] of groups) {
     const allPets = [...new Set(group.flatMap((d) => d.petNames))];
     const allCategories = [...new Set(group.map((d) => d.categoryName))];
     const totalAmount = group.reduce((sum, d) => sum + d.amount, 0);
     const payer = group[0].payerName;
-    const displayPayer = (myNickname && payer === myNickname) ? '나' : payer;
+    const payerId = (group[0] as any).payerId;
+    const isMine = (myUserId && payerId) ? (payerId === myUserId) : (myNickname && payer === myNickname);
+    const displayPayer = isMine ? '나' : payer;
     const primaryCategory = allCategories[0];
 
     const subItems: SubItem[] = group.map((d) => ({
@@ -61,8 +63,12 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
       amount: d.amount,
     }));
 
+    const rawData = group[0] as any;
+    const actualId = rawData.transactionId || rawData.ledgerId || group[0].detailId || new Date().getTime();
+
     items.push({
-      id: String(id++),
+      id: String(actualId),
+
       store: group[0].merchantName,
       amount: totalAmount,
       category: allCategories.length > 1 ? allCategories.join(', ') : primaryCategory,
@@ -105,12 +111,13 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>('calendar');
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
+  const [detailData, setDetailData] = useState<any>(null);
   const [currentMonth, setCurrentMonth] = useState(nowMonth);
 
   // 캘린더용 데이터 및 요약 (월 변경에 따라 바뀜)
   const [monthlySummary, setMonthlySummary] = useState<MonthlyLedgerSummary | null>(initialSummary);
   const [transactionsByDate, setTransactionsByDate] = useState<Record<string, TransactionItem[]>>({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!initialSummary);
 
   const daySummaries = useMemo(() => {
     if (!monthlySummary?.days) return {};
@@ -121,9 +128,10 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
     return res;
   }, [monthlySummary]);
 
-  // 유저 프로필 (payerName 비교용)
+  // 유저 프로필 (payerName, payerId 비교용)
   const { user } = useUser();
   const myNickname = user?.nickname ?? '';
+  const myUserId = user?.userId ?? 0;
 
   // 카테고리
   const { categoryNames } = useCategories();
@@ -153,13 +161,13 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
     try {
       const res = await getDailyLedgerDetail(date);
       const details = res.data || [];
-      const grouped = groupDetailsToTransactions(details, myNickname);
+      const grouped = groupDetailsToTransactions(details, myNickname, myUserId);
       setTransactionsByDate((prev) => ({ ...prev, [date]: grouped }));
     } catch (err) {
       console.error('[일간 가계부 API fetch 실패]', err);
       setTransactionsByDate((prev) => ({ ...prev, [date]: [] }));
     }
-  }, [myNickname]);
+  }, [myNickname, myUserId]);
 
   // CSR fallback: only refetch if SSR didn't provide data
   useEffect(() => {
@@ -192,15 +200,28 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
   }, [fetchDailyDetail]);
 
   // 거래 클릭 → 바로 편집 폼 (subItems 포함)
-  const handleEdit = useCallback((tx: TransactionItem) => {
+  const handleEdit = useCallback(async (tx: TransactionItem) => {
     setEditingTx(tx);
-    setViewMode('edit');
+    try {
+      const { getTransactionDetail } = await import('@/features/transaction/api/getTransactionDetailApi');
+      const res = await getTransactionDetail(Number(tx.id));
+      setDetailData(res.data);
+      setViewMode('edit');
+    } catch (err) {
+      console.error('[거래 상세 조회 실패]', err);
+      // 만약 백엔드에서 404가 뜨면 아직 서버 연동 안됐거나 수동내역일 수 있음
+      alert('거래 상세 내역을 불러오는데 실패했습니다.');
+    }
   }, []);
 
   // 뒤로가기
   const handleClose = useCallback(() => {
     setViewMode('calendar');
   }, []);
+
+  if (loading && !monthlySummary) {
+    return <LedgerSkeleton />;
+  }
 
   return (
     <div className="max-w-[500px] mx-auto overflow-hidden">
@@ -319,7 +340,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                 {/* 이번 달 최다 소비 카테고리 */}
                 {topCategory && (
                   <Paragraph typography="st7" fontWeight="semibold" color="var(--color-pet-text-sub)">
-                    이번달에 <span style={{ color: 'var(--color-pet-text)', fontWeight: 700 }}>[{topCategory}]</span> 소비를 많이 했어요
+                    이번 달에 <span style={{ color: 'var(--color-pet-text)', fontWeight: 700 }}>{topCategory}</span> 지출이 가장 많았어요
                   </Paragraph>
                 )}
               </Box>
@@ -354,7 +375,23 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
               onClose={handleClose}
               onAdd={() => setViewMode('add')}
               onEdit={handleEdit}
-              onDelete={(_txId) => {}}
+              onDelete={async (txId) => {
+                if (window.confirm('이 분류 내역을 삭제하시겠습니까? (일반 내역으로 돌아갑니다)')) {
+                  try {
+                    const { deleteTransactionDetails } = await import('@/features/transaction/api/deleteTransactionDetailApi');
+                    await deleteTransactionDetails(Number(txId));
+                    // 최신화
+                    if (selectedDate) fetchDailyDetail(selectedDate);
+                  } catch (err: any) {
+                    console.error('[분류 삭제 실패]', err);
+                    if (err.status === 404) {
+                      alert(`삭제 실패: 해당 거래(ID: ${txId})를 찾을 수 없습니다. (수동 입력 내역이거나, 서버 데이터와 동기화되지 않았을 수 있습니다.)`);
+                    } else {
+                      alert('분류 삭제에 실패했습니다.');
+                    }
+                  }
+                }
+              }}
             />
           </motion.div>
         )}
@@ -368,23 +405,40 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
             exit="exit"
             transition={pageTransition}
           >
-            <TransactionForm
-              mode={viewMode === 'edit' ? 'edit' : 'add'}
-              transaction={editingTx ?? undefined}
-              dateString={selectedDate}
+            <TransactionAddForm
+              dateString={selectedDate || new Date().toISOString().slice(0, 10)}
               categoryOptions={categoryNames}
               petList={globalPets.map(p => p.name)}
+              initialAmount={editingTx?.amount ?? 0}
+              maxAmount={editingTx?.amount ?? 0}
+              merchantName={editingTx?.store}
+              initialItems={
+                viewMode === 'edit' && detailData && detailData.classifications?.length > 0
+                  ? detailData.classifications.map((cls: any, i: number) => ({
+                    id: `edit-${i}`,
+                    what: cls.categoryName,
+                    whom: cls.petAllocations.map((p: any) => p.petName),
+                    amount: cls.amount,
+                  }))
+                  : undefined
+              }
               onSave={async (data) => {
                 // 수동 등록 API 호출
                 if (viewMode === 'add' && selectedDate) {
                   try {
                     for (const item of (data as any).items || []) {
                       const catMeta = CATEGORY_META.find(c => c.name === item.what);
-                      const petAllocations = (item.whom || []).map((petName: string) => {
+                      const petNames = item.whom || [];
+                      const numPets = Math.max(petNames.length, 1);
+                      const baseAmount = Math.floor(item.amount / numPets);
+                      const remainder = item.amount % numPets;
+
+                      const petAllocations = petNames.map((petName: string, index: number) => {
                         const pet = globalPets.find(p => p.name === petName);
+                        const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
                         return {
                           petId: pet?.id || 0,
-                          allocatedAmount: Math.round(item.amount / Math.max(item.whom.length, 1)),
+                          allocatedAmount,
                         };
                       });
                       await postManualLedger({
@@ -402,12 +456,53 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                   } catch (err) {
                     console.error('[수동 등록 실패]', err);
                   }
+                } else if (viewMode === 'edit' && editingTx && selectedDate) {
+                  // 기존 거래 수정 로직
+                  try {
+                    const { updateTransactionDetails } = await import('@/features/transaction/api/updateTransactionDetailApi');
+                    const categoryNamesList = Object.keys(CATEGORY_COLORS);
+                    const updateData = {
+                      classifications: (data as any).items.map((item: any) => {
+                        const petNames = item.whom || [];
+                        const numPets = Math.max(petNames.length, 1);
+                        const baseAmount = Math.floor(item.amount / numPets);
+                        const remainder = item.amount % numPets;
+
+                        return {
+                          categoryId: categoryNamesList.indexOf(item.what) + 1 || 99,
+                          amount: item.amount,
+                          memo: '',
+                          petAllocations: petNames.map((petName: string, index: number) => {
+                            const pet = globalPets.find(p => p.name === petName);
+                            const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
+                            return {
+                              petId: pet?.id || 0,
+                              allocatedAmount,
+                            };
+                          })
+                        };
+                      })
+                    };
+                    await updateTransactionDetails(Number(editingTx.id), updateData);
+                    // 성공 후 다시 로드
+                    await fetchDailyDetail(selectedDate);
+                    fetchMonthlySummary(currentMonth.year, currentMonth.month);
+                  } catch (err: any) {
+                    console.error('[수정 등록 실패]', err);
+                    if (err?.status === 404) {
+                      alert(`수정 실패: 해당 거래(ID: ${editingTx.id})를 찾을 수 없습니다. (수동 입력 내역이거나, 서버 데이터와 동기화되지 않았을 수 있습니다.)`);
+                    } else {
+                      alert('수정 등록에 실패했습니다.');
+                    }
+                  }
                 }
                 setEditingTx(null);
+                setDetailData(null);
                 setViewMode('detail');
               }}
               onCancel={() => {
                 setEditingTx(null);
+                setDetailData(null);
                 setViewMode('detail');
               }}
             />

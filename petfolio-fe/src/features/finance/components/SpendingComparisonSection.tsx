@@ -48,8 +48,7 @@ export const SpendingComparisonSection = ({ spendingAnalysis, showChart = true }
         <StatBox
           items={[
             { label: '내 지출', value: `₩${formatMoney(spendingAnalysis.mySpending)}` },
-            { label: '평균', value: `₩${formatMoney(spendingAnalysis.averageSpending)}` },
-            { label: '비교', value: `${(spendingAnalysis.comparisonCount || 0).toLocaleString()}명` },
+            { label: `${spendingAnalysis.speciesName || '전체'} 평균`, value: `₩${formatMoney(spendingAnalysis.speciesAverage)}` },
           ]}
         />
       </Box>

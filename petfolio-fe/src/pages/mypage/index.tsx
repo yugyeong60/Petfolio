@@ -8,6 +8,7 @@ import {
   GroupManagementTab,
   type Tab,
 } from '@/features/mypage';
+import { MypageSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 // ==========================================
 // MyPage — 계정/반려동물/그룹 관리 탭 화면
@@ -26,6 +27,8 @@ export default function MyPagePage() {
     groupName: user.groupName,
     imageUrl: user.imageUrl,
   } : null;
+
+  if (loading) return <MypageSkeleton />;
 
   return (
     <div

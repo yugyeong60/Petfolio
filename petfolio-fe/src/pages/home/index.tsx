@@ -37,6 +37,7 @@ import reportIcon from '@/shared/components/ui/menu/account_report.png';
 import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
+import { HomeSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 /* ─── Types ─── */
 interface DashboardSummary {
@@ -80,6 +81,7 @@ export default function HomePage() {
   const [ranking, setRanking] = useState<RankMember[]>([]);
   const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet } = useLifeCycleData();
@@ -106,6 +108,8 @@ export default function HomePage() {
         }
       } catch (e) {
         console.error('Failed to load dashboard data:', e);
+      } finally {
+        setLoading(false);
       }
     };
     loadData();
@@ -204,6 +208,8 @@ export default function HomePage() {
       }
     }
   };
+
+  if (loading) return <HomeSkeleton />;
 
   return (
     <div className="max-w-[500px] mx-auto h-[calc(100vh-130px)] overflow-hidden flex flex-col relative">

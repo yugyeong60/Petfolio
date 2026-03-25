@@ -4,8 +4,12 @@ interface AnalysisData {
     mySpending: number;
     averageSpending: number;
     standardDeviation: number;
-    comparisonCount: number;
     topPercentage: number;
+    zScore: number;
+    breedName: string;
+    breedAverage: number;
+    speciesName: string;
+    speciesAverage: number;
 }
 
 interface NormalDistributionChartProps {
@@ -14,50 +18,65 @@ interface NormalDistributionChartProps {
 
 const NormalDistributionChart = ({ analysisData }: NormalDistributionChartProps) => {
     const [animated, setAnimated] = useState(false);
-    const { mySpending, averageSpending, standardDeviation, topPercentage } = analysisData;
+    const { mySpending, averageSpending, topPercentage, zScore } = analysisData; 
 
     useEffect(() => {
         const timer = setTimeout(() => setAnimated(true), 50);
         return () => clearTimeout(timer);
-    }, [analysisData]);
+    }, [analysisData, zScore]);
 
     const width = 500;
     const height = 200;
     const cx = width / 2;
     const baselineY = 160;
-    const scaleX = 130 / standardDeviation;
+
+    // 표준정규분포 기준: mu=0, sigma=1
+    // 그러나 너무 극단적인 Z일 때는 시각적으로 어긋날 수 있으므로 zScore는 클리핑되어 들어옴 (-3.4 ~ 3.4)
+    const scaleX = 130; 
     const peakHeight = 110;
 
-    const normalPDF = (x: number, mu: number, sigma: number) =>
-        (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+    // 표준정규분포 PDF 함수
+    const normalPDF = (z: number) => (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * Math.pow(z, 2));
 
-    const maxPDF = normalPDF(averageSpending, averageSpending, standardDeviation);
-    const toSvgX = (val: number) => cx + (val - averageSpending) * scaleX;
-    const toSvgY = (val: number) => baselineY - (normalPDF(val, averageSpending, standardDeviation) / maxPDF) * peakHeight;
+    const maxPDF = normalPDF(0);
+    const toSvgX = (z: number) => cx + z * scaleX;
+    const toSvgY = (z: number) => baselineY - (normalPDF(z) / maxPDF) * peakHeight;
 
     const range = 3.5;
-    const startVal = averageSpending - range * standardDeviation;
-    const endVal = averageSpending + range * standardDeviation;
     const steps = 120;
-    const stepSize = (endVal - startVal) / steps;
+    const stepSize = (range * 2) / steps;
 
-    let fullCurvePath = `M ${toSvgX(startVal)},${baselineY} `;
-    for (let i = 0; i <= steps; i++) { const v = startVal + i * stepSize; fullCurvePath += `L ${toSvgX(v)},${toSvgY(v)} `; }
-    fullCurvePath += `L ${toSvgX(endVal)},${baselineY} Z`;
+    let fullCurvePath = `M ${toSvgX(-range)},${baselineY} `;
+    for (let i = 0; i <= steps; i++) { 
+        const z = -range + i * stepSize; 
+        fullCurvePath += `L ${toSvgX(z)},${toSvgY(z)} `; 
+    }
+    fullCurvePath += `L ${toSvgX(range)},${baselineY} Z`;
 
-    let curveStrokePath = `M ${toSvgX(startVal)},${baselineY} `;
-    for (let i = 0; i <= steps; i++) { const v = startVal + i * stepSize; curveStrokePath += `L ${toSvgX(v)},${toSvgY(v)} `; }
-    curveStrokePath += `L ${toSvgX(endVal)},${baselineY}`;
+    let curveStrokePath = `M ${toSvgX(-range)},${baselineY} `;
+    for (let i = 0; i <= steps; i++) { 
+        const z = -range + i * stepSize; 
+        curveStrokePath += `L ${toSvgX(z)},${toSvgY(z)} `; 
+    }
+    curveStrokePath += `L ${toSvgX(range)},${baselineY}`;
 
-    let rightAreaPath = `M ${toSvgX(mySpending)},${baselineY} `;
+    // zScore 기준 오른쪽 면적 (나의 위치부터 우측 끝까지)
+    let rightAreaPath = `M ${toSvgX(zScore)},${baselineY} `;
     const rightSteps = 60;
-    const rightStepSize = (endVal - mySpending) / rightSteps;
-    for (let i = 0; i <= rightSteps; i++) { const v = mySpending + i * rightStepSize; rightAreaPath += `L ${toSvgX(v)},${toSvgY(v)} `; }
-    rightAreaPath += `L ${toSvgX(endVal)},${baselineY} Z`;
+    const rightStepSize = (range - zScore) / rightSteps;
+    if (rightStepSize > 0) {
+        for (let i = 0; i <= rightSteps; i++) { 
+            const z = zScore + i * rightStepSize; 
+            rightAreaPath += `L ${toSvgX(z)},${toSvgY(z)} `; 
+        }
+    } else {
+        rightAreaPath += `L ${toSvgX(range)},${baselineY} `;
+    }
+    rightAreaPath += `L ${toSvgX(range)},${baselineY} Z`;
 
-    const myX = toSvgX(mySpending);
-    const myY = toSvgY(mySpending);
-    const avgX = toSvgX(averageSpending);
+    const myX = toSvgX(zScore);
+    const myY = toSvgY(zScore);
+    const avgX = toSvgX(0); // 평균의 Z-score는 항상 0
 
     const formatMoney = (val: number) => {
         if (val >= 10000) { const man = val / 10000; return `₩${Number.isInteger(man) ? man : man.toFixed(1)}만`; }

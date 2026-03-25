@@ -56,9 +56,6 @@ const RankingPodium = ({ entries }: RankingPodiumProps) => {
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
                                 <p className="text-lg font-bold text-white truncate">{first.name}</p>
-                                <span className="shrink-0 bg-white/25 text-white text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-md backdrop-blur-sm">
-                                    MASTER
-                                </span>
                             </div>
                             <p className="text-sm text-white/80">
                                 총 지출 <span className="font-bold text-white">{formatAmount(first.totalAmount)}원</span>

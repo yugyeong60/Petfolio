@@ -113,14 +113,15 @@ export const RegisterForm: React.FC = () => {
 
     setRegLoading(true);
     try {
-      await signup({
+      const res = await signup({
         name: regForm.name, nickname: regForm.nickname,
         email: regForm.email, password: regForm.password,
       });
-      const res = await login({ email: regForm.email, password: regForm.password });
-      setAccessToken(res.data.accessToken);
+      if (res.data?.accessToken) {
+        setAccessToken(res.data.accessToken);
+      }
       setShowSuccess(true);
-      setTimeout(() => router.replace('/home'), 1800);
+      setTimeout(() => router.replace('/onboarding'), 1800);
     } catch (err) {
       if (err instanceof ApiError) {
         setRegGeneral(err.getDataMessage() || err.message || '회원가입에 실패했습니다.');

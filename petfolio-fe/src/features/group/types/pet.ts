@@ -59,6 +59,7 @@ export interface LifeCycleRequest {
 export interface LifeCycleResponse {
     currentStageName: string;
     lifeStages: {
+        lifeStageId: number;
         stageName: string;
         ageRange: string;
         petMessage: {
@@ -68,8 +69,16 @@ export interface LifeCycleResponse {
         checklist: {
             category: string;
             description: string;
+            isChecked: boolean;
         }[];
         stageSummary: string;
+    }[];
+}
+
+export interface LifeCycleChecklistUpdateRequest {
+    statuses: {
+        category: string;
+        isChecked: boolean;
     }[];
 }
 

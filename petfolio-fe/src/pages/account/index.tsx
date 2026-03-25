@@ -5,6 +5,7 @@ import { getTransactions } from '@/features/transaction/api/getTransactionsApi';
 import { getTransactionDetail } from '@/features/transaction/api/getTransactionDetailApi';
 import { saveTransactionDetails } from '@/features/transaction/api/saveTransactionDetailApi';
 import { updateTransactionDetails } from '@/features/transaction/api/updateTransactionDetailApi';
+import { syncTransactions } from '@/features/transaction/api/syncTransactionApi';
 import { registerCard } from '@/features/finance/api/cardApi';
 import { useCards } from '@/features/finance/context/CardContext';
 import type { TransactionDetailData, TransactionDetailsRequest } from '@/features/transaction/types/transactionDetail';
@@ -15,6 +16,7 @@ import { CardSwiper, type CardInfo } from '@/features/finance/components/CardSwi
 import { CardRegisterFlow } from '@/features/finance/components/CardRegisterFlow';
 import { AccountTransactionList } from '@/features/transactionhistory/components/AccountTransactionList';
 import { useToast } from '@/shared/context/ToastContext';
+import { AccountSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
@@ -29,10 +31,10 @@ type View = 'cards' | 'list' | 'add' | 'edit' | 'addCard';
 
 export default function AccountPage() {
   const [view, setView] = useState<View>('cards');
-  const { cards: contextCards, refresh: refreshCards } = useCards();
+  const { cards: contextCards, refresh: refreshCards, loading: cardsLoading } = useCards();
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
   const [txList, setTxList] = useState<TransactionListItem[]>([]);
-  const { petNames } = usePets();
+  const { petNames, pets } = usePets();
   const { categoryNames } = useCategories();
   const { showToast } = useToast();
 
@@ -52,6 +54,13 @@ export default function AccountPage() {
   const loadTransactions = useCallback(async (cardId: string) => {
     try {
       const numericId = Number(cardId.replace('card-', ''));
+      // 거래 내역 DB와 동기화
+      try {
+        await syncTransactions(numericId);
+      } catch (syncErr) {
+        console.warn('[동기화 중 오류 발생] 무시하고 계속 진행:', syncErr);
+      }
+
       const res = await getTransactions(numericId);
       setTxList(res.data?.content || []);
     } catch (err) {
@@ -59,7 +68,7 @@ export default function AccountPage() {
       showToast('거래내역을 불러오지 못했어요');
       setTxList([]);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     if (cards.length > 0) loadTransactions(cards[0].id);
@@ -91,18 +100,21 @@ export default function AccountPage() {
     setSelectedTxItem(tx);
     setAddFormAmount(tx.amount);
 
-    if (tx.isClassified) {
-      try {
-        const res = await getTransactionDetail(tx.transactionId);
-        setDetailData(res.data || null);
-      } catch {
-        setDetailData(null);
+    // 항상 먼저 GET으로 기존 분류 details 확인
+    try {
+      const res = await getTransactionDetail(tx.transactionId);
+      if (res.data && res.data.classifications && res.data.classifications.length > 0) {
+        // details 존재 → edit (PUT)
+        setDetailData(res.data);
+        setView('edit');
+        return;
       }
-      setView('edit');
-    } else {
-      setDetailData(null);
-      setView('add');
+    } catch {
+      // GET 실패 → 신규 분류로 진행
     }
+    // details 없음 → add (POST)
+    setDetailData(null);
+    setView('add');
   };
 
   const handleDeleteCard = (idx: number) => {
@@ -127,19 +139,41 @@ export default function AccountPage() {
     }
   };
 
-  const buildSaveRequest = (items: { what: string; whom?: string[]; amount: number }[]): TransactionDetailsRequest => ({
-    classifications: items.map(item => ({
-      categoryId: categoryNames.indexOf(item.what) + 1 || 99,
-      amount: item.amount,
-      memo: '',
-      petAllocations: (item.whom || []).map((petName, i) => ({
-        petId: i + 1,
-        allocatedAmount: Math.floor(item.amount / (item.whom?.length || 1)),
+  const buildSaveRequest = (items: { what: string; whom?: string[]; amount: number }[]): TransactionDetailsRequest => {
+    const req: TransactionDetailsRequest = {
+      classifications: items.map(item => ({
+        categoryId: categoryNames.indexOf(item.what) + 1 || 99,
+        amount: item.amount,
+        memo: '',
+        petAllocations: (item.whom && item.whom.length > 0)
+          ? item.whom.map((petName, index) => {
+              const pet = pets.find(p => p.name === petName);
+              const numPets = item.whom!.length;
+              const baseAmount = Math.floor(item.amount / numPets);
+              const remainder = item.amount % numPets;
+              // 첫 번째 펫에게 나머지 금액을 모두 할당하여 총합을 맞춤
+              const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
+              
+              return {
+                petId: pet?.id || 0,
+                allocatedAmount,
+              };
+            })
+          : [],
       })),
-    })),
-  });
+    };
+    console.log('[buildSaveRequest] pets:', pets.map(p => ({ id: p.id, name: p.name })));
+    console.log('[buildSaveRequest] request body:', JSON.stringify(req, null, 2));
+    return req;
+  };
+
+
 
   // --- View routing ---
+
+  if (cardsLoading) {
+    return <AccountSkeleton />;
+  }
 
   if (view === 'cards') {
     return (
@@ -178,8 +212,12 @@ export default function AccountPage() {
           merchantName={selectedTxItem?.merchantName}
           onSave={async (data) => {
             if (selectedTxId) {
-              try { await saveTransactionDetails(Number(selectedTxId), buildSaveRequest(data.items || [])); }
-              catch (err) { console.error('[분류 저장 실패]', err); }
+              try {
+                await saveTransactionDetails(Number(selectedTxId), buildSaveRequest(data.items || []));
+              } catch (err: any) {
+                console.error('[분류 저장 실패]', err);
+                showToast(err?.status === 403 ? '해당 거래에 대한 권한이 없습니다' : '분류 저장에 실패했어요');
+              }
             }
             setSelectedTxId(null); setSelectedTxItem(null);
             if (card) loadTransactions(card.id);
@@ -213,8 +251,12 @@ export default function AccountPage() {
           }
           onSave={async (data) => {
             if (selectedTxId) {
-              try { await updateTransactionDetails(Number(selectedTxId), buildSaveRequest(data.items || [])); }
-              catch (err) { console.error('[분류 수정 실패]', err); }
+              try {
+                await updateTransactionDetails(Number(selectedTxId), buildSaveRequest(data.items || []));
+              } catch (err: any) {
+                console.error('[분류 수정 실패]', err);
+                showToast('분류 저장에 실패했어요');
+              }
             }
             setSelectedTxId(null); setSelectedTxItem(null); setDetailData(null);
             if (card) loadTransactions(card.id);

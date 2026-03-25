@@ -53,7 +53,7 @@ export const updatePet = async (petId: number, data: UpdatePetRequest) => {
     );
 };
 
-/** 반려동물 생애주기 — GET /api/v1/pets/life-cycle */
+/** 반려동물 생애주기 (단순 품종/나이 기반) — GET /api/v1/pets/life-cycle */
 export const getLifeCycleApi = async (breed: string, age: number): Promise<ApiResponse<LifeCycleResponse>> => {
     const params = new URLSearchParams({
         breed,
@@ -63,6 +63,28 @@ export const getLifeCycleApi = async (breed: string, age: number): Promise<ApiRe
     return await request<ApiResponse<LifeCycleResponse>>(
         `/api/v1/pets/life-cycle?${params.toString()}`,
         'GET'
+    );
+};
+
+/** 반려동물 생애주기 (petId 기반) — GET /api/v1/pets/life-cycle/{petId} */
+export const getLifeCycleByPetIdApi = async (petId: number): Promise<ApiResponse<LifeCycleResponse>> => {
+    return await request<ApiResponse<LifeCycleResponse>>(
+        `/api/v1/pets/life-cycle/${petId}`,
+        'GET'
+    );
+};
+
+/** 반려동물 생애주기 체크리스트 업데이트 — PUT /api/v1/pets/life-cycle/{petId}/checklists/{lifeStageId} */
+import { LifeCycleChecklistUpdateRequest } from '../types/pet';
+export const updateLifeCycleChecklistApi = async (
+    petId: number, 
+    lifeStageId: number, 
+    data: LifeCycleChecklistUpdateRequest
+): Promise<ApiResponse<Record<string, never>>> => {
+    return await request<ApiResponse<Record<string, never>>, LifeCycleChecklistUpdateRequest>(
+        `/api/v1/pets/life-cycle/${petId}/checklists/${lifeStageId}`,
+        'PUT',
+        { body: data }
     );
 };
 

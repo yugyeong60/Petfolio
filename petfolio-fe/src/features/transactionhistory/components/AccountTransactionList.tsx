@@ -47,20 +47,20 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
               </div>
 
               {txs.map((tx, idx) => {
-                const catColor = CATEGORY_COLORS[tx.categoryName] || '#888';
+                const catColor = CATEGORY_COLORS[tx.categoryName ?? ''] || '#888';
                 const isLast = idx === txs.length - 1;
 
                 return (
                   <div key={tx.transactionId}
-                    className="px-3.5 py-3 cursor-pointer transition-colors"
+                    className={`px-3.5 py-3 cursor-pointer transition-colors ${tx.isClassified ? 'opacity-60 grayscale-[20%]' : ''}`}
                     style={{
                       background: tx.isPetExpense && !tx.isClassified
                         ? 'linear-gradient(135deg, #e8f5e9, #f1f8e9)'
-                        : tx.isClassified ? '#f5f5f5' : '#fff',
+                        : tx.isClassified ? '#f9f9f9' : '#fff',
                       borderBottom: !isLast ? '1px solid #f0f0f2' : 'none',
                       borderLeft: tx.isPetExpense
                         ? '3px solid #4CAF50'
-                        : tx.isClassified ? '3px solid #bdbdbd' : '3px solid #FFB74D',
+                        : tx.isClassified ? '3px solid #e0e0e0' : '3px solid #FFB74D',
                       borderRadius: isLast ? '0 0 14px 14px' : 0,
                     }}
                     onClick={() => onTxClick(tx)}>
@@ -72,14 +72,14 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                             background: tx.isClassified && !tx.isPetExpense ? '#e0e0e0' : catColor,
                             color: tx.isClassified && !tx.isPetExpense ? '#757575' : '#fff',
                           }}>
-                          {tx.categoryName.slice(0, 1)}
+                          {(tx.categoryName || '미').slice(0, 1)}
                         </div>
                         <div>
                           <div className={`text-[0.82em] font-semibold ${tx.isClassified && !tx.isPetExpense ? 'text-[#9e9e9e]' : 'text-[var(--color-pet-text-dark)]'}`}>
                             {tx.merchantName}
                           </div>
                           <div className="text-[0.65em] mt-px text-[var(--color-pet-text-secondary)]">
-                            {tx.categoryName} · {tx.timeStr}
+                            {tx.categoryName || '미분류'} · {tx.timeStr}
                           </div>
                         </div>
                       </div>

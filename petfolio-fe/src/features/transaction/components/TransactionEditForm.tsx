@@ -3,7 +3,7 @@ import { Button } from '@/shared/components/common';
 import type { TransactionItem, TransactionEditFormProps, SubItem } from '../types';
 
 let nextId = 1;
-const genId = () => `sub-${nextId++}`;
+const genId = () => `edit-sub-${nextId++}-${Math.random().toString(36).substr(2, 5)}`;
 
 const InlineDropdown: React.FC<{
   options: string[];
@@ -101,11 +101,13 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
   };
 
   const handleSave = () => {
+    const saveItems = subItems.filter(s => s.what && s.amount > 0);
     onSave({
       ...transaction,
-      pets: [...new Set(subItems.flatMap((s) => s.whom))],
-      amount: totalAmount,
-    });
+      pets: [...new Set(saveItems.flatMap((s) => s.whom))],
+      amount: saveItems.reduce((sum, s) => sum + s.amount, 0),
+      items: saveItems.map((s) => ({ what: s.what, whom: s.whom, amount: s.amount })),
+    } as any);
   };
 
   return (

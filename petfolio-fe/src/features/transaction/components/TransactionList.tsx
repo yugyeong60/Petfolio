@@ -59,13 +59,15 @@ const TransactionList: React.FC<TransactionListProps> = ({
         const iconUrl = tx.iconSrc || categoryIcons[tx.category] || null;
         const isActive = activeId === tx.id;
 
+        const isMine = tx.recordedBy === '나' || !tx.recordedBy;
+
         return (
           <div key={tx.id}>
             {!isActive ? (
 
               <div
                 className="flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 hover:bg-pet-badge-bg/50 cursor-pointer"
-                onClick={() => (onEdit || onDelete) && setActiveId(tx.id)}
+                onClick={() => (isMine && (onEdit || onDelete)) && setActiveId(tx.id)}
               >
                 <div className="flex items-center gap-2 shrink-0">
                   <div
@@ -97,7 +99,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
             ) : (
 
               <div className="flex items-center gap-2 py-3 px-1 rounded-lg bg-pet-badge-bg transition-all duration-200">
-                {onEdit && (
+                {isMine && onEdit && (
                   <button
                     type="button"
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-pet-surface border border-pet-border text-sm font-medium text-pet-text cursor-pointer hover:bg-pet-grid transition-colors"
@@ -109,7 +111,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
                     수정
                   </button>
                 )}
-                {onDelete && (
+                {isMine && onDelete && (
                   <button
                     type="button"
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-pet-surface border border-pet-red/20 text-sm font-medium text-pet-red cursor-pointer hover:bg-pet-red/5 transition-colors"

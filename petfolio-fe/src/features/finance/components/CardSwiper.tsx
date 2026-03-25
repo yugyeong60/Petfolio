@@ -53,7 +53,9 @@ export const CardSwiper: React.FC<CardSwiperProps> = ({
 
       {/* 이번달 지출 */}
       <div className="text-center mb-6" style={{ visibility: isAddSlot ? 'hidden' : 'visible' }}>
-        <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">카드 이번달 지출</div>
+        <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">
+          {card?.bankType.toUpperCase() === 'CASH' ? '현금 이번달 지출' : '카드 이번달 지출'}
+        </div>
         <div className="text-[2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
           ₩{card ? card.balance.toLocaleString() : '0'}
         </div>
@@ -97,7 +99,48 @@ export const CardSwiper: React.FC<CardSwiperProps> = ({
                   <div className="text-[0.95em] font-bold text-[var(--color-pet-text-muted)]">카드 추가</div>
                 </div>
               </div>
+            ) : card!.bankType.toUpperCase() === 'CASH' ? (
+              /* ─── Cash (수동 등록) 형태 ─── */
+              <div className="relative">
+                <div onClick={() => { if (!deleteMode && card) onCardClick(card); }}
+                  className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(145deg, #F5F0E8 0%, #E8DDD0 40%, #DDD2C4 100%)',
+                    color: '#5A4A3A',
+                    cursor: deleteMode ? 'default' : 'pointer',
+                    boxShadow: '0 20px 60px rgba(0,0,0,0.10)',
+                    animation: deleteMode ? 'cardShake 0.4s ease-in-out infinite' : 'none',
+                  }}>
+                  <div className="absolute -top-10 -right-10 w-[200px] h-[200px] rounded-full" style={{ background: 'rgba(180,160,130,0.08)' }} />
+                  <div>
+                    <div className="flex justify-between">
+                      <span className="text-[1.05em] font-bold">현금</span>
+                      <span className="text-[1.8em]">💰</span>
+                    </div>
+                    <div className="text-[0.85em] opacity-60 mt-2">수동 등록</div>
+                  </div>
+                  <div className="flex flex-col items-center justify-center flex-1 gap-2">
+                    <div className="text-[3em]">🪙</div>
+                    <div className="text-[1.1em] font-bold opacity-80">Cash</div>
+                  </div>
+                  <div>
+                    <div className="text-[0.78em] opacity-70">{card!.cardName || '현금 지출'}</div>
+                    <div className="flex justify-between mt-1">
+                      <span className="text-[0.72em] opacity-50">수동 입력 내역</span>
+                      <span className="text-[0.88em] font-bold">₩{card!.balance.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {deleteMode && (
+                  <button onClick={() => onDeleteCard(currentCardIdx)}
+                    className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#FF3B30] border-2 border-white text-white text-[1.1em] font-bold flex items-center justify-center cursor-pointer shadow-[0_2px_8px_rgba(255,59,48,0.4)] z-10 leading-none">
+                    −
+                  </button>
+                )}
+              </div>
             ) : (
+              /* ─── 일반 카드 형태 ─── */
               <div className="relative">
                 <div onClick={() => { if (!deleteMode && card) onCardClick(card); }}
                   className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
@@ -166,8 +209,10 @@ export const CardSwiper: React.FC<CardSwiperProps> = ({
             <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.monthlyTxCount}건</div>
           </div>
           <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
-            <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">카드 유형</div>
-            <div className="text-[1.05em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.bankType}</div>
+            <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">결제 수단</div>
+            <div className="text-[1.05em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">
+              {card.bankType.toUpperCase() === 'CASH' ? '💰 현금' : card.bankType}
+            </div>
           </div>
         </div>
       )}

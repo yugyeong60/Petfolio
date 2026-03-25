@@ -487,3 +487,9 @@ input, button, select, textarea {
   70% { transform: rotate(1deg); }
   90% { transform: rotate(-0.5deg); }
 }
+
+/* Skeleton 컴포넌트 */
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

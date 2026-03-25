@@ -3,7 +3,7 @@ import { Button } from '@/shared/components/common';
 import type { TransactionAddFormProps, SubItem } from '../types';
 
 let nextId = 1;
-const genId = () => `add-${nextId++}`;
+const genId = () => `add-sub-${nextId++}-${Math.random().toString(36).substr(2, 5)}`;
 
 const InlineDropdown: React.FC<{
   options: string[];
@@ -134,7 +134,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
     setSubItems((prev) => prev.filter((s) => s.id !== id));
   };
 
-  const isValid = filledItems.length > 0 && !hasEmptyItem && !isOverLimit && isDirty;
+  const isValid = filledItems.length > 0 && !isOverLimit && isDirty;
 
   const handleSave = () => {
     if (!isValid) return;

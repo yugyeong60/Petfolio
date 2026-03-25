@@ -25,6 +25,7 @@ import { Box } from '@/shared/components/common/Box';
 import { colors, adaptive } from '@/shared/styles/colors';
 import { Package, PawPrint } from '@/shared/components/ui/icon';
 import { usePets } from '@/features/pet';
+import { SuppliesSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 /* ══════════════ 유틸 ══════════════ */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -158,6 +159,10 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
       onClose={() => { setShowForm(false); setEditData(null); }}
       onSave={() => { setShowForm(false); setEditData(null); load(); }}
     />;
+  }
+
+  if (loading && items.length === 0) {
+    return <SuppliesSkeleton />;
   }
 
   return (

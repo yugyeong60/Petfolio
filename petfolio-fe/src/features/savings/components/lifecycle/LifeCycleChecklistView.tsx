@@ -3,10 +3,12 @@ import { SavingsChecklist, ChecklistItem } from '../SavingsChecklist';
 
 interface LifeCycleChecklistViewProps {
   title: string;
-  checklist: { category: string; description: string }[];
+  checklist: { category: string; description: string; isChecked?: boolean }[];
   petId: number;
   stageName: string;
+  lifeStageId: number;
   stickerImageUrl?: string;
+  onToggle?: (category: string, isChecked: boolean) => void;
 }
 
 export const LifeCycleChecklistView: React.FC<LifeCycleChecklistViewProps> = ({
@@ -14,7 +16,9 @@ export const LifeCycleChecklistView: React.FC<LifeCycleChecklistViewProps> = ({
   checklist,
   petId,
   stageName,
+  lifeStageId,
   stickerImageUrl,
+  onToggle,
 }) => {
   // Use a unique key for the storage based on pet ID and stage name
   const storageKey = `petfolio_hlth_ck_${petId}_${stageName}`;
@@ -31,11 +35,13 @@ export const LifeCycleChecklistView: React.FC<LifeCycleChecklistViewProps> = ({
     
     return checklist.map((c, i) => {
       const id = String(i);
+      // API 데이터에서 isChecked가 있으면 우선 사용, 없으면 localStorage 우선순위
+      const isChecked = c.isChecked !== undefined ? c.isChecked : savedCheckedIds.includes(id);
       return { 
         id, 
         label: c.category, 
         description: c.description, 
-        isChecked: savedCheckedIds.includes(id) 
+        isChecked 
       };
     });
   });
@@ -45,6 +51,14 @@ export const LifeCycleChecklistView: React.FC<LifeCycleChecklistViewProps> = ({
       const next = prev.map(item => item.id === id ? { ...item, isChecked: !item.isChecked } : item);
       const checkedIds = next.filter(item => item.isChecked).map(item => item.id);
       localStorage.setItem(storageKey, JSON.stringify(checkedIds));
+      
+      // API 콜백
+      if (onToggle) {
+        const changedItem = next.find(item => item.id === id);
+        if (changedItem) {
+          onToggle(changedItem.label, changedItem.isChecked);
+        }
+      }
       return next;
     });
   };

@@ -12,9 +12,15 @@ import { RankingSection } from '@/features/finance/components/RankingSection';
 import { useToast } from '@/shared/context/ToastContext';
 import type { RankingEntry } from '@/features/finance';
 
-import Lottie from 'lottie-react';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import Image from 'next/image';
+import allIcon from '@/shared/components/ui/category/petsiter.png';
+import { usePets, STICKER_CATEGORIES } from '@/features/pet';
+
+import dynamic from 'next/dynamic';
+const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
+import happyDogLottie from '@/shared/components/lottle/Happy Dog.json';
+import blinkingKittyLottie from '@/shared/components/lottle/Blinking Kitty.json';
+import { DashboardSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
 
@@ -60,6 +66,8 @@ interface PetCompare {
 }
 
 export default function DashboardPage() {
+  const { getStickerByCategory, fetchStickers, stickerImages } = usePets();
+  
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
@@ -77,9 +85,15 @@ export default function DashboardPage() {
   /* ─── 펫 목록 조회 ─── */
   useEffect(() => {
     request<{ data: Pet[] }>('/api/v1/pets', 'GET')
-      .then(j => { if (j.data) setPets(j.data); })
+      .then(j => { 
+        if (j.data) {
+          setPets(j.data);
+          // Load stickers for each pet
+          j.data.forEach(p => fetchStickers(p.id));
+        }
+      })
       .catch(console.error);
-  }, []);
+  }, [fetchStickers]);
 
   /* ─── 월별 데이터 로딩 ─── */
   const loadData = useCallback(async (year: number, month: number) => {
@@ -169,19 +183,56 @@ export default function DashboardPage() {
     };
   }, [monthlySummary, petsDetail, selectedPetFilter]);
 
+  // CDF 근사 (오차 함수 기반 누적 정규 분포)
+  const calculateTopPercentage = (val: number, mean: number, sd: number) => {
+    if (sd <= 0) return 100;
+    const z = (val - mean) / sd;
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    if (z > 0) p = 1 - p;
+    // z가 상승(지출이 많음)할 때 누적분포확률 p는 상승.
+    // 많이 쓴 기준에서의 '상위 %' 라면 1 - p.
+    return Math.max(0, Math.min(100, Math.round((1 - p) * 100)));
+  };
+
   const spendingAnalysis = useMemo(() => {
     if (!petCompare) {
-      return { mySpending: 0, averageSpending: 0, standardDeviation: 0, comparisonCount: 0, topPercentage: 0 };
+      return { 
+        mySpending: 0, 
+        averageSpending: 0, 
+        standardDeviation: 0, 
+        topPercentage: 0,
+        zScore: 0,
+        breedName: '',
+        breedAverage: 0,
+        speciesName: '',
+        speciesAverage: 0 
+      };
     }
-    // z-score로 상위 퍼센트 계산
-    const zScore = petCompare.breedZScore;
-    const topPct = Math.max(0, Math.min(100, Math.round((1 - Math.abs(zScore) * 0.3) * 100)));
+    const zScore = petCompare.breedZScore || petCompare.speciesZScore || 0;
+    
+    const hasBreedCompare = petCompare.breedAverage > 0;
+    const avg = hasBreedCompare ? petCompare.breedAverage : petCompare.speciesAverage;
+    const stdDev = hasBreedCompare ? petCompare.breedStdDev : petCompare.speciesStdDev;
+
+    const myAmount = petCompare.myTotalAmount ?? 0;
+    const myZ = (avg === 0 && stdDev === 0) ? 0 : (myAmount - avg) / stdDev;
+    // Z-score 클리핑 (-3.4 ~ 3.4) 그래프 이탈 방지
+    const clampedZ = Math.max(-3.4, Math.min(3.4, myZ));
+
+    const topPct = (avg === 0 && stdDev === 0) ? 100 : calculateTopPercentage(myAmount, avg, stdDev);
+
     return {
-      mySpending: petCompare.myTotalAmount,
-      averageSpending: petCompare.breedAverage,
-      standardDeviation: petCompare.breedStdDev,
-      comparisonCount: 0,
+      mySpending: myAmount,
+      averageSpending: avg,
+      standardDeviation: stdDev,
       topPercentage: topPct,
+      zScore: clampedZ,
+      breedName: petCompare.breedName || '동일 품종',
+      breedAverage: petCompare.breedAverage || 0,
+      speciesName: petCompare.speciesName === 'DOG' ? '강아지' : petCompare.speciesName === 'CAT' ? '고양이' : '전체',
+      speciesAverage: petCompare.speciesAverage || 0,
     };
   }, [petCompare]);
 
@@ -198,15 +249,7 @@ export default function DashboardPage() {
   }, [pets]);
 
   if (loading) {
-    return (
-      <Box direction="column" alignItems="center" justifyContent="center"
-        htmlStyle={{ minHeight: '60vh' }}
-      >
-        <Paragraph typography="t5" color="var(--color-pet-text-muted)" className="animate-pulse">
-          로딩 중...
-        </Paragraph>
-      </Box>
-    );
+    return <DashboardSkeleton />;
   }
 
   const activeTab = TABS[activeTabIdx];
@@ -262,7 +305,7 @@ export default function DashboardPage() {
                     width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fcfcfc',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: selectedPetFilter === 'ALL' ? '2px solid white' : '1.5px solid #e5e7eb'
                   }}>
-                    <span style={{ fontSize: '14px', fontWeight: 800, color: '#78716c', letterSpacing: '-0.5px' }}>ALL</span>
+                    <Image src={allIcon} alt="전체" width={32} height={32} style={{ objectFit: 'contain' }} />
                   </div>
                 </div>
                 <span style={{ fontSize: '0.8rem', fontWeight: selectedPetFilter === 'ALL' ? 700 : 500, color: selectedPetFilter === 'ALL' ? 'var(--color-pet-text)' : 'var(--color-pet-text-muted)' }}>
@@ -288,11 +331,30 @@ export default function DashboardPage() {
                         width: '100%', height: '100%', borderRadius: '50%', backgroundColor: p.species === 'DOG' ? 'rgba(194,149,106,0.15)' : 'rgba(106,149,194,0.15)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: isSelected ? '2px solid white' : '1.5px solid #e5e7eb'
                       }}>
-                        {p.imageUrl ? (
-                          <img src={p.imageUrl} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        ) : (
-                          <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay style={{ width: 44, height: 44 }} />
-                        )}
+                        {(() => {
+                          const petStickers = stickerImages[p.id] || [];
+                          const hasRealGroomingSticker = petStickers.some(s => s.categoryId === STICKER_CATEGORIES.GROOMING);
+                          const stickerUrl = getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING);
+                          
+                          if (hasRealGroomingSticker && stickerUrl) {
+                            return (
+                              <img 
+                                src={stickerUrl} 
+                                alt={p.name} 
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                              />
+                            );
+                          }
+                          return (
+                            <div style={{ width: '130%', height: '130%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '10%' }}>
+                              <Lottie 
+                                animationData={p.species === 'DOG' ? happyDogLottie : blinkingKittyLottie} 
+                                loop={true} 
+                                style={{ width: '100%', height: '100%' }} 
+                              />
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                     <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--color-pet-text)' : 'var(--color-pet-text-muted)' }}>

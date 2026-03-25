@@ -9,8 +9,12 @@ export interface DashboardData {
     mySpending: number;
     averageSpending: number;
     standardDeviation: number;
-    comparisonCount: number;
     topPercentage: number;
+    zScore: number;
+    breedName: string;
+    breedAverage: number;
+    speciesName: string;
+    speciesAverage: number;
   };
   monthlySummary: {
     totalSpending: number;

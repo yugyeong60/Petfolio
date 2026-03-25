@@ -12,6 +12,8 @@ import { Badge } from '@/shared/components/common/Badge';
 import Lottie from 'lottie-react';
 import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
 import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import { usePets, STICKER_CATEGORIES } from '@/features/pet';
+import { HealthSkeleton } from '@/shared/components/skeleton/PageSkeletons';
 
 const LifeCycleWarningPage: React.FC = () => {
   const {
@@ -19,16 +21,23 @@ const LifeCycleWarningPage: React.FC = () => {
     selectedPetIndex,
     setSelectedPetIndex,
     lifeCycleData,
-    lcLoading,
     selectedStageIndex,
     setSelectedStageIndex,
-    stickerImageUrl,
     stages,
     selectedStage,
-    currentPet,
+    currentPet: currentPetRaw,
+    lcLoading,
+    stickerImageUrl,
+    updateChecklist,
   } = useLifeCycleData();
 
-  const currentPetTyped = currentPet as PetItem | undefined;
+  const { getStickerByCategory } = usePets();
+
+  const currentPetTyped = currentPetRaw as PetItem | undefined;
+
+  if (lcLoading && pets.length === 0) {
+    return <HealthSkeleton />;
+  }
 
   return (
     <div
@@ -60,11 +69,11 @@ const LifeCycleWarningPage: React.FC = () => {
                     width: '100%', height: '100%', borderRadius: '50%', backgroundColor: p.species === 'DOG' ? 'rgba(194,149,106,0.15)' : 'rgba(106,149,194,0.15)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid white'
                   }}>
-                    {p.imageUrl ? (
-                      <img src={p.imageUrl} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay style={{ width: 44, height: 44 }} />
-                    )}
+                    <img 
+                      src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING) || (p.species === 'DOG' ? '/images/default_dog.png' : '/images/default_cat.png')} 
+                      alt={p.name} 
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    />
                   </div>
                 </div>
                 <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? adaptive.grey900 : adaptive.grey500 }}>
@@ -84,14 +93,13 @@ const LifeCycleWarningPage: React.FC = () => {
         htmlStyle={{ marginBottom: '1.25rem', padding: '0 0.25rem' }}
       >
         <Box direction="row" alignItems="center" gap="small">
-          {/* Lottie Avatar */}
+          {/* Lottie Avatar -> Sticker Avatar */}
           <div className="w-[44px] h-[44px] rounded-full flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm"
                style={{ background: currentPetTyped?.species === 'DOG' ? 'rgba(194, 149, 106, 0.15)' : 'rgba(106, 149, 194, 0.15)' }}>
-            <Lottie 
-              animationData={currentPetTyped?.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-              loop 
-              autoplay 
-              style={{ width: 44, height: 44 }} 
+            <img 
+              src={getStickerByCategory(currentPetTyped?.id || 0, STICKER_CATEGORIES.GROOMING) || (currentPetTyped?.species === 'DOG' ? '/images/default_dog.png' : '/images/default_cat.png')}
+              alt={currentPetTyped?.name || 'Pet'}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
           <Box direction="column">
@@ -198,9 +206,15 @@ const LifeCycleWarningPage: React.FC = () => {
                 key={`${currentPetTyped.id}-${selectedStageIndex}`} 
                 title="건강 관리 체크리스트"
                 stageName={selectedStage.stageName.split(' ')[0]} 
+                lifeStageId={selectedStage.lifeStageId || 0}
                 checklist={selectedStage.checklist}
                 petId={currentPetTyped.id}
                 stickerImageUrl={stickerImageUrl}
+                onToggle={async (category: string, isChecked: boolean) => {
+                  if (selectedStage.lifeStageId) {
+                    await updateChecklist(selectedStage.lifeStageId, category, isChecked);
+                  }
+                }}
               />
             </Box>
           </div>
