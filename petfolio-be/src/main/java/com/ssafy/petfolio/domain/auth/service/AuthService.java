@@ -106,6 +106,10 @@ public class AuthService {
             throw new BusinessException(GlobalErrorCode.INVALID_LOGIN);
         }
 
+        if (user.getStatus() == UserStatus.DELETED) {
+            throw new BusinessException(GlobalErrorCode.DELETED_USER);
+        }
+
         String accessToken = jwtTokenProvider.createAccessToken(
                 user.getId(),
                 user.getRole().name()
