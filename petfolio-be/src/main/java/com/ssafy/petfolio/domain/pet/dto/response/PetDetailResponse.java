@@ -40,6 +40,10 @@ public class PetDetailResponse {
     @Schema(description = "기타 메모", example = "알레르기 있음")
     private String memo;
 
+    @Schema(description = "이미지 URL", example = "https://example.com/image.jpg")
+    @JsonProperty("image_url")
+    private String imageUrl;
+
     @Schema(description = "등록 일시", example = "2023-10-01T12:00:00Z")
     @JsonProperty("created_at")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'", timezone = "UTC")
@@ -56,6 +60,7 @@ public class PetDetailResponse {
                 .weight(pet.getWeight())
                 .isNeutered(pet.getIsNeutered())
                 .memo(pet.getMemo())
+                .imageUrl(pet.getImageUrl())
                 .createdAt(pet.getCreatedAt())
                 .build();
     }
