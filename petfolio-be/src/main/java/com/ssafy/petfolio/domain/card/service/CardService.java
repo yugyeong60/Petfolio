@@ -49,11 +49,11 @@ public class CardService {
                 .findFirst()
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_CARD_INFO));
 
-        String maskedCardNo = matchedCard.getCardNo().substring(0, 12) + "****";
+        String cardNo = matchedCard.getCardNo();
 
         Card newCard = Card.builder()
                 .user(user)
-                .cardNo(maskedCardNo)
+                .cardNo(cardNo)
                 .cardName(matchedCard.getCardName())
                 .cvc(matchedCard.getCvc())
                 .cardIssuerName(matchedCard.getCardIssuerName())
