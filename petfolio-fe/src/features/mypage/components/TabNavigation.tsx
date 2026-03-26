@@ -14,7 +14,6 @@ const TAB_ICONS: Record<Tab, typeof settingImg> = {
 
 export const TABS: { id: Tab; label: string }[] = [
   { id: 'account', label: '계정 관리' },
-  { id: 'pet',     label: '반려동물 관리' },
   { id: 'group',   label: '그룹 관리' },
 ];
 

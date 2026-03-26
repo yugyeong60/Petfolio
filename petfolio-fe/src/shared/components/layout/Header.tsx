@@ -10,7 +10,7 @@ const pageTitles: Record<string, string> = {
     '/': '홈',
     '/account': '거래 관리',
     '/ledger': '가계부',
-    '/health': '생애주기',
+    '/health': '반려동물 관리',
     '/report': '리포트',
     '/supplies': '소모품',
 };
