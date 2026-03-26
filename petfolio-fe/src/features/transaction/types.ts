@@ -56,7 +56,7 @@ export interface TransactionProps {
 export interface TransactionEditFormProps {
   transaction: TransactionItem;
   categoryOptions: string[];
-  petList: string[];
+  petList: { id: number; name: string }[];
   onSave: (updated: TransactionItem) => void;
   onCancel: () => void;
 }
@@ -64,13 +64,13 @@ export interface TransactionEditFormProps {
 export interface TransactionAddFormProps {
   dateString?: string;
   categoryOptions: string[];
-  petList: string[];
+  petList: { id: number; name: string }[];
   initialAmount?: number;
   initialItems?: SubItem[];
   maxAmount?: number;
   merchantName?: string;
   hideHeader?: boolean;
-  onSave: (data: { date?: string; category?: string; pets?: string[]; amount?: number; items: Omit<SubItem, 'id'>[] }) => void;
+  onSave: (data: { date?: string; category?: string; pets?: number[]; amount?: number; items: Omit<SubItem, 'id'>[] }) => void;
   onCancel: () => void;
 }
 
@@ -81,7 +81,7 @@ export interface TransactionFormProps {
 
   dateString?: string;
   categoryOptions: string[];
-  petList: string[];
+  petList: { id: number; name: string }[];
   onSave: (data: TransactionItem) => void;
   onCancel: () => void;
 }
@@ -89,6 +89,6 @@ export interface TransactionFormProps {
 export interface SubItem {
   id: string;
   what: string;
-  whom: string[];
+  whom: number[];
   amount: number;
 }

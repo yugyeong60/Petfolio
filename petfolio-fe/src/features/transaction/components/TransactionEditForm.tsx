@@ -63,7 +63,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
   const [subItems, setSubItems] = useState<SubItem[]>(
     transaction.subItems && transaction.subItems.length > 0
       ? transaction.subItems
-      : [{ id: genId(), what: transaction.category, whom: [...transaction.pets], amount: transaction.amount }],
+      : [{ id: genId(), what: transaction.category, whom: transaction.pets.map(pName => petList.find(p => p.name === pName)?.id).filter(id => id != null) as number[], amount: transaction.amount }],
   );
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category' | 'pet'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
@@ -79,13 +79,13 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
     );
   };
 
-  const togglePet = (itemId: string, pet: string) => {
+  const togglePet = (itemId: string, petId: number) => {
     setSubItems((prev) =>
       prev.map((s) => {
         if (s.id !== itemId) return s;
-        const pets = s.whom.includes(pet)
-          ? s.whom.filter((p) => p !== pet)
-          : [...s.whom, pet];
+        const pets = s.whom.includes(petId)
+          ? s.whom.filter((p) => p !== petId)
+          : [...s.whom, petId];
         return { ...s, whom: pets };
       })
     );
@@ -104,9 +104,9 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
     const saveItems = subItems.filter(s => s.what && s.amount > 0);
     onSave({
       ...transaction,
-      pets: [...new Set(saveItems.flatMap((s) => s.whom))],
+      pets: [...new Set(saveItems.flatMap((s) => s.whom.map(id => petList.find(p => p.id === id)?.name || '')))].filter(Boolean) as string[],
       amount: saveItems.reduce((sum, s) => sum + s.amount, 0),
-      items: saveItems.map((s) => ({ what: s.what, whom: s.whom, amount: s.amount })),
+      subItems: saveItems,
     } as any);
   };
 
@@ -223,19 +223,19 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 <span className="text-sm text-pet-text-muted shrink-0">누구에게 사줬나요?</span>
                 <div className="flex flex-wrap gap-1.5 justify-end">
                   {petList.map((pet) => {
-                    const isSelected = item.whom.includes(pet);
+                    const isSelected = item.whom.includes(pet.id);
                     return (
                       <button
-                        key={pet}
+                        key={pet.id}
                         type="button"
                         className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-all duration-150 ${
                           isSelected
                             ? 'bg-blue-500 text-white border-blue-500 shadow-sm'
                             : 'bg-pet-surface text-pet-text-muted border-pet-border hover:border-blue-300'
                         }`}
-                        onClick={() => togglePet(item.id, pet)}
+                        onClick={() => togglePet(item.id, pet.id)}
                       >
-                        {pet}
+                        {pet.name}
                       </button>
                     );
                   })}
@@ -251,8 +251,12 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 {editingAmountId === item.id ? (
                   <input
                     type="number"
+                    max={100000000}
                     value={item.amount || ''}
-                    onChange={(e) => updateField(item.id, 'amount', Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      updateField(item.id, 'amount', val > 100000000 ? 100000000 : Math.max(0, val));
+                    }}
                     onBlur={() => setEditingAmountId(null)}
                     onKeyDown={(e) => e.key === 'Enter' && setEditingAmountId(null)}
                     autoFocus
