@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.pet.service;
+package com.ssafy.petfolio.global.common.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
-public class PetSseService {
+public class SseService {
 
     // 작업(jobId)별 SseEmitter를 관리하기 위한 맵
     private final Map<String, SseEmitter> emitters = new ConcurrentHashMap<>();
@@ -24,33 +24,35 @@ public class PetSseService {
      * @return SseEmitter 객체
      */
     public SseEmitter subscribe(String jobId) {
-        SseEmitter emitter = new SseEmitter(DEFAULT_TIMEOUT);
-        
-        emitters.put(jobId, emitter);
+        return createEmitter(jobId, DEFAULT_TIMEOUT);
+    }
 
-        // 콜백 설정
+    public SseEmitter subscribeWithCustomTimeout(String id, Long timeoutMillis) {
+        return createEmitter(id, timeoutMillis);
+    }
+    private SseEmitter createEmitter(String id, Long timeoutMillis) {
+        SseEmitter emitter = new SseEmitter(timeoutMillis);
+        emitters.put(id, emitter);
+
         emitter.onCompletion(() -> {
-            log.info("SSE 연결 정상 종료 (jobId: {})", jobId);
-            emitters.remove(jobId);
+            log.info("SSE 연결 정상 종료 (ID: {})", id);
+            emitters.remove(id);
         });
         emitter.onTimeout(() -> {
-            log.info("SSE 연결 타임아웃 (jobId: {})", jobId);
-            emitters.remove(jobId);
+            log.info("SSE 연결 타임아웃 (ID: {})", id);
+            emitters.remove(id);
         });
         emitter.onError((e) -> {
-            log.error("SSE 연결 중 에러 발생 (jobId: {})", jobId, e);
-            emitters.remove(jobId);
+            log.error("SSE 연결 중 에러 발생 (ID: {})", id, e);
+            emitters.remove(id);
         });
 
-        // 503 Service Unavailable 에러를 방지하기 위해 첫 연결 시 더미 데이터 전송
         try {
-            emitter.send(SseEmitter.event()
-                    .name("connect")
-                    .data("Connected successfully."));
-            log.info("SSE 연결 성공 (jobId: {})", jobId);
+            emitter.send(SseEmitter.event().name("connect").data("Connected successfully."));
+            log.info("SSE 연결 성공 (ID: {})", id);
         } catch (IOException e) {
-            log.error("초기 SSE 이벤트 전송 실패 (jobId: {})", jobId, e);
-            emitters.remove(jobId);
+            log.error("초기 SSE 이벤트 전송 실패 (ID: {})", id, e);
+            emitters.remove(id);
         }
 
         return emitter;

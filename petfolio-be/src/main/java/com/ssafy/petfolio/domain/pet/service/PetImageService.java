@@ -8,14 +8,12 @@ import com.ssafy.petfolio.domain.pet.dto.response.PetImageUploadResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.StickerResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.gpu.GpuRedisCheckResponse;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
-import com.ssafy.petfolio.domain.pet.entity.PetStatus;
 import com.ssafy.petfolio.domain.pet.entity.Sticker;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
 import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
-import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
-import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
+import com.ssafy.petfolio.global.common.service.SseService;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.infra.S3.S3Service;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -42,7 +39,7 @@ public class PetImageService {
     private final StickerRepository stickerRepository;
     private final PetAccessValidator petAccessValidator;
     private final PetRepository petRepository;
-    private final PetSseService petSseService;
+    private final SseService sseService;
 
     private static final String PENDING_QUEUE_KEY = "gpu:jobs:pending";
 
@@ -92,11 +89,11 @@ public class PetImageService {
                 .map(GpuAnswerRequest.OutputDto::getOutputImagePath)
                 .collect(Collectors.toList());
 
-            petSseService.sendToClient(jobId, "complete", generatedImages);
+            sseService.sendToClient(jobId, "complete", generatedImages);
 
         } else {
             log.error("❌ [작업 실패] GPU 작업 실패 Job ID: {}", jobId);
-            petSseService.sendToClient(jobId, "error", "GPU 이미지 생성 실패");
+            sseService.sendToClient(jobId, "error", "GPU 이미지 생성 실패");
             // 실패했을 경우의 예외 처리 (재시도 로직)
             Integer petId = requestDto.getPetId();
             createJob(petId);
