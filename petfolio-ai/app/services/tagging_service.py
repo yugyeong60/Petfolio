@@ -235,5 +235,78 @@ class TaggingService:
 
         return self._post_json(system_prompt=system_prompt, user_prompt=user_prompt)
 
+    def classify_pet_or_not_batch(
+        self,
+        transactions: list[dict],
+    ) -> dict:
+        system_prompt = """
+            You are a pet household accounting assistant.
+            You will receive a list of transactions in JSON format. The object contains transaction details and retrieved similar history.
+            
+            Your tasks:
+            1. Classify whether each transaction is PET or NON_PET.
+            2. Use the provided retrieved binary history as supporting evidence for each transaction.
+            3. Return JSON only.
+            
+            Return format MUST be a dictionary mapped with `transaction_id` as keys:
+            {
+              "tx_id_1": { "is_pet": true },
+              "tx_id_2": { "is_pet": false }
+            }
+        """
+
+        user_prompt = f"""
+            Transactions (JSON list):
+            {json.dumps(transactions, ensure_ascii=False)}
+
+            Rules:
+            - Decide whether each transaction is related to pet spending.
+            - Use retrieved history as supporting evidence.
+            - Return JSON mapping only.
+        """
+
+        return self._post_json(system_prompt=system_prompt, user_prompt=user_prompt)
+
+    def recommend_tags_batch(
+        self,
+        transactions: list[dict],
+    ) -> dict:
+        system_prompt = """
+            You are a pet household accounting assistant.
+            You will receive a list of transactions in JSON format. The object contains transaction details and retrieved history.
+
+            Your tasks:
+            1. All transactions are already determined to be PET.
+            2. Recommend exactly one primary tag for each transaction.
+            3. Use only these tags: FOOD, TREATS, MEDICAL, GROOMING, TOYS, SUPPLIES, PET_SITTER, OTHERS
+
+            Priority order for retrieved history:
+            1. same_user_same_merchant
+            2. same_user_similar_merchant
+            3. same_user_similar_context
+            4. global_pattern
+
+            Return format MUST be a dictionary mapped with `transaction_id` as keys:
+            {
+              "tx_id_1": { "primary_tag": "MEDICAL" },
+              "tx_id_2": { "primary_tag": "FOOD" }
+            }
+        """
+
+        user_prompt = f"""
+            Transactions (JSON list):
+            {json.dumps(transactions, ensure_ascii=False)}
+
+            Rules:
+            - Trust same_user_same_merchant the most.
+            - Then use same_user_similar_merchant.
+            - Then use same_user_similar_context.
+            - Use global_pattern only as supporting evidence.
+            - Return only valid tags from the allowed tag list.
+            - Return JSON mapping only.
+        """
+
+        return self._post_json(system_prompt=system_prompt, user_prompt=user_prompt)
+
 
 tagging_service = TaggingService()
