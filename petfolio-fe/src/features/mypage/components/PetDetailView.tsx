@@ -23,6 +23,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
   const [imageUrl, setImageUrl] = useState<string | null>(pet.image_url || pet.imageUrl || null);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<UpdatePetRequest>({});
+  const [weightInputStr, setWeightInputStr] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<PetDetailData | null>(null);
   const [deletingImage, setDeletingImage] = useState(false);
   const [memoTagInput, setMemoTagInput] = useState('');
@@ -52,6 +53,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
       is_neutered: selectedPet.is_neutered,
       memo: selectedPet.memo,
     });
+    setWeightInputStr(String(selectedPet.weight ?? ''));
     setEditing(true);
   };
 
@@ -115,6 +117,146 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
               <button onClick={startEditing} className="text-[0.8rem] font-bold text-gray-400 bg-transparent border-none cursor-pointer hover:text-gray-600 transition-colors">수정</button>
               <button onClick={() => setDeleteTarget(selectedPet)} className="text-[0.8rem] font-bold text-red-400 bg-transparent border-none cursor-pointer hover:text-red-500 transition-colors">삭제</button>
             </div>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+
+            {/* 이름 + 품종 */}
+            <div className="flex-1 min-w-0">
+              {editing ? (
+                <div className="flex flex-col gap-2">
+                  <input value={editForm.name || ''} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
+                    style={{ ...inputStyle, fontSize: '1rem', fontWeight: 700 }} placeholder="이름" />
+                  <input value={editForm.breed || ''} onChange={e => setEditForm(f => ({ ...f, breed: e.target.value }))}
+                    style={inputStyle} placeholder="품종" />
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[1.15rem] font-bold" style={{ color: 'var(--color-pet-text, #3d2c1e)' }}>
+                      {selectedPet.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 mt-1">
+                    <span className="text-[0.78rem]" style={{ color: 'var(--color-pet-text-secondary, #8c7d6e)' }}>
+                      {genderLabel} · {selectedPet.weight}kg
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* 액션 버튼 */}
+          <div className="flex items-center gap-2 mt-4">
+            <div className="flex-1" />
+            {editing ? (
+              <>
+                <Button size="small" color="dark" variant="weak" onClick={() => setEditing(false)}
+                  htmlStyle={{ fontSize: '0.78rem' }}>취소</Button>
+                <Button size="small" color="primary" variant="fill" onClick={handleSaveEdit}
+                  htmlStyle={{ fontSize: '0.78rem' }}>저장</Button>
+              </>
+            ) : (
+              <>
+                <Button size="small" color="dark" variant="weak" onClick={startEditing}
+                  htmlStyle={{ fontSize: '0.78rem' }}>수정</Button>
+                <Button size="small" color="danger" variant="weak" onClick={() => setDeleteTarget(selectedPet)}
+                  htmlStyle={{ fontSize: '0.78rem' }}>삭제</Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ─── 기본 정보 카드 ─── */}
+      <div
+        className="rounded-2xl p-5"
+        style={{
+          background: 'var(--color-pet-surface, #fff)',
+          border: '1px solid var(--color-pet-border, #ede9e3)',
+          boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+        }}
+      >
+        <div className="text-[0.82rem] font-semibold mb-3" style={{ color: 'var(--color-pet-text-secondary, #8c7d6e)' }}>
+          기본 정보
+        </div>
+
+        {editing ? (
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>생년월일</span>
+              <input type="date" value={editForm.birthdate || ''} onChange={e => setEditForm(f => ({ ...f, birthdate: e.target.value }))} style={inputStyle} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>성별</span>
+              <select value={editForm.gender || 'MALE'} onChange={e => setEditForm(f => ({ ...f, gender: e.target.value as 'MALE' | 'FEMALE' }))} style={inputStyle}>
+                <option value="MALE">수컷</option><option value="FEMALE">암컷</option>
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>몸무게</span>
+              <input type="text" inputMode="decimal" value={weightInputStr}
+                onChange={e => {
+                  let val = e.target.value.replace(/[^0-9.]/g, '');
+                  const dots = val.match(/\./g);
+                  if (dots && dots.length > 1) val = val.substring(0, val.lastIndexOf('.'));
+                  if (/^\d{0,2}(\.\d{0,2})?$/.test(val)) {
+                    setWeightInputStr(val);
+                    setEditForm(f => ({ ...f, weight: parseFloat(val) || 0 }));
+                  }
+                }}
+                style={inputStyle} placeholder="kg" />
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-0">
+            {infoItems.map(info => (
+              <div key={info.label} className="flex flex-col items-center gap-1 py-2">
+                <span className="text-[0.7rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
+                  {info.label}
+                </span>
+                <span className="text-[0.88rem] font-bold" style={{ color: 'var(--color-pet-text, #3d2c1e)' }}>
+                  {info.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ─── 건강 정보 카드 ─── */}
+      <div
+        className="rounded-2xl p-5"
+        style={{
+          background: 'var(--color-pet-surface, #fff)',
+          border: '1px solid var(--color-pet-border, #ede9e3)',
+          boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
+        }}
+      >
+        <div className="flex items-center gap-2 mb-3">
+          <Image src={hospitalImg} alt="" width={36} height={36} className="object-contain" />
+          <span className="text-[0.82rem] font-semibold" style={{ color: 'var(--color-pet-text-secondary, #8c7d6e)' }}>
+            건강 특이사항
+          </span>
+        </div>
+
+        {/* 중성화 */}
+        <div
+          className="flex items-center justify-between py-3 px-3.5 rounded-xl mb-2"
+          style={{ background: 'var(--color-pet-bg, #faf9f7)' }}
+        >
+          <span className="text-[0.85rem] font-medium" style={{ color: 'var(--color-pet-text, #3d2c1e)' }}>
+            중성화
+          </span>
+          {editing ? (
+            <select value={editForm.is_neutered ? 'true' : 'false'}
+              onChange={e => setEditForm(f => ({ ...f, is_neutered: e.target.value === 'true' }))}
+              style={{ ...inputStyle, width: 'auto', padding: '4px 10px', fontSize: '0.8rem' }}>
+              <option value="true">완료</option><option value="false">미완</option>
+            </select>
+          ) : (
+            <Badge size="small" color={selectedPet.is_neutered ? 'green' : 'grey'} variant="fill">
+              {selectedPet.is_neutered ? '완료' : '미완'}
+            </Badge>
           )}
 
           {/* 상단: 아바타 + 이름/정보 */}

@@ -131,9 +131,16 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
                 onChange={(e) => update('birthdate', e.target.value)}
                 className={`${inputCls()} flex-1`}
               />
-              <input type="number" value={form.weight}
-                onChange={(e) => update('weight', e.target.value)}
-                placeholder="몸무게 (kg)" step="0.1" min="0"
+              <input type="text" inputMode="decimal" value={form.weight}
+                onChange={(e) => {
+                  let val = e.target.value.replace(/[^0-9.]/g, '');
+                  const dots = val.match(/\./g);
+                  if (dots && dots.length > 1) val = val.substring(0, val.lastIndexOf('.'));
+                  if (/^\d{0,2}(\.\d{0,2})?$/.test(val)) {
+                    update('weight', val);
+                  }
+                }}
+                placeholder="몸무게 (kg)"
                 className={`${inputCls()} flex-1`}
               />
             </Box>

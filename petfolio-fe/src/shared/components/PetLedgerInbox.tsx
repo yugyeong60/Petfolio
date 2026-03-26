@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TransactionAddForm from '@/features/transaction/components/TransactionAddForm';
 import { useCategories } from '@/shared/context/CategoryContext';
+import { usePets } from '@/features/pet/context/PetContext';
 
 export interface Entry {
   id: string;
@@ -215,6 +216,7 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
   const [isPet, setIsPet] = useState(tx.isPetAI && !tx.isRejected);
   const totalAmount = Math.abs(tx.amount);
   const { categoryNames } = useCategories();
+  const { pets } = usePets();
 
   return (
     <>
@@ -279,16 +281,20 @@ function DetailEditorSheet({ tx, onSave, onClose }: {
             <TransactionAddForm
               dateString={tx.date}
               categoryOptions={categoryNames}
-              petList={['초코', '나비']}
+              petList={pets.map(p => ({ id: p.id, name: p.name }))}
               initialAmount={totalAmount}
               hideHeader
               onSave={(data) => {
-                const entries: Entry[] = data.items.map((item, idx) => ({
-                  id: `entry-${tx.id}-${idx}-${Date.now()}`,
-                  category: item.what || '기타',
-                  petName: item.whom[0] || '',
-                  amount: item.amount,
-                }));
+                const entries: Entry[] = data.items.map((item, idx) => {
+                  const firstPetId = item.whom[0];
+                  const firstPetName = pets.find(p => p.id === firstPetId)?.name || '';
+                  return {
+                    id: `entry-${tx.id}-${idx}-${Date.now()}`,
+                    category: item.what || '기타',
+                    petName: firstPetName,
+                    amount: item.amount,
+                  };
+                });
                 onSave(entries, true);
               }}
               onCancel={onClose}

@@ -70,6 +70,7 @@ export const LoginForm: React.FC = () => {
       <div className="mb-2">
         <input type="text" value={email}
           onChange={(e) => { setEmail(e.target.value); setFieldErrors(prev => { const n = {...prev}; delete n.email; return n; }); setGeneralError(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleLogin(e as unknown as React.FormEvent); } }}
           placeholder="이메일" className={inputClassName(!!fieldErrors.email)}
         />
         {fieldErrors.email && (
@@ -81,6 +82,7 @@ export const LoginForm: React.FC = () => {
       <div className="mb-2">
         <input type="password" value={password}
           onChange={(e) => { setPassword(e.target.value); setFieldErrors(prev => { const n = {...prev}; delete n.password; return n; }); setGeneralError(''); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleLogin(e as unknown as React.FormEvent); } }}
           placeholder="비밀번호" className={inputClassName(!!fieldErrors.password)}
         />
         {fieldErrors.password && (
@@ -94,7 +96,7 @@ export const LoginForm: React.FC = () => {
           <Paragraph.Text>{generalError}</Paragraph.Text>
         </Paragraph>
       )}
-      <Button display="block" size="xlarge" color="primary" loading={isLoading}
+      <Button display="block" size="xlarge" color="primary" loading={isLoading} type="submit"
         onClick={() => handleLogin({ preventDefault: () => {} } as React.FormEvent)}>
         로그인
       </Button>

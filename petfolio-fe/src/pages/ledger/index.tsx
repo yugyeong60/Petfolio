@@ -59,7 +59,7 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
     const subItems: SubItem[] = group.map((d) => ({
       id: genSubId(),
       what: d.categoryName,
-      whom: d.petNames,
+      whom: d.petNames as any,
       amount: d.amount,
     }));
 
@@ -513,7 +513,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
             <TransactionAddForm
               dateString={selectedDate || new Date().toISOString().slice(0, 10)}
               categoryOptions={categoryNames}
-              petList={globalPets.map(p => p.name)}
+              petList={globalPets.map(p => ({ id: p.id, name: p.name }))}
               initialAmount={editingTx?.amount ?? 0}
               maxAmount={editingTx?.amount ?? 0}
               merchantName={editingTx?.store}
@@ -522,7 +522,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                   ? detailData.classifications.map((cls: any, i: number) => ({
                     id: `edit-${i}`,
                     what: cls.categoryName,
-                    whom: cls.petAllocations.map((p: any) => p.petName),
+                    whom: cls.petAllocations.map((p: any) => p.petId),
                     amount: cls.amount,
                   }))
                   : undefined
@@ -533,16 +533,15 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                   try {
                     for (const item of (data as any).items || []) {
                       const catMeta = CATEGORY_META.find(c => c.name === item.what);
-                      const petNames = item.whom || [];
-                      const numPets = Math.max(petNames.length, 1);
+                      const petIds = item.whom || [];
+                      const numPets = Math.max(petIds.length, 1);
                       const baseAmount = Math.floor(item.amount / numPets);
                       const remainder = item.amount % numPets;
 
-                      const petAllocations = petNames.map((petName: string, index: number) => {
-                        const pet = globalPets.find(p => p.name === petName);
+                      const petAllocations = petIds.map((petId: number, index: number) => {
                         const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
                         return {
-                          petId: pet?.id || 0,
+                          petId,
                           allocatedAmount,
                         };
                       });
@@ -568,8 +567,8 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                     const categoryNamesList = Object.keys(CATEGORY_COLORS);
                     const updateData = {
                       classifications: (data as any).items.map((item: any) => {
-                        const petNames = item.whom || [];
-                        const numPets = Math.max(petNames.length, 1);
+                        const petIds = item.whom || [];
+                        const numPets = Math.max(petIds.length, 1);
                         const baseAmount = Math.floor(item.amount / numPets);
                         const remainder = item.amount % numPets;
 
@@ -577,11 +576,10 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                           categoryId: categoryNamesList.indexOf(item.what) + 1 || 99,
                           amount: item.amount,
                           memo: '',
-                          petAllocations: petNames.map((petName: string, index: number) => {
-                            const pet = globalPets.find(p => p.name === petName);
+                          petAllocations: petIds.map((petId: number, index: number) => {
                             const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
                             return {
-                              petId: pet?.id || 0,
+                              petId,
                               allocatedAmount,
                             };
                           })
