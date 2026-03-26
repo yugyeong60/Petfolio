@@ -5,7 +5,7 @@ import type { TransactionListItem } from '@/features/transaction/types/transacti
 import { updatePetExpense } from '@/features/transaction/api/updatePetExpenseApi';
 
 interface AccountTransactionListProps {
-  card: { bankName: string; cardName: string; cardNumber: string; balance: number; interestRate: string };
+  card: { bankName: string; cardName: string; cardNumber: string; balance: number; getMonthlyTotalCount: number };
   txByDate: Record<string, (TransactionListItem & { dateStr: string; timeStr: string })[]>;
   petNames: string[];
   isLoading?: boolean;
@@ -32,7 +32,7 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
       <div className="flex items-center gap-3 mb-4">
         <button onClick={onBack}
           className="bg-transparent border-none text-[1.2em] cursor-pointer">←</button>
-        <span className="text-[1.05em] font-extrabold text-[var(--color-pet-text-dark)]">
+        <span className="text-[1.05em] font-extrabold text-[var(--color-pet-text-dark)] flex-1">
           {card.cardName.replace(' 체크카드', '')}
         </span>
       </div>
@@ -40,8 +40,7 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
       <div className="bg-white rounded-2xl p-5 mb-3">
         <div>
           <div className="text-[0.72em] text-[#007AFF] font-medium">{card.bankName} {card.cardNumber}</div>
-          <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.balance.toLocaleString()}원</div>
-          <div className="text-[0.72em] text-[var(--color-pet-text-secondary)] mt-0.5">{card.interestRate}</div>
+          <div className="text-[1.8em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.getMonthlyTotalCount.toLocaleString()}원</div>
         </div>
       </div>
 
@@ -54,7 +53,8 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                 <Skeleton width={60} height={14} />
               </div>
               {[1, 2, 3].map((item, idx) => (
-                <div key={item} className="px-3.5 py-3 animate-pulse" style={{ background: '#fafafa', borderBottom: idx < 2 ? '1px solid #f0f0f2' : 'none', borderLeft: '3px solid #e0e0e0', borderRadius: idx === 2 ? '0 0 14px 14px' : 0 }}>
+                <div key={item} className="px-3.5 py-3 animate-pulse flex items-center gap-2.5" style={{ background: '#fafafa', borderBottom: '1px solid #f0f0f2' }}>
+                  <div className="w-[3px] h-5 rounded-full bg-[#e0e0e0] shrink-0" />
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2.5">
                       <div>
@@ -88,27 +88,41 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                 {txs.map((tx, idx) => {
                   const isLast = idx === txs.length - 1;
 
-                // ─── AI 분류 대기중 (isAiClassified=false): 스켈레톤 행 ───
+                // ─── AI 분류 대기중 (isAiClassified=false): 스피너 표시 ───
                 if (!tx.isAiClassified) {
                   return (
                     <div
                       key={tx.transactionId}
-                      className="px-3.5 py-3 animate-pulse"
+                      className="px-3.5 py-3 flex items-center gap-2.5"
                       style={{
                         background: '#fafafa',
-                        borderBottom: !isLast ? '1px solid #f0f0f2' : 'none',
-                        borderLeft: '3px solid #e0e0e0',
-                        borderRadius: isLast ? '0 0 14px 14px' : 0,
+                        borderBottom: '1px solid #f0f0f2',
+                        opacity: 0.7,
                       }}
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="w-[3px] h-5 rounded-full bg-[#e0e0e0] shrink-0" />
+                      <div className="flex justify-between items-center flex-1">
                         <div className="flex items-center gap-2.5">
                           <div>
-                            <Skeleton width={80} height={14} style={{ marginBottom: 4 }} />
-                            <Skeleton width={120} height={11} />
+                            <div className="text-[0.82em] font-semibold text-[var(--color-pet-text-dark)]">
+                              {tx.merchantName}
+                            </div>
+                            <div className="text-[0.65em] mt-px text-[var(--color-pet-text-secondary)]">
+                              분석 중... · {tx.timeStr}
+                            </div>
                           </div>
                         </div>
-                        <Skeleton width={70} height={16} />
+                        <div className="flex items-center gap-2">
+                          <div className="text-[0.85em] font-bold text-[var(--color-pet-text-dark)]">
+                            -{tx.amount.toLocaleString()}원
+                          </div>
+                          <div className="w-5 h-5 flex items-center justify-center">
+                            <svg className="animate-spin h-4 w-4 text-[#8E44AD]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );
@@ -134,15 +148,14 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
 
                 return (
                   <div key={tx.transactionId}
-                    className={`px-3.5 py-3 cursor-pointer transition-colors ${isFullyRegistered ? 'opacity-60 grayscale-[20%]' : ''}`}
+                    className={`px-3.5 py-3 cursor-pointer transition-colors flex items-center gap-2.5 ${isFullyRegistered ? 'opacity-60 grayscale-[20%]' : ''}`}
                     style={{
                       background: bgColor,
-                      borderBottom: !isLast ? '1px solid #f0f0f2' : 'none',
-                      borderLeft: `3px solid ${borderLeftColor}`,
-                      borderRadius: isLast ? '0 0 14px 14px' : 0,
+                      borderBottom: '1px solid #f0f0f2',
                     }}
                     onClick={() => onTxClick(tx)}>
-                    <div className="flex justify-between items-center">
+                    <div className="w-[3px] h-5 rounded-full shrink-0" style={{ backgroundColor: borderLeftColor }} />
+                    <div className="flex justify-between items-center flex-1">
                       <div className="flex items-center gap-2.5">
                         <div>
                           <div className={`text-[0.82em] font-semibold ${
@@ -195,6 +208,8 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
           );
         })
       )}
+      {/* 하단 여백 (내비게이션 바에 콘텐츠가 가려지지 않도록) */}
+      <div style={{ height: 80 }} />
     </div>
   );
 };

@@ -49,7 +49,7 @@ const Transaction: React.FC<TransactionProps> = ({
   }));
 
   return (
-    <div className={`flex flex-col w-full bg-pet-surface rounded-xl border border-pet-border overflow-hidden ${className}`}>
+    <div className={`flex flex-col w-full bg-pet-surface border border-pet-border ${className}`}>
       <TransactionHeader
         currentDate={currentDate}
         onPrevDay={handlePrevDay}
