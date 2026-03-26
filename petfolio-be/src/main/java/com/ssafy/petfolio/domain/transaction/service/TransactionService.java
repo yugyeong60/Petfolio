@@ -1,6 +1,6 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
-import com.ssafy.petfolio.domain.transaction.dto.request.AiAnalyzeRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.AiBatchAnalyzeRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.AiAnalyzeResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
@@ -16,6 +16,7 @@ import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.AiAnalysisClient;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
+import com.ssafy.petfolio.global.common.service.AiAsyncService;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -44,88 +45,59 @@ public class TransactionService {
     private final CardRepository cardRepository;
     private final TransactionRepository transactionRepository;
     private final SsafyApiClient ssafyApiClient;
-    private final AiAnalysisClient aiAnalysisClient;
-    private final CategoryRepository categoryRepository;
+    private final AiAsyncService aiBatchAsyncService;
 
     @Transactional
     public int syncTransactions(Integer userId, Integer cardId) {
-        // StopWatch 시작
-        StopWatch stopWatch = new StopWatch("Transaction Sync Task - User: " + userId);
-
-        stopWatch.start("1. 기초 데이터 조회 (DB)");
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
-        String userKey = user.getUserTokens();
 
-        // 카테고리 캐싱 (이것도 전체 조회라 데이터 많으면 측정해봐야 함)
-        Map<Integer, Category> categoryMap = categoryRepository.findAll().stream()
-                .collect(Collectors.toMap(Category::getId, c -> c));
-        stopWatch.stop();
-
-        stopWatch.start("2. SSAFY API 외부 호출");
-        String startDate = LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String endDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-
+        // 1. SSAFY 외부 API 호출 (비교적 빠름)
         SsafyTransactionHistoryResponse response = ssafyApiClient.getTransactionHistory(
-                userKey, card.getCardNo(), card.getCvc(), startDate, endDate
+                user.getUserTokens(), card.getCardNo(), card.getCvc(),
+                LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),
+                LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
         );
         List<SsafyTransactionHistoryResponse.TransactionDto> ssafyTransactions = response.getRec().getTransactionList();
-        stopWatch.stop();
 
-        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) {
-            log.info("[Sync] 새로 동기화할 결제 내역이 없습니다. 총 소요시간: {}ms", stopWatch.getTotalTimeMillis());
-            return 0;
-        }
+        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) return 0;
 
-        stopWatch.start("3. 기존 내역 필터링 및 AI 분석 루프");
         Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
 
-        List<Transaction> newTransactions = ssafyTransactions.stream()
+        List<SsafyTransactionHistoryResponse.TransactionDto> targetTransactions = ssafyTransactions.stream()
                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
-                .map(tx -> {
-                    // 루프 내부 AI 호출 시간은 너무 많아질 수 있으니 개별 로깅은 지양하고 전체 루프 시간으로 측정
-                    AiAnalyzeRequest aiReq = new AiAnalyzeRequest(
-                            tx.getTransactionUniqueNo(),
-                            user.getId().toString(),
-                            tx.getMerchantName(),
-                            Long.valueOf(tx.getTransactionBalance())
-                    );
-
-                    AiAnalyzeResponse aiRes = aiAnalysisClient.analyzeTransaction(aiReq);
-
-                    Category mappedCategory = null;
-                    if (aiRes.isPet() && aiRes.primaryTag() != null) {
-                        mappedCategory = categoryMap.get(aiRes.primaryTag());
-                    }
-
-                    return Transaction.builder()
-                            .card(card)
-                            .amount(Long.valueOf(tx.getTransactionBalance()))
-                            .transactionUniqueNo(tx.getTransactionUniqueNo())
-                            .isPetExpense(aiRes.isPet())
-                            .isClassified(false)
-                            .category(mappedCategory)
-                            .merchantName(tx.getMerchantName())
-                            .transactionDate(LocalDateTime.parse(
-                                    tx.getTransactionDate() + tx.getTransactionTime(),
-                                    DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
-                            .build();
-                })
                 .toList();
-        stopWatch.stop();
 
-        stopWatch.start("4. DB 최종 저장 (saveAll)");
-        if (!newTransactions.isEmpty()) {
-            transactionRepository.saveAll(newTransactions);
-        }
-        stopWatch.stop();
+        if (targetTransactions.isEmpty()) return 0;
 
-        // 전체 리포트 출력
-        log.info(stopWatch.prettyPrint());
-        log.info("[Sync] 총 {}건 완료. 전체 소요 시간: {}s", newTransactions.size(), stopWatch.getTotalTimeSeconds());
+        List<Transaction> newTransactions = targetTransactions.stream()
+                .map(tx -> Transaction.builder()
+                        .card(card)
+                        .amount(Long.valueOf(tx.getTransactionBalance()))
+                        .transactionUniqueNo(tx.getTransactionUniqueNo())
+                        .isPetExpense(false)
+                        .isClassified(false)
+                        .isAiClassified(false)
+                        .merchantName(tx.getMerchantName())
+                        .transactionDate(LocalDateTime.parse(tx.getTransactionDate() + tx.getTransactionTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
+                        .build()
+                ).toList();
 
+        transactionRepository.saveAll(newTransactions);
+
+        List<AiBatchAnalyzeRequest.TransactionInfo> aiTxInfos = targetTransactions.stream()
+                .map(tx -> new AiBatchAnalyzeRequest.TransactionInfo(
+                        tx.getTransactionUniqueNo(), tx.getMerchantName(), Long.valueOf(tx.getTransactionBalance())
+                )).toList();
+
+        AiBatchAnalyzeRequest aiRequest = new AiBatchAnalyzeRequest(user.getId().toString(), aiTxInfos);
+        List<Long> savedIds = newTransactions.stream().map(Transaction::getId).toList();
+
+        aiBatchAsyncService.processAiBatchAnalysis(aiRequest, savedIds);
+
+        log.info("[Sync] 총 {}건 DB 1차 저장 완료. AI 분류는 백그라운드 진행 중.", newTransactions.size());
         return newTransactions.size();
     }
 
@@ -151,7 +123,8 @@ public class TransactionService {
                         t.getCategory() != null ? t.getCategory().getId() : null,
                         t.getCategory() != null ? t.getCategory().getName() : null,
                         t.getIsPetExpense(),
-                        t.getIsClassified()
+                        t.getIsClassified(),
+                        t.getIsAiClassified()
                 ))
                 .toList();
 

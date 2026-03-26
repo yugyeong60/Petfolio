@@ -10,3 +10,4 @@ public record AiAnalyzeRequest(
         String merchantName,  // 가맹점명
         Long amount           // 결제 금액
 ) {}
+
