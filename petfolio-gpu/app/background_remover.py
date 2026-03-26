@@ -1,15 +1,16 @@
-from pathlib import Path
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image
-from rembg import remove, new_session
+from rembg import remove
 
-_SESSION = new_session("u2netp")
+from app.model_registry import ModelRegistry
 
 
 def remove_background(
     input_path: str | Path,
     output_path: str | Path,
+    model_registry: ModelRegistry,
     max_size: int = 512,
 ) -> Path:
     input_path = Path(input_path)
@@ -19,6 +20,10 @@ def remove_background(
         raise FileNotFoundError(f"입력 이미지가 존재하지 않습니다: {input_path}")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    session = model_registry.background_remover_session
+    if session is None:
+        raise RuntimeError("background_remover_session is not loaded")
 
     with Image.open(input_path) as img:
         img = img.convert("RGBA")
@@ -31,7 +36,7 @@ def remove_background(
         img.save(buffer, format="PNG")
         input_bytes = buffer.getvalue()
 
-    output_bytes = remove(input_bytes, session=_SESSION)
+    output_bytes = remove(input_bytes, session=session)
 
     result_img = Image.open(BytesIO(output_bytes)).convert("RGBA")
     result_img.save(output_path, format="PNG")

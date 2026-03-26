@@ -1,17 +1,23 @@
 from pathlib import Path
 from typing import Any
 
-from app.feature_extractor import analyze_pet_features
 from app.base_generator import generate_base_character
 from app.background_remover import remove_background
+from app.feature_extractor import analyze_pet_features
+from app.model_registry import ModelRegistry
 from app.sticker_compositor import composite_all_tags
 
 
 # 1) 특징 추출
-def extract_pet_features(image_path: str | Path, breed_text: str) -> dict:
+def extract_pet_features(
+    image_path: str | Path,
+    breed_text: str,
+    model_registry: ModelRegistry,
+) -> dict:
     return analyze_pet_features(
         image_path=image_path,
         breed_text=breed_text,
+        model_registry=model_registry,
     )
 
 
@@ -19,10 +25,12 @@ def extract_pet_features(image_path: str | Path, breed_text: str) -> dict:
 def create_base_character(
     feature_result: dict,
     output_path: str | Path,
+    model_registry: ModelRegistry,
 ) -> Path:
     return generate_base_character(
         feature_result=feature_result,
         output_path=output_path,
+        model_registry=model_registry,
     )
 
 
@@ -30,10 +38,12 @@ def create_base_character(
 def create_transparent_base_character(
     input_path: str | Path,
     output_path: str | Path,
+    model_registry: ModelRegistry,
 ) -> Path:
     return remove_background(
         input_path=input_path,
         output_path=output_path,
+        model_registry=model_registry,
     )
 
 
@@ -63,6 +73,7 @@ def run_full_pipeline(
     detections: dict,
     output_dir: str | Path,
     file_prefix: str,
+    model_registry: ModelRegistry,
 ) -> dict[str, Any]:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -70,6 +81,7 @@ def run_full_pipeline(
     feature_result = extract_pet_features(
         image_path=image_path,
         breed_text=breed_text,
+        model_registry=model_registry,
     )
 
     base_raw_path = output_dir / f"{file_prefix}_base_character_raw.png"
@@ -78,11 +90,13 @@ def run_full_pipeline(
     saved_base_raw_path = create_base_character(
         feature_result=feature_result,
         output_path=base_raw_path,
+        model_registry=model_registry,
     )
 
     saved_base_cutout_path = create_transparent_base_character(
         input_path=saved_base_raw_path,
         output_path=base_cutout_path,
+        model_registry=model_registry,
     )
 
     variants = create_sticker_set(

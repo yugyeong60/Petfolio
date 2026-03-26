@@ -3,20 +3,20 @@ from urllib.parse import urlparse
 
 import requests
 
+from app.breed_mapper import map_breed_to_english
 from app.config import INPUT_DIR, OUTPUT_DIR, S3_BASE_FOLDER
+from app.image_service import run_full_pipeline
+from app.model_registry import ModelRegistry
+from app.s3_client import upload_file
 from app.schemas import (
+    JobCompleteRequest,
     PendingJobData,
     StickerOutput,
-    JobCompleteRequest,
 )
 from app.spring_client import send_complete_callback
-from app.image_service import run_full_pipeline
-from app.s3_client import upload_file
-from app.breed_mapper import map_breed_to_english
 
 
-# job 1건 처리
-def process_job(job: PendingJobData) -> None:
+def process_job(job: PendingJobData, model_registry: ModelRegistry) -> None:
     print(f"[job] start jobId={job.jobId}, petId={job.petId}")
 
     try:
@@ -28,8 +28,8 @@ def process_job(job: PendingJobData) -> None:
         local_image_path = _prepare_input_image(job)
         print(f"[job] local_image_path={local_image_path}")
 
-        # 이후 YOLO/SAM2 결과로 교체 예정
-        # 현재는 fallback anchor로 합성 가능하도록 빈 dict 사용
+        # 이후 YOLO / SAM2 결과로 교체 예정
+        # 현재는 fallback anchor를 사용하기 위해 빈 dict 전달
         detections = {}
 
         generation_result = run_full_pipeline(
@@ -38,6 +38,7 @@ def process_job(job: PendingJobData) -> None:
             detections=detections,
             output_dir=OUTPUT_DIR / job.jobId,
             file_prefix=job.jobId,
+            model_registry=model_registry,
         )
 
         print(f"[job] generation_result={generation_result}")
@@ -95,7 +96,7 @@ def _validate_job_input(job: PendingJobData) -> None:
 
 def _prepare_input_image(job: PendingJobData) -> Path:
     """
-    job.imageUrl이 URL이면 다운로드해서 INPUT_DIR에 저장하고,
+    job.imageUrl이 URL이면 INPUT_DIR에 다운로드하고,
     로컬 경로면 그대로 Path로 반환한다.
     """
     image_src = str(job.imageUrl).strip()
@@ -104,7 +105,6 @@ def _prepare_input_image(job: PendingJobData) -> Path:
 
     INPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # http(s) URL이면 다운로드
     if image_src.startswith("http://") or image_src.startswith("https://"):
         parsed = urlparse(image_src)
         original_name = Path(parsed.path).name
@@ -120,7 +120,6 @@ def _prepare_input_image(job: PendingJobData) -> Path:
 
         return local_path
 
-    # 로컬 경로로 들어온 경우
     local_path = Path(image_src)
     if not local_path.exists():
         raise FileNotFoundError(f"input image not found: {local_path}")
@@ -134,13 +133,13 @@ def _upload_variant_results_to_s3(
     variants: list[dict],
 ) -> list[StickerOutput]:
     """
-    run_full_pipeline의 variants 결과를 순회하면서 S3 업로드 후
-    StickerOutput 리스트로 변환한다.
+    run_full_pipeline()의 variants 결과를 순회하면서
+    생성된 이미지를 S3에 업로드한 뒤 StickerOutput 리스트로 변환한다.
 
     variants 예시:
     [
         {"tag_id": 1, "output_path": ".../xxx_1.png"},
-        ...
+        {"tag_id": 2, "output_path": ".../xxx_2.png"},
     ]
     """
     outputs: list[StickerOutput] = []
@@ -150,7 +149,9 @@ def _upload_variant_results_to_s3(
         local_output_path = Path(variant["output_path"])
 
         if not local_output_path.exists():
-            raise FileNotFoundError(f"generated image not found: {local_output_path}")
+            raise FileNotFoundError(
+                f"generated image not found: {local_output_path}"
+            )
 
         s3_key = f"{S3_BASE_FOLDER}/{job_id}/{local_output_path.name}"
         uploaded_url = upload_file(local_output_path, s3_key)

@@ -5,10 +5,21 @@ import requests
 from app.config import POLL_INTERVAL_SECONDS
 from app.spring_client import poll_job
 from app.job_service import process_job
+from app.model_registry import ModelRegistry
 
 
 def main():
     print("GPU polling worker started...")
+    print("[startup] loading models...")
+
+    try:
+        model_registry = ModelRegistry()
+        model_registry.load_all()
+        print("[startup] models loaded successfully")
+    except Exception as e:
+        print(f"[startup] model loading failed: {e}")
+        traceback.print_exc()
+        return
 
     while True:
         try:
@@ -26,7 +37,7 @@ def main():
                 f"imageUrl={job.imageUrl}"
             )
 
-            process_job(job)
+            process_job(job, model_registry)
 
         except requests.RequestException as e:
             print(f"[worker] polling request error: {e}")

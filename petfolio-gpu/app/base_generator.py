@@ -3,21 +3,17 @@ import re
 from pathlib import Path
 
 import torch
-from diffusers import AutoPipelineForText2Image
 
 from app.config import (
-    BASE_MODEL_ID,
-    LORA_MODEL_ID,
     MAX_FEATURES,
     BASE_IMAGE_SIZE,
     NUM_INFERENCE_STEPS,
     GUIDANCE_SCALE,
 )
+from app.model_registry import ModelRegistry
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
 DEFAULT_SEED = 20260323
-_TXT2IMG_PIPELINE = None
 
 
 def normalize_feature_phrase(text: str) -> str:
@@ -55,7 +51,9 @@ def build_feature_summary(feature_result: dict) -> str:
     if not isinstance(features, list):
         features = []
 
-    normalized_features = deduplicate_features([str(x) for x in features])[:MAX_FEATURES]
+    normalized_features = deduplicate_features(
+        [str(x) for x in features]
+    )[:MAX_FEATURES]
 
     if normalized_features:
         return f"{breed}, " + ", ".join(normalized_features)
@@ -90,58 +88,19 @@ def build_negative_prompt() -> str:
     )
 
 
-def get_txt2img_pipeline():
-    global _TXT2IMG_PIPELINE
-
-    if _TXT2IMG_PIPELINE is None:
-        print("🚀 3단계: SDXL 1.0 기본 모델 로딩 중...")
-
-        pipe = AutoPipelineForText2Image.from_pretrained(
-            BASE_MODEL_ID,
-            torch_dtype=torch.float16 if DEVICE == "cuda" else torch.float32,
-            variant="fp16" if DEVICE == "cuda" else None,
-            use_safetensors=True,
-        )
-
-        pipe = pipe.to(DEVICE)
-
-        if hasattr(pipe, "enable_vae_slicing"):
-            pipe.enable_vae_slicing()
-
-        try:
-            pipe.enable_xformers_memory_efficient_attention()
-            print("✅ xFormers 활성화")
-        except Exception:
-            print("ℹ️ xFormers 미설치 또는 비호환 - 생략")
-
-        print("🎨 4단계: StickersRedmond LoRA 적용 중...")
-        pipe.load_lora_weights(LORA_MODEL_ID)
-
-        if DEVICE == "cuda":
-            pipe.vae = pipe.vae.to(device="cuda", dtype=torch.float16)
-            pipe.unet = pipe.unet.to(device="cuda", dtype=torch.float16)
-
-            if hasattr(pipe, "text_encoder") and pipe.text_encoder is not None:
-                pipe.text_encoder = pipe.text_encoder.to(device="cuda", dtype=torch.float16)
-
-            if hasattr(pipe, "text_encoder_2") and pipe.text_encoder_2 is not None:
-                pipe.text_encoder_2 = pipe.text_encoder_2.to(device="cuda", dtype=torch.float16)
-
-        _TXT2IMG_PIPELINE = pipe
-
-    return _TXT2IMG_PIPELINE
-
-
 def generate_image(
     prompt: str,
     negative_prompt: str,
     output_path: str | Path,
+    model_registry: ModelRegistry,
     seed: int = DEFAULT_SEED,
 ) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    pipe = get_txt2img_pipeline()
+    pipe = model_registry.base_generator_pipeline
+    if pipe is None:
+        raise RuntimeError("base_generator_pipeline is not loaded")
 
     if DEVICE == "cuda":
         torch.cuda.empty_cache()
@@ -177,6 +136,7 @@ def generate_image(
 def generate_base_character(
     feature_result: dict,
     output_path: str | Path,
+    model_registry: ModelRegistry,
     seed: int = DEFAULT_SEED,
 ) -> Path:
     prompt = build_base_prompt(feature_result=feature_result)
@@ -192,5 +152,6 @@ def generate_base_character(
         prompt=prompt,
         negative_prompt=negative_prompt,
         output_path=output_path,
+        model_registry=model_registry,
         seed=seed,
     )
