@@ -365,7 +365,19 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
 
                     if (curCumList.length === 0 && prevCumList.length === 0) return null;
 
-                    const curCum = curCumList.map(t => t.cumulativeAmount);
+                    // 미래 달이면 그래프 안 그림
+                    const now = new Date();
+                    const viewingDate = new Date(currentMonth.year, currentMonth.month - 1, 1);
+                    const isFutureMonth = viewingDate > new Date(now.getFullYear(), now.getMonth(), 1);
+                    if (isFutureMonth) return null;
+
+                    // 이번 달이면 오늘까지만, 과거 달이면 전체 표시
+                    const isCurrentMonth = currentMonth.year === now.getFullYear() && currentMonth.month === (now.getMonth() + 1);
+                    const trimmedCurList = isCurrentMonth
+                      ? curCumList.filter(t => t.day <= now.getDate())
+                      : curCumList;
+
+                    const curCum = trimmedCurList.map(t => t.cumulativeAmount);
                     const prevCum = prevCumList.map(t => t.cumulativeAmount);
 
                     const daysInMonth = new Date(currentMonth.year, currentMonth.month, 0).getDate();
@@ -374,6 +386,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                     const prevDaysInMonth = new Date(py, pm, 0).getDate();
                     
                     const maxVal = Math.max(...prevCum, ...curCum, 1);
+                    // 두 달 모두 같은 x축 사용 (일수가 큰 달 기준)
                     const maxDays = Math.max(daysInMonth, prevDaysInMonth);
                     const W = 130, H = 48, PAD = 3;
 
@@ -384,8 +397,8 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                       return `${x},${y}`;
                     });
 
-                    // 이번 달 포인트
-                    const curPoints = curCumList.map(t => {
+                    // 이번 달 포인트 (오늘까지만)
+                    const curPoints = trimmedCurList.map(t => {
                       const x = PAD + ((t.day - 1) / (maxDays - 1)) * (W - PAD * 2);
                       const y = H - PAD - (t.cumulativeAmount / maxVal) * (H - PAD * 2);
                       return `${x},${y}`;
@@ -401,7 +414,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
 
                     return (
                       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ flexShrink: 0 }}>
-                        {/* 지난 달 (회색) */}
+                        {/* 지난 달 (회색) - 전체 너비 */}
                         {prevPoints.length >= 2 && (
                           <polyline
                             fill="none"
@@ -413,7 +426,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                             opacity="0.5"
                           />
                         )}
-                        {/* 이번 달 (초과에 따라 다른 색) */}
+                        {/* 이번 달 (빨간색/파란색) - 현재 날짜 위치까지만 */}
                         {curPoints.length >= 2 && (
                           <polyline
                             fill="none"
@@ -474,18 +487,27 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
               onAdd={() => setViewMode('add')}
               onEdit={handleEdit}
               onDelete={async (txId) => {
-                if (window.confirm('이 분류 내역을 삭제하시겠습니까? (일반 내역으로 돌아갑니다)')) {
+                if (window.confirm('이 내역을 삭제하시겠습니까?')) {
                   try {
                     const { deleteTransactionDetails } = await import('@/features/transaction/api/deleteTransactionDetailApi');
                     await deleteTransactionDetails(Number(txId));
-                    // 최신화
                     if (selectedDate) fetchDailyDetail(selectedDate);
+                    fetchMonthlySummary(currentMonth.year, currentMonth.month);
                   } catch (err: any) {
-                    console.error('[분류 삭제 실패]', err);
-                    if (err.status === 404) {
-                      alert(`삭제 실패: 해당 거래(ID: ${txId})를 찾을 수 없습니다. (수동 입력 내역이거나, 서버 데이터와 동기화되지 않았을 수 있습니다.)`);
+                    if (err.status === 404 || err.response?.status === 404) {
+                      // 404 means it might be a manual ledger entry
+                      try {
+                        const { deleteManualLedger } = await import('@/features/transaction/api/deleteManualLedgerApi');
+                        await deleteManualLedger(Number(txId));
+                        if (selectedDate) fetchDailyDetail(selectedDate);
+                        fetchMonthlySummary(currentMonth.year, currentMonth.month);
+                      } catch (manualErr: any) {
+                        console.error('[수동 내역 삭제 실패]', manualErr);
+                        alert(`내역 삭제에 실패했습니다: ${manualErr.message || '알 수 없는 오류'}`);
+                      }
                     } else {
-                      alert('분류 삭제에 실패했습니다.');
+                      console.error('[자동/분류 내역 삭제 실패]', err);
+                      alert('내역 삭제에 실패했습니다.');
                     }
                   }
                 }

@@ -66,7 +66,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
             {!isActive ? (
 
               <div
-                className="flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 hover:bg-pet-badge-bg/50 cursor-pointer"
+                className={`flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 cursor-pointer ${
+                  isMine
+                    ? 'bg-[#EFF6FF] border-l-[3px] border-l-[#3B82F6] pl-3 hover:bg-[#DBEAFE]'
+                    : 'hover:bg-pet-badge-bg/50'
+                }`}
                 onClick={() => (isMine && (onEdit || onDelete)) && setActiveId(tx.id)}
               >
                 <div className="flex items-center gap-2 shrink-0">

@@ -399,7 +399,7 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                         }}
                         onKeyDown={e => { if (e.key === 'Enter' && w > 0) goNext(); }}
                         placeholder="0.0"
-                        style={{ width: '140px', padding: '16px 12px', fontSize: '48px', fontWeight: 800, textAlign: 'center', border: 'none', borderBottom: '4px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)', letterSpacing: '-1px' }} />
+                        style={{ width: '180px', padding: '16px 12px', fontSize: '48px', fontWeight: 800, textAlign: 'center', border: 'none', borderBottom: '4px solid #3182f6', borderRadius: '0', background: 'transparent', outline: 'none', color: 'var(--color-pet-text-dark, #1a1a2e)', letterSpacing: '-1px' }} />
                       <span style={{ fontSize: '28px', fontWeight: 700, color: '#888' }}>kg</span>
                     </div>
 

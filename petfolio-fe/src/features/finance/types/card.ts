@@ -11,4 +11,7 @@ export interface CardItem {
   validThru?: string;
   monthlyTransactionCount?: number;
   balance?: number;
+  getMonthlyTotalCount?: number;   // 이번달 총 지출 금액 (원)
+  getMonthlyTotalAmount?: number;  // 이번달 총 거래 건수
+  cardNickname?: string;           // 카드 별명
 }

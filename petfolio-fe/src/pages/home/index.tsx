@@ -4,6 +4,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { Box } from '@/shared/components/common/Box';
 import { useUser } from '@/features/user/context/UserContext';
+import { useCards } from '@/features/finance/context/CardContext';
 import { SpeechBubble } from '@/features/savings/components/SpeechBubble';
 
 import firstAnimation from '@/shared/components/lottle/first.json';
@@ -36,6 +37,7 @@ import reportIcon from '@/shared/components/ui/menu/account_report.png';
 // API & Hooks
 import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
+import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
 
@@ -73,6 +75,7 @@ const SCATTERED_POS = [
 export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
+  const { cards: registeredCards, loading: cardsLoading } = useCards();
   const [scattered, setScattered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -82,6 +85,8 @@ export default function HomePage() {
   const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [ledgerTotal, setLedgerTotal] = useState(0);
+  const [ledgerTopCategory, setLedgerTopCategory] = useState<string | null>(null);
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet } = useLifeCycleData();
@@ -94,12 +99,17 @@ export default function HomePage() {
 
     const loadData = async () => {
       try {
-        const [rankRes, supRes] = await Promise.all([
+        const [rankRes, supRes, ledgerRes] = await Promise.all([
           getRanking(),
           getConsumables(),
+          getMonthlyLedgerSummary(year, month),
         ]);
         if (rankRes.data) setRanking(rankRes.data as RankMember[]);
         if (supRes.data) setSupplies(supRes.data as Array<{ name: string; nextPurchaseDate: string }>);
+        if (ledgerRes.data) {
+          setLedgerTotal(ledgerRes.data.monthlyTotalExpense || 0);
+          setLedgerTopCategory(ledgerRes.data.topCategory?.categoryName || null);
+        }
 
         // petId가 있을 때만 월간 비교 API 호출
         if (petId) {
@@ -120,7 +130,9 @@ export default function HomePage() {
   const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
   const myRank = sortedRanking.find((r) => r.nickname === user?.nickname) || sortedRanking[0];
 
-  const transactionCount = 0; // TODO: dashboard/summary API 완성 후 연결
+  const cardCount = registeredCards.length;
+  const totalCardSpending = registeredCards.reduce((sum, c) => sum + (c.getMonthlyTotalCount || 0), 0);
+  const totalCardTxCount = registeredCards.reduce((sum, c) => sum + (c.getMonthlyTotalAmount || 0), 0);
   
   const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
   const topCategoryName = topCategory ? topCategory.name : '-';
@@ -129,28 +141,44 @@ export default function HomePage() {
   const healthSubText = selectedStage?.stageSummary || '예방접종 시기가 다가와요';
 
   const nowTime = new Date().getTime();
-  const urgentSupplies = supplies.filter((s) => {
-    const nextTime = new Date(s.nextPurchaseDate).getTime();
-    const diffDays = (nextTime - nowTime) / (1000 * 3600 * 24);
-    return diffDays >= 0 && diffDays <= 14; 
+  // 임박: 7일 이내, 초과: D-day 초과
+  const imminentSupplies = supplies.filter((s) => {
+    const diffDays = (new Date(s.nextPurchaseDate).getTime() - nowTime) / (1000 * 3600 * 24);
+    return diffDays >= 0 && diffDays <= 7;
   });
-  const urgentSuppliesText = urgentSupplies.length > 0 
-    ? urgentSupplies.map(s => s.name).join(', ') 
-    : '모든 물품이 충분해요';
+  const overdueSupplies = supplies.filter((s) => {
+    const diffDays = (new Date(s.nextPurchaseDate).getTime() - nowTime) / (1000 * 3600 * 24);
+    return diffDays < 0;
+  });
+  const urgentSupplies = [...overdueSupplies, ...imminentSupplies];
+  const urgentSuppliesText = (() => {
+    const parts: string[] = [];
+    if (overdueSupplies.length > 0) parts.push(`초과 ${overdueSupplies.length}건: ${overdueSupplies.map(s => s.name).join(', ')}`);
+    if (imminentSupplies.length > 0) parts.push(`임박 ${imminentSupplies.length}건: ${imminentSupplies.map(s => s.name).join(', ')}`);
+    return parts.length > 0 ? parts.join(' / ') : '모든 물품이 충분해요';
+  })();
 
-  const topPercentage = 0; // TODO: dashboard/summary API 완성 후 연결
-
-  // 3. Dynamic AI Messages (Cycling)
+  // 3. Dynamic AI Messages (Cycling) — 홈 카드와 동일한 데이터 사용
   const petName = currentPet?.name || '아이';
   const messages = [
-    `이번 달 총 ${totalExpense.toLocaleString()}원을 지출하셨네요!\n현재 그룹 내 ${myRank?.rank || '-'}위를 달리고 있어요! 🐾\n(상위 ${topPercentage}% 수준 지출)`,
-    `이번 달 주된 지출은 [${topCategoryName}] 카테고리네요!\n지출 관리에 참고해 보세요! 🐾`,
+    // 1. 거래 내역 관리 카드와 매칭
+    cardCount > 0
+      ? `현재 카드 ${cardCount}장이 등록되어 있고,\n이번 달 ${totalCardTxCount}건의 거래로\n총 ${totalCardSpending.toLocaleString()}원을 사용하셨어요! 💳`
+      : `아직 등록된 카드가 없어요!\n카드를 등록하면 거래 내역을 자동으로 관리할 수 있어요! 💳`,
+    // 2. 생활 가계부 카드와 매칭
+    ledgerTotal > 0
+      ? `이번 달 가계부 총 지출은 ${ledgerTotal.toLocaleString()}원이에요!\n주요 지출: ${ledgerTopCategory || topCategoryName}\n지출 관리에 참고해 보세요! 🐾`
+      : `이번 달은 아직 지출 기록이 없어요!\n가계부를 작성해 보세요! 🐾`,
+    // 3. 뽀삐 관리 카드와 매칭
     unfinishedHealthTasks > 0 
       ? `현재 ${petName}의 건강 지도에 ${unfinishedHealthTasks}건의 체크리스트가 남아있어요!\n함께 챙겨볼까요? 🐾`
       : `${petName}의 이번 단계 건강 관리를 모두 완료하셨네요! 최고예요! 🐾`,
-    urgentSupplies.length > 0 
-      ? `구매 주기가 다가온 물품이 ${urgentSupplies.length}건 있어요!\n(${urgentSuppliesText}) 🐾`
-      : `현재 모든 소모품 재고가 넉넉하네요!\n안심하셔도 좋습니다. 🐾`
+    // 4. 재고 및 소모품 카드와 매칭
+    overdueSupplies.length > 0
+      ? `구매 주기가 초과된 물품이 ${overdueSupplies.length}건 있어요!\n(${overdueSupplies.map(s => s.name).join(', ')})\n빠른 구매를 추천드려요! 🛒`
+      : imminentSupplies.length > 0
+        ? `구매 주기가 다가온 물품이 ${imminentSupplies.length}건 있어요!\n(${imminentSupplies.map(s => s.name).join(', ')}) 🐾`
+        : `현재 모든 소모품 재고가 넉넉하네요!\n안심하셔도 좋습니다. 🐾`
   ];
 
   const [expandedCards, setExpandedCards] = useState<Record<number, boolean>>({});
@@ -254,13 +282,13 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <p className="text-[0.8rem] font-medium text-indigo-600">이번 달 {transactionCount}건 대기중</p>
+                  <p className="text-[0.8rem] font-medium text-indigo-600">카드 {cardCount}장 · {totalCardTxCount}건 거래</p>
                   <div className="flex items-start gap-1">
                     <p 
                       ref={cardRef1}
                       className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[1] ? '' : 'line-clamp-1'}`}
                     >
-                      빠른 확인이 필요해요!
+                      이번 달 총 {totalCardSpending.toLocaleString()}원 지출
                     </p>
                     {isTruncated[1] && (
                       <button onClick={(e) => toggleCard(1, e)} className="p-1 -mr-1">
@@ -292,14 +320,14 @@ export default function HomePage() {
               ) : (
                 <>
                   <p className="text-[0.8rem] text-gray-500 line-clamp-1">
-                    <span className="font-bold text-emerald-600">{totalExpense.toLocaleString()}원</span> 지출
+                    <span className="font-bold text-emerald-600">{ledgerTotal.toLocaleString()}원</span> 지출
                   </p>
                   <div className="flex items-start gap-1">
                     <p 
                       ref={cardRef2}
                       className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[2] ? '' : 'line-clamp-1'}`}
                     >
-                      주요 지출: {topCategoryName}
+                      주요 지출: {ledgerTopCategory || topCategoryName}
                     </p>
                     {isTruncated[2] && (
                       <button onClick={(e) => toggleCard(2, e)} className="p-1 -mr-1">
@@ -369,7 +397,20 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <p className="text-[0.8rem] font-medium text-amber-500">부족 물품 {urgentSupplies.length}건</p>
+                  <p className="text-[0.8rem] font-medium">
+                    {overdueSupplies.length > 0 && (
+                      <span className="text-red-500">초과 {overdueSupplies.length}건</span>
+                    )}
+                    {overdueSupplies.length > 0 && imminentSupplies.length > 0 && (
+                      <span className="text-gray-300"> · </span>
+                    )}
+                    {imminentSupplies.length > 0 && (
+                      <span className="text-amber-500">임박 {imminentSupplies.length}건</span>
+                    )}
+                    {overdueSupplies.length === 0 && imminentSupplies.length === 0 && (
+                      <span className="text-emerald-500">모두 충분!</span>
+                    )}
+                  </p>
                   <div className="flex items-start gap-1">
                     <p 
                       ref={cardRef4}

@@ -19,6 +19,7 @@ import { usePets } from '@/features/pet';
 
 import { dday } from '@/features/supplies/utils/supplyUtils';
 import { DeleteConfirmModal } from '@/features/supplies/components/DeleteConfirmModal';
+import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import { SuppliesSkeleton } from '@/features/supplies/components/SuppliesSkeleton';
 import { SoonToReplaceBanner } from '@/features/supplies/components/SoonToReplaceBanner';
 import { SuppliesListItem } from '@/features/supplies/components/SuppliesListItem';
@@ -50,6 +51,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   const [showForm, setShowForm] = useState(false);
   const [editData, setEditData] = useState<ConsumableDetailData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
+  const [showNoPetModal, setShowNoPetModal] = useState(false);
 
   // ─── Effect 에러 상태 (UI에 표시) ───
   const [effectError, setEffectError] = useState<HttpError | null>(null);
@@ -183,7 +185,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
       <button
         onClick={() => {
           if (!globalPets || globalPets.length === 0) {
-            alert('반려 동물을 등록해주세요');
+            setShowNoPetModal(true);
             return;
           }
           setEditData(null); 
@@ -201,6 +203,18 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
             name={deleteTarget.name}
             onCancel={() => setDeleteTarget(null)}
             onConfirm={handleDelete}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* 반려 동물 미등록 모달 */}
+      <AnimatePresence>
+        {showNoPetModal && (
+          <ConfirmModal
+            title="반려 동물을 등록해주세요"
+            subtitle="소모품을 등록하기 전 먼저 우리 반려동물을 등록해야 합니다!"
+            actions={[{ label: '확인', onClick: () => setShowNoPetModal(false) }]}
+            onClose={() => setShowNoPetModal(false)}
           />
         )}
       </AnimatePresence>

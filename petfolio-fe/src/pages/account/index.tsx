@@ -7,6 +7,8 @@ import { saveTransactionDetails } from '@/features/transaction/api/saveTransacti
 import { updateTransactionDetails } from '@/features/transaction/api/updateTransactionDetailApi';
 import { syncTransactions } from '@/features/transaction/api/syncTransactionApi';
 import { registerCard } from '@/features/finance/api/cardApi';
+import { deleteCard } from '@/features/finance/api/deleteCardApi';
+import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import { useCards } from '@/features/finance/context/CardContext';
 import type { TransactionDetailData, TransactionDetailsRequest } from '@/features/transaction/types/transactionDetail';
 import type { TransactionListItem } from '@/features/transaction/types/transaction';
@@ -17,6 +19,7 @@ import { CardRegisterFlow } from '@/features/finance/components/CardRegisterFlow
 import { AccountTransactionList } from '@/features/transactionhistory/components/AccountTransactionList';
 import { useToast } from '@/shared/context/ToastContext';
 import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
+import { getAccessToken } from '@/api/tokenManager';
 
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
@@ -44,7 +47,9 @@ export default function AccountPage() {
   const { categoryNames } = useCategories();
   const { showToast } = useToast();
 
-  const cards: CardInfo[] = contextCards.map((c, idx) => ({
+  const validContextCards = contextCards.filter(c => c.cardName !== '현금 지갑' && c.cardCompany !== 'CASH-WALLET');
+
+  const cards: CardInfo[] = validContextCards.map((c, idx) => ({
     id: `card-${c.cardId}`,
     bankName: c.cardCompany,
     cardName: c.cardName,
@@ -52,80 +57,90 @@ export default function AccountPage() {
     validThru: c.validThru || '',
     gradient: CARD_GRADIENTS[idx % CARD_GRADIENTS.length],
     balance: c.balance ?? 0,
-    interestRate: '연 0.0%',
     bankType: c.cardCompany,
     monthlyTransactionCount: c.monthlyTransactionCount ?? 0,
+    getMonthlyTotalCount: c.getMonthlyTotalCount ?? 0,
+    getMonthlyTotalAmount: c.getMonthlyTotalAmount ?? 0,
+    cardNickname: c.cardNickname || c.cardName,
     isCash: isCashCard(c.cardId, c.cardCompany),
   }));
 
-  // AI 분류 폴링 관리
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const stopPolling = useCallback(() => {
-    if (pollingRef.current) {
-      clearInterval(pollingRef.current);
-      pollingRef.current = null;
-    }
-  }, []);
-
-  // 페이지 이탈 시 폴링 정리
-  useEffect(() => () => stopPolling(), [stopPolling]);
+  // AI 분류 폴링 대체용 쿨타임 및 상태 관리
+  const syncLockRef = useRef<Record<number, number>>({});
 
   const loadTransactions = useCallback(async (cardId: string) => {
-    stopPolling();
     setTxList([]);        // 이전 카드 데이터 즉시 제거
     setTxLoading(true);
+    const numericId = Number(cardId.replace('card-', ''));
+    
+    // 1. [즉시 응답 UI] 기존 내역을 먼저 표출해서 로딩 스켈레톤을 0.1초 만에 없애버림
     try {
-      const numericId = Number(cardId.replace('card-', ''));
-      const matchedCard = contextCards.find(c => c.cardId === numericId);
-      const cash = isCashCard(numericId, matchedCard?.cardCompany);
-
-      // 현금 카드는 동기화 스킵
-      if (!cash) {
-        try {
-          await syncTransactions(numericId);
-        } catch (syncErr) {
-          console.warn('[동기화 중 오류 발생] 무시하고 계속 진행:', syncErr);
-        }
-      }
-
-      // 첫 조회
+      console.log(`[거래내역] 초기 빠른 조회 (GET /transactions) cardId=${numericId}`);
       const res = await getTransactions(numericId);
-      const items = res.data?.content || [];
-      setTxList(items);
-      setTxLoading(false);
-
-      // AI 분류가 아직 안 된 항목이 있으면 1초 간격 폴링 시작
-      const hasUnclassified = items.some(tx => !tx.isAiClassified);
-      if (hasUnclassified) {
-        pollingRef.current = setInterval(async () => {
-          try {
-            const pollRes = await getTransactions(numericId);
-            const pollItems = pollRes.data?.content || [];
-            setTxList(pollItems);
-
-            // 모두 AI 분류 완료되면 폴링 중단
-            const allClassified = pollItems.every(tx => tx.isAiClassified);
-            if (allClassified) {
-              stopPolling();
-            }
-          } catch (pollErr) {
-            console.warn('[폴링 중 오류]', pollErr);
-            stopPolling();
-          }
-        }, 1000);
-      }
+      setTxList(res.data?.content || []);
     } catch (err) {
-      console.error('[거래내역 fetch 실패]', err);
+      console.error('[첫 거래내역 fetch 실패]', err);
       showToast('거래내역을 불러오지 못했어요');
-      setTxList([]);
+    } finally {
       setTxLoading(false);
     }
-  }, [showToast, contextCards, stopPolling]);
 
+    // 2. [백그라운드 동기화] 현금 카드가 아니면 뒷단에서 몰래 자동 POST /sync 찌르기
+    const matchedCard = contextCards.find(c => c.cardId === numericId);
+    if (!isCashCard(numericId, matchedCard?.cardCompany)) {
+      const now = Date.now();
+      const lastSync = syncLockRef.current[numericId] || 0;
+      
+      // StrictMode 중복렌더링/연타 방지 (5초 쿨타임)
+      if (now - lastSync > 5000) {
+        syncLockRef.current[numericId] = now;
+        
+        // 뒷단 비동기로 파고 들어가서 실행 (UI 안 멈춤)
+        (async () => {
+          try {
+            console.log(`[백그라운드 동기화] 대기 중... (SSE 소켓 락업 방지) cardId=${numericId}`);
+            // 새로운 SSE 커넥션이 서버에 안전하게 맺어지게 0.8초만 여유를 둡니다
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            console.log(`[백그라운드 동기화] 서버에 새로운 결제내역 끌어오기 요청! (POST /sync)`);
+            await syncTransactions(numericId);
+            
+            console.log(`[백그라운드 동기화] 직후 스피너 표출을 위한 재조회 (GET /transactions)`);
+            const afterSync = await getTransactions(numericId);
+            setTxList(afterSync.data?.content || []);
+          } catch (syncErr) {
+            console.warn('[백그라운드 동기화 실패] 무시하고 진행:', syncErr);
+          }
+        })();
+      }
+    }
+  }, [showToast, contextCards]);
+
+  // 진입 시 자동 조회를 제거하여, 유저가 카드를 탭했을 때만 API가 호출되도록 변경함
+
+  // SSE 연결 (백엔드에서 ?token= 쿼리 인증을 지원하면 즉시 작동)
   useEffect(() => {
-    if (cards.length > 0) loadTransactions(cards[0].id);
-  }, [contextCards.length]);
+    const token = getAccessToken();
+    if (!token) return;
+
+    const es = new EventSource(`/api/sse/subscribe?token=${encodeURIComponent(token)}`);
+
+    es.onopen = () => console.log('[SSE] ✅ 연결 성공');
+
+    es.addEventListener('AI_SYNC_COMPLETE', (event: MessageEvent) => {
+      console.log('[SSE] ✅ AI 동기화 완료 이벤트 수신:', event.data);
+      if (cards.length > 0 && cards[currentCardIdx]) {
+        const numericId = Number(cards[currentCardIdx].id.replace('card-', ''));
+        getTransactions(numericId).then(res => {
+          setTxList(res.data?.content || []);
+        }).catch(err => console.error('[SSE] 갱신 실패', err));
+      }
+    });
+
+    es.onerror = () => console.warn('[SSE] 연결 오류, 재연결 대기 중...');
+
+    return () => es.close();
+  }, [currentCardIdx, cards.length]);
 
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
@@ -169,9 +184,31 @@ export default function AccountPage() {
     }
   };
 
+  // 카드 삭제 확인 모달 상태
+  const [pendingDeleteIdx, setPendingDeleteIdx] = useState<number | null>(null);
+
   const handleDeleteCard = (idx: number) => {
-    if (currentCardIdx >= cards.length - 1) setCurrentCardIdx(Math.max(0, cards.length - 2));
-    if (cards.length <= 1) setDeleteMode(false);
+    setPendingDeleteIdx(idx);
+  };
+
+  const confirmDeleteCard = async () => {
+    if (pendingDeleteIdx === null) return;
+    const targetCard = cards[pendingDeleteIdx];
+    if (!targetCard) return;
+
+    try {
+      const numericId = Number(targetCard.id.replace('card-', ''));
+      await deleteCard(numericId);
+      showToast('카드가 삭제되었습니다');
+      await refreshCards();
+      if (currentCardIdx >= cards.length - 1) setCurrentCardIdx(Math.max(0, cards.length - 2));
+      if (cards.length <= 1) setDeleteMode(false);
+    } catch (err) {
+      console.error('[카드 삭제 실패]', err);
+      showToast('카드 삭제에 실패했어요');
+    } finally {
+      setPendingDeleteIdx(null);
+    }
   };
 
   const handleAddCard = async (data: { bankName: string; cardNumber: string; cvc: string }) => {
@@ -198,17 +235,17 @@ export default function AccountPage() {
         memo: '',
         petAllocations: (item.whom && item.whom.length > 0)
           ? item.whom.map((petId, index) => {
-              const numPets = item.whom!.length;
-              const baseAmount = Math.floor(item.amount / numPets);
-              const remainder = item.amount % numPets;
-              // 첫 번째 펫에게 나머지 금액을 모두 할당하여 총합을 맞춤
-              const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
-              
-              return {
-                petId,
-                allocatedAmount,
-              };
-            })
+            const numPets = item.whom!.length;
+            const baseAmount = Math.floor(item.amount / numPets);
+            const remainder = item.amount % numPets;
+            // 첫 번째 펫에게 나머지 금액을 모두 할당하여 총합을 맞춤
+            const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
+
+            return {
+              petId,
+              allocatedAmount,
+            };
+          })
           : [],
       })),
     };
@@ -294,16 +331,26 @@ export default function AccountPage() {
 
   if (view === 'cards') {
     return (
-      <CardSwiper
-        cards={cards}
-        currentCardIdx={currentCardIdx}
-        onChangeCard={setCurrentCardIdx}
-        deleteMode={deleteMode}
-        onToggleDeleteMode={() => setDeleteMode(!deleteMode)}
-        onDeleteCard={handleDeleteCard}
-        onCardClick={(c) => { setView('list'); loadTransactions(c.id); }}
-        onAddCardClick={() => setView('addCard')}
-      />
+      <>
+        <CardSwiper
+          cards={cards}
+          currentCardIdx={currentCardIdx}
+          onChangeCard={setCurrentCardIdx}
+          deleteMode={deleteMode}
+          onToggleDeleteMode={() => setDeleteMode(!deleteMode)}
+          onDeleteCard={handleDeleteCard}
+          onCardClick={(c) => { setView('list'); loadTransactions(c.id); }}
+          onAddCardClick={() => setView('addCard')}
+        />
+        {pendingDeleteIdx !== null && cards[pendingDeleteIdx] && (
+          <ConfirmModal
+            title={`'${cards[pendingDeleteIdx].cardNickname || cards[pendingDeleteIdx].cardName}' 카드를 삭제할까요?`}
+            subtitle="삭제하면 해당 카드의 거래 내역도 함께 사라집니다."
+            actions={[{ label: '삭제', danger: true, onClick: confirmDeleteCard }]}
+            onClose={() => setPendingDeleteIdx(null)}
+          />
+        )}
+      </>
     );
   }
 

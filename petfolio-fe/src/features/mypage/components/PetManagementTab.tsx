@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
 import Lottie from 'lottie-react';
+import { useRouter } from 'next/router';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
@@ -12,12 +12,12 @@ import { usePets, STICKER_CATEGORIES } from '@/features/pet';
 import { getPetDetail } from '@/features/group/api/pet';
 import type { PetItem, PetDetailData } from '@/features/group/types/pet';
 import { PetDetailView } from './PetDetailView';
+import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
+import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { LifeCycleChecklistView } from '@/features/savings/components/lifecycle/LifeCycleChecklistView';
 
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
 
 // LIFECYCLE_KEYFRAMES
 const LIFECYCLE_KEYFRAMES = `
@@ -112,7 +112,7 @@ export function PetManagementTab() {
                     {hasSticker ? (
                       <img src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
-                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay style={{ width: '100%', height: '100%' }} />
+                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay rendererSettings={{ viewBoxOnly: true, preserveAspectRatio: 'xMidYMid meet' }} style={{ width: 44, height: 44 }} />
                     )}
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export function PetManagementTab() {
                                       <span className="text-[1.2rem]">🩺</span>
                                     </div>
                                     <div className="flex flex-col items-start gap-0.5 text-left">
-                                      <span className="font-bold text-gray-800 text-[1rem]">이건 하셨나요? 반려 동물 체크리스트!</span>
+                                      <span className="font-bold text-gray-800 text-[1rem] leading-snug">이건 하셨나요?<br/>반려동물 체크리스트!</span>
                                     </div>
                                   </div>
                                   <div className="flex items-center gap-2">
