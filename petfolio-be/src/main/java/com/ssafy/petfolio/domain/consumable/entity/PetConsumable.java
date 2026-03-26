@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.entity;
+package com.ssafy.petfolio.domain.consumable.entity;
 
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.global.entity.BaseEntity;

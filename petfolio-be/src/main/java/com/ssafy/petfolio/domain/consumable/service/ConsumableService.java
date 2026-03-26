@@ -1,14 +1,14 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.service;
+package com.ssafy.petfolio.domain.consumable.service;
 
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.request.ConsumableRegisterRequest;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.request.ConsumableUpdateRequest;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableDetailResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableListResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableRegisterResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.entity.Consumable;
-import com.ssafy.petfolio.domain.card.projection.consumable.entity.PetConsumable;
-import com.ssafy.petfolio.domain.card.projection.consumable.repository.ConsumableRepository;
-import com.ssafy.petfolio.domain.card.projection.consumable.repository.PetConsumableRepository;
+import com.ssafy.petfolio.domain.consumable.dto.request.ConsumableRegisterRequest;
+import com.ssafy.petfolio.domain.consumable.dto.request.ConsumableUpdateRequest;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableDetailResponse;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableListResponse;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableRegisterResponse;
+import com.ssafy.petfolio.domain.consumable.entity.Consumable;
+import com.ssafy.petfolio.domain.consumable.entity.PetConsumable;
+import com.ssafy.petfolio.domain.consumable.repository.ConsumableRepository;
+import com.ssafy.petfolio.domain.consumable.repository.PetConsumableRepository;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
 import com.ssafy.petfolio.domain.pet.repository.PetRepository;
 import com.ssafy.petfolio.domain.transaction.entity.Category;

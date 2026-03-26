@@ -1,11 +1,11 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.controller;
+package com.ssafy.petfolio.domain.consumable.controller;
 
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.request.ConsumableRegisterRequest;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.request.ConsumableUpdateRequest;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableDetailResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableListResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.dto.response.ConsumableRegisterResponse;
-import com.ssafy.petfolio.domain.card.projection.consumable.service.ConsumableService;
+import com.ssafy.petfolio.domain.consumable.dto.request.ConsumableRegisterRequest;
+import com.ssafy.petfolio.domain.consumable.dto.request.ConsumableUpdateRequest;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableDetailResponse;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableListResponse;
+import com.ssafy.petfolio.domain.consumable.dto.response.ConsumableRegisterResponse;
+import com.ssafy.petfolio.domain.consumable.service.ConsumableService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;

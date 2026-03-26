@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.dto.request;
+package com.ssafy.petfolio.domain.consumable.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

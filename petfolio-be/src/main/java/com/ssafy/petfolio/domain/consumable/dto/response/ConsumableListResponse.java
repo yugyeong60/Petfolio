@@ -1,6 +1,6 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.dto.response;
+package com.ssafy.petfolio.domain.consumable.dto.response;
 
-import com.ssafy.petfolio.domain.card.projection.consumable.entity.Consumable;
+import com.ssafy.petfolio.domain.consumable.entity.Consumable;
 import lombok.Builder;
 import lombok.Getter;
 

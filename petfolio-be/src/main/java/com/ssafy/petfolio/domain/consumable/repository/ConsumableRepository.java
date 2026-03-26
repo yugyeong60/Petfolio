@@ -1,6 +1,6 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.repository;
+package com.ssafy.petfolio.domain.consumable.repository;
 
-import com.ssafy.petfolio.domain.card.projection.consumable.entity.Consumable;
+import com.ssafy.petfolio.domain.consumable.entity.Consumable;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

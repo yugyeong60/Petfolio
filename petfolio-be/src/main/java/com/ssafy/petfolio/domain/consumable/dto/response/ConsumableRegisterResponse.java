@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.card.projection.consumable.dto.response;
+package com.ssafy.petfolio.domain.consumable.dto.response;
 
 
 import lombok.AllArgsConstructor;
