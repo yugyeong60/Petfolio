@@ -5,7 +5,7 @@ import com.ssafy.petfolio.domain.pet.dto.response.PetImageUploadResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.StickerResponse;
 import com.ssafy.petfolio.domain.pet.dto.response.gpu.GpuRedisCheckResponse;
 import com.ssafy.petfolio.domain.pet.service.PetImageService;
-import com.ssafy.petfolio.domain.pet.service.PetSseService;
+import com.ssafy.petfolio.global.common.service.SseService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
@@ -30,7 +30,7 @@ import java.util.List;
 public class StickerController {
 
     private final PetImageService petImageService;
-    private final PetSseService petSseService;
+    private final SseService sseService;
 
     @Operation(summary = "반려동물 이미지 업로드", description = "반려동물의 프로필 이미지를 업로드합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
@@ -50,7 +50,7 @@ public class StickerController {
     @GetMapping(value = "/jobs/{jobId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public ResponseEntity<SseEmitter> subscribeToJobStatus(@PathVariable String jobId) {
 
-        SseEmitter emitter = petSseService.subscribe(jobId);
+        SseEmitter emitter = sseService.subscribe(jobId);
 
         return ResponseEntity.ok(emitter);
     }
