@@ -104,4 +104,18 @@ public class TransactionDetailController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(GlobalSuccessCode.CREATED, null));
     }
+
+    @Operation(summary = "가계부 수동 삭제", description = "수동으로 등록한 지출 내역을 삭제합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "삭제 성공")
+    })
+    @DeleteMapping("/ledger/manual/{transactionId}")
+    public ResponseEntity<ApiResponse<Void>> deleteManualLedger(
+            @PathVariable Long transactionId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        transactionDetailService.deleteManualLedger(userDetails.getUserId(), transactionId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
+    }
 }
