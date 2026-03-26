@@ -8,4 +8,6 @@ public interface CardSummaryProjection {
     Long getMonthlyTotalAmount();
     Long getMonthlyTransactionCount();
     Boolean getIsManual();
+    String getCardNickname();
+    String getCardValidityPeriod();
 }

@@ -17,5 +17,9 @@ public record CardSimpleResponse(
         @Schema(description = "월별 결제 횟수", example = "5")
         Long getMonthlyTotalAmount,
         @Schema(description = "수동 등록 여부", example = "false")
-        boolean isManual
+        boolean isManual,
+        @Schema(description = "카드 별칭", example = "내 카드")
+        String cardNickname,
+        @Schema(description = "카드 유효기간 (MMYY)", example = "1225")
+        String cardValidityPeriod
 ) {}

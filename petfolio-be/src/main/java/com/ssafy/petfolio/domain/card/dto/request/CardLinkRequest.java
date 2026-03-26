@@ -17,4 +17,10 @@ public class CardLinkRequest {
     @Schema(description = "CVC 번호", example = "123")
     @NotBlank(message = "CVC는 필수입니다.")
     private String cvc;
+
+    @Schema(description = "카드 별칭", example = "내 카드")
+    private String cardNickname;
+
+    @Schema(description = "카드 유효기간 (MMYY)", example = "1225")
+    private String cardValidityPeriod;
 }

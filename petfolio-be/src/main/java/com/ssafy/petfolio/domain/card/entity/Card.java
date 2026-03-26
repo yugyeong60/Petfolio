@@ -36,6 +36,12 @@ public class Card extends BaseEntity {
     @Column(name = "card_unique_no")
     private String cardUniqueNo; // SSAFY 카드 식별자
 
+    @Column(name = "card_nickname")
+    private String cardNickname;
+
+    @Column(name = "card_validity_period")
+    private String cardValidityPeriod;
+
     @Column(name = "is_manual", nullable = false)
     @Builder.Default
     private boolean isManual = false;
