@@ -25,6 +25,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
   const [imageUrl, setImageUrl] = useState<string | null>(pet.image_url || pet.imageUrl || null);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<UpdatePetRequest>({});
+  const [weightInputStr, setWeightInputStr] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<PetDetailData | null>(null);
   const [deletingImage, setDeletingImage] = useState(false);
   const [memoTagInput, setMemoTagInput] = useState('');
@@ -52,6 +53,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
       birthdate: selectedPet.birthdate, weight: selectedPet.weight,
       memo: selectedPet.memo, is_neutered: selectedPet.is_neutered,
     });
+    setWeightInputStr(String(selectedPet.weight ?? ''));
     setEditing(true);
   };
 
@@ -254,7 +256,17 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-[0.72rem] font-medium" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>몸무게</span>
-              <input type="number" step="0.1" value={editForm.weight ?? ''} onChange={e => setEditForm(f => ({ ...f, weight: parseFloat(e.target.value) || 0 }))} style={inputStyle} placeholder="kg" />
+              <input type="text" inputMode="decimal" value={weightInputStr}
+                onChange={e => {
+                  let val = e.target.value.replace(/[^0-9.]/g, '');
+                  const dots = val.match(/\./g);
+                  if (dots && dots.length > 1) val = val.substring(0, val.lastIndexOf('.'));
+                  if (/^\d{0,2}(\.\d{0,2})?$/.test(val)) {
+                    setWeightInputStr(val);
+                    setEditForm(f => ({ ...f, weight: parseFloat(val) || 0 }));
+                  }
+                }}
+                style={inputStyle} placeholder="kg" />
             </div>
           </div>
         ) : (

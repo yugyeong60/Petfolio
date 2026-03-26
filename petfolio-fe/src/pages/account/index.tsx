@@ -190,15 +190,14 @@ export default function AccountPage() {
     }
   };
 
-  const buildSaveRequest = (items: { what: string; whom?: string[]; amount: number }[]): TransactionDetailsRequest => {
+  const buildSaveRequest = (items: { what: string; whom?: number[]; amount: number }[]): TransactionDetailsRequest => {
     const req: TransactionDetailsRequest = {
       classifications: items.map(item => ({
         categoryId: categoryNames.indexOf(item.what) + 1 || 99,
         amount: item.amount,
         memo: '',
         petAllocations: (item.whom && item.whom.length > 0)
-          ? item.whom.map((petName, index) => {
-              const pet = pets.find(p => p.name === petName);
+          ? item.whom.map((petId, index) => {
               const numPets = item.whom!.length;
               const baseAmount = Math.floor(item.amount / numPets);
               const remainder = item.amount % numPets;
@@ -206,7 +205,7 @@ export default function AccountPage() {
               const allocatedAmount = index === 0 ? baseAmount + remainder : baseAmount;
               
               return {
-                petId: pet?.id || 0,
+                petId,
                 allocatedAmount,
               };
             })
@@ -321,7 +320,7 @@ export default function AccountPage() {
   if (view === 'add') {
     // AI 분류된 거래인 경우 초기값 세팅 (categoryName, amount)
     const aiInitialItems = selectedTxItem?.categoryName
-      ? [{ id: 'ai-0', what: selectedTxItem.categoryName, whom: [] as string[], amount: 0 }]
+      ? [{ id: 'ai-0', what: selectedTxItem.categoryName, whom: [] as number[], amount: 0 }]
       : undefined;
 
     return (
@@ -329,7 +328,7 @@ export default function AccountPage() {
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
           categoryOptions={categoryNames}
-          petList={petNames}
+          petList={pets.map(p => ({ id: p.id, name: p.name }))}
           initialAmount={selectedTxItem?.amount ?? 0}
           initialItems={aiInitialItems}
           maxAmount={addFormAmount}
@@ -370,7 +369,7 @@ export default function AccountPage() {
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
           categoryOptions={categoryNames}
-          petList={petNames}
+          petList={pets.map(p => ({ id: p.id, name: p.name }))}
           initialAmount={selectedTxItem?.amount ?? 0}
           maxAmount={selectedTxItem?.amount ?? 0}
           merchantName={selectedTxItem?.merchantName}
@@ -379,7 +378,7 @@ export default function AccountPage() {
               ? detailData.classifications.map((cls, i) => ({
                 id: `edit-${i}`,
                 what: cls.categoryName,
-                whom: cls.petAllocations.map(p => p.petName),
+                whom: cls.petAllocations.map(p => p.petId),
                 amount: cls.amount,
               }))
               : undefined

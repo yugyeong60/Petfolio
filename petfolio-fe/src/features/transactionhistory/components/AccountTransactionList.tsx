@@ -57,7 +57,6 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                 <div key={item} className="px-3.5 py-3 animate-pulse" style={{ background: '#fafafa', borderBottom: idx < 2 ? '1px solid #f0f0f2' : 'none', borderLeft: '3px solid #e0e0e0', borderRadius: idx === 2 ? '0 0 14px 14px' : 0 }}>
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2.5">
-                      <Skeleton width={36} height={36} style={{ borderRadius: 10 }} />
                       <div>
                         <Skeleton width={80} height={14} style={{ marginBottom: 4 }} />
                         <Skeleton width={120} height={11} />
@@ -104,7 +103,6 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                     >
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2.5">
-                          <Skeleton width={36} height={36} style={{ borderRadius: 10 }} />
                           <div>
                             <Skeleton width={80} height={14} style={{ marginBottom: 4 }} />
                             <Skeleton width={120} height={11} />
@@ -146,19 +144,6 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                     onClick={() => onTxClick(tx)}>
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2.5">
-                        {/* 카테고리 아이콘 */}
-                        <div
-                          className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[1em] font-bold"
-                          style={{
-                            background: isFullyRegistered && !tx.isPetExpense ? '#e0e0e0'
-                              : isNormalPurchase ? '#e0e0e0'
-                              : catColor,
-                            color: isFullyRegistered && !tx.isPetExpense ? '#757575'
-                              : isNormalPurchase ? '#757575'
-                              : '#fff',
-                          }}>
-                          {(tx.categoryName || '미').slice(0, 1)}
-                        </div>
                         <div>
                           <div className={`text-[0.82em] font-semibold ${
                             isFullyRegistered ? 'text-[#9e9e9e]' : 'text-[var(--color-pet-text-dark)]'

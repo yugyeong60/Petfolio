@@ -27,7 +27,7 @@ const EMPTY_PET: PetFormData = {
 };
 
 const VALID_DOG_BREEDS = [
-  '말티즈', '푸들', '믹스', '포메라니안', '비숑 프리제', '치와와', '시추',
+  '말티즈', '푸들', '믹스견', '포메라니안', '비숑 프리제', '치와와', '시추',
   '요크셔테리어', '닥스훈트', '페키니즈', '시바이누', '미니어쳐 슈나우져',
   '제페니즈 스피츠', '불독', '웰시코기 펨브로크', '보더콜리',
   '아메리칸 코커스파니엘', '비글', '말라뮤트', '도베르만', '롯트와일러',
@@ -36,7 +36,7 @@ const VALID_DOG_BREEDS = [
 ];
 
 const VALID_CAT_BREEDS = [
-  '믹스', '코리안숏헤어', '아메리칸숏헤어', '러시안블루', '페르시안', '스코티쉬폴드',
+  '믹스묘', '코리안숏헤어', '아메리칸숏헤어', '러시안블루', '페르시안', '스코티쉬폴드',
   '샴', '터키쉬앙고라', '노르웨이숲', '랙돌',
 ];
 
@@ -281,7 +281,7 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                 // "모르겠다" 류 입력 → 믹스견 자동 매핑
                 const unknownKeywords = ['모르', '모름', '모르겠', '잘 모', '글쎄', '없', '기타', '혼합', '잡종'];
                 const isUnknownInput = unknownKeywords.some(kw => breedValue.includes(kw));
-                const mixBreed = '믹스';
+                const mixBreed = currentPet.species === 'DOG' ? '믹스견' : '믹스묘';
 
                 const suggestions = breedValue && !isUnknownInput
                   ? validBreeds.filter(b => b.includes(breedValue) && b !== breedValue)
@@ -390,8 +390,12 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '12px' }}>
                       <input ref={inputRef} type="text" inputMode="decimal" value={currentPet.weight}
                         onChange={e => {
-                          const val = e.target.value.replace(/[^0-9.]/g, '');
-                          setCurrentPet(p => ({ ...p, weight: val }));
+                          let val = e.target.value.replace(/[^0-9.]/g, '');
+                          const dots = val.match(/\./g);
+                          if (dots && dots.length > 1) val = val.substring(0, val.lastIndexOf('.'));
+                          if (/^\d{0,2}(\.\d{0,2})?$/.test(val)) {
+                            setCurrentPet(p => ({ ...p, weight: val }));
+                          }
                         }}
                         onKeyDown={e => { if (e.key === 'Enter' && w > 0) goNext(); }}
                         placeholder="0.0"
