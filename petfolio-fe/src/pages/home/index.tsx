@@ -54,7 +54,7 @@ interface MonthlySummary {
 }
 
 const PLANETS = [
-  { img: spaceDog,     label: '건강',     path: '/health',    size: 140 },
+  { img: spaceDog,     label: '반려동물 관리',     path: '/health',    size: 140 },
   { img: catPlanet,    label: '대시보드', path: '/dashboard', size: 120 },
   { img: catAstronaut, label: '가계부',   path: '/ledger',    size: 115 },
   { img: dogFood,      label: '소모품',   path: '/supplies',  size: 105 },
@@ -321,7 +321,7 @@ export default function HomePage() {
             <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
               <Image src={healthcareIcon} alt="health" width={28} height={28} className="object-contain" />
             </div>
-            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 건강 관리</h3>
+            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 관리</h3>
             <div className="mt-auto pt-2">
               {loading ? (
                 <>
