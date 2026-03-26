@@ -1,10 +1,13 @@
 package com.ssafy.petfolio.global.common;
 
 import com.ssafy.petfolio.domain.transaction.dto.request.AiAnalyzeRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.AiBatchAnalyzeRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.AiFeedbackRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.AiAnalyzeResponse;
+import com.ssafy.petfolio.domain.transaction.dto.response.AiBatchAnalyzeResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -23,21 +26,19 @@ public class AiAnalysisClient {
                 .build();
     }
 
-    // 💡 분석 요청 메서드
-    public AiAnalyzeResponse analyzeTransaction(AiAnalyzeRequest request) {
-        log.info("🤖 AI 서버로 분석 요청: 가맹점 [{}], 금액 [{}]", request.merchantName(), request.amount());
+    public List<AiAnalyzeResponse> analyzeTransactionBatch(AiBatchAnalyzeRequest request) {
+        log.info("🤖 AI 서버로 배치 분석 요청: 총 {}건", request.transactions().size());
 
         try {
             return restClient.post()
-                    .uri("/ai/analyze")
+                    .uri("/ai/analyze/batch")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request)
                     .retrieve()
-                    .body(AiAnalyzeResponse.class);
+                    .body(new ParameterizedTypeReference<List<AiAnalyzeResponse>>() {}); // ParameterizedTypeReference로 List<AiBatchAnalyzeResponse> 타입 명시
         } catch (Exception e) {
-            log.error("🚨 AI 서버 분석 요청 실패! transactionId: {}", request.transactionId(), e);
-            // AI 서버가 뻗어도 우리 메인 동기화 로직이 뻗으면 안 됨!
-            return new AiAnalyzeResponse(request.transactionId(), false, null, List.of());
+            log.error("🚨 AI 서버 배치 분석 요청 실패!", e);
+            return List.of();
         }
     }
 
@@ -49,9 +50,9 @@ public class AiAnalysisClient {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request)
                     .retrieve()
-                    .toBodilessEntity(); // 응답 바디 무시!
+                    .toBodilessEntity();
         } catch (Exception e) {
-            log.error("🚨 AI 서버 피드백 전송 실패! (서비스 흐름엔 영향 없음) txId: {}", request.transactionId(), e);
+            log.error("🚨 AI 서버 피드백 전송 실패! txId: {}", request.transactionId(), e);
         }
     }
 }
