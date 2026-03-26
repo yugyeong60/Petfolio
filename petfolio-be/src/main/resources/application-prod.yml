@@ -69,7 +69,7 @@ logging:
     root: info
 
 jwt:
-  access-token-expiration: 1800000
+  access-token-expiration: 1209600000
   refresh-token-expiration: 1209600000
 
 oauth2:
