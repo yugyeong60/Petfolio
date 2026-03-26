@@ -4,7 +4,9 @@ import com.ssafy.petfolio.domain.card.dto.request.CardLinkRequest;
 import com.ssafy.petfolio.domain.card.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
-import com.ssafy.petfolio.domain.card.CardUsageCount;
+import com.ssafy.petfolio.domain.card.projection.CardSummaryProjection;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailPetRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
@@ -18,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +29,8 @@ public class CardService {
     private final UserRepository userRepository;
     private final SsafyApiClient ssafyApiClient;
     private final TransactionRepository transactionRepository;
+    private final TransactionDetailRepository transactionDetailRepository;
+    private final TransactionDetailPetRepository transactionDetailPetRepository;
 
     @Transactional
     public void linkCard(Integer userId, CardLinkRequest request) {
@@ -63,32 +65,46 @@ public class CardService {
         cardRepository.save(newCard);
     }
 
-    public List<CardSimpleResponse> getMyCards(Integer userId) {
+    @Transactional(readOnly = true)
+    public List<CardSimpleResponse> getCardListSummary(Integer userId) {
+        // 1. 현재 연도와 월 구하기
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime startDate = LocalDateTime.of(now.getYear(), now.getMonth(), 1, 0, 0);
-        LocalDateTime endDate = startDate.plusMonths(1);
+        int currentYear = now.getYear();
+        int currentMonth = now.getMonthValue();
 
-        // 2. 유저의 카드 목록 조회
-        List<Card> myCards = cardRepository.findByUserId(userId);
+        // 2. DB에서 카드 정보 + 이번 달 집계 데이터 한 방에 가져오기
+        List<CardSummaryProjection> projections =
+                cardRepository.findCardListWithMonthlySummary(userId, currentYear, currentMonth);
 
-        // 이번 달 카드별 결제 횟수
-        List<CardUsageCount> usageCounts = transactionRepository.countMonthlyTransactionsByUserId(userId, startDate, endDate);
-
-        // 4. Map으로 변환
-        Map<Long, Long> countMap = usageCounts.stream()
-                .collect(Collectors.toMap(CardUsageCount::getCardId, CardUsageCount::getUsageCount));
-
-        // 5. 최종 DTO 조립
-        return myCards.stream()
-                .map(card -> new CardSimpleResponse(
-                        card.getId(),
-                        card.getCardIssuerName(),
-                        card.getCardName(),
-                        maskCardNumber(card.getCardNo()),
-                        countMap.getOrDefault(card.getId(), 0L),
-                        card.isManual()
+        // 3. 프론트엔드가 좋아하는 DTO로 말아서 리턴 (record 사용 추천)
+        return projections.stream()
+                .map(p -> new CardSimpleResponse(
+                        p.getCardId(),
+                        p.getCardIssuerName(),
+                        p.getCardName(),
+                        maskCardNumber(p.getCardNo()),
+                        p.getMonthlyTotalAmount(),
+                        p.getMonthlyTransactionCount(),
+                        p.getIsManual()
                 ))
                 .toList();
+    }
+
+    @Transactional
+    public void deleteCard(Integer userId, Integer cardId) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        if (!card.getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        transactionDetailPetRepository.deleteByCardId(cardId);
+        transactionDetailRepository.deleteByCardId(cardId);
+        transactionRepository.deleteByCardId(cardId);
+
+        // 마지막으로 카드 본체 삭제
+        cardRepository.delete(card);
     }
 
     // 카드 번호 마스킹 (예: 1234-****-****-5678)

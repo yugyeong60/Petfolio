@@ -1,4 +1,11 @@
-package com.ssafy.petfolio.domain.card;
+package com.ssafy.petfolio.domain.card.projection;
 
-public class CardSummaryProjection {
+public interface CardSummaryProjection {
+    Integer getCardId();
+    String getCardIssuerName();
+    String getCardName();
+    String getCardNo();
+    Long getMonthlyTotalAmount();
+    Long getMonthlyTransactionCount();
+    Boolean getIsManual();
 }

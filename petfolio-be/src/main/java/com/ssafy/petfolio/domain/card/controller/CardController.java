@@ -44,6 +44,20 @@ public class CardController {
 
             Integer userId = userDetails.getUserId();
 
-            return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, cardService.getMyCards(userId)));
+            return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, cardService.getCardListSummary(userId)));
+    }
+
+    @Operation(summary = "카드 삭제", description = "특정 카드를 영구 삭제합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "카드 삭제 성공")
+    })
+    @DeleteMapping("/{cardId}")
+    public ResponseEntity<ApiResponse<Void>> deleteCard(
+            @PathVariable Integer cardId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        cardService.deleteCard(userDetails.getUserId(), cardId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
     }
 }

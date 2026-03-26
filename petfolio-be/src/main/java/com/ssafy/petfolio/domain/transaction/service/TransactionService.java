@@ -2,11 +2,8 @@ package com.ssafy.petfolio.domain.transaction.service;
 
 import com.ssafy.petfolio.domain.transaction.dto.request.AiBatchAnalyzeRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest;
-import com.ssafy.petfolio.domain.transaction.dto.response.AiAnalyzeResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
-import com.ssafy.petfolio.domain.transaction.entity.Category;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
-import com.ssafy.petfolio.domain.transaction.repository.CategoryRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailPetRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
@@ -15,7 +12,6 @@ import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
-import com.ssafy.petfolio.global.common.AiAnalysisClient;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
 import com.ssafy.petfolio.global.common.service.AiAsyncService;
@@ -58,7 +54,7 @@ public class TransactionService {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
 
-        // 1. SSAFY 외부 API 호출 (비교적 빠름)
+        // 1. SSAFY 외부 API 호출
         SsafyTransactionHistoryResponse response = ssafyApiClient.getTransactionHistory(
                 user.getUserTokens(), card.getCardNo(), card.getCvc(),
                 LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),

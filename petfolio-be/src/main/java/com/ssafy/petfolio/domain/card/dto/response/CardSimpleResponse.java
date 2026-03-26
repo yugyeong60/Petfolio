@@ -12,8 +12,10 @@ public record CardSimpleResponse(
         String cardName,
         @Schema(description = "마스킹된 카드 번호", example = "1234-****-****-5678")
         String maskedCardNo,
+        @Schema(description = "월별 결제 금액", example = "150000")
+        Long getMonthlyTotalCount,
         @Schema(description = "월별 결제 횟수", example = "5")
-        Long monthlyTransactionCount,
+        Long getMonthlyTotalAmount,
         @Schema(description = "수동 등록 여부", example = "false")
         boolean isManual
 ) {}
