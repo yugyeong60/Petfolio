@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { Button } from '@/shared/components/common/Button';
 import { registerPet } from '@/features/group/api/pet';
 import { ApiError } from '@/api/request';
 import type { PetRegisterItem } from '@/features/group/types/pet';
-
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 import checkedAnimation from '@/shared/components/lottle/Checked.json';
 
 interface PetFormData {
@@ -176,9 +176,9 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
         {/* Lottie 애니메이션 */}
         {(() => {
           const allPets = [...pets, currentPet];
-          const currentAnim = currentStep === 'addMore'
-            ? (allPets[carouselIdx]?.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation)
-            : (currentPet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation);
+          const currentImg = currentStep === 'addMore'
+            ? (allPets[carouselIdx]?.species === 'DOG' ? dogDefaultImg : catDefaultImg)
+            : (currentPet.species === 'DOG' ? dogDefaultImg : catDefaultImg);
           return (
             <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'center', overflow: 'hidden', width: '100%' }}>
               {currentStep === 'addMore' && allPets.length > 1 ? (
@@ -188,12 +188,10 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
                     else if (info.offset.x > 50) setCarouselIdx(prev => Math.max(prev - 1, 0));
                   }}
                   style={{ cursor: 'grab', touchAction: 'pan-y' }}>
-                  <Lottie animationData={currentAnim} loop autoplay renderer={"canvas" as any}
-                    style={{ width: 140, height: 140, pointerEvents: 'none' }} />
+                  <Image src={currentImg} alt="Default Pet Profile" width={140} height={140} className="object-contain pointer-events-none" />
                 </motion.div>
               ) : (
-                <Lottie animationData={currentAnim} loop autoplay renderer={"canvas" as any}
-                  style={{ width: 140, height: 140 }} />
+                <Image src={currentImg} alt="Default Pet Profile" width={140} height={140} className="object-contain" />
               )}
             </div>
           );
@@ -229,15 +227,15 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
               {currentStep === 'species' && (
                 <div style={{ display: 'flex', gap: '16px' }}>
                   {([
-                    { val: 'DOG' as const, label: '강아지', anim: happyDogAnimation },
-                    { val: 'CAT' as const, label: '고양이', anim: blinkingKittyAnimation },
-                  ]).map(({ val, label, anim }) => {
+                    { val: 'DOG' as const, label: '강아지', img: dogDefaultImg },
+                    { val: 'CAT' as const, label: '고양이', img: catDefaultImg },
+                  ]).map(({ val, label, img }) => {
                     const isSelected = selectedSpecies === val;
                     return (
                       <button key={val}
                         onClick={() => { if (selectedSpecies) return; setSelectedSpecies(val); setCurrentPet(p => ({ ...p, species: val })); setTimeout(() => { setSelectedSpecies(null); goNext(); }, 500); }}
                         style={{ flex: 1, padding: '20px 12px 16px', borderRadius: '24px', border: isSelected ? '3px solid #3182f6' : '3px solid transparent', cursor: selectedSpecies ? 'default' : 'pointer', background: isSelected ? '#f0f6ff' : 'white', boxShadow: isSelected ? '0 4px 24px rgba(49,130,246,0.2)' : '0 4px 20px rgba(0,0,0,0.08)', transition: 'all 0.25s ease', transform: isSelected ? 'scale(1.04)' : 'scale(1)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', opacity: selectedSpecies && !isSelected ? 0.4 : 1 }}>
-                        <Lottie animationData={anim} loop autoplay renderer={"canvas" as any} style={{ width: 140, height: 140, pointerEvents: 'none' }} />
+                        <Image src={img} alt={label} width={140} height={140} className="object-contain pointer-events-none" />
                         <span style={{ fontSize: '16px', fontWeight: 700, color: isSelected ? '#3182f6' : '#1a1a2e' }}>{label}</span>
                       </button>
                     );

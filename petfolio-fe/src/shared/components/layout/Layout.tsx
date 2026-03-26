@@ -2,13 +2,13 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import homeIcon from '@/shared/components/ui/menu/home.png';
-import payIcon from '@/shared/components/ui/menu/pay.png';
-import accountbookIcon from '@/shared/components/ui/menu/account_expendables.png';
-import healthcareIcon from '@/shared/components/ui/menu/healty.png';
-import reportIcon from '@/shared/components/ui/menu/account_report.png';
-import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
-import accountIcon from '@/shared/components/ui/account/account.png';
+import homeIcon from '@/shared/components/ui/menu/dog_home.png';
+import payIcon from '@/shared/components/ui/menu/dog_pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/dog_account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/dog_healty.png';
+import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
+import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
+import accountIcon from '@/shared/components/ui/account/account_boy.png';
 
 interface LayoutProps {
     children: React.ReactNode;

@@ -16,11 +16,9 @@ import Image from 'next/image';
 import allIcon from '@/shared/components/ui/category/petsiter.png';
 import { usePets, STICKER_CATEGORIES } from '@/features/pet';
 
-import dynamic from 'next/dynamic';
-const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
-import happyDogLottie from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyLottie from '@/shared/components/lottle/Blinking Kitty.json';
-import { Skeleton, SkeletonCircle, SkeletonCard, SkeletonListItem } from '@/shared/components/skeleton/Skeleton';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
+import { Skeleton, SkeletonCircle } from '@/shared/components/skeleton/Skeleton';
 
 const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
 
@@ -66,7 +64,7 @@ interface PetCompare {
 }
 
 export default function DashboardPage() {
-  const { getStickerByCategory, fetchStickers, stickerImages, pets: contextPets } = usePets();
+  const { getStickerByCategory, stickerImages, pets: contextPets } = usePets();
 
   const now = new Date();
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
@@ -124,7 +122,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     loadData(selectedYear, selectedMonth);
@@ -236,11 +234,6 @@ export default function DashboardPage() {
     transactionCount: 0,
   }), [filteredSummary, monthlySummary]);
 
-  const petFilterOptions = useMemo(() => {
-    const options: { key: string; label: string }[] = [{ key: 'ALL', label: '전체' }];
-    pets.forEach(p => options.push({ key: p.name, label: p.name }));
-    return options;
-  }, [pets]);
 
   if (loading) {
     return (
@@ -414,19 +407,24 @@ export default function DashboardPage() {
                           
                           if (hasRealGroomingSticker && stickerUrl) {
                             return (
-                              <img 
+                              <Image 
                                 src={stickerUrl} 
                                 alt={p.name} 
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                                width={60}
+                                height={60}
+                                className="w-full h-full object-cover"
+                                unoptimized={true}
                               />
                             );
                           }
                           return (
-                            <div style={{ width: '130%', height: '130%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '10%' }}>
-                              <Lottie 
-                                animationData={p.species === 'DOG' ? happyDogLottie : blinkingKittyLottie} 
-                                loop={true} 
-                                style={{ width: '100%', height: '100%' }} 
+                            <div className="w-full h-full flex items-center justify-center p-1">
+                              <Image 
+                                src={p.species === 'DOG' ? dogDefaultImg : catDefaultImg}
+                                alt={p.name}
+                                width={54}
+                                height={54}
+                                className="object-contain"
                               />
                             </div>
                           );

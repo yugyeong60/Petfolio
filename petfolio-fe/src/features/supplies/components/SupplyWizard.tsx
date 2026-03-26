@@ -9,6 +9,7 @@ import { createConsumable } from '@/features/supplies/api/createConsumableApi';
 import { updateConsumable } from '@/features/supplies/api/updateConsumableApi';
 import type { ConsumableDetailData } from '@/features/supplies/types/consumable';
 import { MiniCal } from './MiniCal';
+import { usePets } from '@/features/pet';
 
 /* 유틸 */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -46,6 +47,7 @@ interface SupplyWizardProps {
 }
 
 export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets, onClose, onSave }) => {
+  const { stickerImages } = usePets();
   const isEdit = mode === 'edit';
   const [step, setStep] = useState<FormStep>('pet');
   const [selPets, setSelPets] = useState<number[]>(initial?.pets?.map(p => p.petId) ?? []);
@@ -164,8 +166,22 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
                 <Card key={c.id} elevation="low" radius="large" padding="small"
                   htmlStyle={{ border: catId === c.id ? '2px solid #3182f6' : '2px solid transparent', cursor: 'pointer', textAlign: 'center' }}
                   onClick={() => setCatId(c.id)}>
-                  <div className="w-[40px] h-[40px] mx-auto mb-1 flex items-center justify-center">
-                    <Image src={c.image} alt={c.name} width={36} height={36} className="object-contain" />
+                  <div className="w-[60px] h-[60px] mx-auto mb-1 flex items-center justify-center">
+                    {(() => {
+                      const petId = selPets[0];
+                      const sticker = stickerImages[petId]?.find(s => s.categoryId === c.id);
+                      const src = sticker?.imageUrl || c.image;
+                      return (
+                        <Image 
+                          src={src} 
+                          alt={c.name} 
+                          width={48} 
+                          height={48} 
+                          className="object-contain"
+                          unoptimized={!!sticker}
+                        />
+                      );
+                    })()}
                   </div>
                   <div className="text-[12px] font-semibold" style={{ color: c.color }}>{c.name}</div>
                 </Card>

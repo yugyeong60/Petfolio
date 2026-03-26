@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { adaptive, colors } from '@/shared/styles/colors';
@@ -9,9 +10,8 @@ import type { PetItem } from '@/features/group/types/pet';
 import { Badge } from '@/shared/components/common/Badge';
 
 // Import Lottie 
-import Lottie from 'lottie-react';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 import { usePets, STICKER_CATEGORIES } from '@/features/pet';
 import { Skeleton, SkeletonCircle, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
 
@@ -252,11 +252,12 @@ const LifeCycleWarningPage: React.FC = () => {
                         );
                       }
                       return (
-                        <Lottie 
-                          animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} 
-                          loop={true} 
-                          autoplay={true}
-                          style={{ width: '100%', height: '100%' }}
+                        <Image 
+                          src={p.species === 'DOG' ? dogDefaultImg : catDefaultImg} 
+                          alt={p.name}
+                          width={60}
+                          height={60}
+                          className="object-contain"
                         />
                       );
                     })()}
@@ -298,11 +299,12 @@ const LifeCycleWarningPage: React.FC = () => {
                   );
                 }
                 return (
-                  <Lottie 
-                    animationData={currentPetTyped.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} 
-                    loop={true} 
-                    autoplay={true}
-                    style={{ width: '100%', height: '100%' }}
+                  <Image 
+                    src={currentPetTyped.species === 'DOG' ? dogDefaultImg : catDefaultImg} 
+                    alt={currentPetTyped.name}
+                    width={44}
+                    height={44}
+                    className="object-contain"
                   />
                 );
               })()}

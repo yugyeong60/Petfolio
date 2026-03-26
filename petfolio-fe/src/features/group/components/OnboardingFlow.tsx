@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence } from 'framer-motion';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Card } from '@/shared/components/common/Card';
@@ -10,9 +10,8 @@ import { joinGroup } from '@/features/group/api/group';
 import { registerPet } from '@/features/group/api/pet';
 import { ApiError } from '@/api/request';
 import type { PetRegisterItem } from '@/features/group/types/pet';
-
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 type Step = 'choice' | 'create' | 'join' | 'registerPet';
 
@@ -143,8 +142,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center justify-center px-6 py-10"
           >
-            <Lottie animationData={happyDogAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 280, height: 280, marginBottom: '16px' }} />
+            <Image
+              src={dogDefaultImg}
+              alt="Default Pet Profile"
+              width={280}
+              height={280}
+              className="mb-4 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>반려동물 가계부를 시작해볼까요?</Paragraph.Text>
@@ -171,8 +175,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={happyDogAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={dogDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>그룹 이름을 정해주세요</Paragraph.Text>
@@ -205,8 +214,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={blinkingKittyAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={catDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>초대 코드를 입력해주세요</Paragraph.Text>
@@ -241,10 +255,12 @@ const OnboardingFlow: React.FC = () => {
           >
             {}
             <div className="flex items-end mb-3">
-              <Lottie
-                animationData={currentSpecies === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-                loop autoplay renderer={"canvas" as any}
-                style={{ width: 180, height: 180 }}
+              <Image
+                src={currentSpecies === 'DOG' ? dogDefaultImg : catDefaultImg}
+                alt="Default Pet Profile"
+                width={180}
+                height={180}
+                className="object-contain"
               />
             </div>
 

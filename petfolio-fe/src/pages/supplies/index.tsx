@@ -3,21 +3,18 @@ import type { GetServerSideProps } from 'next';
 import Image from 'next/image';
 import accountRest from '@/shared/components/ui/category/account_rest.png';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Effect, pipe } from 'effect';
-import { request } from '@/api/request';
+import { Effect } from 'effect';
 import { Card } from '@/shared/components/common/Card';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
-import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { getConsumableDetail } from '@/features/supplies/api/getConsumableDetailApi';
 import { getConsumablesEffect } from '@/features/supplies/api/getConsumables.effect';
 import { getConsumableDetailEffect } from '@/features/supplies/api/getConsumableDetail.effect';
 import { deleteConsumableEffect } from '@/features/supplies/api/deleteConsumable.effect';
-import { effectRequest } from '@/api/effect/request';
 import type { HttpError } from '@/api/effect/errors';
 import { EffectErrorBanner } from '@/shared/components/common/EffectErrorBanner';
 import { useEffectMutation } from '@/shared/hooks/useEffectMutation';
-import type { ConsumableItem, ConsumableDetailData, ConsumablePet } from '@/features/supplies/types/consumable';
+import type { ConsumableItem, ConsumableDetailData } from '@/features/supplies/types/consumable';
 import { CATEGORY_META } from '@/shared/constants/categories';
 import { SupplyWizard } from '@/features/supplies/components/SupplyWizard';
 import { Badge } from '@/shared/components/common/Badge';
@@ -25,7 +22,7 @@ import { Box } from '@/shared/components/common/Box';
 import { colors, adaptive } from '@/shared/styles/colors';
 import { Package, PawPrint } from '@/shared/components/ui/icon';
 import { usePets } from '@/features/pet';
-import { Skeleton, SkeletonCircle, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
+import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 
 /* ══════════════ 유틸 ══════════════ */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -33,7 +30,7 @@ const parse = (s: string) => { const p = s.split('-').map(Number); return new Da
 const dday = (target: string) => Math.ceil((parse(target).getTime() - strip(new Date()).getTime()) / 86400000);
 
 const CATS = CATEGORY_META;
-const catByName = (n: string) => CATS.find(c => c.name === n) ?? CATS[CATS.length - 1];
+const catById = (id: number) => CATS.find(c => c.id === id) ?? CATS[CATS.length - 1];
 
 /* ══════════════ 삭제 확인 ══════════════ */
 const DeleteConfirm = ({ name, onCancel, onConfirm }: {
@@ -79,10 +76,28 @@ export const getServerSideProps: GetServerSideProps<SuppliesPageProps> = async (
 
 export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   const [items, setItems] = useState<ConsumableItem[]>(initialItems || []);
-  const { pets: globalPets } = usePets();
+  const { pets: globalPets, stickerImages } = usePets();
   const [loading, setLoading] = useState(!initialItems);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [detailCache, setDetailCache] = useState<Record<number, ConsumableDetailData>>({});
+
+  // 상세 정보 자동 프리페치 (스티커 동기화 해결)
+  useEffect(() => {
+    if (items.length > 0) {
+      items.forEach(async (it) => {
+        if (!detailCache[it.id]) {
+          try {
+            const res = await getConsumableDetail(it.id);
+            if (res.data) {
+              setDetailCache(prev => ({ ...prev, [it.id]: res.data }));
+            }
+          } catch (e) {
+            console.error(`Failed to pre-fetch detail for item ${it.id}`, e);
+          }
+        }
+      });
+    }
+  }, [items]);
   const [showForm, setShowForm] = useState(false);
   const [editData, setEditData] = useState<ConsumableDetailData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
@@ -111,8 +126,11 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
 
   useEffect(() => {
     if (initialItems) return;
-    load();
-  }, [load]);
+    const timer = setTimeout(() => {
+      load();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [load, initialItems]);
 
   // ─── Effect 기반 상세 조회 ───
   const toggleExpand = async (id: number) => {
@@ -139,7 +157,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   // ─── Effect 기반 삭제 ───
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const result = await deleteEffect(deleteTarget.id);
+    await deleteEffect(deleteTarget.id);
     if (deleteError) {
       setEffectError(deleteError);
     }
@@ -341,7 +359,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
         ) : (
           <div className="flex flex-col gap-2.5">
             {[...items].sort((a, b) => dday(a.nextPurchaseDate) - dday(b.nextPurchaseDate)).map(item => {
-              const cat = catByName(item.categoryName);
+              const cat = catById(item.categoryId);
               const d = dday(item.nextPurchaseDate);
               const isOpen = expanded === item.id;
               const detail = detailCache[item.id];
@@ -350,8 +368,24 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                   onClick={() => toggleExpand(item.id)}
                   htmlStyle={{ cursor: 'pointer' }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-[40px] h-[40px] rounded-xl flex items-center justify-center overflow-hidden p-1"
-                      style={{ background: cat.bg }}><Image src={cat.image} alt={cat.name} width={28} height={28} className="object-contain" /></div>
+                    <div className="w-[60px] h-[60px] rounded-xl flex items-center justify-center overflow-hidden p-1"
+                      style={{ background: cat.bg }}>
+                      {(() => {
+                        const petId = detailCache[item.id]?.pets[0]?.petId;
+                        const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
+                        const src = sticker?.imageUrl || cat.image;
+                        return (
+                          <Image 
+                            src={src} 
+                            alt={item.name} 
+                            width={48} 
+                            height={48} 
+                            className="object-contain"
+                            unoptimized={!!sticker}
+                          />
+                        );
+                      })()}
+                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <div className="text-[15px] font-bold text-[var(--color-pet-text-dark)] truncate">{item.name}</div>
@@ -393,7 +427,24 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                         <div className="mt-3 pt-3 border-t border-[var(--color-pet-border)]">
                           <div className="flex gap-1.5 flex-wrap mb-3">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
-                              style={{ background: cat.bg, color: cat.color }}><Image src={cat.image} alt={cat.name} width={14} height={14} className="object-contain inline" /> {cat.name}</span>
+                              style={{ background: cat.bg, color: cat.color }}>
+                              {(() => {
+                                const petId = detail?.pets[0]?.petId;
+                                const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
+                                const src = sticker?.imageUrl || cat.image;
+                                return (
+                                  <Image 
+                                    src={src} 
+                                    alt={cat.name} 
+                                    width={14} 
+                                    height={14} 
+                                    className="object-contain inline"
+                                    unoptimized={!!sticker}
+                                  />
+                                );
+                              })()}
+                              {cat.name}
+                            </span>
                             {detail?.pets?.map(p => (
                               <span key={p.petId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f0f4ff] text-[#3182f6]">🐾 {p.petName}</span>
                             ))}

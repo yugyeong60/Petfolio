@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { ListRow } from '@/shared/components/common/ListRow';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { getPetDetail } from '@/features/group/api/pet';
@@ -8,8 +8,8 @@ import { usePets } from '@/features/pet';
 import type { PetItem, PetDetailData } from '@/features/group/types/pet';
 import type { PetView } from '../types';
 import { PetDetailView } from './PetDetailView';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 export function PetManagementTab() {
   const router = useRouter();
@@ -34,13 +34,16 @@ export function PetManagementTab() {
       setPets(enriched);
       setLoading(false);
     };
+
     if (globalPets.length > 0) {
       enrichWithImages();
     } else {
-      setPets([]);
-      setLoading(false);
+      setTimeout(() => {
+        setPets([]);
+        setLoading(false);
+      }, 0);
     }
-  }, [globalPets]);
+  }, [globalPets, refreshPetContext]);
 
   const handleSelectPet = async (pet: PetItem) => {
     try {
@@ -86,8 +89,13 @@ export function PetManagementTab() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={pet.imageUrl} alt={pet.name} className="w-full h-full object-cover" />
                     ) : (
-                      <Lottie animationData={pet.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-                        loop autoplay style={{ width: 36, height: 36 }} />
+                      <Image
+                        src={pet.species === 'DOG' ? dogDefaultImg : catDefaultImg}
+                        alt={pet.name}
+                        width={36}
+                        height={36}
+                        className="object-contain"
+                      />
                     )}
                   </div>
                 }

@@ -8,10 +8,10 @@ import { useUser } from '@/features/user/context/UserContext';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 
-import account6Img from '@/shared/components/ui/category/account6.png';
-import account7Img from '@/shared/components/ui/category/account7.png';
-import logoutImg from '@/shared/components/ui/category/logout.png';
-import trashImg from '@/shared/components/ui/category/trash.png';
+import account6Img from '@/shared/components/ui/account/account_boy.png';
+import account7Img from '@/shared/components/ui/account/account_girl.png';
+import logoutImg from '@/shared/components/ui/account/account_boy2.png';
+import trashImg from '@/shared/components/ui/account/account_girl2.png';
 
 type Modal = 'none' | 'password' | 'nickname';
 

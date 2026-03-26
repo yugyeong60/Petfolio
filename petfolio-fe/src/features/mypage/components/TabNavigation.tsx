@@ -2,9 +2,9 @@ import React from 'react';
 import Image from 'next/image';
 import type { Tab } from '../types';
 
-import settingImg from '@/shared/components/ui/category/setting.png';
-import accountWithDogImg from '@/shared/components/ui/category/account_with_dog.png';
-import groupImg from '@/shared/components/ui/category/group.png';
+import settingImg from '@/shared/components/ui/account/account_boy.png';
+import accountWithDogImg from '@/shared/components/ui/account/account_boy3.png';
+import groupImg from '@/shared/components/ui/account/account_girl3.png';
 
 const TAB_ICONS: Record<Tab, typeof settingImg> = {
   account: settingImg,

@@ -34,10 +34,11 @@ import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
 import reportIcon from '@/shared/components/ui/menu/account_report.png';
 
 // API & Hooks
-import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
+import { getMonthlyCompare, getRanking, getDashboardSummary } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
+import { usePets } from '@/features/pet';
 
 /* ─── Types ─── */
 interface DashboardSummary {
@@ -73,6 +74,7 @@ const SCATTERED_POS = [
 export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
+  const { getStickerByCategory, getOriginalImage } = usePets();
   const [scattered, setScattered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -80,6 +82,7 @@ export default function HomePage() {
   const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
   const [ranking, setRanking] = useState<RankMember[]>([]);
   const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -94,12 +97,14 @@ export default function HomePage() {
 
     const loadData = async () => {
       try {
-        const [rankRes, supRes] = await Promise.all([
+        const [rankRes, supRes, summaryRes] = await Promise.all([
           getRanking(),
           getConsumables(),
+          getDashboardSummary(),
         ]);
         if (rankRes.data) setRanking(rankRes.data as RankMember[]);
         if (supRes.data) setSupplies(supRes.data as Array<{ name: string; nextPurchaseDate: string }>);
+        if (summaryRes.data) setSummary(summaryRes.data as DashboardSummary);
 
         // petId가 있을 때만 월간 비교 API 호출
         if (petId) {
@@ -120,7 +125,7 @@ export default function HomePage() {
   const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
   const myRank = sortedRanking.find((r) => r.nickname === user?.nickname) || sortedRanking[0];
 
-  const transactionCount = 0; // TODO: dashboard/summary API 완성 후 연결
+  const transactionCount = summary?.monthlySummary?.transactionCount ?? 0;
   
   const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
   const topCategoryName = topCategory ? topCategory.name : '-';
@@ -138,7 +143,7 @@ export default function HomePage() {
     ? urgentSupplies.map(s => s.name).join(', ') 
     : '모든 물품이 충분해요';
 
-  const topPercentage = 0; // TODO: dashboard/summary API 완성 후 연결
+  const topPercentage = summary?.spendingAnalysis?.topPercentage ?? 0;
 
   // 3. Dynamic AI Messages (Cycling)
   const petName = currentPet?.name || '아이';
@@ -242,8 +247,20 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.0s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={payIcon} alt="transaction" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 flex items-center justify-center shrink-0 mb-1">
+              {(() => {
+                const sticker = currentPet ? getStickerByCategory(currentPet.id, 8) : null;
+                return (
+                  <Image 
+                    src={sticker || payIcon} 
+                    alt="transaction" 
+                    width={48} 
+                    height={48} 
+                    className="object-contain"
+                    unoptimized={!!sticker}
+                  />
+                );
+              })()}
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">거래 내역 관리</h3>
             <div className="mt-auto pt-2 relative">
@@ -279,8 +296,20 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.1s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={accountbookIcon} alt="ledger" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 flex items-center justify-center shrink-0 mb-1">
+              {(() => {
+                const sticker = currentPet ? getStickerByCategory(currentPet.id, 8) : null;
+                return (
+                  <Image 
+                    src={sticker || accountbookIcon} 
+                    alt="ledger" 
+                    width={48} 
+                    height={48} 
+                    className="object-contain"
+                    unoptimized={!!sticker}
+                  />
+                );
+              })()}
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">생활 가계부</h3>
             <div className="mt-auto pt-2">
@@ -318,8 +347,20 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.2s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={healthcareIcon} alt="health" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 flex items-center justify-center shrink-0 mb-1">
+              {(() => {
+                const sticker = currentPet ? getStickerByCategory(currentPet.id, 3) : null;
+                return (
+                  <Image 
+                    src={sticker || healthcareIcon} 
+                    alt="health" 
+                    width={48} 
+                    height={48} 
+                    className="object-contain"
+                    unoptimized={!!sticker}
+                  />
+                );
+              })()}
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 건강 관리</h3>
             <div className="mt-auto pt-2">
@@ -357,8 +398,20 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.3s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={suppliesIcon} alt="supplies" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 flex items-center justify-center shrink-0 mb-1">
+              {(() => {
+                const sticker = currentPet ? getStickerByCategory(currentPet.id, 6) : null;
+                return (
+                  <Image 
+                    src={sticker || suppliesIcon} 
+                    alt="supplies" 
+                    width={48} 
+                    height={48} 
+                    className="object-contain"
+                    unoptimized={!!sticker}
+                  />
+                );
+              })()}
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">재고 및 소모품</h3>
             <div className="mt-auto pt-2">
@@ -394,8 +447,20 @@ export default function HomePage() {
           className="dashboard-card relative flex items-center p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-50/30 shrink-0 mb-4"
           style={{ animationDelay: '0.4s' }}
         >
-          <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
-            <Image src={reportIcon} alt="report" width={32} height={32} className="object-contain" />
+          <div className="w-20 h-20 flex items-center justify-center shrink-0">
+            {(() => {
+              const sticker = currentPet ? getOriginalImage(currentPet.id) : null;
+              return (
+                <Image 
+                  src={sticker || reportIcon} 
+                  alt="report" 
+                  width={56} 
+                  height={56} 
+                  className="object-contain"
+                  unoptimized={!!sticker}
+                />
+              );
+            })()}
           </div>
           <div className="ml-5 flex-1">
             <h3 className="text-[1.1rem] font-bold text-indigo-900 leading-tight">맞춤 소비 리포트</h3>

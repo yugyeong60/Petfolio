@@ -1,16 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
-import Lottie from 'lottie-react';
+import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { Badge } from '@/shared/components/common/Badge';
 import { Button } from '@/shared/components/common/Button';
-import { Paragraph } from '@/shared/components/common/Paragraph';
 import { getPetDetail, deletePet, updatePet } from '@/features/group/api/pet';
 import { usePets } from '@/features/pet/context/PetContext';
 import { deletePetImage } from '@/features/user/api/deletePetImage';
 import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import type { PetDetailData, UpdatePetRequest } from '@/features/group/types/pet';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 import hospitalImg from '@/shared/components/ui/category/hospital.png';
 
 interface PetDetailViewProps {
@@ -31,7 +29,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // PetContext에서 스티커 관련 전역 상태 사용
-  const { uploadSticker, stickerStatus, getOriginalImage, fetchStickers } = usePets();
+  const { uploadSticker, stickerStatus, fetchStickers } = usePets();
   const currentStickerStatus = stickerStatus[selectedPet.id] || 'idle';
 
   // 상세 조회의 imageUrl(실물 사진)을 우선 사용
@@ -143,9 +141,12 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onBack, onDel
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imageUrl} alt={selectedPet.name} className="w-full h-full object-cover" />
               ) : (
-                <Lottie
-                  animationData={isDog ? happyDogAnimation : blinkingKittyAnimation}
-                  loop autoplay style={{ width: 56, height: 56 }}
+                <Image
+                  src={isDog ? dogDefaultImg : catDefaultImg}
+                  alt={selectedPet.name}
+                  width={56}
+                  height={56}
+                  className="object-contain"
                 />
               )}
               {/* 업로드/처리 중 오버레이 */}

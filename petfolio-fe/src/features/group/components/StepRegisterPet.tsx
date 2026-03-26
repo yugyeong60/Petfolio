@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { registerPet } from '@/features/group/api/pet';
 import { Card } from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
@@ -7,8 +7,8 @@ import { Button } from '@/shared/components/common/Button';
 import { Select } from '@/shared/components/common/Select';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { ApiError } from '@/api/request';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 interface Props {
   onRegistered: () => void;
@@ -81,10 +81,12 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
       <Box direction="column" gap="large" alignItems="center">
         {}
         <Box direction="column" gap="xsmall" alignItems="center">
-          <Lottie
-            animationData={form.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-            loop autoplay
-            style={{ width: 120, height: 120 }}
+          <Image
+            src={form.species === 'DOG' ? dogDefaultImg : catDefaultImg}
+            alt="Default Pet Profile"
+            width={120}
+            height={120}
+            className="object-contain"
           />
           <Paragraph typography="t3" fontWeight="bold" textAlign="center">
             <Paragraph.Text>반려동물 등록</Paragraph.Text>

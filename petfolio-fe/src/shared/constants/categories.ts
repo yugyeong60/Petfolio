@@ -1,11 +1,11 @@
-import feedImg from '@/shared/components/ui/category/feed.png';
-import boneImg from '@/shared/components/ui/category/bone.png';
-import hospitalImg from '@/shared/components/ui/category/hospital.png';
-import cutImg from '@/shared/components/ui/category/cut.png';
-import toyImg from '@/shared/components/ui/category/toy.png';
-import suppliesImg from '@/shared/components/ui/category/supplies.png';
-import petsiterImg from '@/shared/components/ui/category/petsiter.png';
-import etcImg from '@/shared/components/ui/category/etc.png';
+import feedImg from '@/shared/components/ui/category/dog_feed.png';
+import boneImg from '@/shared/components/ui/category/dog_bone.png';
+import hospitalImg from '@/shared/components/ui/category/dog_hospital.png';
+import cutImg from '@/shared/components/ui/category/dog_cut.png';
+import toyImg from '@/shared/components/ui/category/dog_toy.png';
+import suppliesImg from '@/shared/components/ui/category/dog_supplies.png';
+import petsiterImg from '@/shared/components/ui/category/dog_petsiter.png';
+import etcImg from '@/shared/components/ui/category/account_with_dog.png';
 import type { StaticImageData } from 'next/image';
 
 export const CATEGORY_COLORS: Record<string, string> = {
