@@ -86,6 +86,8 @@ public class TransactionDetailService {
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
 
         transaction.updateCategory(primaryCategory);
+        transaction.updateClassification(true);
+        transaction.updatePetExpense(true);
 
         saveClassificationDetails(transaction, group, request);
 
@@ -120,6 +122,18 @@ public class TransactionDetailService {
             transactionDetailRepository.flush();
         }
 
+        Integer primaryCategoryId = request.classifications().stream()
+                .max(Comparator.comparing(TransactionBulkClassifyRequest.ClassificationDetail::amount))
+                .map(TransactionBulkClassifyRequest.ClassificationDetail::categoryId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_INPUT_VALUE));
+
+        Category primaryCategory = categoryRepository.findById(primaryCategoryId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        transaction.updateCategory(primaryCategory);
+        transaction.updateClassification(true);
+        transaction.updatePetExpense(true);
+
         saveClassificationDetails(transaction, group, request);
     }
 
@@ -144,6 +158,7 @@ public class TransactionDetailService {
                 .transactionUniqueNo(manualUniqueNo)
                 .isClassified(true) // 수동 등록은 처음부터 분류된 상태로 생성
                 .isPetExpense(true) // 수동 등록은 펫 관련 지출로 간주
+                .isAiClassified(true) // AI 분류 여부도 true로 설정
                 .build();
 
         transactionRepository.save(newTransaction);
@@ -364,6 +379,7 @@ public class TransactionDetailService {
             }
 
             return new DailyLedgerDetailResponse(
+                    td.getTransaction().getId(),
                     td.getId(),
                     td.getTransaction().getMerchantName(),
                     td.getCategory().getName(),

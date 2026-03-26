@@ -75,4 +75,18 @@ public class TransactionController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS, null));
     }
 
+    @Operation(summary = "결제 내역 분류 초기화 (삭제)", description = "특정 결제 내역에 유저가 수동으로 매핑한 카테고리 및 펫 할당 데이터를 모두 삭제하고, 다시 '미분류' 상태로 되돌립니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "분류 초기화 성공")
+    })
+    @DeleteMapping("/{transactionId}/classifications")
+    public ResponseEntity<ApiResponse<Void>> resetTransactionClassification(
+            @PathVariable Long transactionId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        transactionService.resetTransactionClassification(userDetails.getUserId(), transactionId);
+
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
+    }
+
 }

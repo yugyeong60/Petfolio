@@ -7,6 +7,8 @@ import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleRespo
 import com.ssafy.petfolio.domain.transaction.entity.Category;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.repository.CategoryRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailPetRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
@@ -46,6 +48,8 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final SsafyApiClient ssafyApiClient;
     private final AiAsyncService aiBatchAsyncService;
+    private final TransactionDetailPetRepository transactionDetailPetRepository;
+    private final TransactionDetailRepository transactionDetailRepository;
 
     @Transactional
     public int syncTransactions(Integer userId, Integer cardId) {
@@ -141,7 +145,27 @@ public class TransactionService {
             throw new BusinessException(GlobalErrorCode.FORBIDDEN);
         }
 
+        transaction.updateCategory(null);
+        transaction.updateClassification(true);
         transaction.updatePetExpense(request.isPetExpense());
     }
+
+    @Transactional
+    public void resetTransactionClassification(Integer userId, Long transactionId) {
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.TRANSACTION_NOT_FOUND));
+
+        // 권한 체크
+        if (!transaction.getCard().getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        // 1. 하위 데이터 벌크 삭제 (순서 중요: Pet -> Detail)
+        transactionDetailPetRepository.deleteByTransactionId(transactionId);
+        transactionDetailRepository.deleteByTransactionId(transactionId);
+
+        transaction.resetClassification();
+    }
+
 
 }

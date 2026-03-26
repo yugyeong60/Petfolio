@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "일별 가계부 상세 내역 응답 DTO")
 public record DailyLedgerDetailResponse(
+        @Schema(description = "거래 ID", example = "1")
+        Long transactionId,
         @Schema(description = "상세 내역 ID", example = "1")
         Long detailId,
         @Schema(description = "구매처", example = "다이소")
