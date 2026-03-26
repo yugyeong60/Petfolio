@@ -2,18 +2,12 @@ import json
 import re
 from pathlib import Path
 
-import torch
 from PIL import Image
-from transformers import pipeline as hf_pipeline
 
-from app.config import QWEN_MODEL_ID, MAX_FEATURES
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
-_VLM_PIPELINE = None
+from app.config import MAX_FEATURES
+from app.model_registry import ModelRegistry
 
 
-# 1) 유틸
 def clean_feature_text(text: str) -> str:
     text = text.strip()
     text = re.sub(r"```json\s*|\s*```", "", text, flags=re.IGNORECASE)
@@ -29,13 +23,12 @@ def try_parse_json(text: str):
     except Exception:
         return None
 
-# 프롬프트에 넣기 좋게 짧고 안정적인 표현으로 정리
+
 def normalize_feature_phrase(text: str) -> str:
     text = text.strip().lower()
     text = text.strip(",. ")
     text = re.sub(r"\s+", " ", text)
 
-    # 너무 긴 문장 잘라내기
     if len(text.split()) > 6:
         text = " ".join(text.split()[:6])
 
@@ -48,8 +41,10 @@ def deduplicate_features(features: list[str]) -> list[str]:
 
     for feature in features:
         normalized_feature = normalize_feature_phrase(feature)
+
         if not normalized_feature:
             continue
+
         if normalized_feature in seen:
             continue
 
@@ -58,11 +53,10 @@ def deduplicate_features(features: list[str]) -> list[str]:
 
     return result
 
-# JSON 파싱 실패 시 문자열을 강제로 특징 리스트로 변환
+
 def extract_features_from_text(text: str, max_features: int = 4) -> list[str]:
     text = clean_feature_text(text)
 
-    # 쉼표 기준 우선 분리
     parts = [part.strip() for part in text.split(",") if part.strip()]
 
     cleaned = []
@@ -71,10 +65,18 @@ def extract_features_from_text(text: str, max_features: int = 4) -> list[str]:
         if not part:
             continue
 
-        # 불필요 표현 제거
         banned = [
-            "pose", "background", "lighting", "camera", "emotion",
-            "cute", "sticker", "dog", "pet", "breed", "size"
+            "pose",
+            "background",
+            "lighting",
+            "camera",
+            "emotion",
+            "cute",
+            "sticker",
+            "dog",
+            "pet",
+            "breed",
+            "size",
         ]
         if any(word in part for word in banned):
             continue
@@ -84,18 +86,26 @@ def extract_features_from_text(text: str, max_features: int = 4) -> list[str]:
     cleaned = deduplicate_features(cleaned)
     return cleaned[:max_features]
 
-# 최종적으로 breed + 최대 4개 특징을 dict 형태로 반환
-def build_feature_result(parsed_or_text, breed_text: str, max_features: int = 4) -> dict:
+
+def build_feature_result(
+    parsed_or_text,
+    breed_text: str,
+    max_features: int = 4,
+) -> dict:
     features = []
 
     if isinstance(parsed_or_text, dict):
         raw_features = parsed_or_text.get("features", [])
+
         if isinstance(raw_features, list):
             features = [str(x) for x in raw_features]
         elif isinstance(raw_features, str):
             features = [raw_features]
     else:
-        features = extract_features_from_text(str(parsed_or_text), max_features=max_features)
+        features = extract_features_from_text(
+            str(parsed_or_text),
+            max_features=max_features,
+        )
 
     features = deduplicate_features(features)[:max_features]
 
@@ -105,31 +115,18 @@ def build_feature_result(parsed_or_text, breed_text: str, max_features: int = 4)
     }
 
 
-# 2) Qwen2.5-VL 로더
-def get_vlm_pipeline():
-    global _VLM_PIPELINE
-
-    if _VLM_PIPELINE is None:
-        print("🔍 1단계: Qwen2.5-VL 로딩 중...")
-        _VLM_PIPELINE = hf_pipeline(
-            task="image-text-to-text",
-            model=QWEN_MODEL_ID,
-            device=0 if DEVICE == "cuda" else -1,
-            torch_dtype=torch.float16 if DEVICE == "cuda" else torch.float32,
-        )
-
-    return _VLM_PIPELINE
-
-
-# 3) 특징 추출
-def analyze_pet_features(image_path: str | Path, breed_text: str) -> dict:
+def analyze_pet_features(
+    image_path: str | Path,
+    breed_text: str,
+    model_registry: ModelRegistry,
+) -> dict:
     image_path = Path(image_path)
 
     if not image_path.exists():
         raise FileNotFoundError(f"image file not found: {image_path}")
 
     image = Image.open(image_path).convert("RGB")
-    image_to_text = get_vlm_pipeline()
+    image_to_text = model_registry.vlm_pipeline
 
     prompt = f"""
 You are extracting visual appearance keywords for a pet sticker generator.
@@ -174,7 +171,8 @@ Your job:
     print("🧠 2단계: 외형 특징 추출 중...")
     result = image_to_text(
         text=messages,
-        max_new_tokens=128,
+        max_new_tokens=64,
+        do_sample=False,
         return_full_text=False,
     )
 

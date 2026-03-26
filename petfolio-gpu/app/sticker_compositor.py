@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict
 
 from PIL import Image
 
@@ -7,22 +7,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OVERLAYS_DIR = BASE_DIR / "assets" / "overlays"
 
 
-# tag_id -> overlay / anchor 매핑
 OVERLAY_CONFIG = {
     1: {"file": "1.png", "anchor": "front_paw", "scale": 6.0, "offset": (0, 18)},
-    2: {"file": "2.png", "anchor": "mouth",     "scale": 6.0, "offset": (-60, 140)},
-    3: {"file": "3.png", "anchor": "paw",       "scale": 6.0, "offset": (0, 10)},
-    4: {"file": "4.png", "anchor": "ear",       "scale": 5.0, "offset": (0, -28)},
-    5: {"file": "5.png", "anchor": "mouth",     "scale": 6.0, "offset": (-40, 180)},
+    2: {"file": "2.png", "anchor": "mouth", "scale": 6.0, "offset": (0, 0)},
+    3: {"file": "3.png", "anchor": "paw", "scale": 6.0, "offset": (0, 10)},
+    4: {"file": "4.png", "anchor": "ear", "scale": 5.0, "offset": (0, -28)},
+    5: {"file": "5.png", "anchor": "mouth", "scale": 6.0, "offset": (0, 0)},
     6: {"file": "6.png", "anchor": "front_paw", "scale": 7.0, "offset": (0, 18)},
-    7: {"file": "7.png", "anchor": "back_body", "scale": 1.0, "offset": (0, 0)},
-    8: {"file": "8.png", "anchor": "back_body", "scale": 4.0, "offset": (0, -28)},
+    7: {"file": "7.png", "anchor": "back_body", "scale": 1.0, "offset": (0, 30)},
+    8: {"file": "8.png", "anchor": "back_body", "scale": 4.0, "offset": (0, 0)},
 }
 
-# detection이 없을 때 붙일 위치
 FALLBACK_ANCHORS = {
     "front_paw": (0.42, 0.78),
-    "mouth": (0.50, 0.35),
+    "mouth": (0.50, 0.50),
     "paw": (0.62, 0.82),
     "ear": (0.38, 0.18),
     "back_body": (0.58, 0.58),
@@ -33,44 +31,44 @@ def load_rgba_image(image_path: str | Path) -> Image.Image:
     return Image.open(image_path).convert("RGBA")
 
 
-def ensure_bbox(bbox: List[int] | Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+def ensure_bbox(bbox: list[int] | tuple[int, int, int, int]) -> tuple[int, int, int, int]:
     if len(bbox) != 4:
         raise ValueError(f"bbox length must be 4, got: {bbox}")
     x1, y1, x2, y2 = bbox
     return int(x1), int(y1), int(x2), int(y2)
 
 
-def bbox_center(bbox: List[int] | Tuple[int, int, int, int]) -> Tuple[int, int]:
+def bbox_center(bbox: list[int] | tuple[int, int, int, int]) -> tuple[int, int]:
     x1, y1, x2, y2 = ensure_bbox(bbox)
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
-def bbox_size(bbox: List[int] | Tuple[int, int, int, int]) -> Tuple[int, int]:
+def bbox_size(bbox: list[int] | tuple[int, int, int, int]) -> tuple[int, int]:
     x1, y1, x2, y2 = ensure_bbox(bbox)
     return max(1, x2 - x1), max(1, y2 - y1)
 
 
-def get_fallback_anchor_point(base_size: Tuple[int, int], anchor_name: str) -> Tuple[int, int]:
+def get_fallback_anchor_point(base_size: tuple[int, int], anchor_name: str) -> tuple[int, int]:
     width, height = base_size
     rx, ry = FALLBACK_ANCHORS[anchor_name]
     return int(width * rx), int(height * ry)
 
 
 def get_anchor_point(
-    detections: Dict[str, List[int]],
-    base_size: Tuple[int, int],
+    detections: Dict[str, list[int]],
+    base_size: tuple[int, int],
     anchor_name: str,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     if detections and anchor_name in detections and detections[anchor_name]:
         return bbox_center(detections[anchor_name])
     return get_fallback_anchor_point(base_size, anchor_name)
 
 
 def get_anchor_box_size(
-    detections: Dict[str, List[int]],
-    base_size: Tuple[int, int],
+    detections: Dict[str, list[int]],
+    base_size: tuple[int, int],
     anchor_name: str,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     if detections and anchor_name in detections and detections[anchor_name]:
         return bbox_size(detections[anchor_name])
 
@@ -90,9 +88,9 @@ def get_anchor_box_size(
 
 def compute_overlay_size(
     overlay_img: Image.Image,
-    anchor_box_size: Tuple[int, int],
+    anchor_box_size: tuple[int, int],
     scale: float,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     anchor_w, anchor_h = anchor_box_size
 
     target_w = max(1, int(anchor_w * scale))
@@ -107,7 +105,7 @@ def compute_overlay_size(
 
 def resize_overlay(
     overlay_img: Image.Image,
-    anchor_box_size: Tuple[int, int],
+    anchor_box_size: tuple[int, int],
     scale: float,
 ) -> Image.Image:
     target_w, target_h = compute_overlay_size(
@@ -119,10 +117,10 @@ def resize_overlay(
 
 
 def compute_paste_position(
-    anchor_point: Tuple[int, int],
-    overlay_size: Tuple[int, int],
-    offset: Tuple[int, int] = (0, 0),
-) -> Tuple[int, int]:
+    anchor_point: tuple[int, int],
+    overlay_size: tuple[int, int],
+    offset: tuple[int, int] = (0, 0),
+) -> tuple[int, int]:
     ax, ay = anchor_point
     ow, oh = overlay_size
     ox, oy = offset
@@ -133,10 +131,10 @@ def compute_paste_position(
 
 
 def clamp_position(
-    pos: Tuple[int, int],
-    overlay_size: Tuple[int, int],
-    base_size: Tuple[int, int],
-) -> Tuple[int, int]:
+    pos: tuple[int, int],
+    overlay_size: tuple[int, int],
+    base_size: tuple[int, int],
+) -> tuple[int, int]:
     x, y = pos
     ow, oh = overlay_size
     bw, bh = base_size
@@ -149,16 +147,16 @@ def clamp_position(
 def alpha_composite_overlay(
     base_img: Image.Image,
     overlay_img: Image.Image,
-    paste_pos: Tuple[int, int],
+    paste_pos: tuple[int, int],
 ) -> Image.Image:
     result = base_img.copy()
     result.alpha_composite(overlay_img, dest=paste_pos)
     return result
 
 
-def composite_tag_overlay(
-    base_image_path: str | Path,
-    detections: Dict[str, List[int]],
+def composite_tag_overlay_from_image(
+    base_img: Image.Image,
+    detections: Dict[str, list[int]],
     tag_id: int,
     output_path: str | Path,
 ) -> Path:
@@ -171,7 +169,6 @@ def composite_tag_overlay(
     if not overlay_path.exists():
         raise FileNotFoundError(f"overlay not found: {overlay_path}")
 
-    base_img = load_rgba_image(base_image_path)
     overlay_img = load_rgba_image(overlay_path)
 
     base_size = base_img.size
@@ -222,20 +219,21 @@ def composite_tag_overlay(
 
 def composite_all_tags(
     base_image_path: str | Path,
-    detections: Dict[str, List[int]],
+    detections: Dict[str, list[int]],
     output_dir: str | Path,
     file_prefix: str = "sticker",
 ) -> list[dict]:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    base_img = load_rgba_image(base_image_path)
     results = []
 
     for tag_id in range(1, 9):
         output_path = output_dir / f"{file_prefix}_{tag_id}.png"
 
-        saved_path = composite_tag_overlay(
-            base_image_path=base_image_path,
+        saved_path = composite_tag_overlay_from_image(
+            base_img=base_img,
             detections=detections,
             tag_id=tag_id,
             output_path=output_path,
