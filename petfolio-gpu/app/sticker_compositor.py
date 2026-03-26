@@ -10,19 +10,19 @@ OVERLAYS_DIR = BASE_DIR / "assets" / "overlays"
 # tag_id -> overlay / anchor 매핑
 OVERLAY_CONFIG = {
     1: {"file": "1.png", "anchor": "front_paw", "scale": 6.0, "offset": (0, 18)},
-    2: {"file": "2.png", "anchor": "mouth",     "scale": 6.0, "offset": (-60, 140)},
+    2: {"file": "2.png", "anchor": "mouth",     "scale": 6.0, "offset": (0, 0)},
     3: {"file": "3.png", "anchor": "paw",       "scale": 6.0, "offset": (0, 10)},
     4: {"file": "4.png", "anchor": "ear",       "scale": 5.0, "offset": (0, -28)},
-    5: {"file": "5.png", "anchor": "mouth",     "scale": 6.0, "offset": (-40, 180)},
+    5: {"file": "5.png", "anchor": "mouth",     "scale": 6.0, "offset": (0, 0)},
     6: {"file": "6.png", "anchor": "front_paw", "scale": 7.0, "offset": (0, 18)},
-    7: {"file": "7.png", "anchor": "back_body", "scale": 1.0, "offset": (0, 0)},
-    8: {"file": "8.png", "anchor": "back_body", "scale": 4.0, "offset": (0, -28)},
+    7: {"file": "7.png", "anchor": "back_body", "scale": 1.0, "offset": (0, 30)},
+    8: {"file": "8.png", "anchor": "back_body", "scale": 4.0, "offset": (0, 0)},
 }
 
 # detection이 없을 때 붙일 위치
 FALLBACK_ANCHORS = {
     "front_paw": (0.42, 0.78),
-    "mouth": (0.50, 0.35),
+    "mouth": (0.50, 0.50),
     "paw": (0.62, 0.82),
     "ear": (0.38, 0.18),
     "back_body": (0.58, 0.58),

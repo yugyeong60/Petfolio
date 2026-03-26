@@ -1,3 +1,4 @@
+import gc
 import re
 from pathlib import Path
 
@@ -15,13 +16,10 @@ from app.config import (
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-# 재현성 확보용 seed
 DEFAULT_SEED = 20260323
-
 _TXT2IMG_PIPELINE = None
 
 
-# 1) feature summary
 def normalize_feature_phrase(text: str) -> str:
     text = str(text).strip().lower()
     text = text.strip(",. ")
@@ -51,13 +49,6 @@ def deduplicate_features(features: list[str]) -> list[str]:
 
 
 def build_feature_summary(feature_result: dict) -> str:
-    """
-    feature_result 예시:
-    {
-        "breed": "Welsh Corgi",
-        "features": ["tan white coat", "upright ears", "round dark eyes", "short muzzle"]
-    }
-    """
     breed = str(feature_result.get("breed", "")).strip()
     features = feature_result.get("features", [])
 
@@ -72,24 +63,22 @@ def build_feature_summary(feature_result: dict) -> str:
     return breed
 
 
-# 2) prompt
 def build_base_prompt(feature_result: dict) -> str:
     feature_summary = build_feature_summary(feature_result)
 
     prompt = f"""
-Sticker, cute dog character,{feature_summary},
-front-facing head, seated body in slight 3/4 view,
-minimal black lineart, simple clean body shape, rounded soft shape,
+Sticker, cute dog character, {feature_summary},
+front-facing head, seated body, slight 3/4 view,
+minimal black lineart, rounded soft shape,
 tiny black eyes, small black nose,
 no clothes, no accessories, no props,
-adorable pet sticker, white outline border,
-no background, clean silhouette,
+white outline border, no background,
 flat sticker illustration
 """.strip()
 
     return re.sub(r"\s+", " ", prompt)
 
-    
+
 def build_negative_prompt() -> str:
     return (
         "realistic, photo, photography, 3d render, hyperrealistic, "
@@ -101,7 +90,6 @@ def build_negative_prompt() -> str:
     )
 
 
-# 3) model loader
 def get_txt2img_pipeline():
     global _TXT2IMG_PIPELINE
 
@@ -129,12 +117,21 @@ def get_txt2img_pipeline():
         print("🎨 4단계: StickersRedmond LoRA 적용 중...")
         pipe.load_lora_weights(LORA_MODEL_ID)
 
+        if DEVICE == "cuda":
+            pipe.vae = pipe.vae.to(device="cuda", dtype=torch.float16)
+            pipe.unet = pipe.unet.to(device="cuda", dtype=torch.float16)
+
+            if hasattr(pipe, "text_encoder") and pipe.text_encoder is not None:
+                pipe.text_encoder = pipe.text_encoder.to(device="cuda", dtype=torch.float16)
+
+            if hasattr(pipe, "text_encoder_2") and pipe.text_encoder_2 is not None:
+                pipe.text_encoder_2 = pipe.text_encoder_2.to(device="cuda", dtype=torch.float16)
+
         _TXT2IMG_PIPELINE = pipe
 
     return _TXT2IMG_PIPELINE
 
 
-# 4) generate
 def generate_image(
     prompt: str,
     negative_prompt: str,
@@ -147,23 +144,32 @@ def generate_image(
     pipe = get_txt2img_pipeline()
 
     if DEVICE == "cuda":
+        torch.cuda.empty_cache()
+        gc.collect()
         generator = torch.Generator(device="cuda").manual_seed(seed)
     else:
         generator = torch.Generator().manual_seed(seed)
 
     print("✨ 5단계: 기본 캐릭터 생성 중...")
-    image = pipe(
-        prompt=prompt,
-        negative_prompt=negative_prompt,
-        num_inference_steps=NUM_INFERENCE_STEPS,
-        guidance_scale=GUIDANCE_SCALE,
-        width=BASE_IMAGE_SIZE,
-        height=BASE_IMAGE_SIZE,
-        generator=generator,
-    ).images[0]
+
+    with torch.inference_mode():
+        image = pipe(
+            prompt=prompt,
+            negative_prompt=negative_prompt,
+            num_inference_steps=NUM_INFERENCE_STEPS,
+            guidance_scale=GUIDANCE_SCALE,
+            width=BASE_IMAGE_SIZE,
+            height=BASE_IMAGE_SIZE,
+            generator=generator,
+        ).images[0]
 
     image.save(output_path)
     print(f"🎉 생성 완료! '{output_path}' 저장됨.")
+
+    del image
+    gc.collect()
+    if DEVICE == "cuda":
+        torch.cuda.empty_cache()
 
     return output_path
 

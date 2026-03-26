@@ -37,8 +37,8 @@ SDXL_MODEL_ID = os.getenv("SDXL_MODEL_ID", "stabilityai/stable-diffusion-xl-base
 STICKER_LORA_ID = os.getenv("STICKER_LORA_ID", "artificialguybr/StickersRedmond")
 
 # S3
-AWS_ACCESS_KEY = os.getenv("AWS_ACCESS_KEY", "")
-AWS_SECRET_KEY = os.getenv("AWS_SECRET_KEY", "")
+AWS_ACCESS_KEY = os.getenv("AWS_ACCESS_KEY", "AKIAVFPFYBF7P6KUKG4S")
+AWS_SECRET_KEY = os.getenv("AWS_SECRET_KEY", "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")
 AWS_REGION = os.getenv("AWS_REGION", "ap-northeast-2")
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME", "petfolio-wedes")
 S3_BASE_FOLDER = os.getenv("S3_BASE_FOLDER", "pets")
