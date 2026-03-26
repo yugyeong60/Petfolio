@@ -1,4 +1,4 @@
-package com.ssafy.petfolio.domain.consumable.entity;
+package com.ssafy.petfolio.domain.card.projection.consumable.entity;
 
 import com.ssafy.petfolio.domain.transaction.entity.Category;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
