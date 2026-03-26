@@ -179,6 +179,35 @@ public class TransactionDetailService {
         saveClassificationDetails(newTransaction, user.getUserGroup(), wrapperRequest);
     }
 
+    @Transactional
+    public void deleteManualLedger(Integer userId, Long transactionId) {
+        // 1. 거래 내역 조회
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        // 2. 권한 및 수동 등록 여부 검증
+        if (!transaction.getCard().getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        if (!Boolean.TRUE.equals(transaction.getCard().isManual()) ||
+                transaction.getTransactionUniqueNo() == null ||
+                !transaction.getTransactionUniqueNo().startsWith("MANUAL-")) {
+            throw new BusinessException(GlobalErrorCode.NOT_MANUAL_LEDGER);
+        }
+
+        // 3. 연관된 상세 내역과 펫 분배 내역 삭제
+        List<TransactionDetail> existingDetails = transactionDetailRepository.findByTransactionId(transactionId);
+        if (!existingDetails.isEmpty()) {
+            transactionDetailPetRepository.deleteByTransactionDetailIn(existingDetails);
+            transactionDetailRepository.deleteAllInBatch(existingDetails);
+            transactionDetailRepository.flush();
+        }
+
+        // 4. 거래 본체 삭제
+        transactionRepository.delete(transaction);
+    }
+
     // 분류 저장 로직을 별도 메서드로 분리
     private void saveClassificationDetails(Transaction transaction, UserGroup group, TransactionBulkClassifyRequest request) {
 

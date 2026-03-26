@@ -46,6 +46,7 @@ public enum GlobalErrorCode implements ErrorCode {
     INVALID_TRANSACTION_SUM(400,"태깅된 펫들의 금액이 총액과 일치하지 않습니다."),
     TRANSACTION_EXCEED(400, "분류된 금액의 총합이 결제 내역의 총합을 초과할 수 없습니다."),
     ALREADY_CLASSIFIED(400, "이미 분류된 내역입니다."),
+    NOT_MANUAL_LEDGER(400, "수동으로 등록된 가계부 내역이 아닙니다."),
 
     // card
     INVALID_CARD_INFO(400, "유효하지 않은 카드 정보입니다."),
