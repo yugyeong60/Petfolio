@@ -9,7 +9,10 @@ from app.schemas import (
 )
 from app.services.embedding_service import embedding_service
 from app.services.tagging_service import tagging_service
+from app.services.local_tagging_service import local_tagging_service
 from app.services.vector_service import vector_service
+from concurrent.futures import ThreadPoolExecutor
+import time
 
 router = APIRouter()
 
@@ -56,146 +59,171 @@ def _to_tag_type(tag_name: str) -> TagType:
     return TagType(code)
 
 
-from concurrent.futures import ThreadPoolExecutor
+def _get_binary_history_text(contexts: list[dict]) -> str:
+    return "\n".join([
+        f"- merchant_name={c.get('merchant_name')} amount={c.get('amount')} label={c.get('label')} is_pet={c.get('is_pet')}"
+        for c in contexts
+    ])
 
-def process_analyze_request(request: AnalyzeRequest) -> AnalyzeResponse:
-    normalized_merchant = _normalize_merchant_name(request.merchant_name)
+def _get_tag_history_text(contexts: list[dict]) -> str:
+    return "\n".join([
+        f"- source={c.get('source')} merchant_name={c.get('merchant_name')} amount={c.get('amount')} primary_tag={c.get('primary_tag')} all_tags={c.get('all_tags')} tag_amounts={c.get('tag_amounts')}"
+        for c in contexts
+    ])
+
+def _gather_binary_contexts(user_uuid: str, query_embedding: list[float]) -> list[dict]:
+    binary_contexts: list[dict] = []
+    seen = set()
+    binary_same_user_result = vector_service.query_binary_same_user(
+        user_uuid=user_uuid, query_embedding=query_embedding, n_results=10
+    )
+    _append_unique_contexts(binary_contexts, _extract_metadatas(binary_same_user_result), "binary_same_user", seen)
+    binary_global_result = vector_service.query_binary_global(query_embedding=query_embedding, n_results=10)
+    _append_unique_contexts(binary_contexts, _extract_metadatas(binary_global_result), "binary_global", seen)
+    return binary_contexts
+
+def _gather_tag_contexts(user_uuid: str, merchant_name: str, query_embedding: list[float]) -> list[dict]:
+    normalized_merchant = _normalize_merchant_name(merchant_name)
+    contexts: list[dict] = []
+    seen = set()
+
+    same_merchant_result = vector_service.query_tag_same_user_same_merchant(
+        user_uuid=user_uuid, merchant_name=merchant_name, query_embedding=query_embedding, n_results=5
+    )
+    _append_unique_contexts(contexts, _extract_metadatas(same_merchant_result), "same_user_same_merchant", seen)
+
+    same_user_result = vector_service.query_tag_same_user(
+        user_uuid=user_uuid, query_embedding=query_embedding, n_results=10
+    )
+    candidates = _extract_metadatas(same_user_result)
+    similar_merchant_contexts = []
+    for c in candidates:
+        m = c.get("merchant_name", "")
+        nc = _normalize_merchant_name(m)
+        if nc != normalized_merchant and (normalized_merchant in nc or nc in normalized_merchant):
+            similar_merchant_contexts.append(c)
+    _append_unique_contexts(contexts, similar_merchant_contexts, "same_user_similar_merchant", seen)
+
+    same_user_context_result = vector_service.query_tag_same_user(
+        user_uuid=user_uuid, query_embedding=query_embedding, n_results=10
+    )
+    _append_unique_contexts(contexts, _extract_metadatas(same_user_context_result), "same_user_similar_context", seen)
+
+    global_result = vector_service.query_tag_global(query_embedding=query_embedding, n_results=10)
+    _append_unique_contexts(contexts, _extract_metadatas(global_result), "global_pattern", seen)
+    return contexts
+
+def process_analyze_request(request: AnalyzeRequest, use_local_model: bool = False) -> AnalyzeResponse:
     query_text = f"{request.merchant_name} {request.amount}"
     query_embedding = embedding_service.create_embedding(query_text)
 
-    # 1차 검색: Pet / Non-Pet 분류용
-    binary_contexts: list[dict] = []
-    binary_seen_transaction_ids: set[str] = set()
-
-    binary_same_user_result = vector_service.query_binary_same_user(
-        user_uuid=request.user_uuid,
-        query_embedding=query_embedding,
-        n_results=10,
-    )
-    _append_unique_contexts(
-        target=binary_contexts,
-        new_contexts=_extract_metadatas(binary_same_user_result),
-        source="binary_same_user",
-        seen_transaction_ids=binary_seen_transaction_ids,
-    )
-
-    binary_global_result = vector_service.query_binary_global(
-        query_embedding=query_embedding,
-        n_results=10,
-    )
-    _append_unique_contexts(
-        target=binary_contexts,
-        new_contexts=_extract_metadatas(binary_global_result),
-        source="binary_global",
-        seen_transaction_ids=binary_seen_transaction_ids,
-    )
-
-    binary_result = tagging_service.classify_pet_or_not(
+    binary_contexts = _gather_binary_contexts(request.user_uuid, query_embedding)
+    active_service = local_tagging_service if use_local_model else tagging_service
+    
+    binary_result = active_service.classify_pet_or_not(
         merchant_name=request.merchant_name,
         amount=request.amount,
         retrieved_contexts=binary_contexts,
     )
-
     is_pet = binary_result.get("is_pet", False)
-
     if not is_pet:
         return AnalyzeResponse(
-            transaction_id=request.transaction_id,
-            is_pet=False,
-            primary_tag=None,
+            transaction_id=request.transaction_id, is_pet=False, primary_tag=None
         )
-    # 2차 검색: 태그 추천용
-    retrieved_contexts: list[dict] = []
-    seen_transaction_ids: set[str] = set()
 
-    # 1) 같은 사용자 + 같은 상호명
-    same_merchant_result = vector_service.query_tag_same_user_same_merchant(
-        user_uuid=request.user_uuid,
-        merchant_name=request.merchant_name,
-        query_embedding=query_embedding,
-        n_results=5,
-    )
-    _append_unique_contexts(
-        target=retrieved_contexts,
-        new_contexts=_extract_metadatas(same_merchant_result),
-        source="same_user_same_merchant",
-        seen_transaction_ids=seen_transaction_ids,
-    )
-
-    # 2) 같은 사용자 + 유사 상호명
-    same_user_result_for_merchant = vector_service.query_tag_same_user(
-        user_uuid=request.user_uuid,
-        query_embedding=query_embedding,
-        n_results=10,
-    )
-
-    same_user_candidates = _extract_metadatas(same_user_result_for_merchant)
-    similar_merchant_contexts = []
-
-    for context in same_user_candidates:
-        merchant = context.get("merchant_name", "")
-        normalized_candidate = _normalize_merchant_name(merchant)
-
-        if normalized_candidate != normalized_merchant and (
-            normalized_merchant in normalized_candidate
-            or normalized_candidate in normalized_merchant
-        ):
-            similar_merchant_contexts.append(context)
-
-    _append_unique_contexts(
-        target=retrieved_contexts,
-        new_contexts=similar_merchant_contexts,
-        source="same_user_similar_merchant",
-        seen_transaction_ids=seen_transaction_ids,
-    )
-
-    # 3) 같은 사용자 + 유사 소비 문맥
-    same_user_context_result = vector_service.query_tag_same_user(
-        user_uuid=request.user_uuid,
-        query_embedding=query_embedding,
-        n_results=10,
-    )
-    _append_unique_contexts(
-        target=retrieved_contexts,
-        new_contexts=_extract_metadatas(same_user_context_result),
-        source="same_user_similar_context",
-        seen_transaction_ids=seen_transaction_ids,
-    )
-
-    # 4) 전체 사용자 공통 패턴
-    global_result = vector_service.query_tag_global(
-        query_embedding=query_embedding,
-        n_results=10,
-    )
-    _append_unique_contexts(
-        target=retrieved_contexts,
-        new_contexts=_extract_metadatas(global_result),
-        source="global_pattern",
-        seen_transaction_ids=seen_transaction_ids,
-    )
-
-    tag_result = tagging_service.recommend_tags(
+    tag_contexts = _gather_tag_contexts(request.user_uuid, request.merchant_name, query_embedding)
+    tag_result = active_service.recommend_tags(
         merchant_name=request.merchant_name,
         amount=request.amount,
-        retrieved_contexts=retrieved_contexts,
+        retrieved_contexts=tag_contexts,
     )
-
     primary_tag_name = tag_result.get("primary_tag", "OTHERS")
-
     return AnalyzeResponse(
-        transaction_id=request.transaction_id,
-        is_pet=True,
-        primary_tag=_to_tag_type(primary_tag_name),
+        transaction_id=request.transaction_id, is_pet=True, primary_tag=_to_tag_type(primary_tag_name)
     )
-
 
 @router.post("", response_model=AnalyzeResponse)
-def analyze(request: AnalyzeRequest):
-    return process_analyze_request(request)
-
+def analyze(request: AnalyzeRequest, use_local_model: bool = False):
+    return process_analyze_request(request, use_local_model)
 
 @router.post("/batch", response_model=list[AnalyzeResponse])
-def analyze_batch(payload: AnalyzeBatchRequest):
+def analyze_batch(payload: AnalyzeBatchRequest, use_local_model: bool = False):
+    start_time = time.time()
+    if not payload.transactions:
+        return []
+
+    # 1. 1차 분류 (PET or NON_PET)
+    binary_payloads = []
+    tx_meta = {}
+    for tx in payload.transactions:
+        query_text = f"{tx.merchant_name} {tx.amount}"
+        query_embedding = embedding_service.create_embedding(query_text)
+        b_ctx = _gather_binary_contexts(payload.user_uuid, query_embedding)
+        
+        tx_meta[tx.transaction_id] = {
+            "query_embedding": query_embedding,
+            "tx": tx
+        }
+        
+        binary_payloads.append({
+            "transaction_id": tx.transaction_id,
+            "merchant_name": tx.merchant_name,
+            "amount": tx.amount,
+            "retrieved_history": _get_binary_history_text(b_ctx)
+        })
+
+    active_service = local_tagging_service if use_local_model else tagging_service
+    classification_results = active_service.classify_pet_or_not_batch(binary_payloads)
+    
+    pet_tx_ids = []
+    final_responses = {}
+
+    for tx in payload.transactions:
+        res = classification_results.get(tx.transaction_id, {})
+        is_pet = res.get("is_pet", False)
+        if not is_pet:
+            final_responses[tx.transaction_id] = AnalyzeResponse(
+                transaction_id=tx.transaction_id, is_pet=False, primary_tag=None
+            )
+        else:
+            pet_tx_ids.append(tx.transaction_id)
+
+    # 2. 2차 추천 (Tagging)
+    if pet_tx_ids:
+        tag_payloads = []
+        for tx_id in pet_tx_ids:
+            meta = tx_meta[tx_id]
+            tx = meta["tx"]
+            t_ctx = _gather_tag_contexts(payload.user_uuid, tx.merchant_name, meta["query_embedding"])
+            tag_payloads.append({
+                "transaction_id": tx_id,
+                "merchant_name": tx.merchant_name,
+                "amount": tx.amount,
+                "retrieved_history": _get_tag_history_text(t_ctx)
+            })
+            
+        tag_results = active_service.recommend_tags_batch(tag_payloads)
+        
+        for tx_id in pet_tx_ids:
+            res = tag_results.get(tx_id, {})
+            ptag_name = res.get("primary_tag", "OTHERS")
+            try:
+                ptag = _to_tag_type(ptag_name)
+            except ValueError:
+                ptag = TagType.OTHERS
+                
+            final_responses[tx_id] = AnalyzeResponse(
+                transaction_id=tx_id, is_pet=True, primary_tag=ptag
+            )
+
+    results = [final_responses[tx.transaction_id] for tx in payload.transactions]
+    end_time = time.time()
+    print(f"👉 [Batch API] 총 처리 시간: {end_time - start_time:.3f} 초 (건수: {len(payload.transactions)}건)")
+    return results
+
+@router.post("/batch/threaded", response_model=list[AnalyzeResponse])
+def analyze_batch_threaded(payload: AnalyzeBatchRequest, use_local_model: bool = False):
+    start_time = time.time()
     requests = [
         AnalyzeRequest(
             transaction_id=tx.transaction_id,
@@ -205,6 +233,27 @@ def analyze_batch(payload: AnalyzeBatchRequest):
         )
         for tx in payload.transactions
     ]
+    def run_process(req):
+        return process_analyze_request(req, use_local_model)
+
     with ThreadPoolExecutor(max_workers=5) as executor:
-        results = list(executor.map(process_analyze_request, requests))
+        results = list(executor.map(run_process, requests))
+    end_time = time.time()
+    print(f"👉 [Threaded API] 총 처리 시간: {end_time - start_time:.3f} 초 (건수: {len(payload.transactions)}건)")
+    return results
+
+@router.post("/batch/sequential", response_model=list[AnalyzeResponse])
+def analyze_batch_sequential(payload: AnalyzeBatchRequest, use_local_model: bool = False):
+    start_time = time.time()
+    results = []
+    for tx in payload.transactions:
+        req = AnalyzeRequest(
+            transaction_id=tx.transaction_id,
+            user_uuid=payload.user_uuid,
+            merchant_name=tx.merchant_name,
+            amount=tx.amount,
+        )
+        results.append(process_analyze_request(req, use_local_model))
+    end_time = time.time()
+    print(f"👉 [Sequential API] 총 처리 시간: {end_time - start_time:.3f} 초 (건수: {len(payload.transactions)}건)")
     return results
