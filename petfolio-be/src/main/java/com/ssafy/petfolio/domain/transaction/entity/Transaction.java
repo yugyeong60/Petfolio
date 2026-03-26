@@ -45,6 +45,9 @@ public class Transaction extends BaseEntity {
     @Column(name = "transaction_date", nullable = false)
     private LocalDateTime transactionDate;
 
+    @Column(name = "is_ai_classified", nullable = false)
+    private Boolean isAiClassified;
+
     public void updatePetExpense(boolean isPetExpense) {
         this.isPetExpense = isPetExpense;
     }
@@ -52,4 +55,15 @@ public class Transaction extends BaseEntity {
     public void updateCategory(Category category) {
         this.category = category;
     }
+
+    public void updateClassification(boolean isClassified) {
+        this.isClassified = isClassified;
+    }
+
+    public void updateAiAnalysisResult(boolean isPet, Category category) {
+        this.isPetExpense = isPet;
+        this.category = category;
+        this.isAiClassified = true; // AI 처리 완료 도장 쾅!
+    }
+
 }
