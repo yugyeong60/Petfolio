@@ -20,7 +20,7 @@ import dynamic from 'next/dynamic';
 const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 import happyDogLottie from '@/shared/components/lottle/Happy Dog.json';
 import blinkingKittyLottie from '@/shared/components/lottle/Blinking Kitty.json';
-import { DashboardSkeleton } from '@/shared/components/skeleton/PageSkeletons';
+import { Skeleton, SkeletonCircle, SkeletonCard, SkeletonListItem } from '@/shared/components/skeleton/Skeleton';
 
 const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
 
@@ -243,7 +243,89 @@ export default function DashboardPage() {
   }, [pets]);
 
   if (loading) {
-    return <DashboardSkeleton />;
+    return (
+      <div className="max-w-[500px] mx-auto">
+        <Box direction="column" gap="medium" fullWidth>
+
+          {/* ─── 필터 섹션 (실제 Card + Box 구조와 동일) ─── */}
+          <Card elevation="low" radius="large" withBorder>
+            <Box padding="medium" direction="column" gap="small">
+              {/* 월 네비게이션 (실제와 동일) */}
+              <Box direction="row" alignItems="center" justifyContent="space-between" htmlStyle={{ marginBottom: '0.5rem' }}>
+                <div style={{ flex: 1 }} />
+                <Box direction="row" alignItems="center" justifyContent="center" gap="medium" htmlStyle={{ flex: 2 }}>
+                  <Skeleton width={36} height={36} borderRadius="50%" />
+                  <Skeleton width={100} height={18} />
+                  <Skeleton width={36} height={36} borderRadius="50%" />
+                </Box>
+                <div style={{ flex: 1 }} />
+              </Box>
+
+              {/* 반려동물 필터 칩 (실제 60px 아바타 + 이름 구조와 동일) */}
+              <div style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', justifyContent: 'center' }}>
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', flexShrink: 0, opacity: idx === 0 ? 1 : 0.7 }}
+                  >
+                    <div style={{
+                      width: '60px', height: '60px', borderRadius: '50%', padding: '3px',
+                      background: idx === 0 ? 'linear-gradient(45deg, #a8a29e, #d6d3d1)' : 'transparent',
+                    }}>
+                      <div style={{
+                        width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fcfcfc',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+                        border: idx === 0 ? '2px solid white' : '1.5px solid #e5e7eb',
+                      }}>
+                        <SkeletonCircle size={54} />
+                      </div>
+                    </div>
+                    <Skeleton width={36} height={12} />
+                  </div>
+                ))}
+              </div>
+            </Box>
+          </Card>
+
+          {/* ─── 탭 (실제와 동일 스타일) ─── */}
+          <Tab onChange={() => {}} size="large" ariaLabel="대시보드 탭">
+            {TABS.map((tab, idx) => (
+              <Tab.Item key={tab} selected={idx === 0}>
+                {tab}
+              </Tab.Item>
+            ))}
+          </Tab>
+
+          {/* ─── SummaryCard 스켈레톤 (실제 gradient Card + flex 구조와 동일) ─── */}
+          <Card elevation="low" radius="large" withBorder>
+            <Box
+              padding="medium"
+              paddingHorizontal="large"
+              htmlStyle={{
+                background: 'linear-gradient(135deg, var(--color-pet-grad-start), var(--color-pet-grad-end))',
+              }}
+            >
+              <div className="flex items-center gap-4">
+                <SkeletonCircle size={64} />
+                <div className="flex flex-col justify-center">
+                  <Skeleton width={160} height={13} style={{ marginBottom: 6 }} />
+                  <Skeleton width={180} height={22} />
+                </div>
+              </div>
+            </Box>
+          </Card>
+
+          {/* ─── 콘텐츠 스켈레톤 (RankingSection/Podium 위치) ─── */}
+          <Card elevation="low" radius="large" withBorder padding="medium">
+            <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+              <SkeletonCircle size={120} className="mx-auto" />
+              <Skeleton width={160} height={14} style={{ margin: '12px auto 0' }} />
+            </div>
+          </Card>
+
+        </Box>
+      </div>
+    );
   }
 
   const activeTab = TABS[activeTabIdx];

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { TransactionAddForm } from '@/features/transaction';
 import type { TransactionItem } from '@/features/transaction';
 import { getTransactions } from '@/features/transaction/api/getTransactionsApi';
@@ -16,7 +16,7 @@ import { CardSwiper, type CardInfo } from '@/features/finance/components/CardSwi
 import { CardRegisterFlow } from '@/features/finance/components/CardRegisterFlow';
 import { AccountTransactionList } from '@/features/transactionhistory/components/AccountTransactionList';
 import { useToast } from '@/shared/context/ToastContext';
-import { AccountSkeleton } from '@/shared/components/skeleton/PageSkeletons';
+import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
 
 const CARD_GRADIENTS = [
   'linear-gradient(135deg, #4A90D9 0%, #357ABD 50%, #2868A8 100%)',
@@ -39,6 +39,7 @@ export default function AccountPage() {
   const { cards: contextCards, refresh: refreshCards, loading: cardsLoading } = useCards();
   const [currentCardIdx, setCurrentCardIdx] = useState(0);
   const [txList, setTxList] = useState<TransactionListItem[]>([]);
+  const [txLoading, setTxLoading] = useState(false);
   const { petNames, pets } = usePets();
   const { categoryNames } = useCategories();
   const { showToast } = useToast();
@@ -53,17 +54,33 @@ export default function AccountPage() {
     balance: c.balance ?? 0,
     interestRate: '연 0.0%',
     bankType: c.cardCompany,
-    monthlyTxCount: c.monthlyTxCount ?? 0,
+    monthlyTransactionCount: c.monthlyTransactionCount ?? 0,
     isCash: isCashCard(c.cardId, c.cardCompany),
   }));
 
+  // AI 분류 폴링 관리
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const stopPolling = useCallback(() => {
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    }
+  }, []);
+
+  // 페이지 이탈 시 폴링 정리
+  useEffect(() => () => stopPolling(), [stopPolling]);
+
   const loadTransactions = useCallback(async (cardId: string) => {
+    stopPolling();
+    setTxList([]);        // 이전 카드 데이터 즉시 제거
+    setTxLoading(true);
     try {
       const numericId = Number(cardId.replace('card-', ''));
       const matchedCard = contextCards.find(c => c.cardId === numericId);
       const cash = isCashCard(numericId, matchedCard?.cardCompany);
 
-      // 현금 카드는 동기화 스킵 → 바로 거래 내역 조회
+      // 현금 카드는 동기화 스킵
       if (!cash) {
         try {
           await syncTransactions(numericId);
@@ -72,14 +89,39 @@ export default function AccountPage() {
         }
       }
 
+      // 첫 조회
       const res = await getTransactions(numericId);
-      setTxList(res.data?.content || []);
+      const items = res.data?.content || [];
+      setTxList(items);
+      setTxLoading(false);
+
+      // AI 분류가 아직 안 된 항목이 있으면 1초 간격 폴링 시작
+      const hasUnclassified = items.some(tx => !tx.isAiClassified);
+      if (hasUnclassified) {
+        pollingRef.current = setInterval(async () => {
+          try {
+            const pollRes = await getTransactions(numericId);
+            const pollItems = pollRes.data?.content || [];
+            setTxList(pollItems);
+
+            // 모두 AI 분류 완료되면 폴링 중단
+            const allClassified = pollItems.every(tx => tx.isAiClassified);
+            if (allClassified) {
+              stopPolling();
+            }
+          } catch (pollErr) {
+            console.warn('[폴링 중 오류]', pollErr);
+            stopPolling();
+          }
+        }, 1000);
+      }
     } catch (err) {
       console.error('[거래내역 fetch 실패]', err);
       showToast('거래내역을 불러오지 못했어요');
       setTxList([]);
+      setTxLoading(false);
     }
-  }, [showToast, contextCards]);
+  }, [showToast, contextCards, stopPolling]);
 
   useEffect(() => {
     if (cards.length > 0) loadTransactions(cards[0].id);
@@ -111,21 +153,20 @@ export default function AccountPage() {
     setSelectedTxItem(tx);
     setAddFormAmount(tx.amount);
 
-    // 항상 먼저 GET으로 기존 분류 details 확인
+    // 먼저 edit 뷰로 즉시 이동, 데이터는 비동기로 로드
+    setDetailData(null);
+    setView('edit');
+
     try {
       const res = await getTransactionDetail(tx.transactionId);
       if (res.data && res.data.classifications && res.data.classifications.length > 0) {
-        // details 존재 → edit (PUT)
         setDetailData(res.data);
-        setView('edit');
-        return;
+      } else {
+        setView('add');
       }
     } catch {
-      // GET 실패 → 신규 분류로 진행
+      setView('add');
     }
-    // details 없음 → add (POST)
-    setDetailData(null);
-    setView('add');
   };
 
   const handleDeleteCard = (idx: number) => {
@@ -136,9 +177,8 @@ export default function AccountPage() {
   const handleAddCard = async (data: { bankName: string; cardNumber: string; cvc: string }) => {
     if (!data.cardNumber.trim() || !data.cvc.trim()) return;
     try {
-      // 숫자만 추출 후 하이픈 형식으로 변환: 1234-5678-9012-3456
-      const digits = data.cardNumber.replace(/\D/g, '');
-      const cardNo = digits.replace(/(\d{4})(?=\d)/g, '$1-');
+      // 숫자만 추출 (백엔드는 하이픈 없는 순수 숫자를 기대)
+      const cardNo = data.cardNumber.replace(/\D/g, '');
       console.log('[카드 등록 요청]', { cardNo, cvc: data.cvc });
       await registerCard({ cardNo, cvc: data.cvc });
       await refreshCards();
@@ -183,7 +223,74 @@ export default function AccountPage() {
   // --- View routing ---
 
   if (cardsLoading) {
-    return <AccountSkeleton />;
+    return (
+      <div className="max-w-[500px] mx-auto">
+        {/* 삭제 버튼 영역 (실제와 동일) */}
+        <div className="flex justify-end mb-3">
+          <Skeleton width={52} height={30} borderRadius={10} />
+        </div>
+
+        {/* 이번달 지출 (실제와 동일: text-center mb-6) */}
+        <div className="text-center mb-6">
+          <div className="text-[0.8em] text-[var(--color-pet-text-secondary)]">
+            <Skeleton width={100} height={14} style={{ margin: '0 auto' }} />
+          </div>
+          <div className="mt-1">
+            <Skeleton width={180} height={36} style={{ margin: '0 auto' }} />
+          </div>
+        </div>
+
+        {/* 카드 영역 (실제와 동일: 280×400 rounded-[20px]) */}
+        <div className="flex justify-center mb-5" style={{ height: 420, position: 'relative' }}>
+          <div
+            className="w-[280px] h-[400px] rounded-[20px] p-7 box-border flex flex-col justify-between relative overflow-hidden"
+            style={{
+              background: 'linear-gradient(135deg, #e0e0e0 0%, #c8c8c8 50%, #b8b8b8 100%)',
+              boxShadow: '0 20px 60px rgba(0,0,0,0.10)',
+            }}
+          >
+            <div className="absolute -top-10 -right-10 w-[200px] h-[200px] rounded-full bg-white/[0.06]" />
+            <div>
+              <div className="flex justify-between">
+                <Skeleton width={80} height={18} />
+                <Skeleton width={28} height={28} borderRadius="50%" />
+              </div>
+              <Skeleton width={40} height={30} borderRadius={6} style={{ marginTop: 16 }} />
+            </div>
+            <Skeleton width="80%" height={20} />
+            <div>
+              <Skeleton width="60%" height={14} style={{ marginBottom: 6 }} />
+              <div className="flex justify-between mt-1">
+                <Skeleton width={'40%'} height={12} />
+                <Skeleton width={'30%'} height={14} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 인디케이터 (실제와 동일: flex gap-1.5) */}
+        <div className="flex justify-center items-center gap-4 mb-5">
+          <Skeleton width={14} height={14} borderRadius="50%" />
+          <div className="flex gap-1.5">
+            <div className="h-2 rounded" style={{ width: 20, background: '#d8d8dc' }} />
+            <div className="h-2 rounded" style={{ width: 8, background: '#d8d8dc' }} />
+          </div>
+          <Skeleton width={14} height={14} borderRadius="50%" />
+        </div>
+
+        {/* 카드 정보 (실제와 동일: flex gap-2 + rounded-[14px]) */}
+        <div className="flex gap-2">
+          <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
+            <Skeleton width={60} height={11} style={{ margin: '0 auto 6px' }} />
+            <Skeleton width={40} height={22} style={{ margin: '0 auto' }} />
+          </div>
+          <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
+            <Skeleton width={60} height={11} style={{ margin: '0 auto 6px' }} />
+            <Skeleton width={50} height={22} style={{ margin: '0 auto' }} />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (view === 'cards') {
@@ -195,7 +302,7 @@ export default function AccountPage() {
         deleteMode={deleteMode}
         onToggleDeleteMode={() => setDeleteMode(!deleteMode)}
         onDeleteCard={handleDeleteCard}
-        onCardClick={async (c) => { await loadTransactions(c.id); setView('list'); }}
+        onCardClick={(c) => { setView('list'); loadTransactions(c.id); }}
         onAddCardClick={() => setView('addCard')}
       />
     );
@@ -212,13 +319,19 @@ export default function AccountPage() {
   }
 
   if (view === 'add') {
+    // AI 분류된 거래인 경우 초기값 세팅 (categoryName, amount)
+    const aiInitialItems = selectedTxItem?.categoryName
+      ? [{ id: 'ai-0', what: selectedTxItem.categoryName, whom: [] as string[], amount: 0 }]
+      : undefined;
+
     return (
       <div className="max-w-[500px] mx-auto">
         <TransactionAddForm
           dateString={selectedDate || new Date().toISOString().slice(0, 10)}
           categoryOptions={categoryNames}
           petList={petNames}
-          initialAmount={0}
+          initialAmount={selectedTxItem?.amount ?? 0}
+          initialItems={aiInitialItems}
           maxAmount={addFormAmount}
           merchantName={selectedTxItem?.merchantName}
           onSave={async (data) => {
@@ -241,6 +354,17 @@ export default function AccountPage() {
   }
 
   if (view === 'edit') {
+    // detailData 로딩 중이면 폼 마운트를 지연 (initialItems가 useState 초기값으로만 사용되므로)
+    if (!detailData) {
+      return (
+        <div className="max-w-[500px] mx-auto">
+          <div className="flex flex-col items-center justify-center py-20">
+            <Skeleton width={200} height={24} style={{ marginBottom: 12 }} />
+            <Skeleton width={140} height={16} />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="max-w-[500px] mx-auto">
         <TransactionAddForm
@@ -251,7 +375,7 @@ export default function AccountPage() {
           maxAmount={selectedTxItem?.amount ?? 0}
           merchantName={selectedTxItem?.merchantName}
           initialItems={
-            detailData && detailData.classifications.length > 0
+            detailData.classifications.length > 0
               ? detailData.classifications.map((cls, i) => ({
                 id: `edit-${i}`,
                 what: cls.categoryName,
@@ -286,6 +410,7 @@ export default function AccountPage() {
       card={card}
       txByDate={txByDate}
       petNames={petNames}
+      isLoading={txLoading}
       onBack={() => setView('cards')}
       onTxClick={handleTxClick}
       onRefresh={() => loadTransactions(card.id)}

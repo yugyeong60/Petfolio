@@ -37,7 +37,7 @@ import reportIcon from '@/shared/components/ui/menu/account_report.png';
 import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
-import { HomeSkeleton } from '@/shared/components/skeleton/PageSkeletons';
+import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
 
 /* ─── Types ─── */
 interface DashboardSummary {
@@ -209,7 +209,7 @@ export default function HomePage() {
     }
   };
 
-  if (loading) return <HomeSkeleton />;
+
 
   return (
     <div className="max-w-[500px] mx-auto h-[calc(100vh-130px)] overflow-hidden flex flex-col relative">
@@ -247,20 +247,29 @@ export default function HomePage() {
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">거래 내역 관리</h3>
             <div className="mt-auto pt-2 relative">
-              <p className="text-[0.8rem] font-medium text-indigo-600">이번 달 {transactionCount}건 대기중</p>
-              <div className="flex items-start gap-1">
-                <p 
-                  ref={cardRef1}
-                  className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[1] ? '' : 'line-clamp-1'}`}
-                >
-                  빠른 확인이 필요해요!
-                </p>
-                {isTruncated[1] && (
-                  <button onClick={(e) => toggleCard(1, e)} className="p-1 -mr-1">
-                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[1] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                  </button>
-                )}
-              </div>
+              {loading ? (
+                <>
+                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
+                  <Skeleton width="50%" height={12} />
+                </>
+              ) : (
+                <>
+                  <p className="text-[0.8rem] font-medium text-indigo-600">이번 달 {transactionCount}건 대기중</p>
+                  <div className="flex items-start gap-1">
+                    <p 
+                      ref={cardRef1}
+                      className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[1] ? '' : 'line-clamp-1'}`}
+                    >
+                      빠른 확인이 필요해요!
+                    </p>
+                    {isTruncated[1] && (
+                      <button onClick={(e) => toggleCard(1, e)} className="p-1 -mr-1">
+                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[1] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -275,22 +284,31 @@ export default function HomePage() {
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">생활 가계부</h3>
             <div className="mt-auto pt-2">
-              <p className="text-[0.8rem] text-gray-500 line-clamp-1">
-                <span className="font-bold text-emerald-600">{totalExpense.toLocaleString()}원</span> 지출
-              </p>
-              <div className="flex items-start gap-1">
-                <p 
-                  ref={cardRef2}
-                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[2] ? '' : 'line-clamp-1'}`}
-                >
-                  주요 지출: {topCategoryName}
-                </p>
-                {isTruncated[2] && (
-                  <button onClick={(e) => toggleCard(2, e)} className="p-1 -mr-1">
-                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[2] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                  </button>
-                )}
-              </div>
+              {loading ? (
+                <>
+                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
+                  <Skeleton width="50%" height={12} />
+                </>
+              ) : (
+                <>
+                  <p className="text-[0.8rem] text-gray-500 line-clamp-1">
+                    <span className="font-bold text-emerald-600">{totalExpense.toLocaleString()}원</span> 지출
+                  </p>
+                  <div className="flex items-start gap-1">
+                    <p 
+                      ref={cardRef2}
+                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[2] ? '' : 'line-clamp-1'}`}
+                    >
+                      주요 지출: {topCategoryName}
+                    </p>
+                    {isTruncated[2] && (
+                      <button onClick={(e) => toggleCard(2, e)} className="p-1 -mr-1">
+                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[2] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -305,22 +323,31 @@ export default function HomePage() {
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 건강 관리</h3>
             <div className="mt-auto pt-2">
-              <p className="text-[0.8rem] font-medium text-rose-500">
-                {unfinishedHealthTasks > 0 ? `체크 필요 ${unfinishedHealthTasks}건` : '모두 완료! 🐾'}
-              </p>
-              <div className="flex items-start gap-1">
-                <p 
-                  ref={cardRef3}
-                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
-                >
-                  {healthSubText}
-                </p>
-                {isTruncated[3] && (
-                  <button onClick={(e) => toggleCard(3, e)} className="p-1 -mr-1">
-                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[3] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                  </button>
-                )}
-              </div>
+              {loading ? (
+                <>
+                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
+                  <Skeleton width="50%" height={12} />
+                </>
+              ) : (
+                <>
+                  <p className="text-[0.8rem] font-medium text-rose-500">
+                    {unfinishedHealthTasks > 0 ? `체크 필요 ${unfinishedHealthTasks}건` : '모두 완료! 🐾'}
+                  </p>
+                  <div className="flex items-start gap-1">
+                    <p 
+                      ref={cardRef3}
+                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
+                    >
+                      {healthSubText}
+                    </p>
+                    {isTruncated[3] && (
+                      <button onClick={(e) => toggleCard(3, e)} className="p-1 -mr-1">
+                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[3] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -335,20 +362,29 @@ export default function HomePage() {
             </div>
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">재고 및 소모품</h3>
             <div className="mt-auto pt-2">
-              <p className="text-[0.8rem] font-medium text-amber-500">부족 물품 {urgentSupplies.length}건</p>
-              <div className="flex items-start gap-1">
-                <p 
-                  ref={cardRef4}
-                  className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[4] ? '' : 'line-clamp-1'}`}
-                >
-                  {urgentSuppliesText}
-                </p>
-                {isTruncated[4] && (
-                  <button onClick={(e) => toggleCard(4, e)} className="p-1 -mr-1">
-                    <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[4] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                  </button>
-                )}
-              </div>
+              {loading ? (
+                <>
+                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
+                  <Skeleton width="50%" height={12} />
+                </>
+              ) : (
+                <>
+                  <p className="text-[0.8rem] font-medium text-amber-500">부족 물품 {urgentSupplies.length}건</p>
+                  <div className="flex items-start gap-1">
+                    <p 
+                      ref={cardRef4}
+                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[4] ? '' : 'line-clamp-1'}`}
+                    >
+                      {urgentSuppliesText}
+                    </p>
+                    {isTruncated[4] && (
+                      <button onClick={(e) => toggleCard(4, e)} className="p-1 -mr-1">
+                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[4] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -363,12 +399,21 @@ export default function HomePage() {
           </div>
           <div className="ml-5 flex-1">
             <h3 className="text-[1.1rem] font-bold text-indigo-900 leading-tight">맞춤 소비 리포트</h3>
-            <p className="text-[0.85rem] text-indigo-600/90 mt-1 font-medium">
-              현재 <span className="font-bold">{myRank?.rank || '-'}위</span> 진행 중!
-            </p>
-            <p className="text-[0.75rem] text-indigo-400 mt-0.5">
-              지난주 대비 지출 규모가 12% 감소했어요.
-            </p>
+            {loading ? (
+              <>
+                <Skeleton width="80%" height={14} style={{ marginTop: 6, marginBottom: 4 }} />
+                <Skeleton width="60%" height={12} />
+              </>
+            ) : (
+              <>
+                <p className="text-[0.85rem] text-indigo-600/90 mt-1 font-medium">
+                  현재 <span className="font-bold">{myRank?.rank || '-'}위</span> 진행 중!
+                </p>
+                <p className="text-[0.75rem] text-indigo-400 mt-0.5">
+                  지난주 대비 지출 규모가 12% 감소했어요.
+                </p>
+              </>
+            )}
           </div>
           <div className="w-16 h-16 shrink-0 opacity-90">
              <Lottie animationData={firstAnimation} loop autoplay />

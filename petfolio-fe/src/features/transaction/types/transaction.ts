@@ -8,10 +8,11 @@ export interface TransactionListItem {
   transactionDate: string;
   merchantName: string;
   amount: number;
-  categoryId: number;
-  categoryName: string;
+  categoryId: number | null;
+  categoryName: string | null;
   isPetExpense: boolean;
   isClassified: boolean;
+  isAiClassified: boolean;
 }
 
 export interface TransactionListResponse {
@@ -31,7 +32,8 @@ export interface MonthlyLedgerSummaryResponse {
 }
 
 export interface LedgerDailyDetailItem {
-  detailId: number;
+  transactionId: number;
+  detailId?: number;
   merchantName: string;
   categoryName: string;
   payerName: string;

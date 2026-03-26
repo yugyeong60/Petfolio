@@ -22,7 +22,8 @@ export interface MonthlyLedgerSummary {
 }
 
 export interface DailyLedgerDetail {
-  detailId: number;
+  transactionId: number;
+  detailId?: number;
   merchantName: string;
   categoryName: string;
   payerName: string;

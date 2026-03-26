@@ -11,7 +11,7 @@ interface CardInfo {
   balance: number;
   interestRate: string;
   bankType: string;
-  monthlyTxCount: number;
+  monthlyTransactionCount: number;
   /** 현금(직접 등록) 카드 여부 */
   isCash?: boolean;
 }
@@ -208,7 +208,7 @@ export const CardSwiper: React.FC<CardSwiperProps> = ({
         <div className="flex gap-2">
           <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
             <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">이번달 거래</div>
-            <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.monthlyTxCount}건</div>
+            <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] mt-1">{card.monthlyTransactionCount}건</div>
           </div>
           <div className="flex-1 bg-[var(--color-pet-surface)] rounded-[14px] px-[18px] py-3.5 text-center border border-[var(--color-pet-border)]">
             <div className="text-[0.72em] text-[var(--color-pet-text-secondary)]">결제 수단</div>

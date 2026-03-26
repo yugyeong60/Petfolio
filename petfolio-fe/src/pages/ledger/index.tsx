@@ -21,7 +21,7 @@ import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
 import { Button } from '@/shared/components/common/Button';
 import { useRouter } from 'next/router';
-import { LedgerSkeleton } from '@/shared/components/skeleton/PageSkeletons';
+import { Skeleton, SkeletonCard, SkeletonListItem } from '@/shared/components/skeleton/Skeleton';
 
 type ViewMode = 'calendar' | 'detail' | 'edit' | 'add';
 
@@ -63,8 +63,7 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
       amount: d.amount,
     }));
 
-    const rawData = group[0] as any;
-    const actualId = rawData.transactionId || rawData.ledgerId || group[0].detailId || new Date().getTime();
+    const actualId = group[0].transactionId ?? group[0].detailId ?? new Date().getTime();
 
     items.push({
       id: String(actualId),
@@ -191,26 +190,25 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
     fetchMonthlySummary(year, m);
   }, [fetchMonthlySummary]);
 
-  // 날짜 선택 → 거래 목록 표시
+  // 날짜 선택 → 즉시 뷰 전환, 데이터는 비동기 로드
   const handleSelectDate = useCallback((date: string) => {
     setSelectedDate(date);
-    fetchDailyDetail(date).then(() => {
-      setViewMode('detail');
-    });
+    setViewMode('detail');
+    fetchDailyDetail(date);
   }, [fetchDailyDetail]);
 
-  // 거래 클릭 → 바로 편집 폼 (subItems 포함)
+  // 거래 클릭 → 즉시 편집 뷰로 전환, 데이터는 비동기 로드
   const handleEdit = useCallback(async (tx: TransactionItem) => {
     setEditingTx(tx);
+    setDetailData(null);
+    setViewMode('edit');
+
     try {
       const { getTransactionDetail } = await import('@/features/transaction/api/getTransactionDetailApi');
       const res = await getTransactionDetail(Number(tx.id));
       setDetailData(res.data);
-      setViewMode('edit');
     } catch (err) {
       console.error('[거래 상세 조회 실패]', err);
-      // 만약 백엔드에서 404가 뜨면 아직 서버 연동 안됐거나 수동내역일 수 있음
-      alert('거래 상세 내역을 불러오는데 실패했습니다.');
     }
   }, []);
 
@@ -220,7 +218,107 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
   }, []);
 
   if (loading && !monthlySummary) {
-    return <LedgerSkeleton />;
+    // 스켈레톤용 날짜 계산 (현재 달)
+    const skYear = currentMonth.year;
+    const skMonth = currentMonth.month; // 1-indexed
+    const skMonthIdx = skMonth - 1; // 0-indexed for Date
+    const skFirstDay = new Date(skYear, skMonthIdx, 1).getDay();
+    const skLastDate = new Date(skYear, skMonth, 0).getDate();
+    const skPrevLastDate = new Date(skYear, skMonthIdx, 0).getDate();
+    const skDays: { day: number; isCurrent: boolean }[] = [];
+    for (let i = skFirstDay - 1; i >= 0; i--) skDays.push({ day: skPrevLastDate - i, isCurrent: false });
+    for (let d = 1; d <= skLastDate; d++) skDays.push({ day: d, isCurrent: true });
+    const skRemaining = Math.ceil(skDays.length / 7) * 7 - skDays.length;
+    for (let d = 1; d <= skRemaining; d++) skDays.push({ day: d, isCurrent: false });
+    const MONTH_NAMES = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+    return (
+      <div className="max-w-[500px] mx-auto overflow-hidden">
+        {/* ─── 월별 지출 요약 카드 (실제와 동일) ─── */}
+        <Card elevation="low" radius="large" withBorder>
+          <Box
+            padding="medium"
+            paddingHorizontal="large"
+            direction="column"
+            gap="xsmall"
+            htmlStyle={{
+              background: 'linear-gradient(135deg, var(--color-pet-grad-start), var(--color-pet-grad-end))',
+            }}
+          >
+            <Box direction="row" alignItems="center" justifyContent="space-between">
+              <Paragraph typography="st7" fontWeight="medium" color="var(--color-pet-text-sub)">
+                {skMonth}월 한달 간 총 지출
+              </Paragraph>
+            </Box>
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col">
+                <Skeleton width={160} height={28} />
+              </div>
+              <Skeleton width={100} height={50} borderRadius={8} />
+            </div>
+            <Skeleton width={220} height={14} style={{ marginTop: 4 }} />
+          </Box>
+        </Card>
+
+        <div style={{ height: 12 }} />
+
+        {/* ─── 캘린더 (실제 Calendar 컴포넌트와 동일한 구조) ─── */}
+        <div className="bg-white rounded-[20px] overflow-hidden" style={{ border: '1px solid var(--color-pet-border, #ede9e3)' }}>
+          {/* CalendarHeader (실제와 동일 클래스) */}
+          <div className="flex items-center justify-between px-5 pt-4 pb-3">
+            <span className="bg-transparent border-none text-[1em] text-[var(--color-pet-text-dim)] px-2 py-1">‹</span>
+            <div className="text-center">
+              <div className="text-[1.2em] font-extrabold text-[var(--color-pet-text-dark)] tracking-tight">
+                {MONTH_NAMES[skMonthIdx]}
+              </div>
+              <div className="text-[0.68em] text-[var(--color-pet-text-secondary)] font-medium mt-px">
+                {skYear}
+              </div>
+            </div>
+            <span className="bg-transparent border-none text-[1em] text-[var(--color-pet-text-dim)] px-2 py-1">›</span>
+          </div>
+
+          {/* CalendarGrid (실제와 동일 클래스) */}
+          <div className="px-3 pb-2">
+            {/* 요일 헤더 (실제 색상: 일=red, 토=blue) */}
+            <div className="grid grid-cols-7 text-center mb-1">
+              {['일','월','화','수','목','금','토'].map((label, idx) => (
+                <div key={label}
+                  className="text-[0.72em] font-semibold py-2"
+                  style={{ color: idx === 0 ? '#FF3B30' : idx === 6 ? '#007AFF' : '#8e8e93' }}
+                >
+                  {label}
+                </div>
+              ))}
+            </div>
+
+            {/* 날짜 셀 (실제 CalendarDayCell과 동일 클래스) */}
+            <div className="grid grid-cols-7 gap-0.5">
+              {skDays.map((d, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col items-center justify-start py-1.5 rounded-[10px] min-h-[72px]"
+                >
+                  <div
+                    className="w-8 h-8 flex items-center justify-center text-[0.88em]"
+                    style={{
+                      borderRadius: 16,
+                      fontWeight: 400,
+                      color: !d.isCurrent ? '#d1d1d6'
+                        : (i % 7 === 0) ? '#FF3B30'
+                        : (i % 7 === 6) ? '#007AFF'
+                        : 'var(--color-pet-text-dark)',
+                    }}
+                  >
+                    {d.day}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -405,6 +503,13 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
             exit="exit"
             transition={pageTransition}
           >
+            {/* edit 모드에서 detailData 로딩 중이면 폼 마운트를 지연 */}
+            {viewMode === 'edit' && !detailData ? (
+              <div className="flex flex-col items-center justify-center py-20">
+                <Skeleton width={200} height={24} style={{ marginBottom: 12 }} />
+                <Skeleton width={140} height={16} />
+              </div>
+            ) : (
             <TransactionAddForm
               dateString={selectedDate || new Date().toISOString().slice(0, 10)}
               categoryOptions={categoryNames}
@@ -506,6 +611,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
                 setViewMode('detail');
               }}
             />
+            )}
           </motion.div>
         )}
       </AnimatePresence>

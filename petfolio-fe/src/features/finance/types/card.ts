@@ -9,6 +9,6 @@ export interface CardItem {
   cardName: string;
   maskedCardNo: string;
   validThru?: string;
-  monthlyTxCount?: number;
+  monthlyTransactionCount?: number;
   balance?: number;
 }
