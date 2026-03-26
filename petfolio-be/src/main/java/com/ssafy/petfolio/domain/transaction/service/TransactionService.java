@@ -64,8 +64,17 @@ public class TransactionService {
 
         if (ssafyTransactions == null || ssafyTransactions.isEmpty()) return 0;
 
-        Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
+        // 최근 1달치 고유번호만 뽑아서 리스트로 만듦
+        List<String> ssafyUniqueNos = ssafyTransactions.stream()
+                .map(SsafyTransactionHistoryResponse.TransactionDto::getTransactionUniqueNo)
+                .toList();
 
+        // 2. 뽑은 1달치 번호 중에 DB에 이미 있는 놈만 찾아오라고 시킴!
+        Set<String> existingUniqueNos = new HashSet<>(
+                transactionRepository.findExistingUniqueNos(cardId, ssafyUniqueNos)
+        );
+
+        // 3. 중복을 거르고 진짜 내역만 추림
         List<SsafyTransactionHistoryResponse.TransactionDto> targetTransactions = ssafyTransactions.stream()
                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
                 .toList();

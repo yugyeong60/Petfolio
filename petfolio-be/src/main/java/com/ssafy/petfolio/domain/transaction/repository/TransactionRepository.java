@@ -22,4 +22,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Modifying
     @Query("DELETE FROM Transaction t WHERE t.card.id = :cardId")
     void deleteByCardId(@Param("cardId") Integer cardId);
+
+    @Query("SELECT t.transactionUniqueNo FROM Transaction t WHERE t.card.id = :cardId AND t.transactionUniqueNo IN :uniqueNos")
+    List<String> findExistingUniqueNos(@Param("cardId") Integer cardId, @Param("uniqueNos") List<String> uniqueNos);
 }
