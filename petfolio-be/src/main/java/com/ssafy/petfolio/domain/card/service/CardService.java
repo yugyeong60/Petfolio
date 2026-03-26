@@ -60,6 +60,8 @@ public class CardService {
                 .cvc(matchedCard.getCvc())
                 .cardIssuerName(matchedCard.getCardIssuerName())
                 .cardUniqueNo(matchedCard.getCardUniqueNo())
+                .cardNickname(request.getCardNickname())
+                .cardValidityPeriod(request.getCardValidityPeriod())
                 .build();
 
         cardRepository.save(newCard);
@@ -85,7 +87,9 @@ public class CardService {
                         maskCardNumber(p.getCardNo()),
                         p.getMonthlyTotalAmount(),
                         p.getMonthlyTransactionCount(),
-                        p.getIsManual()
+                        p.getIsManual(),
+                        p.getCardNickname(),
+                        p.getCardValidityPeriod()
                 ))
                 .toList();
     }
