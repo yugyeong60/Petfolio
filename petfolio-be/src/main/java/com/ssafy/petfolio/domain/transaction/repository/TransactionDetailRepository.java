@@ -3,6 +3,7 @@ package com.ssafy.petfolio.domain.transaction.repository;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
 import com.ssafy.petfolio.domain.transaction.general.*;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -145,5 +146,13 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate,
             Pageable pageable);
+
+    @Modifying
+    @Query("DELETE FROM TransactionDetail td WHERE td.transaction.id = :transactionId")
+    void deleteByTransactionId(@Param("transactionId") Long transactionId);
+
+    @Modifying
+    @Query("DELETE FROM TransactionDetail td WHERE td.transaction.card.id = :cardId")
+    void deleteByCardId(@Param("cardId") Integer cardId);
 
 }

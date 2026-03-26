@@ -66,4 +66,11 @@ public class Transaction extends BaseEntity {
         this.isAiClassified = true; // AI 처리 완료 도장 쾅!
     }
 
+    // 수동으로 분류 리셋
+    public void resetClassification() {
+        this.isClassified = true;
+        this.isAiClassified = true;
+        this.isPetExpense = false;
+        this.category = null;
+    }
 }
