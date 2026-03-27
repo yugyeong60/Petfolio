@@ -257,8 +257,33 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return currentPets;
         });
 
-        // 연결 종료 시 스티커 갱신
-        fetchStickers(petId);
+        // 스티커 폴링 재시도: 2초마다 최대 10회까지 스티커 로드 시도
+        let retryCount = 0;
+        const pollStickers = setInterval(async () => {
+          retryCount++;
+          console.log(`[스티커 SSE] 스티커 로드 시도 ${retryCount}/10`);
+          try {
+            const token = getAccessToken();
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const res = await fetch(`/api/v1/stickers/${petId}/image`, {
+              method: 'GET', credentials: 'include', headers,
+            });
+            if (res.ok) {
+              const json = await res.json();
+              if (json.data && Array.isArray(json.data) && json.data.length > 0) {
+                setStickerImages(prev => ({ ...prev, [petId]: json.data }));
+                clearInterval(pollStickers);
+                console.log('[스티커 SSE] 스티커 로드 성공!');
+                return;
+              }
+            }
+          } catch {}
+          if (retryCount >= 10) {
+            clearInterval(pollStickers);
+            fetchStickers(petId); // 마지막 시도
+          }
+        }, 2000);
       };
 
     } catch (err) {
