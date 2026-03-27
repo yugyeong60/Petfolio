@@ -30,7 +30,7 @@ export default function MyPagePage() {
   if (loading) return (
     <div
       className="max-w-[500px] mx-auto min-h-screen"
-      style={{ background: 'var(--color-pet-bg, #faf9f7)', paddingBottom: '32px' }}
+      style={{ background: 'transparent', paddingBottom: '32px' }}
     >
       <ProfileHeader profile={null} loading={true} />
       <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -40,7 +40,7 @@ export default function MyPagePage() {
   return (
     <div
       className="max-w-[500px] mx-auto min-h-screen"
-      style={{ background: 'var(--color-pet-bg, #faf9f7)', paddingBottom: '32px' }}
+      style={{ background: 'transparent', paddingBottom: '32px' }}
     >
       {/* ─── 1. 프로필 헤더 ─── */}
       <ProfileHeader profile={profile} loading={loading} />
