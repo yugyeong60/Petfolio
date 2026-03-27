@@ -18,7 +18,7 @@ const navItems = [
     { label: '홈', href: '/home', pngIcon: homeIcon },
     { label: '거래관리', href: '/account', pngIcon: payIcon },
     { label: '가계부', href: '/ledger', pngIcon: accountbookIcon },
-    { label: '건강관리', href: '/health', pngIcon: healthcareIcon },
+    { label: '반려동물', href: '/health', pngIcon: healthcareIcon },
     { label: '소모품', href: '/supplies', pngIcon: suppliesIcon },
     { label: '리포트', href: '/report', pngIcon: reportIcon },
 ];
