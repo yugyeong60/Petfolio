@@ -402,10 +402,13 @@ public class TransactionDetailService {
             String stickerImageUrl = null;
             Integer categoryId = td.getCategory().getId();
 
-            if (!td.getDetailPets().isEmpty()) {
-                Integer firstPetId = td.getDetailPets().get(0).getPet().getId();
-                stickerImageUrl = stickerMap.get(firstPetId + "-" + categoryId);
-            }
+                        if (!td.getDetailPets().isEmpty()) {
+                                stickerImageUrl = td.getDetailPets().stream()
+                                                .map(dp -> stickerMap.get(dp.getPet().getId() + "-" + categoryId))
+                                                .filter(Objects::nonNull)
+                                                .findFirst()
+                                                .orElse(null);
+                        }
 
             return new DailyLedgerDetailResponse(
                     td.getTransaction().getId(),
