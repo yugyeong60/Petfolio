@@ -29,7 +29,7 @@ public class AiAnalysisClient {
 
         try {
             return restClient.post()
-                    .uri("/ai/analyze/batch")
+                    .uri("/ai/analyze/batch/threaded")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request)
                     .retrieve()
