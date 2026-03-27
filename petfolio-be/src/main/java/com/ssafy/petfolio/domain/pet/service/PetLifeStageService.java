@@ -26,7 +26,8 @@ public class PetLifeStageService {
     private final PetAccessValidator petAccessValidator;
 
     public PetLifeStage determineLifeStage(Breed breed, java.time.LocalDate birthdate) {
-        int ageInMonths = (int) java.time.temporal.ChronoUnit.MONTHS.between(birthdate, java.time.LocalDate.now());
+        long ageInMonths = java.time.temporal.ChronoUnit.MONTHS.between(birthdate, java.time.LocalDate.now());
+        double ageInYears = ageInMonths / 12.0;
 
         List<PetLifeStage> breedStages = petLifeStageRepository.findAllByBreedId(breed.getId());
         if (breedStages.isEmpty()) {
@@ -36,7 +37,7 @@ public class PetLifeStageService {
         final List<PetLifeStage> finalStages = breedStages;
 
         return finalStages.stream()
-            .filter(s -> ageInMonths >= s.getAgeMin() && ageInMonths <= s.getAgeMax())
+            .filter(s -> ageInYears >= s.getAgeMin() && ageInYears <= s.getAgeMax())
             .findFirst()
             .orElseGet(() -> finalStages.isEmpty() ? null : finalStages.get(finalStages.size() - 1));
     }
