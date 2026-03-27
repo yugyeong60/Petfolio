@@ -256,7 +256,7 @@ INSERT IGNORE INTO pets (id, group_id, breed_id, weight, birthdate, is_neutered,
                                                                                                                    (80002, 80000, 33, 3.5, '2024-12-10', true, '쿠키', NOW(), NOW()); -- 코리안숏헤어
 
 -- ====-- 80008번부터 시작 (소액/현실적인 금액으로 다이어트 완)
-INSERT INTO transactions (id, category_id, card_id, amount, transaction_unique_no, merchant_name, is_pet_expense, is_classified, is_ai_classified, transaction_date, created_at, updated_at) VALUES
+INSERT IGNORE INTO transactions (id, category_id, card_id, amount, transaction_unique_no, merchant_name, is_pet_expense, is_classified, is_ai_classified, transaction_date, created_at, updated_at) VALUES
 -- 2월 데이터 (일반 & 펫 섞임)
 (80008, NULL, 80001, 3500, 'TR_80008', 'GS25 강남점', false, true, true, '2026-02-01 08:30:00', NOW(), NOW()), -- 삼각김밥
 (80009, 1, 80002, 15000, 'TR_80009', '펫프렌즈', true, true, true, '2026-02-02 14:20:00', NOW(), NOW()), -- 소용량 사료 샘플
@@ -361,7 +361,7 @@ INSERT ignore INTO transaction_detail_pets (id, transaction_detail_id, pet_id, a
 -- ==== [TR_80051 ~ TR_80100] 현실적인 소액 결제 위주 50건 풀 세팅 ====
 
 -- 1. 결제 내역 (Transactions) - 날짜 골고루 퍼뜨림
-INSERT INTO transactions (id, category_id, card_id, amount, transaction_unique_no, merchant_name, is_pet_expense, is_classified, is_ai_classified, transaction_date, created_at, updated_at) VALUES
+INSERT IGNORE INTO transactions (id, category_id, card_id, amount, transaction_unique_no, merchant_name, is_pet_expense, is_classified, is_ai_classified, transaction_date, created_at, updated_at) VALUES
 -- 2월 초반
 (80051, NULL, 80001, 3800, 'TR_80051', 'GS25 강남점', false, true, true, '2026-02-01 08:00:00', NOW(), NOW()),
 (80052, 2, 80002, 5500, 'TR_80052', '야옹아멍멍해봐', true, true, true, '2026-02-02 11:30:00', NOW(), NOW()), -- 고양이 캔
