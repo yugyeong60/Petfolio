@@ -23,17 +23,17 @@ export const EffectErrorBanner: React.FC<EffectErrorBannerProps> = ({
   if (!error) return null;
 
   const bgMap: Record<string, string> = {
-    ApiError: 'linear-gradient(135deg, #fff3e0, #ffe0b2)',
-    NetworkError: 'linear-gradient(135deg, #e3f2fd, #bbdefb)',
+    ApiError: 'linear-gradient(135deg, #fce4ec, #f8bbd0)',
+    NetworkError: 'linear-gradient(135deg, #fce4ec, #f8bbd0)',
     UnauthorizedError: 'linear-gradient(135deg, #fce4ec, #f8bbd0)',
-    ParseError: 'linear-gradient(135deg, #f3e5f5, #e1bee7)',
+    ParseError: 'linear-gradient(135deg, #fce4ec, #f8bbd0)',
   };
 
   const borderMap: Record<string, string> = {
-    ApiError: '#ff9800',
-    NetworkError: '#2196f3',
-    UnauthorizedError: '#e91e63',
-    ParseError: '#9c27b0',
+    ApiError: '#dc3545',
+    NetworkError: '#dc3545',
+    UnauthorizedError: '#dc3545',
+    ParseError: '#dc3545',
   };
 
   return (

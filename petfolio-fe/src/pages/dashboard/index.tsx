@@ -256,7 +256,16 @@ export default function DashboardPage() {
               </Box>
 
               {/* 반려동물 필터 칩 (실제 60px 아바타 + 이름 구조와 동일) */}
-              <div style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', justifyContent: 'center' }}>
+              <div
+                ref={(el) => {
+                  if (!el) return;
+                  let isDown = false, startX = 0, scrollLeft = 0;
+                  el.onmousedown = (e) => { isDown = true; el.style.cursor = 'grabbing'; startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft; };
+                  el.onmouseleave = () => { isDown = false; el.style.cursor = 'grab'; };
+                  el.onmouseup = () => { isDown = false; el.style.cursor = 'grab'; };
+                  el.onmousemove = (e) => { if (!isDown) return; e.preventDefault(); el.scrollLeft = scrollLeft - (e.pageX - el.offsetLeft - startX); };
+                }}
+                style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', cursor: 'grab', userSelect: 'none' }}>
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
@@ -361,7 +370,16 @@ export default function DashboardPage() {
             </Box>
 
             {/* 반려동물 필터 칩 (Instagram Story Style) */}
-            <div style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', justifyContent: 'center' }}>
+            <div
+              ref={(el) => {
+                if (!el) return;
+                let isDown = false, startX = 0, scrollLeft = 0;
+                el.onmousedown = (e) => { isDown = true; el.style.cursor = 'grabbing'; startX = e.pageX - el.offsetLeft; scrollLeft = el.scrollLeft; };
+                el.onmouseleave = () => { isDown = false; el.style.cursor = 'grab'; };
+                el.onmouseup = () => { isDown = false; el.style.cursor = 'grab'; };
+                el.onmousemove = (e) => { if (!isDown) return; e.preventDefault(); el.scrollLeft = scrollLeft - (e.pageX - el.offsetLeft - startX); };
+              }}
+              style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', cursor: 'grab', userSelect: 'none' }}>
               {/* '전체' 옵션 렌더링 */}
               <div 
                 onClick={() => { setSelectedPetFilter('ALL'); setActiveTabIdx(0); }}

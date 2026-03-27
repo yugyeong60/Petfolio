@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { request } from '@/api/request';
 import type { CardItem } from '../types/card';
@@ -24,6 +24,7 @@ export const CardProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const router = useRouter();
   const [cards, setCards] = useState<CardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const hasFetched = useRef(false);
 
   const fetchCards = useCallback(async () => {
     try {
@@ -37,15 +38,18 @@ export const CardProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
+  // 유효 페이지 진입 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
     if (NO_FETCH_PAGES.includes(router.pathname)) {
       setLoading(false);
       return;
     }
-    fetchCards();
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      fetchCards();
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [router.pathname]);
 
   return (
     <CardContext.Provider value={{ cards, loading, refresh: fetchCards }}>

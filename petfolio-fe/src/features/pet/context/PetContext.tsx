@@ -55,6 +55,7 @@ export const usePets = () => useContext(PetContext);
 export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
   const [pets, setPets] = useState<Pet[]>([]);
+  const hasFetched = useRef(false);
   const [loading, setLoading] = useState(true);
   const [stickerImages, setStickerImages] = useState<Record<number, StickerImage[]>>({});
   const [stickerStatus, setStickerStatus] = useState<Record<number, StickerJobStatus>>({});
@@ -141,6 +142,11 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       fetchPets();
     } else if (!isNowFetch) {
       setLoading(false);
+      return;
+    }
+    if (pets.length === 0 && !hasFetched.current) {
+      hasFetched.current = true;
+      fetchPets();
     }
 
     prevPathRef.current = router.pathname;

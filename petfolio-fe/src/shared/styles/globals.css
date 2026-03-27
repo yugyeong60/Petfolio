@@ -217,6 +217,15 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* 전역 스크롤바 숨김 (스크롤 기능은 유지) */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE, Edge */
+}
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
 input, button, select, textarea {
   font-family: inherit;
 }

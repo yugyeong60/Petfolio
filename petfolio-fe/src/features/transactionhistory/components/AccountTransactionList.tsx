@@ -182,7 +182,7 @@ export const AccountTransactionList: React.FC<AccountTransactionListProps> = ({
                                 console.error('[반려동물 지출 해제 실패]', err);
                               }
                             }}>
-                            🐾 AI분류 ✕
+                            🐾 AI가 분류했어요 ✕
                           </button>
                         )}
                         {/* 금액 */}

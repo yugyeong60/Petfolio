@@ -50,6 +50,7 @@ export interface TransactionProps {
   onAdd?: () => void;
   onEdit?: (tx: TransactionItem) => void;
   onDelete?: (txId: string) => void;
+  onDateChange?: (newDate: string) => void;
   className?: string;
 }
 

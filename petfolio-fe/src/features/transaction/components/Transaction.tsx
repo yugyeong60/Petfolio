@@ -22,17 +22,26 @@ const Transaction: React.FC<TransactionProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  onDateChange,
   className = '',
 }) => {
   const [currentDate, setCurrentDate] = useState(dateString || new Date().toISOString().slice(0, 10));
 
   const handlePrevDay = useCallback(() => {
-    setCurrentDate((prev) => shiftDate(prev, -1));
-  }, []);
+    setCurrentDate((prev) => {
+      const newDate = shiftDate(prev, -1);
+      onDateChange?.(newDate);
+      return newDate;
+    });
+  }, [onDateChange]);
 
   const handleNextDay = useCallback(() => {
-    setCurrentDate((prev) => shiftDate(prev, 1));
-  }, []);
+    setCurrentDate((prev) => {
+      const newDate = shiftDate(prev, 1);
+      onDateChange?.(newDate);
+      return newDate;
+    });
+  }, [onDateChange]);
 
   const transactions = transactionsByDate[currentDate] || [];
   const totalAmount = transactions.reduce((sum, tx) => sum + tx.amount, 0);
@@ -64,7 +73,7 @@ const Transaction: React.FC<TransactionProps> = ({
             <div className="text-center">
               <span className="text-xs text-pet-text-muted">총 지출</span>
               <p className="text-xl font-bold text-pet-text mt-0.5">
-                -{new Intl.NumberFormat('ko-KR').format(totalAmount)}원
+                {new Intl.NumberFormat('ko-KR').format(totalAmount)}원
               </p>
             </div>
             <TransactionRatioBar items={ratioItems} />

@@ -236,7 +236,8 @@ export const SpendingComparisonSection = ({ spendingAnalysis }: { spendingAnalys
         <Box padding="large" direction="column" alignItems="center">
           <Paragraph typography="t6" color="var(--color-pet-text-muted)" textAlign="center">
             <Paragraph.Text>비교할 데이터가 아직 없어요</Paragraph.Text>
-            <Paragraph.Text>반려동물을 선택하면 같은 품종과 비교해볼 수 있어요</Paragraph.Text>
+            <br />
+            <Paragraph.Text style={{ fontSize: '0.8em' }}>반려동물을 선택하면 같은 품종과 비교해볼 수 있어요</Paragraph.Text>
           </Paragraph>
         </Box>
       )}
