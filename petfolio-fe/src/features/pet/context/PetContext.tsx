@@ -192,7 +192,10 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         eventSourcesRef.current[petId].close();
       }
 
-      const es = new EventSource(`/api/v1/stickers/jobs/${jobId}/stream`);
+      const token = getAccessToken();
+      const es = new EventSource(
+        `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/stickers/jobs/${jobId}/stream`
+      );
       eventSourcesRef.current[petId] = es;
 
       es.onmessage = (event) => {

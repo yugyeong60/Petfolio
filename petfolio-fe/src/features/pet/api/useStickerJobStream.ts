@@ -10,6 +10,7 @@
  */
 import { useState, useRef, useCallback } from 'react';
 import { uploadPetImage } from './uploadPetImageApi';
+import { getAccessToken } from '@/api/tokenManager';
 
 export type StickerJobStatus = 'idle' | 'uploading' | 'processing' | 'completed' | 'failed' | 'timeout';
 
@@ -57,7 +58,10 @@ export function useStickerJobStream(): UseStickerJobStreamResult {
     disconnect();
     setStatus('processing');
 
-    const es = new EventSource(`/api/v1/stickers/jobs/${jobId}/stream`);
+    const token = getAccessToken();
+    const es = new EventSource(
+      `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/stickers/jobs/${jobId}/stream`
+    );
     eventSourceRef.current = es;
 
     es.onmessage = (event) => {

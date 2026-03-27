@@ -110,7 +110,7 @@ export default function AccountPage() {
 
               const token = getAccessToken();
               const es = new EventSource(
-                `/api/sse/subscribe?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/transactions/sync/${jobId}/stream`
+                `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/transactions/sync/${jobId}/stream`
               );
 
               es.onmessage = async (event) => {

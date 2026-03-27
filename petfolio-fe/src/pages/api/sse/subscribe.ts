@@ -49,7 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     console.log('[SSE Proxy] 백엔드 SSE 연결 시도:', sseUrl);
-    
+
     // 백엔드 SSE에 Authorization 헤더를 포함하여 연결
     const response = await fetch(sseUrl, {
       method: 'GET',
@@ -98,7 +98,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         const chunk = decoder.decode(value, { stream: true });
         console.log('[SSE Proxy] 청크 수신:', chunk.trim().substring(0, 100));
-        
+
         if (!clientClosed) {
           res.write(chunk);
         }
@@ -108,7 +108,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         console.log('[SSE Proxy] 스트림 읽기 에러:', err);
       }
     }
-    
+
     if (!clientClosed) {
       res.end();
     }
