@@ -9,7 +9,6 @@ from app.schemas import (
 )
 from app.services.embedding_service import embedding_service
 from app.services.tagging_service import tagging_service
-from app.services.local_tagging_service import local_tagging_service
 from app.services.vector_service import vector_service
 from concurrent.futures import ThreadPoolExecutor
 import time
