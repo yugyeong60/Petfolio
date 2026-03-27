@@ -114,20 +114,35 @@ export default function AccountPage() {
               );
 
               es.onmessage = async (event) => {
-
                 try {
+                  const data = JSON.parse(event.data);
+
+                  // timeout(keepalive) 메시지는 무시하고 계속 대기
+                  if (data.timeout !== undefined) {
+                    console.log('[SSE-Sync] keepalive 수신, 계속 대기...');
+                    return;
+                  }
+
                   // AI 분류 완료 시 거래 내역 갱신
+                  console.log('[SSE-Sync] 분류 완료 이벤트 수신:', data);
+                  const freshData = await getTransactions(numericId);
+                  setTxList(freshData.data?.content || []);
+                  es.close();
+                } catch (err) {
+                  console.error('[SSE-Sync] 갱신 실패:', err);
+                }
+              };
+
+              es.onerror = async () => {
+                // 백엔드가 연결을 닫음 = AI 분류 완료 신호
+                console.log('[SSE-Sync] 연결 종료 → 거래내역 갱신');
+                es.close();
+                try {
                   const freshData = await getTransactions(numericId);
                   setTxList(freshData.data?.content || []);
                 } catch (err) {
                   console.error('[SSE-Sync] 갱신 실패:', err);
                 }
-                es.close();
-              };
-
-              es.onerror = () => {
-
-                es.close();
               };
 
               // 안전장치: 60초 후 자동 종료

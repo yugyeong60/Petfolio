@@ -202,6 +202,12 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         try {
           const data = JSON.parse(event.data);
 
+          // timeout(keepalive) 메시지는 무시하고 계속 대기
+          if (data.timeout !== undefined) {
+            console.log('[스티커 SSE] keepalive 수신, 계속 대기...');
+            return;
+          }
+
           // 완료: 스티커 URL 수신
           if (data.status === 'completed' || data.resultUrl || data.url) {
             setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
@@ -233,6 +239,8 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       es.onerror = () => {
+        // 백엔드가 연결을 닫음 = 스티커 생성 완료 신호
+        console.log('[스티커 SSE] 연결 종료 → 스티커 갱신');
         setStickerStatus(prev => {
           if (prev[petId] === 'processing') {
             return { ...prev, [petId]: 'completed' };
@@ -241,7 +249,15 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
         es.close();
         delete eventSourcesRef.current[petId];
-        // 연결 종료 시도 스티커 갱신
+
+        // 완료 시 팝업 띄우기
+        setPets(currentPets => {
+          const petName = currentPets.find(p => p.id === petId)?.name || '반려동물';
+          setCompletedPet({ id: petId, name: petName });
+          return currentPets;
+        });
+
+        // 연결 종료 시 스티커 갱신
         fetchStickers(petId);
       };
 
