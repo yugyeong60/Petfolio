@@ -8,12 +8,14 @@ const Calendar: React.FC<CalendarProps> = ({
   onSelectDate,
   events = [],
   daySummaries = {},
+  initialYear,
+  initialMonth,
   onMonthChange,
   className = '',
 }) => {
   const today = new Date();
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+  const [currentYear, setCurrentYear] = useState(initialYear ?? today.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(initialMonth ?? today.getMonth());
 
   const handlePrevMonth = useCallback(() => {
     setCurrentMonth((prev) => {

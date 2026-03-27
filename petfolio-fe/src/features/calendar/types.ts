@@ -8,7 +8,8 @@ export interface CalendarProps {
   selectedDate?: string;
   onSelectDate?: (date: string) => void;
   events?: CalendarEvent[];
-
+  initialYear?: number;
+  initialMonth?: number;
   daySummaries?: Record<string, DaySummary>;
   onMonthChange?: (year: number, month: number) => void;
   className?: string;

@@ -11,7 +11,7 @@ export default function OnboardingStep2() {
 
   const handleComplete = async () => {
     await refresh();
-    router.replace(fromMyPage ? '/mypage' : '/home');
+    router.replace(fromMyPage ? '/health' : '/home');
   };
 
   return (

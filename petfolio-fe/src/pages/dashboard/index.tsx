@@ -496,39 +496,76 @@ export default function DashboardPage() {
                     이번 달 펫 별 지출 데이터가 없어요.
                   </Paragraph>
                 ) : (
-                  petsDetail.map((pet) => (
-                    <div key={pet.petId} style={{ 
-                      padding: '0.75rem', 
-                      borderRadius: '0.75rem', 
-                      background: 'var(--color-pet-bg-subtle, #f9f7f4)', 
-                      marginBottom: '0.25rem' 
-                    }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                        <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
-                          {pet.petName}
-                        </Paragraph>
-                        <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-primary)">
-                          {pet.totalAmount.toLocaleString()}원
-                        </Paragraph>
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                        {pet.categoryDetails
-                          .filter(c => c.amount > 0)
-                          .sort((a, b) => b.amount - a.amount)
-                          .map(c => (
-                            <span key={c.categoryId} style={{ 
-                              fontSize: '0.7rem', 
-                              padding: '0.2rem 0.5rem', 
-                              borderRadius: '999px', 
-                              background: 'rgba(0,0,0,0.05)', 
-                              color: 'var(--color-pet-text-muted)' 
-                            }}>
-                              {c.categoryName} {c.amount.toLocaleString()}원
+                  (() => {
+                    const totalPetAmount = petsDetail.reduce((acc, p) => acc + p.totalAmount, 0);
+                    const maxPetAmount = petsDetail.length > 0 ? Math.max(...petsDetail.map(p => p.totalAmount)) : 1;
+                    const PET_COLORS = ['#3182f6', '#f06595', '#20c997', '#f59f00', '#845ef7'];
+
+                    return petsDetail.map((pet, idx) => {
+                      const pct = Math.round((pet.totalAmount / totalPetAmount) * 100) || 0;
+                      const barWidth = (pet.totalAmount / maxPetAmount) * 100;
+                      const color = PET_COLORS[idx % PET_COLORS.length];
+
+                      return (
+                        <div key={pet.petId} style={{ 
+                          padding: '1.25rem', 
+                          borderRadius: '1rem', 
+                          background: '#FDFCF9', 
+                          marginBottom: '0.75rem' 
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                            <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#333333' }}>
+                              {pet.petName}
                             </span>
-                          ))}
-                      </div>
-                    </div>
-                  ))
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+                              <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1A1A1A' }}>
+                                {pet.totalAmount.toLocaleString()}원
+                              </span>
+                              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-pet-text-muted)' }}>
+                                {pct}%
+                              </span>
+                            </div>
+                          </div>
+                          
+                          {/* 수평 바 차트 */}
+                          <div style={{
+                            width: '100%',
+                            height: 10,
+                            borderRadius: 5,
+                            background: 'rgba(0,0,0,0.05)',
+                            overflow: 'hidden',
+                            marginBottom: '1rem',
+                          }}>
+                            <div style={{
+                              width: `${barWidth}%`,
+                              height: '100%',
+                              borderRadius: 5,
+                              background: `linear-gradient(90deg, ${color}, ${color}dd)`,
+                              transition: 'width 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+                            }} />
+                          </div>
+
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                            {pet.categoryDetails
+                              .filter(c => c.amount > 0)
+                              .sort((a, b) => b.amount - a.amount)
+                              .map(c => (
+                                <span key={c.categoryId} style={{ 
+                                  fontSize: '0.8rem', 
+                                  fontWeight: 600,
+                                  padding: '0.35rem 0.75rem', 
+                                  borderRadius: '999px', 
+                                  background: '#EFECE6', 
+                                  color: '#8A8276' 
+                                }}>
+                                  {c.categoryName} {c.amount.toLocaleString()}원
+                                </span>
+                              ))}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()
                 )}
               </Box>
             </Card>

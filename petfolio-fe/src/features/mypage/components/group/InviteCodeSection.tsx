@@ -11,6 +11,8 @@ interface InviteCodeSectionProps {
 }
 
 export function InviteCodeSection({ inviteCode, isHost, refreshing, onRefresh }: InviteCodeSectionProps) {
+  const [showCode, setShowCode] = React.useState(false);
+
   const handleCopy = () => {
     if (!inviteCode) return;
     navigator.clipboard.writeText(inviteCode).catch(() => {});
@@ -35,9 +37,31 @@ export function InviteCodeSection({ inviteCode, isHost, refreshing, onRefresh }:
         border="none"
         verticalPadding="small"
         contents={
-          <span style={{ fontSize: '1rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--color-pet-text, #3d2c1e)', fontFamily: 'monospace' }}>
-            {inviteCode || '—'}
-          </span>
+          showCode ? (
+            <span 
+              onClick={() => setShowCode(false)}
+              style={{ fontSize: '1rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--color-pet-text, #3d2c1e)', fontFamily: 'monospace', cursor: 'pointer' }}
+            >
+              {inviteCode || '—'}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCode(true)}
+              style={{
+                background: '#f0f6ff',
+                color: '#3182f6',
+                border: 'none',
+                padding: '0.4em 0.8em',
+                borderRadius: '8px',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              눌러서 확인하기
+            </button>
+          )
         }
         right={
           <button type="button" onClick={handleCopy} aria-label="초대 코드 복사"

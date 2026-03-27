@@ -36,8 +36,10 @@ const pageTransition = { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] as [number, 
 let subItemId = 1;
 const genSubId = () => `sub-${subItemId++}`;
 
+import type { Pet } from '@/features/pet/types';
+
 /** 거래 단위 그룹핑: merchant+payer 기준 → 하나의 TransactionItem (subItems 포함) */
-const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: string, myUserId: number): TransactionItem[] => {
+const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: string, myUserId: number, globalPets: Pet[]): TransactionItem[] => {
   const groups = new Map<string, DailyLedgerDetail[]>();
   for (const d of details) {
     // 수동 입력 거래는 각각 개별 표시 (그룹핑하지 않음)
@@ -69,6 +71,30 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
 
     const actualId = group[0].transactionId ?? group[0].detailId ?? new Date().getTime();
 
+    let iconSrc = group[0].stickerImageUrl || undefined;
+    
+    // stickerImageUrl이 없고 펫 지출인 경우 카테고리와 펫 종에 따라 디폴트 이미지 설정
+    if (!iconSrc && allPets.length > 0) {
+      const catMeta = CATEGORY_META.find(c => c.name === primaryCategory);
+      if (catMeta) {
+        const involvedPets = globalPets.filter(p => allPets.includes(p.name));
+        const hasDog = involvedPets.some(p => p.species === 'DOG');
+        const hasCat = involvedPets.some(p => p.species === 'CAT');
+
+        if (hasDog && !hasCat) {
+          iconSrc = catMeta.dogImage.src;
+        } else if (hasCat && !hasDog) {
+          iconSrc = catMeta.catImage.src;
+        } else if (hasDog && hasCat) {
+          // 둘 다 있으면 랜덤 (Math.random)
+          iconSrc = Math.random() > 0.5 ? catMeta.dogImage.src : catMeta.catImage.src;
+        } else {
+          // 종 정보가 없으면 기본값
+          iconSrc = catMeta.image.src;
+        }
+      }
+    }
+
     items.push({
       id: String(actualId),
 
@@ -80,7 +106,7 @@ const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: st
       pets: allPets,
       recordedBy: displayPayer,
       categoryColor: CATEGORY_COLORS[primaryCategory] || '#888',
-      iconSrc: group[0].stickerImageUrl || undefined,
+      iconSrc,
       subItems,
     });
   }
@@ -164,13 +190,13 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
     try {
       const res = await getDailyLedgerDetail(date);
       const details = res.data || [];
-      const grouped = groupDetailsToTransactions(details, myNickname, myUserId);
+      const grouped = groupDetailsToTransactions(details, myNickname, myUserId, globalPets);
       setTransactionsByDate((prev) => ({ ...prev, [date]: grouped }));
     } catch (err) {
       console.error('[일간 가계부 API fetch 실패]', err);
       setTransactionsByDate((prev) => ({ ...prev, [date]: [] }));
     }
-  }, [myNickname, myUserId]);
+  }, [myNickname, myUserId, globalPets]);
 
   // CSR fallback: only refetch if SSR didn't provide data
   useEffect(() => {
@@ -469,6 +495,8 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
               events={calendarEvents}
               daySummaries={daySummaries}
               onMonthChange={handleMonthChange}
+              initialYear={currentMonth.year}
+              initialMonth={currentMonth.month - 1}
             />
           </motion.div>
         )}

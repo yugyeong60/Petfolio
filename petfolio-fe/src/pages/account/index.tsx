@@ -210,13 +210,13 @@ export default function AccountPage() {
     }
   };
 
-  const handleAddCard = async (data: { bankName: string; cardNumber: string; cvc: string }) => {
+  const handleAddCard = async (data: { bankName: string; cardName: string; cardNumber: string; validThru: string; cvc: string }) => {
     if (!data.cardNumber.trim() || !data.cvc.trim()) return;
     try {
-      // 숫자만 추출 (백엔드는 하이픈 없는 순수 숫자를 기대)
       const cardNo = data.cardNumber.replace(/\D/g, '');
-      console.log('[카드 등록 요청]', { cardNo, cvc: data.cvc });
-      await registerCard({ cardNo, cvc: data.cvc });
+      const cardNickname = data.cardName || `${data.bankName} 카드`;
+      const cardValidityPeriod = data.validThru.replace(/\D/g, '') || '0000';
+      await registerCard({ cardNo, cvc: data.cvc, cardNickname, cardValidityPeriod });
       await refreshCards();
       setCurrentCardIdx(cards.length);
       setView('cards');
@@ -357,7 +357,7 @@ export default function AccountPage() {
     return (
       <CardRegisterFlow
         gradientIndex={cards.length}
-        onRegister={(data) => { handleAddCard({ bankName: data.bankName, cardNumber: data.cardNumber, cvc: data.cvc }); }}
+        onRegister={(data) => { handleAddCard(data); }}
         onCancel={() => setView('cards')}
       />
     );

@@ -1,6 +1,8 @@
 export interface RegisterCardRequest {
   cardNo: string;
   cvc: string;
+  cardNickname: string;
+  cardValidityPeriod: string;
 }
 
 export interface CardItem {

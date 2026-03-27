@@ -80,6 +80,7 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
   const [selectedNeutered, setSelectedNeutered] = useState<boolean | null>(null);
   const [tagInput, setTagInput] = useState('');
   const [breedError, setBreedError] = useState('');
+  const [showInviteCode, setShowInviteCode] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const monthRef = useRef<HTMLInputElement>(null);
@@ -165,9 +166,11 @@ export const PetRegisterWizard: React.FC<PetRegisterWizardProps> = ({ inviteCode
 
       {/* 초대코드 */}
       {inviteCode && (
-        <div style={{ position: 'fixed', top: '12px', right: '16px', zIndex: 50, background: '#f0f4ff', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', color: '#3182f6', fontWeight: 600 }}>
-          초대코드 {inviteCode}
-        </div>
+        <button 
+          onClick={() => setShowInviteCode(prev => !prev)}
+          style={{ position: 'fixed', top: '12px', right: '16px', zIndex: 50, background: '#f0f4ff', padding: '6px 14px', borderRadius: '20px', fontSize: '13px', color: '#3182f6', fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 2px 8px rgba(49,130,246,0.15)' }}>
+          {showInviteCode ? `초대코드 ${inviteCode}` : '눌러서 초대코드 확인하기'}
+        </button>
       )}
 
       {/* 메인 콘텐츠 */}

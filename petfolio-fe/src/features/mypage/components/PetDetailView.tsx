@@ -81,8 +81,21 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
+    const file = e.target.files[0];
     setForceReset(false);
-    await uploadSticker(selectedPet.id, e.target.files[0]);
+
+    // 기존 스티커가 있으면 먼저 삭제한 뒤 새로 업로드
+    const hasExisting = petStickers && petStickers.length > 0;
+    if (hasExisting) {
+      try {
+        await deletePetImage(selectedPet.id);
+        setImageUrl(null);
+      } catch (err) {
+        console.error('[기존 이미지 삭제 실패]', err);
+      }
+    }
+
+    await uploadSticker(selectedPet.id, file);
   };
 
   const handleDeleteImage = async () => {
