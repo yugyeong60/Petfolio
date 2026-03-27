@@ -55,7 +55,6 @@ public class TransactionDetailService {
     private final StickerRepository stickerRepository;
     private final CardRepository cardRepository;
     private final AiAsyncService aiAsyncService;
-
     @Transactional
     public void bulkClassifyTransaction(Integer userId, Long transactionId, TransactionBulkClassifyRequest request) {
         User user = userRepository.findById(userId)
@@ -91,8 +90,25 @@ public class TransactionDetailService {
 
         saveClassificationDetails(transaction, group, request);
 
+        // 1. 요청으로 들어온 분류 내역을 Map으로 변환 (빠른 매핑을 위해)
+        Map<Integer, Long> classifiedAmountMap = request.classifications().stream()
+                .collect(Collectors.toMap(
+                        TransactionBulkClassifyRequest.ClassificationDetail::categoryId,
+                        TransactionBulkClassifyRequest.ClassificationDetail::amount,
+                        Long::sum // 혹시 모를 중복 방지
+                ));
+
+
         List<AiFeedbackRequest.FinalTag> finalTags = request.classifications().stream()
-                .map(c -> new AiFeedbackRequest.FinalTag(c.categoryId(), c.amount()))
+                // 1. 카테고리 ID 기준으로 그룹화하면서, 같은 ID가 있으면 amount를 더함
+                .collect(Collectors.toMap(
+                        TransactionBulkClassifyRequest.ClassificationDetail::categoryId,
+                        TransactionBulkClassifyRequest.ClassificationDetail::amount,
+                        Long::sum
+                ))
+                // 2. Map의 Entry들을 순회하며 다시 FinalTag 리스트로 변환
+                .entrySet().stream()
+                .map(entry -> new AiFeedbackRequest.FinalTag(entry.getKey(), entry.getValue()))
                 .toList();
 
         aiAsyncService.sendFeedbackAsync(transaction, user.getId().toString(), predictedIsPet, finalTags);
