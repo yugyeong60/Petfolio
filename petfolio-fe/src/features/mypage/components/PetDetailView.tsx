@@ -35,7 +35,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
   const [forceReset, setForceReset] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { uploadSticker, stickerStatus, fetchStickers, stickerImages } = usePets();
+  const { uploadSticker, stickerStatus, fetchStickers, stickerImages, mainPetId, setMainPetId } = usePets();
   const currentStickerStatus = stickerStatus[selectedPet.id] || 'idle';
   const petStickers = stickerImages[selectedPet.id] || [];
   const inputClass = "w-full px-4 py-3.5 text-[0.95rem] font-semibold rounded-[12px] bg-gray-50 border border-transparent outline-none text-gray-800 transition-colors focus:bg-gray-100 focus:border-gray-200 placeholder-gray-400";
@@ -97,6 +97,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
       console.error('[이미지 삭제 실패]', err);
     }
   };
+
   const isDog = selectedPet.species === 'DOG';
 
   return (
@@ -149,6 +150,21 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
                       <line x1="18" y1="6" x2="6" y2="18"></line>
                       <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
+                  </button>
+                )}
+
+                {/* 홈 화면 대표 반려동물 설정 오버레이 버튼 */}
+                {!editing && (
+                  <button 
+                    onClick={(e) => { e.stopPropagation(); setMainPetId(selectedPet.id); }}
+                    className={`absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center border-2 border-white cursor-pointer z-10 shadow-sm transition-colors ${
+                      mainPetId === selectedPet.id
+                        ? 'bg-indigo-500 hover:bg-indigo-600 ring-2 ring-indigo-200'
+                        : 'bg-gray-300 hover:bg-gray-400'
+                    }`}
+                    title={mainPetId === selectedPet.id ? '✨ 홈 화면 대표 반려동물입니다' : '🏠 홈 화면 대표 반려동물로 설정'}
+                  >
+                    <span className="text-[14px]">🏠</span>
                   </button>
                 )}
               </div>
@@ -341,6 +357,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
       </AnimatePresence>
 
       {/* ─── 대형 AI 스티커 공작소 존 (읽기 전용 모드일 때만 표시) ─── */}
+
       {!editing && (
       <div 
         className="rounded-[1.25rem] p-7 flex flex-col items-center justify-center text-center gap-4 transition-all duration-300 relative overflow-hidden"

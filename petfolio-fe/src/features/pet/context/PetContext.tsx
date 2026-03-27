@@ -27,7 +27,12 @@ interface PetContextValue {
   stickerStatus: Record<number, StickerJobStatus>;
   /** 특정 펫의 스티커 목록 로드 */
   fetchStickers: (petId: number) => Promise<void>;
+  /** 홈 화면 대표 반려동물 ID */
+  mainPetId: number | null;
+  /** 대표 반려동물 설정 함수 */
+  setMainPetId: (id: number) => void;
 }
+
 
 const PetContext = createContext<PetContextValue>({
   pets: [],
@@ -40,7 +45,10 @@ const PetContext = createContext<PetContextValue>({
   uploadSticker: async () => {},
   stickerStatus: {},
   fetchStickers: async () => {},
+  mainPetId: null,
+  setMainPetId: () => {},
 });
+
 
 export const usePets = () => useContext(PetContext);
 
@@ -52,11 +60,26 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [stickerImages, setStickerImages] = useState<Record<number, StickerImage[]>>({});
   const [stickerStatus, setStickerStatus] = useState<Record<number, StickerJobStatus>>({});
   const [completedPet, setCompletedPet] = useState<{ id: number, name: string } | null>(null);
+  const [mainPetId, setMainPetIdState] = useState<number | null>(null);
   const eventSourcesRef = useRef<Record<number, EventSource>>({});
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('petfolio_main_pet_id');
+      if (saved) setMainPetIdState(Number(saved));
+    }
+  }, []);
+
+  const setMainPetId = useCallback((id: number) => {
+    setMainPetIdState(id);
+    localStorage.setItem('petfolio_main_pet_id', id.toString());
+  }, []);
+
   const fetchPets = useCallback(async () => {
+    setLoading(true);
     try {
       const res = await request<ApiResponse<Pet[]>>('/api/v1/pets', 'GET');
+
       const petList = res.data || [];
       setPets(petList);
     } catch (err) {
@@ -106,9 +129,18 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return original?.imageUrl;
   }, [stickerImages]);
 
-  // 유효 페이지 진입 시 호출 (NO_FETCH_PAGES에서는 스킵, 이미 로드됐으면 스킵)
+  const prevPathRef = useRef(router.pathname);
+
+  // 마운트 시 및 경로 변경 시 데이터 로드 추적
   useEffect(() => {
-    if (NO_FETCH_PAGES.includes(router.pathname)) {
+    const wasNoFetch = NO_FETCH_PAGES.includes(prevPathRef.current);
+    const isNowFetch = !NO_FETCH_PAGES.includes(router.pathname);
+
+    // 1. 처음 마운트되었을 때 또는 NO_FETCH 페이지에서 일반 페이지로 이동했을 때
+    // 2. 혹은 일반 페이지인데 데이터가 아직 없을 때
+    if (isNowFetch && (wasNoFetch || pets.length === 0)) {
+      fetchPets();
+    } else if (!isNowFetch) {
       setLoading(false);
       return;
     }
@@ -116,12 +148,16 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       hasFetched.current = true;
       fetchPets();
     }
+
+    prevPathRef.current = router.pathname;
+
     return () => {
-      // 언마운트 시 모든 SSE 연결 해제
+      // 언마운트 시 모든 SSE 연결 해제 (Provider는 거의 언마운트 안 됨)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       Object.values(eventSourcesRef.current).forEach(es => es.close());
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.pathname]);
+  }, [router.pathname, pets.length, fetchPets]);
+
 
   // 펫 로드 후 각 펫의 스티커 자동 로드 (캐싱: 이미 로드된 펫은 스킵)
   useEffect(() => {
@@ -226,6 +262,8 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       uploadSticker,
       stickerStatus,
       fetchStickers,
+      mainPetId,
+      setMainPetId
     }}>
       {children}
       {/* 전역 SSE 완료 모달 */}
