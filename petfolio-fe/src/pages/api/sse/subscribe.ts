@@ -101,6 +101,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         if (!clientClosed) {
           res.write(chunk);
+          // SSE 데이터를 즉시 브라우저로 전달 (Node.js 내부 버퍼링 방지)
+          if (typeof (res as any).flush === 'function') {
+            (res as any).flush();
+          }
         }
       }
     } catch (err) {

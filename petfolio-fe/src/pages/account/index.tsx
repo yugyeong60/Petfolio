@@ -113,29 +113,11 @@ export default function AccountPage() {
                 `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/transactions/sync/${jobId}/stream`
               );
 
-              es.onmessage = async (event) => {
-                try {
-                  const data = JSON.parse(event.data);
+              let sseResolved = false;
 
-                  // timeout(keepalive) 메시지는 무시하고 계속 대기
-                  if (data.timeout !== undefined) {
-                    console.log('[SSE-Sync] keepalive 수신, 계속 대기...');
-                    return;
-                  }
-
-                  // AI 분류 완료 시 거래 내역 갱신
-                  console.log('[SSE-Sync] 분류 완료 이벤트 수신:', data);
-                  const freshData = await getTransactions(numericId);
-                  setTxList(freshData.data?.content || []);
-                  es.close();
-                } catch (err) {
-                  console.error('[SSE-Sync] 갱신 실패:', err);
-                }
-              };
-
-              es.onerror = async () => {
-                // 백엔드가 연결을 닫음 = AI 분류 완료 신호
-                console.log('[SSE-Sync] 연결 종료 → 거래내역 갱신');
+              const refreshTxList = async () => {
+                if (sseResolved) return;
+                sseResolved = true;
                 es.close();
                 try {
                   const freshData = await getTransactions(numericId);
@@ -145,8 +127,52 @@ export default function AccountPage() {
                 }
               };
 
-              // 안전장치: 60초 후 자동 종료
-              setTimeout(() => es.close(), 60000);
+              es.onmessage = async (event) => {
+                try {
+                  const data = JSON.parse(event.data);
+                  // timeout(keepalive) 메시지는 무시하고 계속 대기
+                  if (data.timeout !== undefined) return;
+                  // AI 분류 완료 이벤트 수신
+                  console.log('[SSE-Sync] 분류 완료 이벤트 수신:', data);
+                  await refreshTxList();
+                } catch (err) {
+                  console.error('[SSE-Sync] 갱신 실패:', err);
+                }
+              };
+
+              es.onerror = async () => {
+                // 백엔드가 연결을 닫음 = AI 분류 완료 신호
+                console.log('[SSE-Sync] 연결 종료 → 거래내역 갱신');
+                await refreshTxList();
+              };
+
+              // 폴링 안전장치: SSE 이벤트가 안 오더라도 3초마다 갱신 시도
+              const pollInterval = setInterval(async () => {
+                if (sseResolved) {
+                  clearInterval(pollInterval);
+                  return;
+                }
+                try {
+                  const freshData = await getTransactions(numericId);
+                  const content = freshData.data?.content || [];
+                  // AI 분류가 하나라도 완료되었으면 갱신 후 종료
+                  const hasClassified = content.some((tx: any) => tx.isClassified || tx.isPetExpense);
+                  if (hasClassified) {
+                    setTxList(content);
+                    sseResolved = true;
+                    es.close();
+                    clearInterval(pollInterval);
+                  }
+                } catch {}
+              }, 3000);
+
+              // 최종 안전장치: 30초 후 무조건 갱신
+              setTimeout(async () => {
+                clearInterval(pollInterval);
+                if (!sseResolved) {
+                  await refreshTxList();
+                }
+              }, 30000);
             }
           } catch (syncErr) {
 
