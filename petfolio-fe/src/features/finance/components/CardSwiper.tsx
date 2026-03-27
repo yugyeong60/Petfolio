@@ -159,9 +159,8 @@ export const CardSwiper: React.FC<CardSwiperProps> = ({
                   <div>
                     <div className="flex justify-between">
                       <span className="text-[1.05em] font-bold">{card!.bankName}</span>
-                      <span className="text-[1.4em] opacity-80">💳</span>
                     </div>
-                    <div className="w-10 h-[30px] rounded-[6px] mt-4" style={{ background: 'linear-gradient(135deg, #D4A843, #C9952E)' }} />
+                    <div className="h-[30px]" />
                   </div>
                   <div className="text-[1.1em] font-semibold tracking-[0.15em] font-mono">{card!.cardNumber}</div>
                   <div>

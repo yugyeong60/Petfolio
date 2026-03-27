@@ -2,9 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
 import { Menu } from '@/shared/components/ui/icon';
-import { useTheme, THEMES } from '@/shared/context/ThemeContext';
+import { THEMES, useTheme } from '@/shared/context/ThemeContext';
 import { useUser } from '@/features/user/context/UserContext';
 import accountIcon from '@/shared/components/ui/account/account.png';
+import logoImg from '@/shared/components/ui/category/logo_dog_cat.png';
 
 const pageTitles: Record<string, string> = {
     '/': '홈',
@@ -54,7 +55,7 @@ export default function Header({ onToggle }: HeaderProps) {
             </div>
 
             <div className="flex items-center gap-2">
-                <span className="text-2xl">🐕</span>
+                <Image src={logoImg} alt="logo" width={34} height={34} className="object-contain" priority />
                 <h2 className="text-xl font-bold text-[var(--color-pet-header-text)]">
                     Petfolio
                 </h2>
