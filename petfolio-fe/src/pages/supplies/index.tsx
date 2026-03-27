@@ -76,10 +76,22 @@ export const getServerSideProps: GetServerSideProps<SuppliesPageProps> = async (
 
 export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   const [items, setItems] = useState<ConsumableItem[]>(initialItems || []);
-  const { pets: globalPets, stickerImages } = usePets();
+  const { pets: globalPets, stickerImages, mainPetId } = usePets();
   const [loading, setLoading] = useState(!initialItems);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [detailCache, setDetailCache] = useState<Record<number, ConsumableDetailData>>({});
+
+  // 🏠 설정된 대표 반려동물의 스티커만 추출 (없으면 전체 또는 첫 번째 펫)
+  const allStickers = useMemo(() => {
+    if (mainPetId && stickerImages[mainPetId]) {
+      return stickerImages[mainPetId].map(s => s.imageUrl);
+    }
+    // 대표 반려동물이 없으면 첫 번째 반려동물의 스티커 또는 전체 스티커
+    if (globalPets.length > 0 && stickerImages[globalPets[0].id]) {
+        return stickerImages[globalPets[0].id].map(s => s.imageUrl);
+    }
+    return Object.values(stickerImages).flat().map(s => s.imageUrl);
+  }, [stickerImages, mainPetId, globalPets]);
 
   // 상세 정보 자동 프리페치 (스티커 동기화 해결)
   useEffect(() => {
@@ -97,7 +109,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
         }
       });
     }
-  }, [items]);
+  }, [items, detailCache]);
   const [showForm, setShowForm] = useState(false);
   const [editData, setEditData] = useState<ConsumableDetailData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
@@ -117,7 +129,8 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
     const exit = await Effect.runPromiseExit(getConsumablesEffect());
     
     if (exit._tag === 'Success') {
-      setItems((exit.value as any).data ?? []);
+      const data = (exit.value as { data: ConsumableItem[] }).data;
+      setItems(data ?? []);
     } else if (exit.cause._tag === 'Fail') {
       setEffectError(exit.cause.error as HttpError);
     }
@@ -139,7 +152,8 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
     if (!detailCache[id]) {
       const exit = await Effect.runPromiseExit(getConsumableDetailEffect(id));
       if (exit._tag === 'Success') {
-        setDetailCache(prev => ({ ...prev, [id]: (exit.value as any).data }));
+        const data = (exit.value as { data: ConsumableDetailData }).data;
+        setDetailCache(prev => ({ ...prev, [id]: data }));
       } else if (exit.cause._tag === 'Fail') {
         setEffectError(exit.cause.error as HttpError);
       }
@@ -181,11 +195,11 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
 
   if (loading && items.length === 0) {
     return (
-      <div className="min-h-screen pb-24" style={{ background: 'var(--color-pet-bg)' }}>
-        <div className="px-5 pt-2" />
+      <div className="max-w-[500px] mx-auto min-h-screen pb-24" style={{ background: 'transparent' }}>
+        <div className="pt-2" />
 
         {/* ─── 배너 스켈레톤 (실제 Card elevation=high 구조와 동일) ─── */}
-        <div className="px-5 mb-6">
+        <div className="mb-6">
           <Card
             elevation="high"
             radius="large"
@@ -218,7 +232,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
         </div>
 
         {/* ─── 리스트 스켈레톤 (실제 supply list item 구조와 동일) ─── */}
-        <div className="px-5">
+        <div>
           <Skeleton width={80} height={18} style={{ marginBottom: 12 }} />
           <div className="flex flex-col gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -256,10 +270,10 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
   }
 
   return (
-    <div className="min-h-screen pb-24" style={{ background: 'var(--color-pet-bg)' }}>
+    <div className="max-w-[500px] mx-auto min-h-screen pb-24" style={{ background: 'transparent' }}>
 
       {/* ─── Effect 에러 배너 (타입별 자동 UI) ─── */}
-      <div className="px-5 pt-2">
+      <div className="pt-2">
         <EffectErrorBanner
           error={effectError}
           onRetry={load}
@@ -268,79 +282,149 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
       </div>
 
 
-      {/* 곧 교체 예정 배너 */}
+      {/* 곧 교체 예정 배너 (신규 디자인) */}
       {soonItems.length > 0 && (
-        <div className="px-5 mb-6">
+        <div className="mb-6 relative">
           <Card
             elevation="high"
             radius="large"
             padding="medium"
             htmlStyle={{
-              background: `linear-gradient(135deg, ${colors.blue100} 0%, ${colors.white} 100%)`,
-              border: `1px solid ${colors.blue100}`,
+              border: '1px solid rgba(255, 255, 255, 0.6)',
               position: 'relative',
-              overflow: 'hidden',
+              boxShadow: '0 8px 32px rgba(46, 125, 50, 0.08)',
+              background: 'rgba(255, 255, 255, 0.6)',
             }}
           >
-            {/* Decorative Background Icon */}
-            <div style={{ position: 'absolute', right: '-12px', top: '-12px', opacity: 0.05 }}>
-              <Package size="large" color={colors.blue500} style={{ width: '100px', height: '100px' }} />
+            {/* Background Layer (Clipped to Card) */}
+            <div className="absolute inset-0 z-0 rounded-[1em] overflow-hidden pointer-events-none">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#E8F5E9] via-[#F1F8E9] to-[#E0F2F1] opacity-90" />
+              
+              {/* Decorative Floating Blobs - Clipped */}
+              <motion.div
+                animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
+                transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -top-10 -right-10 w-40 h-40 bg-[#c8e6c9] rounded-full mix-blend-multiply opacity-30 blur-3xl"
+              />
+              <motion.div
+                animate={{ x: [0, -30, 0], y: [0, 20, 0] }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -bottom-10 -left-10 w-48 h-48 bg-[#b2dfdb] rounded-full mix-blend-multiply opacity-20 blur-3xl"
+              />
             </div>
 
-            <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.4rem' }}>
-              <Paragraph typography="t2" fontWeight="bold">
-                <span style={{ color: colors.blue600 }}>{soonItems.length}개</span> 소모품,
+            {/* Content Overlay */}
+            <div className="relative z-10">
+              <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.4rem' }}>
+                <Paragraph typography="t1" fontWeight="bold" style={{ letterSpacing: '-0.5px' }} className="font-extrabold">
+                  <span style={{ color: colors.blue600}}>{soonItems.length}개</span> 소모품,
+                </Paragraph>
+              </Box>
+              <Paragraph typography="t3" fontWeight="bold" color={adaptive.grey800} style={{ marginBottom: '1.2rem', letterSpacing: '-0.3px' }}>
+                곧 교체 예정이에요 <PawPrint size="small" color={colors.blue500} style={{ display: 'inline-block', verticalAlign: 'middle', marginLeft: '4px' }} />
               </Paragraph>
-            </Box>
-            <Paragraph typography="t3" fontWeight="bold" color={adaptive.grey800} style={{ marginBottom: '1rem' }}>
-              곧 교체 예정이에요 <PawPrint size="small" color={colors.blue500} style={{ display: 'inline-block', verticalAlign: 'middle' }} />
-            </Paragraph>
 
-            <Box direction="row" gap="xsmall" htmlStyle={{ marginBottom: '1.25rem' }}>
-              <Badge color="blue" variant="fill" size="small">
-                이번 달 교체 {soonItems.length}개
-              </Badge>
-              <Badge color="grey" variant="fill" size="small">
-                총 등록 {items.length}개
-              </Badge>
-            </Box>
+              <Box direction="row" gap="xsmall" htmlStyle={{ marginBottom: '1.5rem' }}>
+                <Badge color="blue" variant="fill" size="small" className="shadow-sm bg-white/70 border border-white/50">
+                  <span className="text-gray-700">이번 달 교체</span> <span className="font-bold text-blue-600 ml-1">{soonItems.length}개</span>
+                </Badge>
+                <Badge color="grey" variant="fill" size="small" className="shadow-sm bg-white/70 border border-white/50">
+                  <span className="text-gray-700">총 등록</span> <span className="font-bold text-gray-700 ml-1">{items.length}개</span>
+                </Badge>
+              </Box>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              {soonItems.slice(0, 2).map(s => {
-                const d = dday(s.nextPurchaseDate);
-                const urgencyColor = d <= 1 ? colors.red500 : d <= 3 ? '#f59e0b' : colors.blue500;
-                
-                return (
-                  <Card
-                    key={s.id}
-                    elevation="low"
-                    radius="medium"
-                    padding="small"
-                    htmlStyle={{
-                      background: colors.white,
-                      borderLeft: `4px solid ${urgencyColor}`,
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                    }}
-                  >
-                    <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.2rem' }}>
-                       <Paragraph typography="st6" fontWeight="bold" style={{ color: urgencyColor }}>
-                         {d <= 0 ? '교체 필요!' : `${d}일 뒤`}
-                       </Paragraph>
-                    </Box>
-                    <Paragraph typography="st7" color={adaptive.grey600} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {s.name}
-                    </Paragraph>
-                  </Card>
-                );
-              })}
+              {/* Urgent items as a clean vertical list */}
+              <div className="flex flex-col gap-2.5">
+                {soonItems.slice(0, 2).map((s) => {
+                  const d = dday(s.nextPurchaseDate);
+                  const urgencyColor = d <= 1 ? colors.red500 : d <= 3 ? '#f59e0b' : colors.blue500;
+                  
+                  const petId = detailCache[s.id]?.pets[0]?.petId;
+                  const associatedPet = globalPets.find(p => p.id === petId);
+                  const isCat = associatedPet?.species === 'CAT';
+                  const cat = catById(s.categoryId);
+                  const sticker = petId ? stickerImages[petId]?.find(st => st.categoryId === s.categoryId) : null;
+                  const miniIcon = sticker?.imageUrl || (isCat ? cat.catImage : cat.dogImage);
+                  
+                  return (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-3 cursor-pointer group"
+                      style={{ transition: 'transform 0.2s' }}
+                      onClick={() => {
+                        const el = document.getElementById(`supply-${s.id}`);
+                        if (el) {
+                          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          setExpanded(s.id);
+                        }
+                      }}
+                    >
+                      {/* Pet avatar */}
+                      {miniIcon ? (
+                        <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-md bg-white relative">
+                          <Image src={miniIcon} alt="pet icon" fill sizes="36px" className="object-cover" unoptimized={!!sticker} />
+                        </div>
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-white/60 flex items-center justify-center shrink-0">
+                          <Package size="small" color={urgencyColor} />
+                        </div>
+                      )}
+
+                      {/* Item name */}
+                      <span className="flex-1 text-[0.9rem] font-extrabold text-gray-800 truncate">
+                        {s.name}
+                      </span>
+
+                      {/* D-day badge */}
+                      <span
+                        className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-black"
+                        style={{
+                          background: d <= 1 ? colors.red500 : d <= 3 ? '#f59e0b' : 'rgba(255,255,255,0.75)',
+                          color: d <= 3 ? '#fff' : '#555',
+                          boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
+                        }}
+                      >
+                        {d <= 0 ? 'D-Day' : `D-${d}`}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sticker Layer (On top of everything for 100% clarity) */}
+            <div className="absolute inset-x-0 -top-10 -bottom-10 z-[20] overflow-hidden pointer-events-none">
+              {/* Floating Pet Stickers */}
+              {allStickers.slice(0, 3).map((url, idx) => (
+                <motion.div
+                  key={idx}
+                  animate={{ 
+                    y: [0, -25, 0], 
+                    rotate: [-10, 10, -10] 
+                  }}
+                  transition={{ 
+                    duration: 8 + idx * 3, 
+                    repeat: Infinity, 
+                    ease: 'easeInOut',
+                    delay: idx * 2.5
+                  }}
+                  className={`absolute opacity-100 drop-shadow-[0_8px_16px_rgba(0,0,0,0.2)] ${
+                    idx === 0 ? 'top-10 -right-2 w-24 h-24' :
+                    idx === 1 ? 'bottom-16 right-20 w-18 h-18' :
+                    'top-20 left-[50%] w-16 h-16'
+                  }`}
+                >
+                  <Image src={url} alt="배경 스티커" fill sizes="100px" priority className="object-contain" unoptimized />
+                </motion.div>
+              ))}
             </div>
           </Card>
         </div>
       )}
 
       {/* 내 소모품 리스트 */}
-      <div className="px-5">
-        <div className="flex items-center justify-between mb-3">
+      <div>
+        <div className="flex items-center justify-between mb-3 px-1">
           <span className="text-[15px] font-bold text-[var(--color-pet-text-dark)]">내 소모품</span>
           <span className="text-[13px] text-[var(--color-pet-text-secondary)]">총 {items.length}개</span>
         </div>
@@ -364,10 +448,11 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
               const isOpen = expanded === item.id;
               const detail = detailCache[item.id];
               return (
-                <Card key={item.id} elevation="low" radius="large" padding="medium"
-                  onClick={() => toggleExpand(item.id)}
-                  htmlStyle={{ cursor: 'pointer' }}>
-                  <div className="flex items-center gap-3">
+                <div id={`supply-${item.id}`} key={item.id}>
+                  <Card elevation="low" radius="large" padding="medium"
+                    onClick={() => toggleExpand(item.id)}
+                    htmlStyle={{ cursor: 'pointer' }}>
+                    <div className="flex items-center gap-3">
                     <div className="w-[60px] h-[60px] rounded-xl flex items-center justify-center overflow-hidden p-1"
                       style={{ background: cat.bg }}>
                       {(() => {
@@ -472,7 +557,8 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </Card>
+                  </Card>
+                </div>
               );
             })}
           </div>
