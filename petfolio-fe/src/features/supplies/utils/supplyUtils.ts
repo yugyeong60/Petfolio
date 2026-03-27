@@ -12,3 +12,4 @@ export const dday = (target: string) =>
 
 const CATS = CATEGORY_META;
 export const catByName = (n: string) => CATS.find(c => c.name === n) ?? CATS[CATS.length - 1];
+export const catById = (id: number) => CATS.find(c => c.id === id) ?? CATS[CATS.length - 1];

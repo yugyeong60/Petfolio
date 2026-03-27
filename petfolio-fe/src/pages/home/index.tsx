@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -10,12 +10,7 @@ import { SpeechBubble } from '@/features/savings/components/SpeechBubble';
 import firstAnimation from '@/shared/components/lottle/first.json';
 import catAnimation from '@/shared/components/lottle/Loader cat.json';
 
-// Home planet images
-import spaceDog from '@/shared/components/ui/home/spacedog.png';
-import catPlanet from '@/shared/components/ui/home/cat_planet.png';
-import catAstronaut from '@/shared/components/ui/home/cute-cat-astronaut-riding-fish-rocket-cartoon-vector-icon-illustration-animal-science-isolated-flat.png';
-import dogFood from '@/shared/components/ui/home/dog_food.png';
-import catReport from '@/shared/components/ui/home/cat_report.png';
+
 
 // Lottie (SSR-safe)
 const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
@@ -35,23 +30,18 @@ import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
 import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
 
 
-// API & Hooks
 import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
-import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
+import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 import { usePets } from '@/features/pet/context/PetContext';
 import type { StickerImage } from '@/features/pet/types';
 
 
 
 
-/* ─── Types ─── */
-interface DashboardSummary {
-  monthlySummary: { transactionCount: number; totalSpending: number; petCount: number };
-  spendingAnalysis: { topPercentage: number };
-}
+
 
 interface MonthlySummary {
   yearMonth: string;
@@ -61,29 +51,12 @@ interface MonthlySummary {
   commonExpense: number;
 }
 
-const PLANETS = [
-  { img: spaceDog,     label: '반려동물 관리',     path: '/health',    size: 140 },
-  { img: catPlanet,    label: '대시보드', path: '/dashboard', size: 120 },
-  { img: catAstronaut, label: '가계부',   path: '/ledger',    size: 115 },
-  { img: dogFood,      label: '소모품',   path: '/supplies',  size: 105 },
-  { img: catReport,    label: '리포트',   path: '/report',    size: 100 },
-];
 
-// 흩어질 위치 (px offset from center) — 화면 안에 들어오도록 수정
-const SCATTERED_POS = [
-  { x: 0,    y: -120 },   // 건강 - 상단 중앙
-  { x: 130,  y: -30 },    // 대시보드 - 우측
-  { x: -130, y: -10 },    // 가계부 - 좌측
-  { x: 100,  y: 120 },    // 소모품 - 우하단
-  { x: -90,  y: 140 },    // 리포트 - 좌하단
-];
 
 export default function HomePage() {
   const router = useRouter();
   const { user } = useUser();
-  const { cards: registeredCards, loading: cardsLoading } = useCards();
-  const [scattered, setScattered] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const { cards: registeredCards } = useCards();
 
   // 1. Data States
   const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
@@ -168,7 +141,7 @@ export default function HomePage() {
   }, [currentPet]);
 
   // 2. Computed Values
-  const totalExpense = monthlySummary?.monthlyTotalExpense ?? 0;
+
   const sortedRanking = [...ranking].sort((a, b) => a.rank - b.rank);
   const myRank = sortedRanking.find((r) => r.nickname === user?.nickname) || sortedRanking[0];
 
@@ -179,7 +152,7 @@ export default function HomePage() {
   const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
   const topCategoryName = topCategory ? topCategory.name : '-';
 
-  const unfinishedHealthTasks = (selectedStage?.checklist as any[])?.filter((item: any) => !item.isChecked).length || 0;
+  const unfinishedHealthTasks = selectedStage?.checklist?.filter((item) => !item.isChecked).length || 0;
 
   const nowTime = new Date().getTime();
 
@@ -192,7 +165,7 @@ export default function HomePage() {
     const diffDays = (new Date(s.nextPurchaseDate).getTime() - nowTime) / (1000 * 3600 * 24);
     return diffDays < 0;
   });
-  const urgentSupplies = [...overdueSupplies, ...imminentSupplies];
+
   const urgentSuppliesText = (() => {
     const parts: string[] = [];
     if (overdueSupplies.length > 0) parts.push(`초과 ${overdueSupplies.length}건: ${overdueSupplies.map(s => s.name).join(', ')}`);
@@ -223,48 +196,7 @@ export default function HomePage() {
         : `현재 모든 소모품 재고가 넉넉하네요!\n안심하셔도 좋습니다. 🐾`
   ];
 
-  const [expandedCards, setExpandedCards] = useState<Record<number, boolean>>({});
-  const [isTruncated, setIsTruncated] = useState<Record<number, boolean>>({});
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
-
-  const cardRef1 = React.useRef<HTMLParagraphElement>(null);
-  const cardRef2 = React.useRef<HTMLParagraphElement>(null);
-  const cardRef3 = React.useRef<HTMLParagraphElement>(null);
-  const cardRef4 = React.useRef<HTMLParagraphElement>(null);
-
-  React.useLayoutEffect(() => {
-    const checkTruncation = () => {
-      const newTruncated: Record<number, boolean> = {};
-      const refs = [cardRef1, cardRef2, cardRef3, cardRef4];
-      
-      refs.forEach((ref, index) => {
-        const id = index + 1;
-        const el = ref.current;
-        if (el) {
-          const wasExpanded = expandedCards[id];
-          if (!wasExpanded) {
-            newTruncated[id] = el.scrollHeight > el.clientHeight + 2; 
-          } else {
-            newTruncated[id] = true; 
-          }
-        }
-      });
-
-      setIsTruncated(prev => {
-        const isSame = Object.keys(newTruncated).every(key => prev[Number(key)] === newTruncated[Number(key)]);
-        if (isSame && Object.keys(prev).length === Object.keys(newTruncated).length) return prev;
-        return { ...prev, ...newTruncated };
-      });
-    };
-
-    const timer = setTimeout(checkTruncation, 100);
-    return () => clearTimeout(timer);
-  }, [monthlySummary, supplies, selectedStage, expandedCards]);
-
-  const toggleCard = (id: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setExpandedCards(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const handleCatClick = () => {
     if (!isAiSummaryOpen) {
@@ -304,217 +236,203 @@ export default function HomePage() {
       
       <div className="h-2 shrink-0"></div>
 
-      <Box paddingHorizontal="medium" direction="column" className="flex-1 overflow-y-auto pb-24 flex flex-col pt-2">
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          {/* 1. Transaction */}
-          <div 
-            onClick={() => router.push('/account')}
-            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
-            style={{ animationDelay: '0.0s' }}
-          >
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
-              <Image src={displayPayIcon} alt="transaction" width={48} height={48} className="object-contain" unoptimized />
-            </div>
+      <Box paddingHorizontal="medium" direction="column" className="flex-1 overflow-y-auto pb-24 flex flex-col pt-2 gap-3">
 
-
-            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">거래 내역 관리</h3>
-            <div className="mt-auto pt-2 relative">
-              {loading ? (
-                <>
-                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
-                  <Skeleton width="50%" height={12} />
-                </>
-              ) : (
-                <>
-                  <p className="text-[0.8rem] font-medium text-indigo-600">카드 {cardCount}장 · {totalCardTxCount}건 거래</p>
-                  <div className="flex items-start gap-1">
-                    <p 
-                      ref={cardRef1}
-                      className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[1] ? '' : 'line-clamp-1'}`}
-                    >
-                      이번 달 총 {totalCardSpending.toLocaleString()}원 지출
-                    </p>
-                    {isTruncated[1] && (
-                      <button onClick={(e) => toggleCard(1, e)} className="p-1 -mr-1">
-                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[1] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* 2. Ledger */}
-          <div 
-            onClick={() => router.push('/ledger')}
-            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
-            style={{ animationDelay: '0.1s' }}
-          >
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
-              <Image src={displayAccountbookIcon} alt="ledger" width={48} height={48} className="object-contain" unoptimized />
-            </div>
-
-
-            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">생활 가계부</h3>
-            <div className="mt-auto pt-2">
-              {loading ? (
-                <>
-                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
-                  <Skeleton width="50%" height={12} />
-                </>
-              ) : (
-                <>
-                  <p className="text-[0.8rem] text-gray-500 line-clamp-1">
-                    <span className="font-bold text-emerald-600">{ledgerTotal.toLocaleString()}원</span> 지출
-                  </p>
-                  <div className="flex items-start gap-1">
-                    <p 
-                      ref={cardRef2}
-                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[2] ? '' : 'line-clamp-1'}`}
-                    >
-                      주요 지출: {ledgerTopCategory || topCategoryName}
-                    </p>
-                    {isTruncated[2] && (
-                      <button onClick={(e) => toggleCard(2, e)} className="p-1 -mr-1">
-                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[2] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* 3. Health */}
-          <div 
-            onClick={() => router.push('/health')}
-            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
-            style={{ animationDelay: '0.2s' }}
-          >
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
-              <Image src={displayHealthcareIcon} alt="health" width={48} height={48} className="object-contain" unoptimized />
-            </div>
-
-
-            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 관리</h3>
-            <div className="mt-auto pt-2">
-              {loading ? (
-                <>
-                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
-                  <Skeleton width="50%" height={12} />
-                </>
-              ) : (
-                <>
-                  <p className="text-[0.8rem] font-bold text-emerald-600">
-                    {currentPet ? `${currentPet.breed} · ${currentPet.weight}kg` : '반려동물 프로필'}
-                  </p>
-                  <div className="flex items-start gap-1">
-                    <p 
-                      ref={cardRef3}
-                      className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
-                    >
-                      {unfinishedHealthTasks > 0 
-                        ? `건강 체크리스트 ${unfinishedHealthTasks}건 남음` 
-                        : `${selectedStage?.stageSummary || '모든 헬스케어 완료! 🐾'}`}
-                    </p>
-                    {isTruncated[3] && (
-                      <button onClick={(e) => toggleCard(3, e)} className="p-1 -mr-1">
-                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[3] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-
-          </div>
-
-          {/* 4. Supplies */}
-          <div 
-            onClick={() => router.push('/supplies')}
-            className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
-            style={{ animationDelay: '0.3s' }}
-          >
-            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
-              <Image src={displaySuppliesIcon} alt="supplies" width={48} height={48} className="object-contain" unoptimized />
-            </div>
-
-
-            <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">재고 및 소모품</h3>
-            <div className="mt-auto pt-2">
-              {loading ? (
-                <>
-                  <Skeleton width="70%" height={14} style={{ marginBottom: 4 }} />
-                  <Skeleton width="50%" height={12} />
-                </>
-              ) : (
-                <>
-                  <p className="text-[0.8rem] font-medium">
-                    {overdueSupplies.length > 0 && (
-                      <span className="text-red-500">초과 {overdueSupplies.length}건</span>
-                    )}
-                    {overdueSupplies.length > 0 && imminentSupplies.length > 0 && (
-                      <span className="text-gray-300"> · </span>
-                    )}
-                    {imminentSupplies.length > 0 && (
-                      <span className="text-amber-500">임박 {imminentSupplies.length}건</span>
-                    )}
-                    {overdueSupplies.length === 0 && imminentSupplies.length === 0 && (
-                      <span className="text-emerald-500">모두 충분!</span>
-                    )}
-                  </p>
-                  <div className="flex items-start gap-1">
-                    <p 
-                      ref={cardRef4}
-                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[4] ? '' : 'line-clamp-1'}`}
-                    >
-                      {urgentSuppliesText}
-                    </p>
-                    {isTruncated[4] && (
-                      <button onClick={(e) => toggleCard(4, e)} className="p-1 -mr-1">
-                        <span className={`inline-block transition-transform text-[0.6rem] text-gray-300 ${expandedCards[4] ? 'rotate-180' : 'rotate-90'}`}>▲</span>
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div 
-          onClick={() => router.push('/dashboard')}
-          className="dashboard-card relative flex items-center p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-50/30 shrink-0 mb-4"
-          style={{ animationDelay: '0.4s' }}
+        {/* ─── ROW 1: Hero Card (반려동물 관리) — Full Width ─── */}
+        <div
+          onClick={() => router.push('/health')}
+          className="dashboard-card relative flex items-center gap-5 p-6 rounded-[1.5rem] cursor-pointer overflow-hidden shrink-0"
+          style={{
+            animationDelay: '0.0s',
+            background: 'linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fde68a 100%)',
+            border: '1px solid #fde68a',
+            boxShadow: '0 4px 24px rgba(251, 191, 36, 0.15)',
+            minHeight: '160px',
+          }}
         >
-          <div className="w-20 h-20 rounded-full bg-indigo-50 flex items-center justify-center shrink-0 overflow-hidden">
-            <Image src={displayReportIcon} alt="report" width={56} height={56} className="object-contain" unoptimized />
+          <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-[1.5rem]" style={{ background: 'linear-gradient(to bottom, #f59e0b, #fbbf24)' }} />
+          <div className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden ml-2"
+            style={{ background: 'rgba(251,191,36,0.18)' }}>
+            <Image src={displayHealthcareIcon} alt="health" width={72} height={72} className="object-contain" unoptimized />
           </div>
-
-
-          <div className="ml-5 flex-1">
-            <h3 className="text-[1.1rem] font-bold text-indigo-900 leading-tight">맞춤 소비 리포트</h3>
+          <div className="flex-1 min-w-0">
+            <p className="text-[0.65rem] font-bold uppercase tracking-widest mb-1" style={{ color: '#b45309' }}>반려동물 관리</p>
+            <h3 className="text-[1.45rem] font-extrabold text-gray-800 leading-tight truncate">{petName}</h3>
             {loading ? (
-              <>
-                <Skeleton width="80%" height={14} style={{ marginTop: 6, marginBottom: 4 }} />
-                <Skeleton width="60%" height={12} />
-              </>
+              <Skeleton width="60%" height={12} style={{ marginTop: 6 }} />
             ) : (
               <>
-                <p className="text-[0.85rem] text-indigo-600/90 mt-1 font-medium">
-                  현재 <span className="font-bold">{myRank?.rank || '-'}위</span> 진행 중!
+                <p className="text-[0.9rem] font-semibold mt-1.5" style={{ color: '#d97706' }}>
+                  {currentPet ? `${currentPet.breed} · ${currentPet.weight}kg` : '반려동물 프로필'}
                 </p>
-                <p className="text-[0.75rem] text-indigo-400 mt-0.5">
-                  지난주 대비 지출 규모가 12% 감소했어요.
+                <p className="text-[0.78rem] text-gray-500 mt-1 line-clamp-2">
+                  {unfinishedHealthTasks > 0
+                    ? `건강 체크리스트 ${unfinishedHealthTasks}건 남음`
+                    : `${selectedStage?.stageSummary || '모든 헬스케어 완료! 🐾'}`}
                 </p>
               </>
             )}
           </div>
-          <div className="w-16 h-16 shrink-0 opacity-90">
-             <Lottie animationData={firstAnimation} loop autoplay />
+          <span className="text-2xl shrink-0 mr-1" style={{ color: '#f59e0b' }}>›</span>
+        </div>
+
+        {/* ─── ROW 2: Medium Cards (거래내역 + 가계부) — 2 Col ─── */}
+        <div className="grid grid-cols-2 gap-3 shrink-0">
+          {/* 거래내역 */}
+          <div
+            onClick={() => router.push('/account')}
+            className="dashboard-card flex flex-col p-4 rounded-[1.25rem] cursor-pointer overflow-hidden relative"
+            style={{
+              animationDelay: '0.1s',
+              background: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)',
+              border: '1px solid #c7d2fe',
+              boxShadow: '0 2px 12px rgba(99,102,241,0.1)',
+              minHeight: '150px',
+            }}
+          >
+            <div className="absolute right-0 top-0 bottom-0 w-1 rounded-r-[1.25rem]" style={{ background: 'linear-gradient(to bottom, #818cf8, #6366f1)' }} />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 overflow-hidden"
+              style={{ background: 'rgba(99,102,241,0.15)' }}>
+              <Image src={displayPayIcon} alt="transaction" width={36} height={36} className="object-contain" unoptimized />
+            </div>
+            <p className="text-[0.62rem] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#6366f1' }}>거래 관리</p>
+            <h3 className="text-[0.95rem] font-extrabold text-gray-800 leading-tight">거래 내역</h3>
+            <div className="mt-auto pt-2">
+              {loading ? (
+                <Skeleton width="80%" height={12} />
+              ) : (
+                <>
+                  <p className="text-[0.75rem] font-bold" style={{ color: '#4f46e5' }}>카드 {cardCount}장 · {totalCardTxCount}건</p>
+                  <p className="text-[0.65rem] text-gray-400 mt-0.5 line-clamp-1">총 {totalCardSpending.toLocaleString()}원 지출</p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* 생활 가계부 */}
+          <div
+            onClick={() => router.push('/ledger')}
+            className="dashboard-card flex flex-col p-4 rounded-[1.25rem] cursor-pointer overflow-hidden relative"
+            style={{
+              animationDelay: '0.15s',
+              background: 'linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%)',
+              border: '1px solid #a7f3d0',
+              boxShadow: '0 2px 12px rgba(16,185,129,0.1)',
+              minHeight: '150px',
+            }}
+          >
+            <div className="absolute right-0 top-0 bottom-0 w-1 rounded-r-[1.25rem]" style={{ background: 'linear-gradient(to bottom, #34d399, #10b981)' }} />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 overflow-hidden"
+              style={{ background: 'rgba(16,185,129,0.15)' }}>
+              <Image src={displayAccountbookIcon} alt="ledger" width={36} height={36} className="object-contain" unoptimized />
+            </div>
+            <p className="text-[0.62rem] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#059669' }}>생활 가계부</p>
+            <h3 className="text-[0.95rem] font-extrabold text-gray-800 leading-tight">이번 달 지출</h3>
+            <div className="mt-auto pt-2">
+              {loading ? (
+                <Skeleton width="80%" height={12} />
+              ) : (
+                <>
+                  <p className="text-[0.75rem] font-bold" style={{ color: '#10b981' }}>{ledgerTotal.toLocaleString()}원</p>
+                  <p className="text-[0.65rem] text-gray-400 mt-0.5 line-clamp-1">주요: {ledgerTopCategory || topCategoryName}</p>
+                </>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* ─── ROW 3: Supplies — Wide Card ─── */}
+        <div
+          onClick={() => router.push('/supplies')}
+          className="dashboard-card relative flex items-center gap-4 p-5 rounded-[1.25rem] cursor-pointer overflow-hidden shrink-0"
+          style={{
+            animationDelay: '0.22s',
+            background: overdueSupplies.length > 0
+              ? 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)'
+              : imminentSupplies.length > 0
+              ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)'
+              : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+            border: overdueSupplies.length > 0 ? '1px solid #fecdd3'
+              : imminentSupplies.length > 0 ? '1px solid #fde68a'
+              : '1px solid #bae6fd',
+            boxShadow: overdueSupplies.length > 0
+              ? '0 2px 12px rgba(239,68,68,0.12)'
+              : '0 2px 12px rgba(14,165,233,0.1)',
+          }}
+        >
+          <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-[1.25rem]" style={{
+            background: overdueSupplies.length > 0 ? 'linear-gradient(to bottom, #f87171, #ef4444)'
+              : imminentSupplies.length > 0 ? 'linear-gradient(to bottom, #fbbf24, #f59e0b)'
+              : 'linear-gradient(to bottom, #38bdf8, #0ea5e9)'
+          }} />
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ml-2 overflow-hidden"
+            style={{
+              background: overdueSupplies.length > 0 ? 'rgba(239,68,68,0.12)'
+                : imminentSupplies.length > 0 ? 'rgba(245,158,11,0.15)'
+                : 'rgba(14,165,233,0.12)'
+            }}>
+            <Image src={displaySuppliesIcon} alt="supplies" width={44} height={44} className="object-contain" unoptimized />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[0.62rem] font-bold uppercase tracking-widest mb-0.5"
+              style={{ color: overdueSupplies.length > 0 ? '#dc2626' : imminentSupplies.length > 0 ? '#d97706' : '#0284c7' }}>
+              재고 &amp; 소모품
+            </p>
+            <h3 className="text-[1rem] font-extrabold text-gray-800">소모품 현황</h3>
+            {loading ? (
+              <Skeleton width="60%" height={12} style={{ marginTop: 4 }} />
+            ) : (
+              <div className="mt-1">
+                <p className="text-[0.78rem] font-bold">
+                  {overdueSupplies.length > 0 && <span style={{ color: '#ef4444' }}>초과 {overdueSupplies.length}건</span>}
+                  {overdueSupplies.length > 0 && imminentSupplies.length > 0 && <span className="text-gray-300"> · </span>}
+                  {imminentSupplies.length > 0 && <span style={{ color: '#f59e0b' }}>임박 {imminentSupplies.length}건</span>}
+                  {overdueSupplies.length === 0 && imminentSupplies.length === 0 && <span style={{ color: '#10b981' }}>모두 충분해요 ✓</span>}
+                </p>
+                <p className="text-[0.65rem] text-gray-400 mt-0.5 line-clamp-1">{urgentSuppliesText}</p>
+              </div>
+            )}
+          </div>
+          <span className="text-xl shrink-0 mr-1"
+            style={{ color: overdueSupplies.length > 0 ? '#f87171' : imminentSupplies.length > 0 ? '#fbbf24' : '#38bdf8' }}>›</span>
+        </div>
+
+        {/* ─── ROW 4: Report/Dashboard Banner — Full Width Dark ─── */}
+        <div
+          onClick={() => router.push('/dashboard')}
+          className="dashboard-card relative flex items-center p-5 rounded-[1.5rem] cursor-pointer overflow-hidden shrink-0"
+          style={{
+            animationDelay: '0.3s',
+            background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 60%, #ddd6fe 100%)',
+            border: '1px solid #ddd6fe',
+            boxShadow: '0 4px 20px rgba(109, 40, 217, 0.1)',
+          }}
+        >
+          <div className="absolute -top-6 -right-6 w-28 h-28 rounded-full opacity-30" style={{ background: '#c4b5fd', filter: 'blur(20px)' }} />
+          <div className="absolute -bottom-4 left-10 w-20 h-20 rounded-full opacity-20" style={{ background: '#ddd6fe', filter: 'blur(16px)' }} />
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
+            style={{ background: 'rgba(109, 40, 217, 0.08)', border: '1px solid rgba(109, 40, 217, 0.15)' }}>
+            <Image src={displayReportIcon} alt="report" width={48} height={48} className="object-contain" unoptimized />
+          </div>
+          <div className="ml-4 flex-1">
+            <p className="text-[0.62rem] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#7c3aed' }}>맞춤 소비 리포트</p>
+            <h3 className="text-[1.05rem] font-extrabold text-gray-800 leading-tight">대시보드</h3>
+            {loading ? (
+              <Skeleton width="60%" height={12} style={{ marginTop: 6 }} />
+            ) : (
+              <>
+                <p className="text-[0.78rem] mt-1 font-semibold" style={{ color: '#5b21b6' }}>
+                  현재 <span className="text-violet-700 font-extrabold">{myRank?.rank || '-'}위</span> 진행 중!
+                </p>
+                <p className="text-[0.68rem] mt-0.5" style={{ color: '#6d28d9', opacity: 0.8 }}>지난주 대비 지출 12% 감소</p>
+              </>
+            )}
+          </div>
+          <div className="w-14 h-14 shrink-0 opacity-90">
+            <Lottie animationData={firstAnimation} loop autoplay />
+          </div>
+        </div>
+
       </Box>
 
       <div className="absolute bottom-6 right-4 z-50 flex flex-col items-end">
