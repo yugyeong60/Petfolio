@@ -28,7 +28,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const apiUrl = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
-  const sseUrl = `${apiUrl}/api/v1/notifications/subscribe`;
+  // streamPath가 제공되면 해당 경로로 연결, 없으면 기본 알림 구독
+  const streamPath = req.query.streamPath as string | undefined;
+  const sseUrl = streamPath
+    ? `${apiUrl}${streamPath.startsWith('/') ? '' : '/'}${streamPath}`
+    : `${apiUrl}/api/v1/notifications/subscribe`;
 
   // SSE 응답 헤더를 즉시 플러시하여 클라이언트의 onopen이 바로 발동되도록 함
   res.writeHead(200, {

@@ -81,13 +81,36 @@ export function PetManagementTab() {
     <div className="flex flex-col gap-4">
       <style>{LIFECYCLE_KEYFRAMES}</style>
 
-      {/* ── Top Pet Selector ── */}
+      {/* ── Top Pet Selector (드래그 슬라이드 지원) ── */}
+      <style>{`.pet-scroll::-webkit-scrollbar { display: none; }`}</style>
       <div
+          ref={(el) => {
+            if (!el) return;
+            let isDown = false;
+            let startX = 0;
+            let scrollLeft = 0;
+            el.onmousedown = (e) => {
+              isDown = true;
+              el.style.cursor = 'grabbing';
+              startX = e.pageX - el.offsetLeft;
+              scrollLeft = el.scrollLeft;
+            };
+            el.onmouseleave = () => { isDown = false; el.style.cursor = 'grab'; };
+            el.onmouseup = () => { isDown = false; el.style.cursor = 'grab'; };
+            el.onmousemove = (e) => {
+              if (!isDown) return;
+              e.preventDefault();
+              const x = e.pageX - el.offsetLeft;
+              el.scrollLeft = scrollLeft - (x - startX);
+            };
+          }}
+          className="pet-scroll"
           style={{
             display: 'flex', gap: '1rem', overflowX: 'auto',
             padding: '0.5rem 0.25rem 1.25rem 0.25rem',
             scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch',
             animation: 'lcFadeInUp 0.5s ease-out both',
+            cursor: 'grab', userSelect: 'none',
           }}
         >
           {pets.map((p, idx) => {

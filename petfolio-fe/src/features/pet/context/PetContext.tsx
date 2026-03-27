@@ -47,6 +47,7 @@ export const usePets = () => useContext(PetContext);
 export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
   const [pets, setPets] = useState<Pet[]>([]);
+  const hasFetched = useRef(false);
   const [loading, setLoading] = useState(true);
   const [stickerImages, setStickerImages] = useState<Record<number, StickerImage[]>>({});
   const [stickerStatus, setStickerStatus] = useState<Record<number, StickerJobStatus>>({});
@@ -105,19 +106,22 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return original?.imageUrl;
   }, [stickerImages]);
 
-  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
+  // 유효 페이지 진입 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
-    if (!NO_FETCH_PAGES.includes(router.pathname)) {
-      fetchPets();
-    } else {
+    if (NO_FETCH_PAGES.includes(router.pathname)) {
       setLoading(false);
+      return;
+    }
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      fetchPets();
     }
     return () => {
       // 언마운트 시 모든 SSE 연결 해제
       Object.values(eventSourcesRef.current).forEach(es => es.close());
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [router.pathname]);
 
   // 펫 로드 후 각 펫의 스티커 자동 로드 (캐싱: 이미 로드된 펫은 스킵)
   useEffect(() => {

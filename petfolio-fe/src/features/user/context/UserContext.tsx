@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { request } from '@/api/request';
 import type { MemberProfile } from '@/features/user/types/profile';
@@ -23,6 +23,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<MemberProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const hasFetched = useRef(false);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -38,15 +39,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // 마운트 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
+  // 유효 페이지 진입 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
   useEffect(() => {
     if (NO_FETCH_PAGES.includes(router.pathname)) {
       setLoading(false);
       return;
     }
-    refreshUser();
+    if (!hasFetched.current) {
+      hasFetched.current = true;
+      refreshUser();
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [router.pathname]);
 
   // ─── 그룹 미가입 시 온보딩으로 리다이렉트 ───
   useEffect(() => {

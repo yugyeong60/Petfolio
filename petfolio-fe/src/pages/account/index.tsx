@@ -75,7 +75,7 @@ export default function AccountPage() {
     
     // 1. [즉시 응답 UI] 기존 내역을 먼저 표출해서 로딩 스켈레톤을 0.1초 만에 없애버림
     try {
-      console.log(`[거래내역] 초기 빠른 조회 (GET /transactions) cardId=${numericId}`);
+
       const res = await getTransactions(numericId);
       setTxList(res.data?.content || []);
     } catch (err) {
@@ -85,7 +85,7 @@ export default function AccountPage() {
       setTxLoading(false);
     }
 
-    // 2. [백그라운드 동기화] 현금 카드가 아니면 뒷단에서 몰래 자동 POST /sync 찌르기
+    // 2. [백그라운드 동기화] 현금 카드가 아니면 뒷단에서 POST /sync → jobId 기반 SSE 스트림 구독
     const matchedCard = contextCards.find(c => c.cardId === numericId);
     if (!isCashCard(numericId, matchedCard?.cardCompany)) {
       const now = Date.now();
@@ -95,52 +95,51 @@ export default function AccountPage() {
       if (now - lastSync > 5000) {
         syncLockRef.current[numericId] = now;
         
-        // 뒷단 비동기로 파고 들어가서 실행 (UI 안 멈춤)
         (async () => {
           try {
-            console.log(`[백그라운드 동기화] 대기 중... (SSE 소켓 락업 방지) cardId=${numericId}`);
-            // 새로운 SSE 커넥션이 서버에 안전하게 맺어지게 0.8초만 여유를 둡니다
-            await new Promise(resolve => setTimeout(resolve, 800));
-            
-            console.log(`[백그라운드 동기화] 서버에 새로운 결제내역 끌어오기 요청! (POST /sync)`);
-            await syncTransactions(numericId);
-            
-            console.log(`[백그라운드 동기화] 직후 스피너 표출을 위한 재조회 (GET /transactions)`);
+            const syncRes = await syncTransactions(numericId);
+            const jobId = syncRes.data?.jobId;
+            const syncCount = syncRes.data?.syncCount ?? 0;
+
+            // 즉시 최신 내역 반영
             const afterSync = await getTransactions(numericId);
             setTxList(afterSync.data?.content || []);
+
+            // 동기화된 건이 있고 jobId가 있으면 SSE 스트림 구독
+            if (syncCount > 0 && jobId) {
+
+              const token = getAccessToken();
+              const es = new EventSource(
+                `/api/sse/subscribe?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/transactions/sync/${jobId}/stream`
+              );
+
+              es.onmessage = async (event) => {
+
+                try {
+                  // AI 분류 완료 시 거래 내역 갱신
+                  const freshData = await getTransactions(numericId);
+                  setTxList(freshData.data?.content || []);
+                } catch (err) {
+                  console.error('[SSE-Sync] 갱신 실패:', err);
+                }
+                es.close();
+              };
+
+              es.onerror = () => {
+
+                es.close();
+              };
+
+              // 안전장치: 60초 후 자동 종료
+              setTimeout(() => es.close(), 60000);
+            }
           } catch (syncErr) {
-            console.warn('[백그라운드 동기화 실패] 무시하고 진행:', syncErr);
+
           }
         })();
       }
     }
   }, [showToast, contextCards]);
-
-  // 진입 시 자동 조회를 제거하여, 유저가 카드를 탭했을 때만 API가 호출되도록 변경함
-
-  // SSE 연결 (백엔드에서 ?token= 쿼리 인증을 지원하면 즉시 작동)
-  useEffect(() => {
-    const token = getAccessToken();
-    if (!token) return;
-
-    const es = new EventSource(`/api/sse/subscribe?token=${encodeURIComponent(token)}`);
-
-    es.onopen = () => console.log('[SSE] ✅ 연결 성공');
-
-    es.addEventListener('AI_SYNC_COMPLETE', (event: MessageEvent) => {
-      console.log('[SSE] ✅ AI 동기화 완료 이벤트 수신:', event.data);
-      if (cards.length > 0 && cards[currentCardIdx]) {
-        const numericId = Number(cards[currentCardIdx].id.replace('card-', ''));
-        getTransactions(numericId).then(res => {
-          setTxList(res.data?.content || []);
-        }).catch(err => console.error('[SSE] 갱신 실패', err));
-      }
-    });
-
-    es.onerror = () => console.warn('[SSE] 연결 오류, 재연결 대기 중...');
-
-    return () => es.close();
-  }, [currentCardIdx, cards.length]);
 
   const [selectedDate, setSelectedDate] = useState<string | undefined>();
   const [selectedTxId, setSelectedTxId] = useState<string | null>(null);
