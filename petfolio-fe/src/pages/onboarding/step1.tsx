@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence } from 'framer-motion';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { createGroup } from '@/features/group/api/group';
 import { joinGroup } from '@/features/group/api/group';
 import { ApiError } from '@/api/request';
-
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 const pageVariants = {
   enter: { opacity: 0, y: 40 },
@@ -70,8 +69,13 @@ export default function OnboardingStep1() {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={happyDogAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={dogDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>그룹 이름을 정해주세요</Paragraph.Text>
@@ -101,8 +105,13 @@ export default function OnboardingStep1() {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={blinkingKittyAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={catDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>초대 코드를 입력해주세요</Paragraph.Text>

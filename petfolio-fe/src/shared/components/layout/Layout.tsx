@@ -2,14 +2,13 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import homeIcon from '@/shared/components/ui/menu/home.png';
-import payIcon from '@/shared/components/ui/menu/pay.png';
-import accountbookIcon from '@/shared/components/ui/menu/account_expendables.png';
-import healthcareIcon from '@/shared/components/ui/menu/healty.png';
-import reportIcon from '@/shared/components/ui/menu/account_report.png';
-import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
-import accountIcon from '@/shared/components/ui/account/account.png';
-import { useUser } from '@/features/user/context/UserContext';
+import homeIcon from '@/shared/components/ui/menu/dog_home.png';
+import payIcon from '@/shared/components/ui/menu/dog_pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/dog_account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/dog_healty.png';
+import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
+import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
+import accountIcon from '@/shared/components/ui/account/account_boy.png';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -19,14 +18,13 @@ const navItems = [
     { label: '홈', href: '/home', pngIcon: homeIcon },
     { label: '거래관리', href: '/account', pngIcon: payIcon },
     { label: '가계부', href: '/ledger', pngIcon: accountbookIcon },
-    { label: '애완동물', href: '/health', pngIcon: healthcareIcon },
+    { label: '건강관리', href: '/health', pngIcon: healthcareIcon },
     { label: '소모품', href: '/supplies', pngIcon: suppliesIcon },
     { label: '리포트', href: '/report', pngIcon: reportIcon },
 ];
 
 export default function Layout({ children }: LayoutProps) {
     const router = useRouter();
-    const { user } = useUser();
 
     return (
         <div className="min-h-screen bg-[var(--color-pet-layout-bg)] pb-[68px] font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
@@ -41,31 +39,17 @@ export default function Layout({ children }: LayoutProps) {
                 <div className="flex items-center gap-3.5">
                     <button
                         onClick={() => router.push('/mypage')}
-                        className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full cursor-pointer bg-[var(--color-pet-surface)] hover:bg-gray-100 transition-colors border border-[var(--color-pet-border)] shadow-[0_1px_4px_rgba(0,0,0,0.06)]"
+                        className="w-[34px] h-[34px] rounded-full overflow-hidden border-2 border-[var(--color-pet-border)] cursor-pointer p-0 bg-[var(--color-pet-surface)] flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.06)]"
                         type="button"
                         aria-label="마이페이지"
                     >
-                        <div className="w-[28px] h-[28px] rounded-full overflow-hidden flex items-center justify-center shrink-0 border border-gray-200 bg-white">
-                            {user?.imageUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                    src={user.imageUrl}
-                                    alt="프로필"
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <Image
-                                    src={accountIcon}
-                                    alt="프로필"
-                                    width={28}
-                                    height={28}
-                                    className="object-cover"
-                                />
-                            )}
-                        </div>
-                        <span className="text-[0.9rem] font-bold text-[var(--color-pet-header-text)] max-w-[100px] truncate">
-                            {user?.nickname || '사용자'}
-                        </span>
+                        <Image
+                            src={accountIcon}
+                            alt="프로필"
+                            width={34}
+                            height={34}
+                            className="object-cover rounded-full"
+                        />
                     </button>
                 </div>
             </header>

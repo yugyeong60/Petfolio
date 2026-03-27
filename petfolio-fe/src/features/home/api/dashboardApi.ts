@@ -29,3 +29,7 @@ export const getMonthlyCompare = async (petId: number, year: number, month: numb
 export const getRanking = async () => {
     return safeFetch<unknown>('/api/v1/dashboard/members/rank');
 };
+
+export const getDashboardSummary = async () => {
+    return safeFetch<any>('/api/v1/dashboard/summary');
+};

@@ -1,303 +1,143 @@
 import React, { useState, useEffect } from 'react';
-import Lottie from 'lottie-react';
 import { useRouter } from 'next/router';
-import { Box } from '@/shared/components/common/Box';
+import Image from 'next/image';
+import { ListRow } from '@/shared/components/common/ListRow';
 import { Paragraph } from '@/shared/components/common/Paragraph';
-import { Badge } from '@/shared/components/common/Badge';
-import { Activity } from '@/shared/components/ui/icon';
-import { Skeleton, SkeletonCircle } from '@/shared/components/skeleton/Skeleton';
-import { adaptive, colors } from '@/shared/styles/colors';
-
-import { usePets, STICKER_CATEGORIES } from '@/features/pet';
 import { getPetDetail } from '@/features/group/api/pet';
+import { usePets } from '@/features/pet';
 import type { PetItem, PetDetailData } from '@/features/group/types/pet';
+import type { PetView } from '../types';
 import { PetDetailView } from './PetDetailView';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
-
-import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
-import { LifeCycleChecklistView } from '@/features/savings/components/lifecycle/LifeCycleChecklistView';
-
-
-// LIFECYCLE_KEYFRAMES
-const LIFECYCLE_KEYFRAMES = `
-  @keyframes lcFadeInUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes lcFadeInTab {
-    from { opacity: 0; transform: translateY(10px) scale(0.98); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-`;
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 export function PetManagementTab() {
   const router = useRouter();
-  const { stickerImages, getStickerByCategory, refresh: refreshPetContext } = usePets();
-
-  const [isHealthOpen, setIsHealthOpen] = useState(false);
-
-  const {
-    pets, selectedPetIndex, setSelectedPetIndex,
-    lifeCycleData, selectedStageIndex, setSelectedStageIndex,
-    stages, selectedStage, currentPet: currentPetRaw,
-    lcLoading, stickerImageUrl, updateChecklist,
-  } = useLifeCycleData();
-
-  const currentPetTyped = currentPetRaw as PetItem | undefined;
-  
-  const [selectedPetDetail, setSelectedPetDetail] = useState<PetDetailData | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const { pets: globalPets, refresh: refreshPetContext } = usePets();
+  const [petView, setPetView] = useState<PetView>('list');
+  const [selectedPet, setSelectedPet] = useState<PetDetailData | null>(null);
+  const [pets, setPets] = useState<PetItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchDetail = async () => {
-      if (!currentPetTyped?.id) {
-        setSelectedPetDetail(null);
-        return;
-      }
-      setDetailLoading(true);
-      try {
-        const res = await getPetDetail(currentPetTyped.id);
-        setSelectedPetDetail(res.data);
-      } catch (err) {
-        console.error('[반려동물 상세 조회 실패]', err);
-        setSelectedPetDetail(null);
-      } finally {
-        setDetailLoading(false);
-      }
+    const enrichWithImages = async () => {
+      const enriched = await Promise.all(
+        globalPets.map(async (p) => {
+          try {
+            const res = await getPetDetail(p.id);
+            return { ...p, imageUrl: res.data?.image_url || undefined } as PetItem;
+          } catch {
+            return p as PetItem;
+          }
+        })
+      );
+      setPets(enriched);
+      setLoading(false);
     };
-    fetchDetail();
-  }, [currentPetTyped?.id, refreshPetContext]);
 
-  if (lcLoading) {
-     return <SkeletonLoading />;
-  }
+    if (globalPets.length > 0) {
+      enrichWithImages();
+    } else {
+      setTimeout(() => {
+        setPets([]);
+        setLoading(false);
+      }, 0);
+    }
+  }, [globalPets, refreshPetContext]);
 
-  return (
-    <div className="flex flex-col gap-4">
-      <style>{LIFECYCLE_KEYFRAMES}</style>
+  const handleSelectPet = async (pet: PetItem) => {
+    try {
+      const res = await getPetDetail(pet.id);
+      setSelectedPet(res.data);
+      setPetView('detail');
+    } catch (err) {
+      console.error('[반려동물 상세 조회 실패]', err);
+    }
+  };
 
-      {/* ── Top Pet Selector ── */}
-      <div
-          style={{
-            display: 'flex', gap: '1rem', overflowX: 'auto',
-            padding: '0.5rem 0.25rem 1.25rem 0.25rem',
-            scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch',
-            animation: 'lcFadeInUp 0.5s ease-out both',
-          }}
-        >
-          {pets.map((p, idx) => {
-            const isSelected = selectedPetIndex === idx;
-            const hasSticker = stickerImages[p.id]?.some(s => s.categoryId === STICKER_CATEGORIES.GROOMING);
-            return (
-              <div 
-                key={p.id} 
-                onClick={() => setSelectedPetIndex(idx)}
-                style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'center',
-                  gap: '0.4rem', cursor: 'pointer', flexShrink: 0,
-                  opacity: isSelected ? 1 : 0.6, transition: 'all 0.3s ease',
-                  transform: isSelected ? 'scale(1.05)' : 'scale(1)',
-                }}
-              >
-                <div style={{ 
-                  width: '60px', height: '60px', borderRadius: '50%', padding: '3px',
-                  background: isSelected ? 'linear-gradient(45deg, #8FBC8F, #3cb371)' : 'transparent',
-                  transition: 'all 0.3s ease',
-                }}>
-                  <div style={{ 
-                    width: '100%', height: '100%', borderRadius: '50%', backgroundColor: p.species === 'DOG' ? 'rgba(194,149,106,0.15)' : 'rgba(106,149,194,0.15)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid white'
-                  }}>
-                    {hasSticker ? (
-                      <img src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+  const handleBackToList = () => {
+    setSelectedPet(null);
+    setPetView('list');
+  };
+
+  /* ═══════ 목록 뷰 ═══════ */
+  if (petView === 'list') {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="rounded-2xl overflow-hidden"
+          style={{ background: 'var(--color-pet-surface, #fff)', border: '1px solid var(--color-pet-border, #ede9e3)', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+          {loading ? (
+            <div className="py-10 text-center">
+              <Paragraph typography="t6" color="var(--color-pet-text-secondary, #8c7d6e)">
+                <Paragraph.Text>불러오는 중...</Paragraph.Text>
+              </Paragraph>
+            </div>
+          ) : pets.length === 0 ? (
+            <div className="py-10 text-center">
+              <p className="text-[0.85em]" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
+                등록된 반려동물이 없습니다
+              </p>
+            </div>
+          ) : (
+            pets.map((pet) => (
+              <ListRow key={pet.id} border="indented" verticalPadding="medium" withArrow withTouchEffect
+                onClick={() => handleSelectPet(pet)}
+                left={
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden"
+                    style={{ background: pet.imageUrl ? 'transparent' : (pet.species === 'DOG' ? 'rgba(194, 149, 106, 0.15)' : 'rgba(106, 149, 194, 0.15)') }}>
+                    {pet.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={pet.imageUrl} alt={pet.name} className="w-full h-full object-cover" />
                     ) : (
-                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay rendererSettings={{ viewBoxOnly: true, preserveAspectRatio: 'xMidYMid meet' }} style={{ width: 44, height: 44 }} />
+                      <Image
+                        src={pet.species === 'DOG' ? dogDefaultImg : catDefaultImg}
+                        alt={pet.name}
+                        width={36}
+                        height={36}
+                        className="object-contain"
+                      />
                     )}
                   </div>
-                </div>
-                <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? adaptive.grey900 : adaptive.grey500, transition: 'all 0.2s' }}>
-                  {p.name.length > 4 ? p.name.substring(0, 4) + '..' : p.name}
-                </span>
-              </div>
-            );
-          })}
-          
-          <div 
-            onClick={() => router.push('/onboarding/step2?from=mypage')}
-            style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: 0.7,
-            }}
-          >
-            <div style={{ width: '60px', height: '60px', borderRadius: '50%', padding: '3px', border: '2px dashed #b0a090', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '1.5rem', color: '#b0a090' }}>+</span>
-            </div>
-            <span style={{ fontSize: '0.8rem', fontWeight: 500, color: adaptive.grey500 }}>추가</span>
-          </div>
+                }
+                contents={
+                  <div className="flex flex-col gap-0.5">
+                    <Paragraph typography="t5" fontWeight="semibold"><Paragraph.Text>{pet.name}</Paragraph.Text></Paragraph>
+                    <Paragraph typography="t7" color="var(--color-pet-text-secondary, #8c7d6e)">
+                      <Paragraph.Text>{pet.breed} · {pet.gender === 'MALE' ? '수컷' : '암컷'} · {pet.weight}kg</Paragraph.Text>
+                    </Paragraph>
+                  </div>
+                }
+              />
+            ))
+          )}
         </div>
 
-      {pets.length === 0 ? (
-        <div className="py-10 text-center flex flex-col items-center justify-center gap-4">
-            <span className="text-[3rem] opacity-70">🐾</span>
-            <p className="text-[0.95em] font-semibold" style={{ color: 'var(--color-pet-text-secondary, #8c7d6e)' }}>
-            아직 등록된 반려동물이 없습니다.
-            </p>
-            <p className="text-[0.8em]" style={{ color: 'var(--color-pet-text-muted, #b0a090)' }}>
-            상단의 <span className="font-bold border px-2 py-0.5 rounded-full">+ 추가</span> 모양을 눌러 아이를 먼저 등록해주세요!
-            </p>
-        </div>
-      ) : (
-        <>
-            {/* ── Pet Detail & Health Slot ── */}
-            {detailLoading ? (
-                <div className="flex justify-center p-10"><SkeletonCircle size={50} /></div>
-            ) : selectedPetDetail ? (
-                <div style={{ animation: 'lcFadeInUp 0.5s ease-out 0.1s both' }}>
-                    <PetDetailView 
-                        pet={selectedPetDetail}
-                        onDeleted={async () => {
-                            await refreshPetContext();
-                            setSelectedPetIndex(0);
-                        }}
-                        onUpdated={() => refreshPetContext()}
-                        healthSlot={selectedStage && currentPetTyped ? (
-                            <div className="flex flex-col">
-                                <button 
-                                  onClick={() => setIsHealthOpen(!isHealthOpen)}
-                                  className="w-full p-4 flex items-center justify-between transition-colors hover:bg-gray-100/50 active:bg-gray-100 cursor-pointer border-none bg-transparent"
-                                >
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-emerald-50 bg-opacity-80 flex items-center justify-center shrink-0">
-                                      <span className="text-[1.2rem]">🩺</span>
-                                    </div>
-                                    <div className="flex flex-col items-start gap-0.5 text-left">
-                                      <span className="font-bold text-gray-800 text-[1rem] leading-snug">이건 하셨나요?<br/>반려동물 체크리스트!</span>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    {lifeCycleData?.currentStageName && (
-                                        <Badge size="small" color="green" variant="fill" className="!bg-[#8FBC8F] !text-white !rounded-full px-2 py-0.5 font-bold shadow-sm">
-                                            {lifeCycleData.currentStageName.split(' ')[0]}
-                                        </Badge>
-                                    )}
-                                    <span className={`transition-transform duration-300 ml-1 ${isHealthOpen ? 'rotate-180' : ''}`} style={{ color: '#b0a090' }}>
-                                      ▼
-                                    </span>
-                                  </div>
-                                </button>
-            
-                                <div className={`transition-all duration-[400ms] ease-in-out overflow-hidden px-4 ${isHealthOpen ? 'max-h-[2000px] opacity-100 pb-4' : 'max-h-0 opacity-0'}`}>
-                                    {/* Stages Tab Bar */}
-                                    {stages.length > 0 && (
-                                    <div style={{
-                                        display: 'flex', gap: '0.5rem', marginBottom: '1rem', overflowX: 'auto',
-                                        scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch',
-                                        paddingBottom: '0.25rem', paddingTop: '0.5rem',
-                                    }}>
-                                    {stages.map((stage, idx) => {
-                                        const isSelected = selectedStageIndex === idx;
-                                        const cleanName = stage.stageName.split(' ')[0];
-                                        return (
-                                            <button
-                                                key={stage.stageName}
-                                                onClick={() => setSelectedStageIndex(idx)}
-                                                style={{
-                                                flex: '1 0 auto',
-                                                minWidth: '60px',
-                                                padding: '0.55rem 0.9rem',
-                                                borderRadius: '1rem',
-                                                border: `1.5px solid ${isSelected ? '#8FBC8F' : 'transparent'}`,
-                                                background: isSelected ? '#8FBC8F' : 'rgba(255, 255, 255, 0.8)',
-                                                backdropFilter: isSelected ? 'none' : 'blur(4px)',
-                                                color: isSelected ? colors.white : adaptive.grey600,
-                                                fontSize: '0.86rem',
-                                                fontWeight: isSelected ? 800 : 600,
-                                                cursor: 'pointer',
-                                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                                boxShadow: isSelected ? '0 4px 12px rgba(143, 188, 143, 0.25)' : '0 1px 3px rgba(0,0,0,0.02)',
-                                                whiteSpace: 'nowrap',
-                                                textAlign: 'center',
-                                                transform: isSelected ? 'translateY(-2px)' : 'translateY(0)',
-                                                }}
-                                            >
-                                                {cleanName}
-                                            </button>
-                                        );
-                                    })}
-                                    </div>
-                                    )}
-            
-                                    {/* Guide Box */}
-                                    <Box
-                                        direction="row" gap="small" padding="medium"
-                                        htmlStyle={{
-                                        background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)',
-                                        border: '1px solid rgba(255, 255, 255, 0.9)', borderRadius: '1.25rem',
-                                        marginBottom: '0.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-                                        alignItems: 'flex-start',
-                                        }}
-                                    >
-                                        <div style={{ marginTop: '0.1rem', background: '#ecfdf5', padding: '0.4rem', borderRadius: '50%' }}>
-                                            <Activity size="small" color="#10b981" />
-                                        </div>
-                                        <Paragraph typography="st6" color={adaptive.grey800} style={{ lineHeight: 1.6, fontWeight: 600 }}>
-                                            {selectedStage.petMessage?.detail || selectedStage.stageSummary}
-                                        </Paragraph>
-                                    </Box>
-            
-                                    {/* Checklist */}
-                                    <div style={{ marginTop: '0.5rem' }}>
-                                        <LifeCycleChecklistView
-                                            key={`${currentPetTyped.id}-${selectedStageIndex}`} 
-                                            title="건강 관리 점검"
-                                            stageName={selectedStage.stageName.split(' ')[0]} 
-                                            lifeStageId={selectedStage.lifeStageId || 0}
-                                            checklist={selectedStage.checklist}
-                                            petId={currentPetTyped.id}
-                                            stickerImageUrl={stickerImageUrl}
-                                            onToggle={async (category: string, isChecked: boolean) => {
-                                                if (selectedStage.lifeStageId) {
-                                                    await updateChecklist(selectedStage.lifeStageId, category, isChecked);
-                                                }
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        ) : undefined}
-                    />
-                </div>
-            ) : null}
-        </>
-      )}
+        <button
+          className="w-full rounded-2xl py-4 flex items-center justify-center gap-2 text-[0.88em] font-semibold cursor-pointer border-none font-[inherit] transition-all duration-200"
+          style={{ background: 'transparent', border: '2px dashed var(--color-pet-border, #ede9e3)', color: 'var(--color-pet-text-secondary, #8c7d6e)' }}
+          onClick={() => router.push('/onboarding/step2?from=mypage')}>
+          ＋ 반려동물 추가
+        </button>
+      </div>
+    );
+  }
 
-    </div>
-  );
+  /* ═══════ 상세 / 수정 뷰 ═══════ */
+  if (petView === 'detail' && selectedPet) {
+    return (
+      <PetDetailView
+        pet={selectedPet}
+        onBack={handleBackToList}
+        onDeleted={async () => {
+          setPets(prev => prev.filter(p => p.id !== selectedPet.id));
+          setSelectedPet(null);
+          setPetView('list');
+          await refreshPetContext();
+        }}
+        onUpdated={() => refreshPetContext()}
+      />
+    );
+  }
+
+  return null;
 }
-
-const SkeletonLoading = () => (
-    <div className="flex flex-col gap-4 pt-2">
-        <div style={{ display: 'flex', gap: '1rem', padding: '0.5rem 0.25rem', overflowX: 'auto' }}>
-            {Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem' }}>
-                    <SkeletonCircle size={60} />
-                    <Skeleton width={40} height={12} />
-                </div>
-            ))}
-        </div>
-        <div className="rounded-[1.25rem] p-5 bg-white border border-gray-100 shadow-sm flex flex-col gap-4">
-            <div className="flex gap-4 items-center">
-              <SkeletonCircle size={72} />
-              <div className="flex flex-col gap-2 flex-1">
-                <Skeleton width="60%" height={24} />
-                <Skeleton width="40%" height={16} />
-              </div>
-            </div>
-            <Skeleton width="100%" height={40} />
-        </div>
-        <div className="rounded-[1.25rem] p-5 bg-white border border-gray-100 shadow-sm h-[200px] flex items-center justify-center">
-             <Skeleton width="100%" height="80%" />
-        </div>
-    </div>
-);

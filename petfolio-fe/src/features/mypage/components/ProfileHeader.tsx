@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import Image from 'next/image';
 import { useUser } from '@/features/user/context/UserContext';
 import { uploadProfileImage, deleteProfileImage } from '@/features/user/api/userProfile';
-import accountImg from '@/shared/components/ui/account/account.png';
+import accountImg from '@/shared/components/ui/account/account_boy.png';
 
 interface ProfileHeaderProps {
   profile: { nickname?: string; name?: string; email?: string; role?: string; groupName?: string; imageUrl?: string } | null;
