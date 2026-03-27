@@ -1,17 +1,20 @@
-import React, { useState, useRef, useEffect } from 'react';
-import Lottie from 'lottie-react';
+import React, { useState, useRef } from 'react';
+
+import Image from 'next/image';
+
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Select } from '@/shared/components/common/Select';
-import { Button } from '@/shared/components/common/Button';
 import { getPetDetail, deletePet, updatePet } from '@/features/group/api/pet';
+
 import { usePets } from '@/features/pet/context/PetContext';
 import { deletePetImage } from '@/features/user/api/deletePetImage';
 import ConfirmModal from '@/shared/components/common/ConfirmModal';
 import type { PetDetailData, UpdatePetRequest } from '@/features/group/types/pet';
 
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefault from '@/shared/components/ui/default/dog_default.png';
+import catDefault from '@/shared/components/ui/default/cat_default.png';
+
 
 interface PetDetailViewProps {
   pet: PetDetailData;
@@ -25,7 +28,7 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
   const [imageUrl, setImageUrl] = useState<string | null>(pet.image_url || pet.imageUrl || null);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState<UpdatePetRequest>({});
-  const [weightInputStr, setWeightInputStr] = useState('');
+
   const [deleteTarget, setDeleteTarget] = useState<PetDetailData | null>(null);
   const [deletingImage, setDeletingImage] = useState(false);
   const [memoTagInput, setMemoTagInput] = useState('');
@@ -35,13 +38,6 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
   const { uploadSticker, stickerStatus, fetchStickers, stickerImages } = usePets();
   const currentStickerStatus = stickerStatus[selectedPet.id] || 'idle';
   const petStickers = stickerImages[selectedPet.id] || [];
-
-  useEffect(() => {
-    setSelectedPet(pet);
-    setImageUrl(pet.image_url || pet.imageUrl || null);
-    setForceReset(false);
-  }, [pet]);
-
   const inputClass = "w-full px-4 py-3.5 text-[0.95rem] font-semibold rounded-[12px] bg-gray-50 border border-transparent outline-none text-gray-800 transition-colors focus:bg-gray-100 focus:border-gray-200 placeholder-gray-400";
 
   const startEditing = () => {
@@ -55,9 +51,9 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
       is_neutered: selectedPet.is_neutered,
       memo: selectedPet.memo,
     });
-    setWeightInputStr(String(selectedPet.weight ?? ''));
     setEditing(true);
   };
+
 
   const handleSaveEdit = async () => {
     try {
@@ -130,14 +126,16 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt={selectedPet.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Lottie
-                      animationData={isDog ? happyDogAnimation : blinkingKittyAnimation}
-                      loop
-                      autoplay
-                      rendererSettings={{ viewBoxOnly: true, preserveAspectRatio: 'xMidYMid meet' }}
-                      style={{ width: 64, height: 64 }}
+                    <Image 
+                      src={isDog ? dogDefault : catDefault}
+                      alt={selectedPet.name}
+                      width={84}
+                      height={84}
+                      className="w-full h-full object-cover"
+                      unoptimized
                     />
                   )}
+
                 </div>
                 
                 {/* 사진 삭제 오버레이 버튼 */}

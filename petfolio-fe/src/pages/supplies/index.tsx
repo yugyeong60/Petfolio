@@ -372,8 +372,10 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                       style={{ background: cat.bg }}>
                       {(() => {
                         const petId = detailCache[item.id]?.pets[0]?.petId;
+                        const pet = globalPets.find(p => p.id === petId);
+                        const isCat = pet?.species === 'CAT';
                         const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
-                        const src = sticker?.imageUrl || cat.image;
+                        const src = sticker?.imageUrl || (isCat ? cat.catImage : cat.dogImage);
                         return (
                           <Image 
                             src={src} 
@@ -385,6 +387,7 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                           />
                         );
                       })()}
+
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
@@ -430,8 +433,10 @@ export default function SuppliesPage({ initialItems }: SuppliesPageProps) {
                               style={{ background: cat.bg, color: cat.color }}>
                               {(() => {
                                 const petId = detail?.pets[0]?.petId;
+                                const pet = globalPets.find(p => p.id === petId);
+                                const isCat = pet?.species === 'CAT';
                                 const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
-                                const src = sticker?.imageUrl || cat.image;
+                                const src = sticker?.imageUrl || (isCat ? cat.catImage : cat.dogImage);
                                 return (
                                   <Image 
                                     src={src} 

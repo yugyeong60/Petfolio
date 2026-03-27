@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+
 import { usePets } from '@/features/pet';
 import { getPetDetail, getLifeCycleApi, getLifeCycleByPetIdApi, updateLifeCycleChecklistApi } from '@/features/group/api/pet';
 import { LifeCycleResponse } from '@/features/group/types/pet';
@@ -14,6 +15,26 @@ function calcAgeFromBirthdate(birthdate: string): number {
   return Math.max(0, age);
 }
 
+const STAGE_PRIORITY: Record<string, number> = {
+  '유년기': 1,
+  '청년기': 2,
+  '중년기': 3,
+  '노년기': 4,
+};
+
+function sortLifeStages(stages: LifeCycleResponse['lifeStages']) {
+  return [...stages].sort((a, b) => {
+    const getP = (name: string) => {
+      if (name.includes('유년기')) return STAGE_PRIORITY['유년기'];
+      if (name.includes('청년기')) return STAGE_PRIORITY['청년기'];
+      if (name.includes('중년기')) return STAGE_PRIORITY['중년기'];
+      if (name.includes('노년기')) return STAGE_PRIORITY['노년기'];
+      return 99;
+    };
+    return getP(a.stageName) - getP(b.stageName);
+  });
+}
+
 export const useLifeCycleData = () => {
   const { pets, loading: petsLoading } = usePets();
 
@@ -22,8 +43,9 @@ export const useLifeCycleData = () => {
   const [lcLoading, setLcLoading] = useState(false);
   const [selectedStageIndex, setSelectedStageIndex] = useState<number>(0);
 
-  const fetchLifeCycle = async () => {
+  const fetchLifeCycle = useCallback(async () => {
     // 실제 펫이 없으면 API 호출 없이 중단 (더미 데이터 사용 안 함)
+
     if (pets.length === 0) {
       setLifeCycleData(null);
       return;
@@ -70,7 +92,8 @@ export const useLifeCycleData = () => {
       if (!data || !data.lifeStages || data.lifeStages.length === 0) {
         setLifeCycleData(null); 
       } else {
-        setLifeCycleData(data as LifeCycleResponse);
+        const sortedStages = sortLifeStages(data.lifeStages);
+        setLifeCycleData({ ...data, lifeStages: sortedStages } as LifeCycleResponse);
       }
     } catch (e) {
       console.error('[lifecycle fetch error]', e);
@@ -78,14 +101,16 @@ export const useLifeCycleData = () => {
     } finally {
       setLcLoading(false);
     }
-  };
+  }, [pets, selectedPetIndex]);
+
 
   const needsReset = useRef(true);
 
   useEffect(() => {
     needsReset.current = true;
     fetchLifeCycle();
-  }, [selectedPetIndex, pets]);
+  }, [selectedPetIndex, pets, fetchLifeCycle]);
+
 
   const updateChecklist = async (lifeStageId: number, category: string, isChecked: boolean) => {
     const pet = pets.length > 0 ? pets[selectedPetIndex] : null;
@@ -95,7 +120,7 @@ export const useLifeCycleData = () => {
     const previousData = lifeCycleData;
     if (lifeCycleData) {
       const newData = { ...lifeCycleData };
-      newData.lifeStages = newData.lifeStages.map(stage => {
+      newData.lifeStages = sortLifeStages(newData.lifeStages.map(stage => {
         if (stage.lifeStageId === lifeStageId) {
           return {
             ...stage,
@@ -108,9 +133,10 @@ export const useLifeCycleData = () => {
           };
         }
         return stage;
-      });
+      }));
       setLifeCycleData(newData);
     }
+
 
     try {
       // API call to update checklist (백그라운드에서 조용히 처리)

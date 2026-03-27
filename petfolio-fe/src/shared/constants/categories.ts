@@ -6,6 +6,17 @@ import toyImg from '@/shared/components/ui/category/dog_toy.png';
 import suppliesImg from '@/shared/components/ui/category/dog_supplies.png';
 import petsiterImg from '@/shared/components/ui/category/dog_petsiter.png';
 import etcImg from '@/shared/components/ui/category/account_with_dog.png';
+
+// 고양이 아이콘 추가
+import catFeedImg from '@/shared/components/ui/category/cat_feed.png';
+import catBoneImg from '@/shared/components/ui/category/cat_bone.png';
+import catHospitalImg from '@/shared/components/ui/category/cat_hospital.png';
+import catCutImg from '@/shared/components/ui/category/cat_cut.png';
+import catToyImg from '@/shared/components/ui/category/cat_toy.png';
+import catSuppliesImg from '@/shared/components/ui/category/cat_supplies.png';
+import catPetsiterImg from '@/shared/components/ui/category/cat_petsiter.png';
+import catEtcImg from '@/shared/components/ui/category/cat_box.png';
+
 import type { StaticImageData } from 'next/image';
 
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -71,19 +82,23 @@ export interface CategoryMeta {
   emoji: string;
   bg: string;
   color: string;
-  image: StaticImageData;
+  image: StaticImageData; // 하위 호환성을 위해 유지 (dogImage와 동일하게 설정)
+  dogImage: StaticImageData;
+  catImage: StaticImageData;
 }
 
+
 export const CATEGORY_META: CategoryMeta[] = [
-  { id: 1, name: '사료',   emoji: '🍖', bg: '#fdf2e9', color: '#8B7355', image: feedImg },
-  { id: 2, name: '간식',   emoji: '🦴', bg: '#eaf5ea', color: '#6B8E6B', image: boneImg },
-  { id: 3, name: '병원',   emoji: '🏥', bg: '#fce4e4', color: '#c0564e', image: hospitalImg },
-  { id: 4, name: '미용',   emoji: '✂️', bg: '#fdf8e8', color: '#B8860B', image: cutImg },
-  { id: 5, name: '장난감', emoji: '🧸', bg: '#ebf0f7', color: '#5B7DB1', image: toyImg },
-  { id: 6, name: '용품',   emoji: '🧹', bg: '#f0ecf5', color: '#7B68A0', image: suppliesImg },
-  { id: 7, name: '펫시터', emoji: '🧑‍⚕️', bg: '#fef0e8', color: '#D4845A', image: petsiterImg },
-  { id: 8, name: '기타',   emoji: '📦', bg: '#f0f0f0', color: '#888888', image: etcImg },
+  { id: 1, name: '사료',   emoji: '🍖', bg: '#fdf2e9', color: '#8B7355', image: feedImg, dogImage: feedImg, catImage: catFeedImg },
+  { id: 2, name: '간식',   emoji: '🦴', bg: '#eaf5ea', color: '#6B8E6B', image: boneImg, dogImage: boneImg, catImage: catBoneImg },
+  { id: 3, name: '병원',   emoji: '🏥', bg: '#fce4e4', color: '#c0564e', image: hospitalImg, dogImage: hospitalImg, catImage: catHospitalImg },
+  { id: 4, name: '미용',   emoji: '✂️', bg: '#fdf8e8', color: '#B8860B', image: cutImg, dogImage: cutImg, catImage: catCutImg },
+  { id: 5, name: '장난감', emoji: '🧸', bg: '#ebf0f7', color: '#5B7DB1', image: toyImg, dogImage: toyImg, catImage: catToyImg },
+  { id: 6, name: '용품',   emoji: '🧹', bg: '#f0ecf5', color: '#7B68A0', image: suppliesImg, dogImage: suppliesImg, catImage: catSuppliesImg },
+  { id: 7, name: '펫시터', emoji: '🧑‍⚕️', bg: '#fef0e8', color: '#D4845A', image: petsiterImg, dogImage: petsiterImg, catImage: catPetsiterImg },
+  { id: 8, name: '기타',   emoji: '📦', bg: '#f0f0f0', color: '#888888', image: etcImg, dogImage: etcImg, catImage: catEtcImg },
 ];
+
 
 export const CATEGORY_LIST = CATEGORY_META.map(c => c.name);
 
