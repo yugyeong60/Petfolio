@@ -187,9 +187,22 @@ public class PetService {
             }
         }
 
+        // 기존 상태값을 Map으로 로드 (부분 업데이트 지원을 위해)
+        Map<String, Boolean> currentCheckedMap = new java.util.HashMap<>();
+        if (checklist.getStatuses() != null) {
+            for (PetLifeStageChecklist.ItemStatus status : checklist.getStatuses()) {
+                currentCheckedMap.put(status.getCategory(), status.getIsChecked());
+            }
+        }
+
         List<PetLifeStageChecklist.ItemStatus> updatedStatuses = new java.util.ArrayList<>();
         for (PetLifeStage.ChecklistItem defaultItem : defaultItems) {
-            Boolean isChecked = requestCheckedMap.getOrDefault(defaultItem.getCategory(), false);
+            Boolean isChecked;
+            if (requestCheckedMap.containsKey(defaultItem.getCategory())) {
+                isChecked = requestCheckedMap.get(defaultItem.getCategory());
+            } else {
+                isChecked = currentCheckedMap.getOrDefault(defaultItem.getCategory(), false);
+            }
             
             updatedStatuses.add(PetLifeStageChecklist.ItemStatus.builder()
                     .category(defaultItem.getCategory())
