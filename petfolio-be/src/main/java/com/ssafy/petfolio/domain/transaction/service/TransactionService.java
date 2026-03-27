@@ -85,8 +85,14 @@ public class TransactionService {
 
         List<Transaction> newTransactions = targetTransactions.stream()
                 .map(tx -> Transaction.builder()
-                        /* ... 엔티티 매핑 ... */
+                        .card(card)
+                        .amount(Long.valueOf(tx.getTransactionBalance()))
+                        .transactionUniqueNo(tx.getTransactionUniqueNo())
+                        .isPetExpense(false)
+                        .isClassified(false)
                         .isAiClassified(false)
+                        .merchantName(tx.getMerchantName())
+                        .transactionDate(LocalDateTime.parse(tx.getTransactionDate() + tx.getTransactionTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
                         .build()
                 ).toList();
 
