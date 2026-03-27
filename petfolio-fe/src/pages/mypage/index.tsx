@@ -4,7 +4,6 @@ import {
   ProfileHeader,
   TabNavigation,
   AccountTab,
-  PetManagementTab,
   GroupManagementTab,
   type Tab,
 } from '@/features/mypage';
@@ -52,7 +51,6 @@ export default function MyPagePage() {
       {/* ─── 3. 탭 콘텐츠 ─── */}
       <div className="mx-4 mt-4">
         {activeTab === 'account' && <AccountTab />}
-        {activeTab === 'pet' && <PetManagementTab />}
         {activeTab === 'group' && <GroupManagementTab />}
       </div>
     </div>

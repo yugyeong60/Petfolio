@@ -20,7 +20,8 @@ import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
 import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 import { Skeleton, SkeletonCircle } from '@/shared/components/skeleton/Skeleton';
 
-const TABS = ['랭킹', '소비 현황', '전체 현황'] as const;
+const TABS_ALL = ['랭킹', '소비', '펫 별 현황'] as const;
+const TABS_PET = ['랭킹', '소비', '전체 현황'] as const;
 
 /* ─── API 응답 타입 ─── */
 interface Pet { id: number; name: string; species: string; breed: string; weight: number; imageUrl?: string; }
@@ -282,7 +283,7 @@ export default function DashboardPage() {
 
           {/* ─── 탭 (실제와 동일 스타일) ─── */}
           <Tab onChange={() => {}} size="large" ariaLabel="대시보드 탭">
-            {TABS.map((tab, idx) => (
+            {TABS_ALL.map((tab: string, idx: number) => (
               <Tab.Item key={tab} selected={idx === 0}>
                 {tab}
               </Tab.Item>
@@ -321,7 +322,8 @@ export default function DashboardPage() {
     );
   }
 
-  const activeTab = TABS[activeTabIdx];
+  const currentTabs = selectedPetFilter === 'ALL' ? TABS_ALL : TABS_PET;
+  const activeTab = currentTabs[activeTabIdx] || currentTabs[0];
 
   return (
     <div className="max-w-[500px] mx-auto">
@@ -362,7 +364,7 @@ export default function DashboardPage() {
             <div style={{ display: 'flex', gap: '1.25rem', overflowX: 'auto', padding: '0.25rem 0.25rem 0.75rem', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', justifyContent: 'center' }}>
               {/* '전체' 옵션 렌더링 */}
               <div 
-                onClick={() => setSelectedPetFilter('ALL')}
+                onClick={() => { setSelectedPetFilter('ALL'); setActiveTabIdx(0); }}
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: selectedPetFilter === 'ALL' ? 1 : 0.7, transition: 'opacity 0.2s' }}
               >
                 <div style={{ 
@@ -388,7 +390,7 @@ export default function DashboardPage() {
                 return (
                   <div 
                     key={p.id} 
-                    onClick={() => setSelectedPetFilter(p.name)}
+                    onClick={() => { setSelectedPetFilter(p.name); setActiveTabIdx(0); }}
                     style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', flexShrink: 0, opacity: isSelected ? 1 : 0.7, transition: 'opacity 0.2s' }}
                   >
                     <div style={{ 
@@ -442,8 +444,8 @@ export default function DashboardPage() {
         </Card>
 
         {/* ─── 탭 ─── */}
-        <Tab onChange={setActiveTabIdx} size="large" ariaLabel="대시보드 탭">
-          {TABS.map((tab, idx) => (
+        <Tab onChange={(idx: number) => setActiveTabIdx(idx)} size="large" ariaLabel="대시보드 탭">
+          {currentTabs.map((tab, idx) => (
             <Tab.Item key={tab} selected={activeTabIdx === idx}>
               {tab}
             </Tab.Item>
@@ -458,9 +460,60 @@ export default function DashboardPage() {
           </Box>
         )}
 
-        {activeTab === '소비 현황' && (
+        {activeTab === '소비' && (
           <Box direction="column" gap="medium" fullWidth>
             <CategorySpendingSection categorySpending={categorySpending} />
+          </Box>
+        )}
+
+        {activeTab === '펫 별 현황' && (
+          <Box direction="column" gap="medium" fullWidth>
+            <Card elevation="low" radius="large" withBorder padding="medium">
+              <Box direction="column" gap="small">
+                <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                  🐾 펫 별 지출 현황
+                </Paragraph>
+                {petsDetail.length === 0 ? (
+                  <Paragraph typography="st6" color="var(--color-pet-text-muted)">
+                    이번 달 펫 별 지출 데이터가 없어요.
+                  </Paragraph>
+                ) : (
+                  petsDetail.map((pet) => (
+                    <div key={pet.petId} style={{ 
+                      padding: '0.75rem', 
+                      borderRadius: '0.75rem', 
+                      background: 'var(--color-pet-bg-subtle, #f9f7f4)', 
+                      marginBottom: '0.25rem' 
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                        <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-text)">
+                          {pet.petName}
+                        </Paragraph>
+                        <Paragraph typography="st6" fontWeight="bold" color="var(--color-pet-primary)">
+                          {pet.totalAmount.toLocaleString()}원
+                        </Paragraph>
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                        {pet.categoryDetails
+                          .filter(c => c.amount > 0)
+                          .sort((a, b) => b.amount - a.amount)
+                          .map(c => (
+                            <span key={c.categoryId} style={{ 
+                              fontSize: '0.7rem', 
+                              padding: '0.2rem 0.5rem', 
+                              borderRadius: '999px', 
+                              background: 'rgba(0,0,0,0.05)', 
+                              color: 'var(--color-pet-text-muted)' 
+                            }}>
+                              {c.categoryName} {c.amount.toLocaleString()}원
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </Box>
+            </Card>
           </Box>
         )}
 

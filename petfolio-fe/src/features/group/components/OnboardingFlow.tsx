@@ -190,20 +190,20 @@ const OnboardingFlow: React.FC = () => {
               <Paragraph.Text>가계부를 함께 관리할 그룹이에요</Paragraph.Text>
             </Paragraph>
 
-            <div className="w-full max-w-[400px] flex flex-col gap-3">
+            <form onSubmit={(e) => { e.preventDefault(); handleCreateGroup(); }} className="w-full max-w-[400px] flex flex-col gap-3">
               <input type="text" value={groupName}
                 onChange={(e) => { setGroupName(e.target.value); setGroupError(''); }}
                 placeholder="그룹 이름 (예: 우리 가족)"
                 className={`${inputCls(!!groupError)} text-center font-semibold tracking-[0.1em]`}
               />
               {groupError && <Paragraph typography="t7" color="#dc2626" textAlign="center"><Paragraph.Text>{groupError}</Paragraph.Text></Paragraph>}
-              <Button display="block" size="xlarge" color="primary" loading={groupLoading} onClick={handleCreateGroup}>
+              <Button display="block" size="xlarge" color="primary" loading={groupLoading} type="submit" onClick={() => {}}>
                 그룹 만들기
               </Button>
               <div className="text-center mt-2">
                 <span onClick={() => setStep('choice')} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">← 돌아가기</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
 
@@ -229,20 +229,20 @@ const OnboardingFlow: React.FC = () => {
               <Paragraph.Text>가족이 공유한 코드를 입력하세요</Paragraph.Text>
             </Paragraph>
 
-            <div className="w-full max-w-[400px] flex flex-col gap-3">
+            <form onSubmit={(e) => { e.preventDefault(); handleJoinGroup(); }} className="w-full max-w-[400px] flex flex-col gap-3">
               <input type="text" value={joinCode}
                 onChange={(e) => { setJoinCode(e.target.value.toUpperCase()); setJoinError(''); }}
                 placeholder="초대 코드 (예: A1B2C3D4)" maxLength={8}
                 className={`${inputCls(!!joinError)} text-center tracking-[0.1em] font-semibold`}
               />
               {joinError && <Paragraph typography="t7" color="#dc2626" textAlign="center"><Paragraph.Text>{joinError}</Paragraph.Text></Paragraph>}
-              <Button display="block" size="xlarge" color="primary" loading={joinLoading} onClick={handleJoinGroup}>
+              <Button display="block" size="xlarge" color="primary" loading={joinLoading} type="submit" onClick={() => {}}>
                 참여하기
               </Button>
               <div className="text-center mt-2">
                 <span onClick={() => setStep('choice')} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">← 돌아가기</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
 
@@ -281,7 +281,7 @@ const OnboardingFlow: React.FC = () => {
               </motion.div>
             )}
 
-            <div className="w-full max-w-[400px] flex flex-col gap-4">
+            <form onSubmit={(e) => { e.preventDefault(); handleRegisterPet(); }} className="w-full max-w-[400px] flex flex-col gap-4">
               {}
               {petForms.map((pet, idx) => (
                 <motion.div
@@ -379,14 +379,14 @@ const OnboardingFlow: React.FC = () => {
               )}
 
               {}
-              <Button display="block" size="xlarge" color="primary" loading={petLoading} onClick={handleRegisterPet}>
+              <Button display="block" size="xlarge" color="primary" loading={petLoading} type="submit" onClick={() => {}}>
                 {petForms.length > 1 ? `${petForms.length}마리 등록하기` : '등록하기'}
               </Button>
 
               <div className="text-center mt-1 mb-6">
                 <span onClick={goHome} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">나중에 할게요 →</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
       </AnimatePresence>

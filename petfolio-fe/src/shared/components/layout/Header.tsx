@@ -10,7 +10,7 @@ const pageTitles: Record<string, string> = {
     '/': '홈',
     '/account': '거래 관리',
     '/ledger': '가계부',
-    '/health': '생애주기',
+    '/health': '반려동물 관리',
     '/report': '리포트',
     '/supplies': '소모품',
 };
@@ -111,29 +111,38 @@ export default function Header({ onToggle }: HeaderProps) {
                 )}
             </div>
 
-            {}
-            <div className="mr-4">
+            {/* 마이페이지 버튼 */}
+            <div className="mr-3">
                 <button
                     onClick={() => router.push('/mypage')}
-                    className="w-9 h-9 rounded-full overflow-hidden border-2 border-[var(--color-pet-header-border)] cursor-pointer p-0 bg-gray-100 flex items-center justify-center outline-none appearance-none transition-shadow hover:shadow-md"
+                    className="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-transparent hover:bg-gray-100/50 border border-transparent cursor-pointer transition-colors outline-none appearance-none"
                     type="button"
                     aria-label="마이페이지"
                 >
-                    {user?.imageUrl ? (
-                        <img
-                            src={user.imageUrl}
-                            alt="프로필"
-                            className="w-full h-full object-cover rounded-full"
-                        />
-                    ) : (
-                        <Image
-                            src={accountIcon}
-                            alt="프로필"
-                            width={36}
-                            height={36}
-                            style={{ objectFit: 'cover', borderRadius: '50%' }}
-                        />
-                    )}
+                    <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0 border border-gray-200 shadow-sm bg-[#9c57bd]">
+                        {user?.imageUrl ? (
+                            <img
+                                src={user.imageUrl}
+                                alt="프로필"
+                                className="w-full h-full object-cover"
+                            />
+                        ) : user?.nickname ? (
+                            <span className="text-[11px] font-bold text-white tracking-widest">
+                                {user.nickname.substring(0, 2).toUpperCase()}
+                            </span>
+                        ) : (
+                            <Image
+                                src={accountIcon}
+                                alt="프로필"
+                                width={32}
+                                height={32}
+                                style={{ objectFit: 'cover' }}
+                            />
+                        )}
+                    </div>
+                    <span className="text-[15px] font-semibold text-[var(--color-pet-header-text)] truncate max-w-[100px]">
+                        {user?.nickname || '사용자'}
+                    </span>
                 </button>
             </div>
         </header>

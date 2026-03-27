@@ -36,17 +36,32 @@ export const useLifeCycleData = () => {
     setLifeCycleData(null);
     try {
       let lcRes;
-      if (pet.id) {
-        lcRes = await getLifeCycleByPetIdApi(pet.id);
-      } else {
+      
+      const fetchFallback = async () => {
         let birthdate: string | undefined;
         try {
           const detailRes = await getPetDetail(pet.id);
           birthdate = detailRes.data?.birthdate;
         } catch {}
-        const age = birthdate ? calcAgeFromBirthdate(birthdate) : 2; 
+        const age = birthdate ? calcAgeFromBirthdate(birthdate) : 2;
         const breedParam = pet.breed?.trim() || '믹스';
-        lcRes = await getLifeCycleApi(breedParam, age);
+        return await getLifeCycleApi(breedParam, age);
+      };
+
+      if (pet.id) {
+        try {
+          lcRes = await getLifeCycleByPetIdApi(pet.id);
+          const tempIsDirect = 'lifeStages' in lcRes || 'currentStageName' in lcRes;
+          const tempData = tempIsDirect ? (lcRes as unknown as LifeCycleResponse) : lcRes.data;
+          if (!tempData || !tempData.lifeStages || tempData.lifeStages.length === 0) {
+            throw new Error('Empty lifeStages returned from getLifeCycleByPetIdApi');
+          }
+        } catch (innerErr) {
+          console.warn('[getLifeCycleByPetIdApi failed or empty, falling back]', innerErr);
+          lcRes = await fetchFallback();
+        }
+      } else {
+        lcRes = await fetchFallback();
       }
       
       const isDirectFormat = 'lifeStages' in lcRes || 'currentStageName' in lcRes;

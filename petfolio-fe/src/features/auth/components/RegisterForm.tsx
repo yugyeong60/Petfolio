@@ -163,6 +163,7 @@ export const RegisterForm: React.FC = () => {
           <input type="text"
             value={regForm.email}
             onChange={updateReg('email')}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSendCode(); } }}
             placeholder="이메일"
             className={inputClassName(!!regErrors.email)}
             disabled={emailVerified}
@@ -191,6 +192,7 @@ export const RegisterForm: React.FC = () => {
             <input type="text"
               value={regForm.verifyCode}
               onChange={updateReg('verifyCode')}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleVerifyCode(); } }}
               placeholder="인증 코드 6자리"
               maxLength={6}
               className={inputClassName(false)}
@@ -221,6 +223,7 @@ export const RegisterForm: React.FC = () => {
           <input type={f.type}
             value={regForm[f.key as keyof typeof regForm]}
             onChange={updateReg(f.key)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleRegister(e as unknown as React.FormEvent); } }}
             placeholder={f.placeholder}
             className={inputClassName(!!regErrors[f.key])}
           />
@@ -237,7 +240,7 @@ export const RegisterForm: React.FC = () => {
           <Paragraph.Text>{regGeneral}</Paragraph.Text>
         </Paragraph>
       )}
-      <Button display="block" size="xlarge" color="primary" loading={regLoading}
+      <Button display="block" size="xlarge" color="primary" loading={regLoading} type="submit"
         onClick={() => handleRegister({ preventDefault: () => {} } as React.FormEvent)}>
         가입하기
       </Button>

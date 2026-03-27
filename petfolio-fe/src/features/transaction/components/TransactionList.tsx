@@ -66,7 +66,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
             {!isActive ? (
 
               <div
-                className="flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 hover:bg-pet-badge-bg/50 cursor-pointer"
+                className={`flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 cursor-pointer ${
+                  isMine
+                    ? 'bg-[#EFF6FF] border-l-[3px] border-l-[#3B82F6] pl-3 hover:bg-[#DBEAFE]'
+                    : 'hover:bg-pet-badge-bg/50'
+                }`}
                 onClick={() => (isMine && (onEdit || onDelete)) && setActiveId(tx.id)}
               >
                 <div className="flex items-center gap-2 shrink-0">
@@ -74,15 +78,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: tx.categoryColor || '#8B7355' }}
                   />
-                  <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                    {iconUrl ? (
+                  {iconUrl && (
+                    <div className="w-10 h-10 flex items-center justify-center shrink-0">
                       <img src={iconUrl} alt={tx.category} className="w-10 h-10 object-contain" />
-                    ) : (
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-pet-grid text-pet-text-muted text-sm font-bold">
-                        {tx.category.charAt(0)}
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex-1 min-w-0">
