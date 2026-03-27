@@ -41,12 +41,14 @@ class AnalyzeRequest(BaseModel):
     user_uuid: str
     merchant_name: str
     amount: int = Field(ge=0)
+    transaction_date: str
 
 
 class AnalyzeItem(BaseModel):
     transaction_id: str
     merchant_name: str
     amount: int = Field(ge=0)
+    transaction_date: str
 
 
 class AnalyzeBatchRequest(BaseModel):
@@ -70,6 +72,7 @@ class FeedbackRequest(BaseModel):
     user_uuid: str
     merchant_name: str
     amount: int = Field(ge=0)
+    transaction_date: str
     predicted_is_pet: bool
     actual_is_pet: bool
     final_tags: List[FeedbackTag] = Field(default_factory=list)

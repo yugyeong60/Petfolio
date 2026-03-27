@@ -60,13 +60,13 @@ def _to_tag_type(tag_name: str) -> TagType:
 
 def _get_binary_history_text(contexts: list[dict]) -> str:
     return "\n".join([
-        f"- merchant_name={c.get('merchant_name')} amount={c.get('amount')} label={c.get('label')} is_pet={c.get('is_pet')}"
+        f"- merchant_name={c.get('merchant_name')} amount={c.get('amount')} date={c.get('transaction_date')} label={c.get('label')} is_pet={c.get('is_pet')}"
         for c in contexts
     ])
 
 def _get_tag_history_text(contexts: list[dict]) -> str:
     return "\n".join([
-        f"- source={c.get('source')} merchant_name={c.get('merchant_name')} amount={c.get('amount')} primary_tag={c.get('primary_tag')} all_tags={c.get('all_tags')} tag_amounts={c.get('tag_amounts')}"
+        f"- source={c.get('source')} merchant_name={c.get('merchant_name')} amount={c.get('amount')} date={c.get('transaction_date')} primary_tag={c.get('primary_tag')} all_tags={c.get('all_tags')} tag_amounts={c.get('tag_amounts')}"
         for c in contexts
     ])
 
@@ -77,8 +77,10 @@ def _gather_binary_contexts(user_uuid: str, query_embedding: list[float]) -> lis
         user_uuid=user_uuid, query_embedding=query_embedding, n_results=10
     )
     _append_unique_contexts(binary_contexts, _extract_metadatas(binary_same_user_result), "binary_same_user", seen)
-    binary_global_result = vector_service.query_binary_global(query_embedding=query_embedding, n_results=10)
-    _append_unique_contexts(binary_contexts, _extract_metadatas(binary_global_result), "binary_global", seen)
+    
+    if not binary_contexts:
+        binary_global_result = vector_service.query_binary_global(query_embedding=query_embedding, n_results=10)
+        _append_unique_contexts(binary_contexts, _extract_metadatas(binary_global_result), "binary_global", seen)
     return binary_contexts
 
 def _gather_tag_contexts(user_uuid: str, merchant_name: str, query_embedding: list[float]) -> list[dict]:
@@ -108,8 +110,9 @@ def _gather_tag_contexts(user_uuid: str, merchant_name: str, query_embedding: li
     )
     _append_unique_contexts(contexts, _extract_metadatas(same_user_context_result), "same_user_similar_context", seen)
 
-    global_result = vector_service.query_tag_global(query_embedding=query_embedding, n_results=10)
-    _append_unique_contexts(contexts, _extract_metadatas(global_result), "global_pattern", seen)
+    if not contexts:
+        global_result = vector_service.query_tag_global(query_embedding=query_embedding, n_results=10)
+        _append_unique_contexts(contexts, _extract_metadatas(global_result), "global_pattern", seen)
     return contexts
 
 def process_analyze_request(request: AnalyzeRequest, use_local_model: bool = False) -> AnalyzeResponse:
@@ -122,6 +125,7 @@ def process_analyze_request(request: AnalyzeRequest, use_local_model: bool = Fal
     binary_result = active_service.classify_pet_or_not(
         merchant_name=request.merchant_name,
         amount=request.amount,
+        transaction_date=request.transaction_date,
         retrieved_contexts=binary_contexts,
     )
     is_pet = binary_result.get("is_pet", False)
@@ -134,6 +138,7 @@ def process_analyze_request(request: AnalyzeRequest, use_local_model: bool = Fal
     tag_result = active_service.recommend_tags(
         merchant_name=request.merchant_name,
         amount=request.amount,
+        transaction_date=request.transaction_date,
         retrieved_contexts=tag_contexts,
     )
     primary_tag_name = tag_result.get("primary_tag", "OTHERS")
@@ -168,6 +173,7 @@ def analyze_batch(payload: AnalyzeBatchRequest, use_local_model: bool = False):
             "transaction_id": tx.transaction_id,
             "merchant_name": tx.merchant_name,
             "amount": tx.amount,
+            "transaction_date": tx.transaction_date,
             "retrieved_history": _get_binary_history_text(b_ctx)
         })
 
@@ -198,6 +204,7 @@ def analyze_batch(payload: AnalyzeBatchRequest, use_local_model: bool = False):
                 "transaction_id": tx_id,
                 "merchant_name": tx.merchant_name,
                 "amount": tx.amount,
+                "transaction_date": tx.transaction_date,
                 "retrieved_history": _get_tag_history_text(t_ctx)
             })
             
@@ -229,6 +236,7 @@ def analyze_batch_threaded(payload: AnalyzeBatchRequest, use_local_model: bool =
             user_uuid=payload.user_uuid,
             merchant_name=tx.merchant_name,
             amount=tx.amount,
+            transaction_date=tx.transaction_date,
         )
         for tx in payload.transactions
     ]
@@ -251,6 +259,7 @@ def analyze_batch_sequential(payload: AnalyzeBatchRequest, use_local_model: bool
             user_uuid=payload.user_uuid,
             merchant_name=tx.merchant_name,
             amount=tx.amount,
+            transaction_date=tx.transaction_date,
         )
         results.append(process_analyze_request(req, use_local_model))
     end_time = time.time()

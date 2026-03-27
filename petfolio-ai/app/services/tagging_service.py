@@ -21,6 +21,7 @@ def build_binary_feedback_document(request: FeedbackRequest) -> str:
     parts: list[str] = [
         request.merchant_name,
         str(request.amount),
+        request.transaction_date,
         "PET" if request.actual_is_pet else "NON_PET",
     ]
 
@@ -38,6 +39,7 @@ def build_binary_feedback_metadata(request: FeedbackRequest) -> dict:
         "user_uuid": request.user_uuid,
         "merchant_name": request.merchant_name,
         "amount": request.amount,
+        "transaction_date": request.transaction_date,
         "predicted_is_pet": request.predicted_is_pet,
         "actual_is_pet": request.actual_is_pet,
         "is_pet": request.actual_is_pet,
@@ -51,7 +53,7 @@ def build_binary_feedback_metadata(request: FeedbackRequest) -> dict:
 
 # 2차 태깅용 feedback 문서/메타데이터
 def build_tag_feedback_document(request: FeedbackRequest) -> str:
-    parts: list[str] = [request.merchant_name, str(request.amount)]
+    parts: list[str] = [request.merchant_name, str(request.amount), request.transaction_date]
 
     for item in request.final_tags:
         parts.append(str(item.tag.value))
@@ -72,6 +74,7 @@ def build_tag_feedback_metadata(request: FeedbackRequest) -> dict:
         "user_uuid": request.user_uuid,
         "merchant_name": request.merchant_name,
         "amount": request.amount,
+        "transaction_date": request.transaction_date,
         "predicted_is_pet": request.predicted_is_pet,
         "actual_is_pet": request.actual_is_pet,
         "case_type": _get_case_type(
@@ -129,12 +132,14 @@ class TaggingService:
         self,
         merchant_name: str,
         amount: int,
+        transaction_date: str,
         retrieved_contexts: list[dict],
     ) -> dict:
         context_text = "\n".join(
             [
                 f"- merchant_name={context.get('merchant_name')} "
                 f"amount={context.get('amount')} "
+                f"date={context.get('transaction_date')} "
                 f"label={context.get('label')} "
                 f"is_pet={context.get('is_pet')}"
                 for context in retrieved_contexts
@@ -147,7 +152,10 @@ class TaggingService:
             Your task:
             1. Classify whether the transaction is PET or NON_PET.
             2. Use retrieved binary history as supporting evidence.
-            3. Return JSON only.
+            3. IMPORTANT CONSERVATIVE RULE: Default to NON_PET (`is_pet: false`).
+            - For unambiguous pet-related merchants (e.g., '동물병원', '펫샵'), classify as PET (`true`).
+            - For general merchants (e.g., '이마트', '다이소', '쿠팡'), some expenses are PET and others are NON_PET. ONLY classify as PET if the current transaction's AMOUNT and PERIODICITY strongly align with past `label=PET` or `is_pet=True` history. If the amount is significantly different from the past PET history, classify as NON_PET.
+            5. Return JSON only.
 
             Return format:
             {
@@ -165,6 +173,7 @@ class TaggingService:
             Transaction:
             - merchant_name: {merchant_name}
             - amount: {amount}
+            - date: {transaction_date}
 
             Retrieved binary history:
             {context_text if context_text else "No similar history"}
@@ -181,6 +190,7 @@ class TaggingService:
         self,
         merchant_name: str,
         amount: int,
+        transaction_date: str,
         retrieved_contexts: list[dict],
     ) -> dict:
         context_text = "\n".join(
@@ -188,6 +198,7 @@ class TaggingService:
                 f"- source={context.get('source')} "
                 f"merchant_name={context.get('merchant_name')} "
                 f"amount={context.get('amount')} "
+                f"date={context.get('transaction_date')} "
                 f"primary_tag={context.get('primary_tag')} "
                 f"all_tags={context.get('all_tags')} "
                 f"tag_amounts={context.get('tag_amounts')}"
@@ -210,6 +221,12 @@ class TaggingService:
             3. same_user_similar_context
             4. global_pattern
 
+            Crucial insight: You are only provided with past transactions that have similar amounts and merchants.
+            ONLY treat past transactions as a "Periodic Regular Purchase" (like FOOD, SUPPLIES, MEDICAL subscriptions) IF:
+            1. The time gap between the current transaction date and past dates shows a consistent frequency (e.g., about 30 days).
+            2. The transaction amount is highly similar or identical to those past transactions.
+            If both conditions are met, strongly reflect this periodicity in your recommendation.
+
             Return JSON only in this format:
             {
               "primary_tag": "MEDICAL"
@@ -220,6 +237,7 @@ class TaggingService:
             Transaction:
             - merchant_name: {merchant_name}
             - amount: {amount}
+            - date: {transaction_date}
 
             Retrieved tag history:
             {context_text if context_text else "No similar history"}
@@ -246,7 +264,10 @@ class TaggingService:
             Your tasks:
             1. Classify whether each transaction is PET or NON_PET.
             2. Use the provided retrieved binary history as supporting evidence for each transaction.
-            3. Return JSON only.
+            3. IMPORTANT CONSERVATIVE RULE: Default to NON_PET (`is_pet: false`).
+            - For unambiguous pet-related merchants (e.g., '동물병원', '펫샵'), classify as PET (`true`).
+            - For general merchants (e.g., '이마트', '다이소', '쿠팡'), some expenses are PET and others are NON_PET. ONLY classify as PET if the current transaction's AMOUNT and PERIODICITY strongly align with past `label=PET` or `is_pet=True` history. If the amount is significantly different from the past PET history, classify as NON_PET.
+            5. Return JSON only.
             
             Return format MUST be a dictionary mapped with `transaction_id` as keys:
             {
@@ -285,6 +306,12 @@ class TaggingService:
             2. same_user_similar_merchant
             3. same_user_similar_context
             4. global_pattern
+
+            Crucial insight: You are only provided with past transactions that have similar amounts and merchants.
+            ONLY treat past transactions as a "Periodic Regular Purchase" (like FOOD, SUPPLIES, MEDICAL subscriptions) IF:
+            1. The time gap between the current transaction date and past dates shows a consistent frequency (e.g., about 30 days).
+            2. The transaction amount is highly similar or identical to those past transactions.
+            If both conditions are met, strongly reflect this periodicity in your recommendation.
 
             Return format MUST be a dictionary mapped with `transaction_id` as keys:
             {
