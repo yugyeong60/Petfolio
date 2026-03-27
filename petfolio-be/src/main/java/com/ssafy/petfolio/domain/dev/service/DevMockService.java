@@ -1,18 +1,19 @@
 package com.ssafy.petfolio.domain.dev.service;
 
-import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.dto.response.MockCardCreateResponse;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyCardCreateResponse;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.dto.MockTransactionCreateRequest;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Random;
@@ -70,29 +71,30 @@ public class DevMockService {
         log.info("총 {}건의 더미 결제 데이터 생성 완료!", count);
     }
 
-    public void createMockMerchants() {
-        String[] petMerchants = {"싸피동물병원", "펫앤코","펫앤문" , "펫마인드", "문앤독", "싸피펫샵", "펫프렌즈", "몰리스펫샵", "폴리파크", "강형욱의 보듬컴퍼니", "펫클럽", "펫토피아"};
-        String[] generalMerchants = {"바나프레소", "배달의민족", "무신사", "에이블리", "이민엽수제두바이쫀득쿠키", "GS25", "쿠팡", "헤이문", "올리브영", "메가커피", "안목 역삼점", "명동칼국수", "삼청동 수제비", "순남시레기", "김밥천국", "다이소", "모닝글로리", "싸피헤어", "헤어문", "은승문순대국밥"};
+    public void createMockMerchants(String marketName) {
+        ssafyApiClient.createMerchant(marketName);
+    }
 
-        for (String name : petMerchants) {
-            try {
-                ssafyApiClient.createMerchant(name);
-                Thread.sleep(150);
-            } catch (Exception e) {
-                log.error("[Mock] 펫 가맹점 생성 실패 ({}): {}", name, e.getMessage());
-            }
-        }
+    @Transactional
+    public void createMockTransaction(Integer userId, MockTransactionCreateRequest request) {
+        // 1. 유저 조회
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
 
-        for (String name : generalMerchants) {
-            try {
-                ssafyApiClient.createMerchant(name);
-                Thread.sleep(150); // API Rate Limit 방지용 매너 타임
-            } catch (Exception e) {
-                log.error("[Mock] 일반 가맹점 생성 실패 ({}): {}", name, e.getMessage());
-            }
-        }
+        // 2. 유저 엔티티에서 SSAFY userKey 추출 (userTokens 필드 사용 가정)
+        String userKey = user.getUserTokens();
 
-        log.info("가맹점 자동 생성 완료.");
+
+        log.info("[Mock] 결제 생성 요청 - User: {}, Card: {}, Amount: {}", user.getName(), request.getCardNo(), request.getPaymentBalance());
+
+        // 3. API 호출
+        ssafyApiClient.createCreditCardTransaction(
+                userKey,
+                request.getCardNo(),
+                request.getCvc(),
+                request.getMerchantId(),
+                request.getPaymentBalance()
+        );
     }
 
     public MockCardCreateResponse createMockAccountAndCard(Integer userId) {
