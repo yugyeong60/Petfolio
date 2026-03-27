@@ -52,7 +52,11 @@ public class StickerController {
 
         SseEmitter emitter = sseService.subscribe(jobId);
 
-        return ResponseEntity.ok(emitter);
+        return ResponseEntity.ok()
+                .header("X-Accel-Buffering", "no")    // 핵심: Nginx 버퍼링 무시
+                .header("Cache-Control", "no-cache")  // 캐싱 방지
+                .header("Connection", "keep-alive")   // 지속적인 연결 명시
+                .body(emitter);
     }
 
     @Operation(summary = "반려동물 이미지(스티커 8개 조회)", description = "생성된 반려동물의 8개 스티커 이미지를 조회합니다.")

@@ -100,6 +100,10 @@ public class TransactionController {
         // 기존 Pet 쪽에서 쓰던 기본 타임아웃(DEFAULT_TIMEOUT) 적용된 메서드 호출
         SseEmitter emitter = sseService.subscribe(jobId);
 
-        return ResponseEntity.ok(emitter);
+        return ResponseEntity.ok()
+                .header("X-Accel-Buffering", "no")    // 핵심: Nginx 버퍼링 무시
+                .header("Cache-Control", "no-cache")  // 캐싱 방지
+                .header("Connection", "keep-alive")   // 지속적인 연결 명시
+                .body(emitter);
     }
 }
