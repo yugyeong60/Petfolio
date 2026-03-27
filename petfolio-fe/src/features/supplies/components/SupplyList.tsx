@@ -1,208 +1,169 @@
 import React from 'react';
 import Image from 'next/image';
-import { Box } from '@/shared/components/common/Box';
-import { Badge } from '@/shared/components/common/Badge';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Card } from '@/shared/components/common/Card';
+import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
-import { HoverActionGroup } from '@/features/supplies/components/HoverActionGroup';
-import type { ConsumableItem } from '@/features/supplies/types/consumable';
-import { CATEGORY_IMAGES } from '@/shared/constants/categories';
-import suppliesHeaderImg from '@/shared/components/ui/category/supplies.png';
-import {
-  getDaysLeft,
-  getStatus,
-  getCategoryBadgeColor,
-  getElapsedDays,
-  getProgressPercent,
-} from '../utils/dateUtils';
+import accountRest from '@/shared/components/ui/category/account_rest.png';
+import { dday, strip, parse, catById } from '@/features/supplies/utils/supplyUtils';
+import type { ConsumableItem, ConsumableDetailData } from '@/features/supplies/types/consumable';
 
 interface SupplyListProps {
-  today: Date;
-  supplies: ConsumableItem[];
+  items: ConsumableItem[];
   loading: boolean;
-  onDelete: (id: number) => void;
-  onEdit: (id: number) => void;
-  onOpenAddSheet: () => void;
+  expanded: number | null;
+  detailCache: Record<number, ConsumableDetailData>;
+  globalPets: any[];
+  stickerImages: Record<number, any[]>;
+  toggleExpand: (id: number) => void;
+  handleEdit: (item: ConsumableItem) => void;
+  setDeleteTarget: (item: ConsumableItem) => void;
 }
 
-const PROGRESS_COLORS = {
-  normal: { bar: 'var(--color-status-success)', bg: 'var(--color-status-success-bg)' },
-  warning: { bar: 'var(--color-status-warning)', bg: 'var(--color-status-warning-bg)' },
-  danger: { bar: 'var(--color-status-danger)', bg: 'var(--color-status-danger-bg)' },
-} as const;
-
-export function SupplyList({ today, supplies, loading, onDelete, onEdit, onOpenAddSheet }: SupplyListProps) {
+export const SupplyList = ({
+  items, loading, expanded, detailCache, globalPets, stickerImages, toggleExpand, handleEdit, setDeleteTarget
+}: SupplyListProps) => {
   return (
-    <Box
-      background="white"
-      radius="large"
-      padding="none"
-      direction="column"
-      htmlStyle={{ border: '1px solid var(--color-supply-border)', overflow: 'hidden' }}
-    >
-      <div
-        style={{
-          padding: '0.875rem 1rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: '1px solid var(--color-supply-divider)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Image src={suppliesHeaderImg} alt="소모품" width={40} height={40} className="object-contain" />
-          <Paragraph typography="t5" fontWeight="bold" color="grey800">
-            <Paragraph.Text>소모품 목록</Paragraph.Text>
-          </Paragraph>
-          <Badge size="small" color="grey" variant="outline">
-            {supplies.length}개
-          </Badge>
-        </div>
-        <button
-          onClick={onOpenAddSheet}
-          style={{
-            background: 'var(--color-pet-caramel, #c2956a)',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '20px',
-            padding: '0.4rem 0.85rem',
-            fontSize: '0.82rem',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.3rem',
-          }}
-        >
-          + 품목 추가
-        </button>
+    <div>
+      <div className="flex items-center justify-between mb-3 px-1">
+        <span className="text-[15px] font-bold text-[var(--color-pet-text-dark)]">내 소모품</span>
+        <span className="text-[13px] text-[var(--color-pet-text-secondary)]">총 {items.length}개</span>
       </div>
 
-      {loading && (
-        <div
-          style={{
-            padding: '2rem',
-            textAlign: 'center',
-            color: 'var(--color-ui-muted)',
-            fontSize: '0.85rem',
-          }}
-        >
-          불러오는 중...
-        </div>
-      )}
+      {loading ? (
+        <div className="text-center py-12 text-[var(--color-pet-text-secondary)]">불러오는 중...</div>
+      ) : items.length === 0 ? (
+        <Card elevation="low" radius="large" padding="large">
+          <div className="text-center py-6">
+            <Image src={accountRest} alt="소모품 없음" width={100} height={100} style={{ objectFit: 'contain', margin: '0 auto 0.75rem' }} />
+            <Paragraph typography="t5" color="var(--color-pet-text-secondary)" textAlign="center">
+              <Paragraph.Text>등록된 소모품이 없어요</Paragraph.Text>
+            </Paragraph>
+          </div>
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          {[...items].sort((a, b) => dday(a.nextPurchaseDate) - dday(b.nextPurchaseDate)).map(item => {
+            const cat = catById(item.categoryId);
+            const d = dday(item.nextPurchaseDate);
+            const isOpen = expanded === item.id;
+            const detail = detailCache[item.id];
+            return (
+              <div id={`supply-${item.id}`} key={item.id}>
+                <Card elevation="low" radius="large" padding="medium"
+                  onClick={() => toggleExpand(item.id)}
+                  htmlStyle={{ cursor: 'pointer' }}>
+                  <div className="flex items-center gap-3">
+                  <div className="w-[60px] h-[60px] rounded-xl flex items-center justify-center overflow-hidden p-1"
+                    style={{ background: cat.bg }}>
+                    {(() => {
+                      const petId = detailCache[item.id]?.pets[0]?.petId;
+                      const pet = globalPets.find(p => p.id === petId);
+                      const isCat = pet?.species === 'CAT';
+                      const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
+                      const src = sticker?.imageUrl || (isCat ? cat.catImage : cat.dogImage);
+                      return (
+                        <Image 
+                          src={src} 
+                          alt={item.name} 
+                          width={48} 
+                          height={48} 
+                          className="object-contain"
+                          unoptimized={!!sticker}
+                        />
+                      );
+                    })()}
 
-      {!loading && supplies.length === 0 && (
-        <div
-          style={{
-            padding: '2.5rem 1rem',
-            textAlign: 'center',
-            color: 'var(--color-ui-dim)',
-            fontSize: '0.85rem',
-          }}
-        >
-          등록된 소모품이 없습니다
-        </div>
-      )}
-
-      {!loading &&
-        supplies.map((item, idx) => {
-          const daysLeft = getDaysLeft(item.nextPurchaseDate, today);
-          const status = getStatus(daysLeft);
-          const badgeColor = getCategoryBadgeColor(item.categoryName);
-          const elapsed = getElapsedDays(item.lastPurchaseDate, today);
-          const percent = getProgressPercent(elapsed, item.purchaseCycleDays);
-          const colors = PROGRESS_COLORS[status];
-
-          const cycleLabel = daysLeft <= 0
-            ? '소진됨'
-            : `${elapsed}/${item.purchaseCycleDays}일`;
-
-          const daysColor =
-            status === 'danger'
-              ? 'var(--color-status-danger)'
-              : status === 'warning'
-              ? 'var(--color-status-warning)'
-              : 'var(--color-pet-brown)';
-
-          return (
-            <div
-              key={item.id}
-              className="group"
-              style={{
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                padding: '0.85rem 1rem',
-                borderTop: idx === 0 ? 'none' : '1px solid #F5F5F5',
-                gap: '0.75rem',
-              }}
-            >
-              {CATEGORY_IMAGES[item.categoryName] && (
-                <div className="w-8 h-8 flex items-center justify-center shrink-0">
-                  <Image src={CATEGORY_IMAGES[item.categoryName]} alt={item.categoryName} width={28} height={28} className="object-contain" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="text-[15px] font-bold text-[var(--color-pet-text-dark)] truncate">{item.name}</div>
+                      <div className="flex items-center gap-2 shrink-0 ml-2">
+                        <span className="text-[13px] font-bold"
+                          style={{ color: d <= 0 ? '#dc2626' : d <= 3 ? '#f59e0b' : d <= 7 ? '#3182f6' : 'var(--color-pet-text-secondary)' }}>
+                          {d <= 0 ? '교체 필요' : `D-${d}`}
+                        </span>
+                        <span className="text-[14px] text-[var(--color-pet-text-dim)] transition-transform duration-200"
+                          style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
+                      </div>
+                    </div>
+                    {/* 주기 프로그레스 바 */}
+                    {(() => {
+                      const elapsed = Math.max(0, Math.ceil((strip(new Date()).getTime() - parse(item.lastPurchaseDate).getTime()) / 86400000));
+                      const pct = item.purchaseCycleDays > 0 ? Math.min(100, Math.round((elapsed / item.purchaseCycleDays) * 100)) : 100;
+                      const barColor = d <= 0 ? '#dc2626' : d <= 3 ? '#f59e0b' : d <= 7 ? '#3182f6' : '#66BB6A';
+                      const bgColor = d <= 0 ? '#fef2f2' : d <= 3 ? '#fffbeb' : d <= 7 ? '#eff6ff' : '#f0fdf4';
+                      return (
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <div style={{ flex: 1, height: '5px', borderRadius: '3px', background: bgColor, overflow: 'hidden' }}>
+                            <div style={{ width: `${pct}%`, height: '100%', borderRadius: '3px', background: barColor, transition: 'width 0.3s ease' }} />
+                          </div>
+                          <span className="text-[10px] font-semibold shrink-0" style={{ color: 'var(--color-pet-text-secondary)' }}>
+                            {item.purchaseCycleDays}일 주기
+                          </span>
+                        </div>
+                      );
+                    })()}
+                  </div>
                 </div>
-              )}
-              <Badge size="small" color={badgeColor} variant="outline">
-                {item.categoryName}
-              </Badge>
 
-              <Paragraph
-                typography="t6"
-                fontWeight="semibold"
-                color="grey800"
-                style={{ flex: 1, minWidth: 0 }}
-              >
-                <Paragraph.Text>{item.name}</Paragraph.Text>
-              </Paragraph>
-
-              {/* 주기 프로그레스 바 */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  flexShrink: 0,
-                  minWidth: '120px',
-                }}
-              >
-                <div
-                  style={{
-                    flex: 1,
-                    height: '6px',
-                    borderRadius: '3px',
-                    background: colors.bg,
-                    overflow: 'hidden',
-                    minWidth: '60px',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${percent}%`,
-                      height: '100%',
-                      borderRadius: '3px',
-                      background: colors.bar,
-                      transition: 'width 0.3s ease',
-                    }}
-                  />
-                </div>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    color: daysColor,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {cycleLabel}
-                </span>
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                      onClick={e => e.stopPropagation()}>
+                      <div className="mt-3 pt-3 border-t border-[var(--color-pet-border)]">
+                        <div className="flex gap-1.5 flex-wrap mb-3">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                            style={{ background: cat.bg, color: cat.color }}>
+                            {(() => {
+                              const petId = detail?.pets[0]?.petId;
+                              const pet = globalPets.find(p => p.id === petId);
+                              const isCat = pet?.species === 'CAT';
+                              const sticker = petId ? stickerImages[petId]?.find(s => s.categoryId === item.categoryId) : null;
+                              const src = sticker?.imageUrl || (isCat ? cat.catImage : cat.dogImage);
+                              return (
+                                <Image 
+                                  src={src} 
+                                  alt={cat.name} 
+                                  width={14} 
+                                  height={14} 
+                                  className="object-contain inline"
+                                  unoptimized={!!sticker}
+                                />
+                              );
+                            })()}
+                            {cat.name}
+                          </span>
+                          {detail?.pets?.map(p => (
+                            <span key={p.petId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f0f4ff] text-[#3182f6]">🐾 {p.petName}</span>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-[12px] mb-3">
+                          <div className="text-[var(--color-pet-text-secondary)]">마지막 구매</div>
+                          <div className="text-right font-semibold text-[var(--color-pet-text-dark)]">{item.lastPurchaseDate}</div>
+                          <div className="text-[var(--color-pet-text-secondary)]">다음 교체일</div>
+                          <div className="text-right font-semibold text-[var(--color-pet-text-dark)]">{item.nextPurchaseDate}</div>
+                        </div>
+                        {item.purchaseUrl && (
+                          <a href={item.purchaseUrl} target="_blank" rel="noreferrer"
+                            className="text-[12px] text-[#3182f6] underline mb-3 block">🔗 구매 링크</a>
+                        )}
+                        <div className="flex gap-2 mt-1">
+                          <Button display="block" size="small" color="light" onClick={() => handleEdit(item)}>수정</Button>
+                          <Button display="block" size="small" color="danger" onClick={() => setDeleteTarget(item)}>삭제</Button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                </Card>
               </div>
-
-              <HoverActionGroup
-                onEdit={() => onEdit(item.id)}
-                onDelete={() => onDelete(item.id)}
-              />
-            </div>
-          );
-        })}
-    </Box>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
-}
+};

@@ -3,12 +3,11 @@ import { Card } from '@/shared/components/common/Card';
 import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 import { colors } from '@/shared/styles/colors';
 
-export const SuppliesSkeleton = () => {
+export function SuppliesSkeleton() {
   return (
-    <div className="min-h-screen pb-24" style={{ background: 'var(--color-pet-bg)' }}>
-      <div className="px-5 pt-2" />
-      {/* ─── 배너 스켈레톤 ─── */}
-      <div className="px-5 mb-6">
+    <div className="max-w-[500px] mx-auto min-h-screen pb-24" style={{ background: 'transparent' }}>
+      <div className="pt-2" />
+      <div className="mb-6">
         <Card
           elevation="high"
           radius="large"
@@ -40,8 +39,7 @@ export const SuppliesSkeleton = () => {
         </Card>
       </div>
 
-      {/* ─── 리스트 스켈레톤 ─── */}
-      <div className="px-5">
+      <div>
         <Skeleton width={80} height={18} style={{ marginBottom: 12 }} />
         <div className="flex flex-col gap-2.5">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -73,4 +71,4 @@ export const SuppliesSkeleton = () => {
       </div>
     </div>
   );
-};
+}
