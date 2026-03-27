@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { useRouter } from 'next/router';
+
+
 import { Box } from '@/shared/components/common/Box';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Badge } from '@/shared/components/common/Badge';
@@ -12,8 +14,10 @@ import { usePets, STICKER_CATEGORIES } from '@/features/pet';
 import { getPetDetail } from '@/features/group/api/pet';
 import type { PetItem, PetDetailData } from '@/features/group/types/pet';
 import { PetDetailView } from './PetDetailView';
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefault from '@/shared/components/ui/default/dog_default.png';
+import catDefault from '@/shared/components/ui/default/cat_default.png';
+
+
 
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { LifeCycleChecklistView } from '@/features/savings/components/lifecycle/LifeCycleChecklistView';
@@ -112,8 +116,17 @@ export function PetManagementTab() {
                     {hasSticker ? (
                       <img src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
-                      <Lottie animationData={p.species === 'DOG' ? happyDogAnimation : blinkingKittyAnimation} loop autoplay rendererSettings={{ viewBoxOnly: true, preserveAspectRatio: 'xMidYMid meet' }} style={{ width: 44, height: 44 }} />
+                      <Image 
+                        src={p.species === 'DOG' ? dogDefault : catDefault} 
+                        alt={p.name} 
+                        width={60}
+                        height={60}
+                        className="w-full h-full object-cover"
+                        unoptimized
+                      />
                     )}
+
+
                   </div>
                 </div>
                 <span style={{ fontSize: '0.8rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? adaptive.grey900 : adaptive.grey500, transition: 'all 0.2s' }}>
@@ -155,11 +168,13 @@ export function PetManagementTab() {
             ) : selectedPetDetail ? (
                 <div style={{ animation: 'lcFadeInUp 0.5s ease-out 0.1s both' }}>
                     <PetDetailView 
+                        key={selectedPetDetail.id}
                         pet={selectedPetDetail}
                         onDeleted={async () => {
                             await refreshPetContext();
                             setSelectedPetIndex(0);
                         }}
+
                         onUpdated={() => refreshPetContext()}
                         healthSlot={selectedStage && currentPetTyped ? (
                             <div className="flex flex-col">

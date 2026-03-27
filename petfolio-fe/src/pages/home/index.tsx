@@ -28,11 +28,12 @@ interface RankMember {
 }
 
 // PNG Icons from Menu/Navigation
-import payIcon from '@/shared/components/ui/menu/pay.png';
-import accountbookIcon from '@/shared/components/ui/menu/account_expendables.png';
-import healthcareIcon from '@/shared/components/ui/menu/healty.png';
-import suppliesIcon from '@/shared/components/ui/menu/account_expendables.png';
-import reportIcon from '@/shared/components/ui/menu/account_report.png';
+import payIcon from '@/shared/components/ui/menu/dog_pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/dog_account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/dog_healty.png';
+import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
+import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
+
 
 // API & Hooks
 import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
@@ -40,6 +41,11 @@ import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
 import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton, SkeletonCard } from '@/shared/components/skeleton/Skeleton';
+import { usePets } from '@/features/pet/context/PetContext';
+import type { StickerImage } from '@/features/pet/types';
+
+
+
 
 /* ─── Types ─── */
 interface DashboardSummary {
@@ -90,6 +96,34 @@ export default function HomePage() {
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet } = useLifeCycleData();
+  const { stickerImages, getOriginalImage } = usePets();
+
+
+  // 현재 선택된 펫의 스티커들
+  const currentStickers = currentPet?.id ? stickerImages[currentPet.id] : undefined;
+  
+  // 카테고리별 스티커 찾기 헬퍼
+  // CATEGORY_META 참조: 1:사료, 2:간식, 3:병원, 4:미용, 5:장난감, 6:용품, 7:펫시터, 8:기타
+  // 홈 화면 아이콘 매핑: 거래(기타-8), 가계부/소모품(용품-6), 건강(병원-3), 리포트(펫시터-7 또는 기타-8로 매핑, 여기선 기본 아이콘 유지)
+  const getStickerUrl = (categoryId: number) => {
+    return currentStickers?.find((s: StickerImage) => s.categoryId === categoryId)?.imageUrl;
+  };
+
+
+
+  // 각각의 카드에 사용할 이미지 소스 (스티커가 있으면 스티커, 없으면 기본 아이콘)
+  // 거래 내역 관리 (임의로 기타(8) 스티커 사용)
+  const displayPayIcon = getStickerUrl(8) || payIcon;
+  // 생활 가계부 (임의로 용품(6) 스티커 사용)
+  const displayAccountbookIcon = getStickerUrl(6) || accountbookIcon;
+  // 건강 관리 (병원(3) 스티커 사용)
+  const displayHealthcareIcon = getStickerUrl(3) || healthcareIcon;
+  // 재고 및 소모품 (사료(1) 스티커 사용)
+  const displaySuppliesIcon = getStickerUrl(1) || suppliesIcon;
+  // 리포트 (원본 누끼 스티커 또는 기본 리포트 형태 사용)
+  const displayReportIcon = (currentPet && getOriginalImage(currentPet.id)) || reportIcon;
+
+
 
   useEffect(() => {
     const now = new Date();
@@ -138,9 +172,9 @@ export default function HomePage() {
   const topCategoryName = topCategory ? topCategory.name : '-';
 
   const unfinishedHealthTasks = (selectedStage?.checklist as any[])?.filter((item: any) => !item.isChecked).length || 0;
-  const healthSubText = selectedStage?.stageSummary || '예방접종 시기가 다가와요';
 
   const nowTime = new Date().getTime();
+
   // 임박: 7일 이내, 초과: D-day 초과
   const imminentSupplies = supplies.filter((s) => {
     const diffDays = (new Date(s.nextPurchaseDate).getTime() - nowTime) / (1000 * 3600 * 24);
@@ -270,9 +304,11 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.0s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={payIcon} alt="transaction" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
+              <Image src={displayPayIcon} alt="transaction" width={48} height={48} className="object-contain" unoptimized />
             </div>
+
+
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">거래 내역 관리</h3>
             <div className="mt-auto pt-2 relative">
               {loading ? (
@@ -307,9 +343,11 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.1s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={accountbookIcon} alt="ledger" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
+              <Image src={displayAccountbookIcon} alt="ledger" width={48} height={48} className="object-contain" unoptimized />
             </div>
+
+
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">생활 가계부</h3>
             <div className="mt-auto pt-2">
               {loading ? (
@@ -346,9 +384,11 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.2s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={healthcareIcon} alt="health" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
+              <Image src={displayHealthcareIcon} alt="health" width={48} height={48} className="object-contain" unoptimized />
             </div>
+
+
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">{petName} 관리</h3>
             <div className="mt-auto pt-2">
               {loading ? (
@@ -358,15 +398,17 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <p className="text-[0.8rem] font-medium text-rose-500">
-                    {unfinishedHealthTasks > 0 ? `체크 필요 ${unfinishedHealthTasks}건` : '모두 완료! 🐾'}
+                  <p className="text-[0.8rem] font-bold text-emerald-600">
+                    {currentPet ? `${currentPet.breed} · ${currentPet.weight}kg` : '반려동물 프로필'}
                   </p>
                   <div className="flex items-start gap-1">
                     <p 
                       ref={cardRef3}
-                      className={`text-[0.7rem] text-gray-400 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
+                      className={`text-[0.7rem] text-gray-500 mt-0.5 flex-1 transition-all ${expandedCards[3] ? '' : 'line-clamp-1'}`}
                     >
-                      {healthSubText}
+                      {unfinishedHealthTasks > 0 
+                        ? `건강 체크리스트 ${unfinishedHealthTasks}건 남음` 
+                        : `${selectedStage?.stageSummary || '모든 헬스케어 완료! 🐾'}`}
                     </p>
                     {isTruncated[3] && (
                       <button onClick={(e) => toggleCard(3, e)} className="p-1 -mr-1">
@@ -377,6 +419,7 @@ export default function HomePage() {
                 </>
               )}
             </div>
+
           </div>
 
           {/* 4. Supplies */}
@@ -385,9 +428,11 @@ export default function HomePage() {
             className="dashboard-card flex flex-col p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.02] min-h-[160px]"
             style={{ animationDelay: '0.3s' }}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-4">
-              <Image src={suppliesIcon} alt="supplies" width={28} height={28} className="object-contain" />
+            <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center shrink-0 mb-3 overflow-hidden">
+              <Image src={displaySuppliesIcon} alt="supplies" width={48} height={48} className="object-contain" unoptimized />
             </div>
+
+
             <h3 className="text-[1.05rem] font-bold text-gray-800 leading-tight">재고 및 소모품</h3>
             <div className="mt-auto pt-2">
               {loading ? (
@@ -435,9 +480,11 @@ export default function HomePage() {
           className="dashboard-card relative flex items-center p-5 rounded-[1.25rem] cursor-pointer bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-md hover:bg-slate-50/30 shrink-0 mb-4"
           style={{ animationDelay: '0.4s' }}
         >
-          <div className="w-14 h-14 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
-            <Image src={reportIcon} alt="report" width={32} height={32} className="object-contain" />
+          <div className="w-20 h-20 rounded-full bg-indigo-50 flex items-center justify-center shrink-0 overflow-hidden">
+            <Image src={displayReportIcon} alt="report" width={56} height={56} className="object-contain" unoptimized />
           </div>
+
+
           <div className="ml-5 flex-1">
             <h3 className="text-[1.1rem] font-bold text-indigo-900 leading-tight">맞춤 소비 리포트</h3>
             {loading ? (
