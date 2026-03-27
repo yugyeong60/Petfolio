@@ -14,6 +14,7 @@ import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
+import com.ssafy.petfolio.global.common.dto.SyncTransactionResponse;
 import com.ssafy.petfolio.global.common.service.AiAsyncService;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
@@ -28,10 +29,7 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -48,7 +46,7 @@ public class TransactionService {
     private final TransactionDetailRepository transactionDetailRepository;
 
     @Transactional
-    public int syncTransactions(Integer userId, Integer cardId) {
+    public SyncTransactionResponse syncTransactions(Integer userId, Integer cardId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
         Card card = cardRepository.findById(cardId)
@@ -62,9 +60,9 @@ public class TransactionService {
         );
         List<SsafyTransactionHistoryResponse.TransactionDto> ssafyTransactions = response.getRec().getTransactionList();
 
-        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) return 0;
+        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) return new SyncTransactionResponse(0, null);
 
-        // 최근 1달치 고유번호만 뽑아서 리스트로 만듦
+        // 최근 1달치 고유번호만 뽑아서 리스트로 만듦`
         List<String> ssafyUniqueNos = ssafyTransactions.stream()
                 .map(SsafyTransactionHistoryResponse.TransactionDto::getTransactionUniqueNo)
                 .toList();
@@ -79,18 +77,16 @@ public class TransactionService {
                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
                 .toList();
 
-        if (targetTransactions.isEmpty()) return 0;
+        if (targetTransactions.isEmpty()) {
+            return new SyncTransactionResponse(0, null);
+        }
+
+        String jobId = UUID.randomUUID().toString();
 
         List<Transaction> newTransactions = targetTransactions.stream()
                 .map(tx -> Transaction.builder()
-                        .card(card)
-                        .amount(Long.valueOf(tx.getTransactionBalance()))
-                        .transactionUniqueNo(tx.getTransactionUniqueNo())
-                        .isPetExpense(false)
-                        .isClassified(false)
+                        /* ... 엔티티 매핑 ... */
                         .isAiClassified(false)
-                        .merchantName(tx.getMerchantName())
-                        .transactionDate(LocalDateTime.parse(tx.getTransactionDate() + tx.getTransactionTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
                         .build()
                 ).toList();
 
@@ -104,10 +100,12 @@ public class TransactionService {
         AiBatchAnalyzeRequest aiRequest = new AiBatchAnalyzeRequest(user.getId().toString(), aiTxInfos);
         List<Long> savedIds = newTransactions.stream().map(Transaction::getId).toList();
 
-        aiBatchAsyncService.processAiBatchAnalysis(aiRequest, savedIds);
+        aiBatchAsyncService.processAiBatchAnalysis(aiRequest, savedIds, jobId);
 
-        log.info("[Sync] 총 {}건 DB 1차 저장 완료. AI 분류는 백그라운드 진행 중.", newTransactions.size());
-        return newTransactions.size();
+        log.info("[Sync] 총 {}건 DB 1차 저장 완료. JobId: {}", newTransactions.size(), jobId);
+
+        // 🚀 3. 프론트에 개수랑 jobId 던져줌
+        return new SyncTransactionResponse(newTransactions.size(), jobId);
     }
 
     @Transactional(readOnly = true)

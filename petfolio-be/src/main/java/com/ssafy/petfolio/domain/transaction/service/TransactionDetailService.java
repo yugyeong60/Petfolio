@@ -329,7 +329,7 @@ public class TransactionDetailService {
                         topCategoryList.get(0).getTotalAmount()
                 );
 
-        // 4. 누적합(Cumulative Sum) 그래프 데이터 계산 (내가 만든 꿀 유틸 메서드 호출!)
+        // 4. 누적합(Cumulative Sum) 그래프 데이터 계산
         int currentMonthLastDay = currentStart.toLocalDate().lengthOfMonth();
         int lastMonthLastDay = lastStart.toLocalDate().lengthOfMonth();
 

@@ -41,8 +41,8 @@ public class AiAsyncService {
 
     @Async
     @Transactional
-    public void processAiBatchAnalysis(AiBatchAnalyzeRequest aiRequest, List<Long> savedTransactionIds) {
-        log.info("🤖 [Async] 백그라운드 AI 배치 분석 시작... (대상: {}건)", aiRequest.transactions().size());
+    public void processAiBatchAnalysis(AiBatchAnalyzeRequest aiRequest, List<Long> savedTransactionIds, String jobId) {
+        log.info("🤖 [Async] 백그라운드 AI 배치 분석 시작... (jobId: {})", jobId);
 
         try {
             List<AiAnalyzeResponse> aiResponses = aiAnalysisClient.analyzeTransactionBatch(aiRequest);
@@ -74,15 +74,15 @@ public class AiAsyncService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    log.info("📡 DB 커밋 완료. 프론트엔드로 리렌더링 SSE 이벤트 발송!");
-                    sseService.sendToClient(aiRequest.userUuid(), "AI_SYNC_COMPLETE", "Done");
+                    log.info("📡 DB 커밋 완료. 프론트엔드로 리렌더링 SSE 이벤트 발송! (jobId: {})", jobId);
+
+                    sseService.sendToClient(jobId, "AI_SYNC_COMPLETE", "Done");
                 }
             });
 
         } catch (Exception e) {
-            log.error("🚨 [Async] AI 배치 분석 중 에러 발생!", e);
-            // 에러 났을 때 프론트가 무한 로딩에 안 빠지도록 에러 이벤트 발송!
-            sseService.sendToClient(aiRequest.userUuid(), "AI_SYNC_ERROR", "AI 분석 실패");
+            log.error("🚨 [Async] AI 배치 분석 중 에러 발생! (jobId: {})", jobId, e);
+            sseService.sendToClient(jobId, "AI_SYNC_ERROR", "AI 분석 실패");
         }
     }
 }

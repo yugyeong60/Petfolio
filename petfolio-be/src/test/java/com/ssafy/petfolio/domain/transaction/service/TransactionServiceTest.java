@@ -18,6 +18,7 @@ import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.dto.SyncTransactionResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
@@ -102,11 +103,11 @@ class TransactionServiceTest {
                 .thenReturn(List.of("TX-1001"));
 
         // when
-        int syncedCount = transactionService.syncTransactions(userId, cardId);
+        SyncTransactionResponse response = transactionService.syncTransactions(userId, cardId);
 
         // then
         // 총 2건 중 TX-1001은 걸러지고, TX-1002 1건만 저장되어야 함
-        assertThat(syncedCount).isEqualTo(1);
+        assertThat(response.syncCount()).isEqualTo(1);
 
         // saveAll이 1개의 데이터를 가진 리스트로 딱 한 번 호출되었는지 검증
         verify(transactionRepository, times(1))
@@ -145,10 +146,10 @@ class TransactionServiceTest {
                 .thenReturn(mockResponse);
 
         // when
-        int syncedCount = transactionService.syncTransactions(userId, cardId);
+        SyncTransactionResponse response = transactionService.syncTransactions(userId, cardId);
 
         // then
-        assertThat(syncedCount).isEqualTo(0);
+        assertThat(response.syncCount()).isEqualTo(0);
         verify(transactionRepository, never()).saveAll(any());
     }
 

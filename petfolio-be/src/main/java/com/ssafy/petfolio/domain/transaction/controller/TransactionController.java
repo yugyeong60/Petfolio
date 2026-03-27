@@ -4,22 +4,24 @@ import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
 import com.ssafy.petfolio.domain.transaction.service.TransactionService;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
+import com.ssafy.petfolio.global.common.dto.SyncTransactionResponse;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
+import com.ssafy.petfolio.global.common.service.SseService;
 import com.ssafy.petfolio.global.security.auth.CustomUserDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Pageable;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 
 @Tag(name = "Transaction", description = "거래 내역(가계부) API")
@@ -29,18 +31,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class TransactionController {
 
     private final TransactionService transactionService;
+    private final SseService sseService;
 
     @Operation(summary = "거래 내역 동기화", description = "카드사로부터 사용자의 결제 내역을 동기화합니다.")
     @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공")})
     @PostMapping("/sync")
-    public ResponseEntity<ApiResponse<Integer>> syncTransactions(
+    public ResponseEntity<ApiResponse<SyncTransactionResponse>> syncTransactions(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam Integer cardId) {
 
         // 동기화 서비스 호출
-        int syncedCount = transactionService.syncTransactions(userDetails.getUserId(), cardId);
+        SyncTransactionResponse response = transactionService.syncTransactions(userDetails.getUserId(), cardId);
 
-        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS, syncedCount));
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.CARD_LINK_SUCCESS, response));
     }
 
     @Operation(summary = "카드별 결제 내역 조회", description = "특정 카드의 결제 내역을 무한 스크롤로 조회합니다. (최신순 정렬 고정)")
@@ -89,4 +92,14 @@ public class TransactionController {
         return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.SUCCESS));
     }
 
+    @Operation(summary = "결제 동기화 작업 상태 SSE 구독", description = "동기화 API 호출 후 반환된 jobId로 AI 분류 완료 상태를 구독합니다.")
+    @ApiResponses({@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "구독 성공")})
+    @GetMapping(value = "/sync/{jobId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public ResponseEntity<SseEmitter> subscribeToSyncJob(@PathVariable String jobId) {
+
+        // 기존 Pet 쪽에서 쓰던 기본 타임아웃(DEFAULT_TIMEOUT) 적용된 메서드 호출
+        SseEmitter emitter = sseService.subscribe(jobId);
+
+        return ResponseEntity.ok(emitter);
+    }
 }

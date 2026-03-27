@@ -1,10 +1,8 @@
 package com.ssafy.petfolio.global.common;
 
-import com.ssafy.petfolio.domain.transaction.dto.request.AiAnalyzeRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.AiBatchAnalyzeRequest;
 import com.ssafy.petfolio.domain.transaction.dto.request.AiFeedbackRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.AiAnalyzeResponse;
-import com.ssafy.petfolio.domain.transaction.dto.response.AiBatchAnalyzeResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
