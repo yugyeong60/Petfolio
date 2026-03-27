@@ -185,6 +185,20 @@ export const PetDetailView: React.FC<PetDetailViewProps> = ({ pet, onDeleted, on
                       <span className="text-[0.85rem] font-semibold text-gray-500 truncate">
                         {selectedPet.birthdate || '생일 입력'} · {selectedPet.breed || '종 미입력'}
                       </span>
+                      {/* 수동 태그 (메모) 개별 표시 */}
+                      {selectedPet.memo && (() => {
+                        const tags = selectedPet.memo.split(',').map(t => t.trim()).filter(Boolean);
+                        if (tags.length === 0) return null;
+                        return (
+                          <div className="flex flex-wrap gap-1.5 mt-1">
+                            {tags.map((tag, idx) => (
+                              <span key={idx} className="inline-flex items-center px-2.5 py-1 rounded-full text-[0.65rem] font-bold bg-gray-100 text-gray-600">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </motion.div>
                   )}
                 </AnimatePresence>

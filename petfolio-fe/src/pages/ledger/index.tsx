@@ -40,7 +40,11 @@ const genSubId = () => `sub-${subItemId++}`;
 const groupDetailsToTransactions = (details: DailyLedgerDetail[], myNickname: string, myUserId: number): TransactionItem[] => {
   const groups = new Map<string, DailyLedgerDetail[]>();
   for (const d of details) {
-    const key = `${d.merchantName}__${(d as any).payerId || d.payerName}`;
+    // 수동 입력 거래는 각각 개별 표시 (그룹핑하지 않음)
+    const isManual = d.merchantName === '수동 입력' || d.merchantName === '직접 등록';
+    const key = isManual
+      ? `manual__${d.transactionId ?? d.detailId ?? Math.random()}`
+      : `${d.merchantName}__${(d as any).payerId || d.payerName}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(d);
   }
@@ -486,6 +490,7 @@ export default function LedgerPage({ initialSummary }: LedgerPageProps) {
               onClose={handleClose}
               onAdd={() => setViewMode('add')}
               onEdit={handleEdit}
+              onDateChange={fetchDailyDetail}
               onDelete={async (txId) => {
                 if (window.confirm('이 내역을 삭제하시겠습니까?')) {
                   try {

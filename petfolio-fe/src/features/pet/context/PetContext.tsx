@@ -106,13 +106,13 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return original?.imageUrl;
   }, [stickerImages]);
 
-  // 유효 페이지 진입 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
+  // 유효 페이지 진입 시 호출 (NO_FETCH_PAGES에서는 스킵, 이미 로드됐으면 스킵)
   useEffect(() => {
     if (NO_FETCH_PAGES.includes(router.pathname)) {
       setLoading(false);
       return;
     }
-    if (!hasFetched.current) {
+    if (pets.length === 0 && !hasFetched.current) {
       hasFetched.current = true;
       fetchPets();
     }

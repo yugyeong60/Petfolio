@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/shared/components/common';
 import type { TransactionAddFormProps, SubItem } from '../types';
 
@@ -83,6 +83,15 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
   );
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
+  const [shakeId, setShakeId] = useState<string | null>(null);
+  const [overLimitId, setOverLimitId] = useState<string | null>(null);
+
+  const triggerShake = useCallback((itemId: string) => {
+    setShakeId(itemId);
+    setOverLimitId(itemId);
+    setTimeout(() => setShakeId(null), 500);
+    setTimeout(() => setOverLimitId(null), 2500);
+  }, []);
 
   const initialSnapshot = useMemo(() => {
     if (!initialItems || initialItems.length === 0) return null;
@@ -162,6 +171,14 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
         .amount-input[type=number] {
           -moz-appearance: textfield;
         }
+        @keyframes shakeAmount {
+          0%, 100% { transform: translateX(0); }
+          10%, 50%, 90% { transform: translateX(-4px); }
+          30%, 70% { transform: translateX(4px); }
+        }
+        .shake-amount {
+          animation: shakeAmount 0.4s ease-in-out;
+        }
       `}</style>
     <div className="flex flex-col w-full bg-pet-surface rounded-xl border border-pet-border overflow-visible">
 
@@ -191,7 +208,7 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
             <span className={`text-[2.5rem] font-extrabold tracking-tight leading-none transition-colors duration-300 ${
               totalAmount > 0 ? 'text-pet-text' : 'text-pet-text-muted/30'
             }`}>
-              {totalAmount > 0 ? `-${new Intl.NumberFormat('ko-KR').format(totalAmount)}원` : '0원'}
+              {totalAmount > 0 ? `${new Intl.NumberFormat('ko-KR').format(totalAmount)}원` : '0원'}
             </span>
             {limitAmount != null && limitAmount > 0 && (
               <span className={`mt-2 text-xs ${isOverLimit ? 'text-red-500 font-bold' : 'text-pet-text-muted'}`}>
@@ -295,29 +312,41 @@ const TransactionAddForm: React.FC<TransactionAddFormProps> = ({
 
             {}
             <div
-              className="flex items-center justify-between px-5 py-4 border-t border-pet-border/30 cursor-pointer hover:bg-pet-badge-bg/30 transition-colors rounded-b-xl"
-              onClick={() => setEditingAmountId(editingAmountId === item.id ? null : item.id)}
+              className={`flex flex-col border-t border-pet-border/30 rounded-b-xl ${shakeId === item.id ? 'shake-amount' : ''}`}
             >
-              <span className="text-sm text-pet-text-muted">얼마나</span>
-              {editingAmountId === item.id ? (
-                <input
-                  type="number"
-                  max={100000000}
-                  value={item.amount || ''}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    updateField(item.id, 'amount', val > 100000000 ? 100000000 : Math.max(0, val));
-                  }}
-                  onBlur={() => setEditingAmountId(null)}
-                  onKeyDown={(e) => e.key === 'Enter' && setEditingAmountId(null)}
-                  autoFocus
-                  className="w-32 text-sm font-semibold text-pet-text text-right bg-transparent border-b-2 border-pet-brown outline-none amount-input"
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-                <span className={`text-sm font-semibold ${item.amount > 0 ? 'text-pet-text' : 'text-pet-text-muted'}`}>
-                  {item.amount > 0 ? `${new Intl.NumberFormat('ko-KR').format(item.amount)}원` : '0원'}
-                </span>
+              <div
+                className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-pet-badge-bg/30 transition-colors"
+                onClick={() => setEditingAmountId(editingAmountId === item.id ? null : item.id)}
+              >
+                <span className={`text-sm ${overLimitId === item.id ? 'text-red-500 font-bold' : 'text-pet-text-muted'}`}>얼마나</span>
+                {editingAmountId === item.id ? (
+                  <input
+                    type="number"
+                    value={item.amount || ''}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= 100000000) {
+                        triggerShake(item.id);
+                        return;
+                      }
+                      updateField(item.id, 'amount', Math.max(0, val));
+                    }}
+                    onBlur={() => setEditingAmountId(null)}
+                    onKeyDown={(e) => e.key === 'Enter' && setEditingAmountId(null)}
+                    autoFocus
+                    className={`w-32 text-sm font-semibold text-right bg-transparent border-b-2 outline-none amount-input ${overLimitId === item.id ? 'text-red-500 border-red-500' : 'text-pet-text border-pet-brown'}`}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ) : (
+                  <span className={`text-sm font-semibold ${item.amount > 0 ? 'text-pet-text' : 'text-pet-text-muted'}`}>
+                    {item.amount > 0 ? `${new Intl.NumberFormat('ko-KR').format(item.amount)}원` : '0원'}
+                  </span>
+                )}
+              </div>
+              {overLimitId === item.id && (
+                <div className="px-5 pb-3 -mt-1 text-xs font-bold text-red-500 text-right">
+                  1억 이상은 입력할 수 없습니다
+                </div>
               )}
             </div>
           </div>

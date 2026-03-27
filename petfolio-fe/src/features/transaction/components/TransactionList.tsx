@@ -1,40 +1,9 @@
 import React, { useState } from 'react';
-import { Badge } from '@/shared/components/common';
 import type { TransactionItem, TransactionListProps } from '../types';
+import { CATEGORY_COLORS } from '@/shared/constants/categories';
 
 const formatAmount = (amount: number): string =>
-  `-${new Intl.NumberFormat('ko-KR').format(amount)}원`;
-
-const buildDescription = (tx: TransactionItem): React.ReactNode => {
-  const whoBadge = (
-    <Badge color="green" size="xsmall">{tx.recordedBy || '누군가'}</Badge>
-  );
-  const petBadges = tx.isPet && tx.pets.length > 0
-    ? tx.pets.map((pet) => <Badge key={pet} color="blue" size="xsmall">{pet}</Badge>)
-    : null;
-  const catBadge = (
-    <Badge color="grey" size="xsmall">{tx.category}</Badge>
-  );
-
-  if (petBadges) {
-
-    const getEulReul = (str: string): string => {
-      const lastChar = str.charAt(str.length - 1);
-      const code = lastChar.charCodeAt(0);
-      if (code < 0xAC00 || code > 0xD7A3) return '를';
-      return (code - 0xAC00) % 28 !== 0 ? '을' : '를';
-    };
-
-    const suffix = getEulReul(tx.category);
-
-    const placeCategories = ['병원', '병원/의료'];
-    if (placeCategories.includes(tx.category)) {
-      return <>{whoBadge}가 {petBadges}{getEulReul(tx.pets[tx.pets.length - 1] || '')} {catBadge}에 데려갔어요</>;
-    }
-
-    return <>{whoBadge}가 {petBadges}에게 {catBadge}{suffix} 사줬어요</>;
-  }
-};
+  `${new Intl.NumberFormat('ko-KR').format(amount)}원`;
 
 const TransactionList: React.FC<TransactionListProps> = ({
   transactions,
@@ -55,54 +24,77 @@ const TransactionList: React.FC<TransactionListProps> = ({
 
   return (
     <div className={`flex flex-col ${className}`}>
-      {transactions.map((tx, index) => {
-        const iconUrl = tx.iconSrc || categoryIcons[tx.category] || null;
+      {transactions.map((tx) => {
         const isActive = activeId === tx.id;
-
         const isMine = tx.recordedBy === '나' || !tx.recordedBy;
+        const catColor = CATEGORY_COLORS[tx.category] || tx.categoryColor || '#888';
+        const isPetExpense = tx.isPet && tx.pets.length > 0;
+
+        // 설명 텍스트 생성
+        const descParts: string[] = [];
+        if (tx.category) descParts.push(tx.category);
+        if (tx.time) descParts.push(tx.time);
 
         return (
           <div key={tx.id}>
             {!isActive ? (
-
               <div
-                className={`flex items-center gap-3 py-3 px-1 rounded-lg transition-colors duration-150 cursor-pointer ${
-                  isMine
-                    ? 'bg-[#EFF6FF] border-l-[3px] border-l-[#3B82F6] pl-3 hover:bg-[#DBEAFE]'
-                    : 'hover:bg-pet-badge-bg/50'
-                }`}
+                className="px-3.5 py-3 cursor-pointer transition-colors flex items-center gap-2.5"
+                style={{
+                  background: isMine ? 'linear-gradient(135deg, #e8f5e9, #f1f8e9)' : '#fff',
+                  borderBottom: '1px solid #f0f0f2',
+                }}
                 onClick={() => (isMine && (onEdit || onDelete)) && setActiveId(tx.id)}
               >
-                <div className="flex items-center gap-2 shrink-0">
-                  <div
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: tx.categoryColor || '#8B7355' }}
-                  />
-                  {iconUrl && (
-                    <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                      <img src={iconUrl} alt={tx.category} className="w-10 h-10 object-contain" />
-                    </div>
-                  )}
-                </div>
+                {/* 왼쪽 컬러 바 */}
+                <div
+                  className="w-[3px] h-5 rounded-full shrink-0"
+                  style={{ backgroundColor: isMine ? '#4CAF50' : '#e0e0e0' }}
+                />
 
+                {/* 스티커 아이콘 */}
+                {tx.iconSrc && (
+                  <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                    <img src={tx.iconSrc} alt={tx.category} className="w-10 h-10 object-contain" />
+                  </div>
+                )}
+
+                {/* 상점명 + 설명 */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-pet-text truncate">{tx.store}</p>
-                  <div className="flex items-center gap-0.5 mt-1 flex-wrap text-xs text-pet-text-muted">
-                    {buildDescription(tx)}
+                  <div className="text-[0.82em] font-semibold text-[var(--color-pet-text-dark,#1a1a1a)]">
+                    {tx.store}
+                  </div>
+                  <div className="text-[0.65em] mt-px text-[var(--color-pet-text-secondary,#999)]">
+                    {descParts.join(' · ') || '미분류'}
+                    {isPetExpense && tx.pets.length > 0 && (
+                      <> · {tx.pets.join(', ')}</>
+                    )}
                   </div>
                 </div>
 
-                <span className="text-sm font-semibold text-pet-text shrink-0 whitespace-nowrap">
-                  {formatAmount(tx.amount)}
-                </span>
+                {/* 금액 + 배지 */}
+                <div className="flex items-center gap-2">
+                  <div className="text-[0.85em] font-bold text-[var(--color-pet-text-dark,#1a1a1a)]">
+                    {formatAmount(tx.amount)}
+                  </div>
+                  {isPetExpense ? (
+                    <span className="text-[0.55em] px-1.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] font-bold border border-[#A5D6A7]">
+                      반려동물
+                    </span>
+                  ) : (
+                    <span className="text-[0.55em] px-1.5 py-0.5 rounded-full bg-[#FFF3E0] text-[#E65100] font-bold border border-[#FFB74D]">
+                      일반
+                    </span>
+                  )}
+                </div>
               </div>
             ) : (
-
-              <div className="flex items-center gap-2 py-3 px-1 rounded-lg bg-pet-badge-bg transition-all duration-200">
+              /* 수정/삭제 액션 모드 */
+              <div className="flex items-center gap-2 py-3 px-3.5" style={{ background: '#f5f5f5', borderBottom: '1px solid #f0f0f2' }}>
                 {isMine && onEdit && (
                   <button
                     type="button"
-                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-pet-surface border border-pet-border text-sm font-medium text-pet-text cursor-pointer hover:bg-pet-grid transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white border border-[#e0e0e0] text-sm font-medium text-[var(--color-pet-text-dark)] cursor-pointer hover:bg-gray-50 transition-colors"
                     onClick={() => {
                       onEdit(tx);
                       setActiveId(null);
@@ -114,7 +106,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 {isMine && onDelete && (
                   <button
                     type="button"
-                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-pet-surface border border-pet-red/20 text-sm font-medium text-pet-red cursor-pointer hover:bg-pet-red/5 transition-colors"
+                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white border border-[#ef9a9a] text-sm font-medium text-[#e53935] cursor-pointer hover:bg-red-50 transition-colors"
                     onClick={() => {
                       onDelete(tx.id);
                       setActiveId(null);
@@ -125,16 +117,12 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 )}
                 <button
                   type="button"
-                  className="px-3 py-2.5 rounded-lg bg-pet-surface border border-pet-border text-sm font-medium text-pet-text-muted cursor-pointer hover:bg-pet-grid transition-colors"
+                  className="px-3 py-2.5 rounded-lg bg-white border border-[#e0e0e0] text-sm font-medium text-gray-400 cursor-pointer hover:bg-gray-50 transition-colors"
                   onClick={() => setActiveId(null)}
                 >
                   ✕
                 </button>
               </div>
-            )}
-
-            {index < transactions.length - 1 && (
-              <div className="h-px bg-pet-border ml-16" />
             )}
           </div>
         );
@@ -145,4 +133,3 @@ const TransactionList: React.FC<TransactionListProps> = ({
 
 TransactionList.displayName = 'TransactionList';
 export default TransactionList;
-undefined
