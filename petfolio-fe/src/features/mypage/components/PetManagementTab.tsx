@@ -16,6 +16,10 @@ import type { PetItem, PetDetailData } from '@/features/group/types/pet';
 import { PetDetailView } from './PetDetailView';
 import dogDefault from '@/shared/components/ui/default/dog_default.png';
 import catDefault from '@/shared/components/ui/default/cat_default.png';
+import dogHealtyIcon from '@/shared/components/ui/menu/dog_healty.png';
+import catHospitalIcon from '@/shared/components/ui/category/cat_hospital.png';
+
+
 
 
 
@@ -114,7 +118,15 @@ export function PetManagementTab() {
                     display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '2px solid white'
                   }}>
                     {hasSticker ? (
-                      <img src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <Image 
+                        src={getStickerByCategory(p.id, STICKER_CATEGORIES.GROOMING) || ''} 
+                        alt={p.name} 
+                        width={60} 
+                        height={60} 
+                        className="w-full h-full object-cover"
+                        unoptimized
+                      />
+
                     ) : (
                       <Image 
                         src={p.species === 'DOG' ? dogDefault : catDefault} 
@@ -183,14 +195,33 @@ export function PetManagementTab() {
                                   className="w-full p-4 flex items-center justify-between transition-colors hover:bg-gray-100/50 active:bg-gray-100 cursor-pointer border-none bg-transparent"
                                 >
                                   <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-emerald-50 bg-opacity-80 flex items-center justify-center shrink-0">
-                                      <span className="text-[1.2rem]">🩺</span>
-                                    </div>
+                                      {(() => {
+                                        // 3: MEDICAL/Hospital category
+                                        const petId = currentPetTyped?.id || 0;
+                                        const stickers = stickerImages[petId];
+                                        const aiSticker = stickers?.find(s => s.categoryId === 3)?.imageUrl;
+                                        const defaultIcon = currentPetTyped?.species === 'DOG' ? dogHealtyIcon : catHospitalIcon;
+                                        
+                                        return (
+                                          <div className="w-10 h-10 rounded-full bg-emerald-50 bg-opacity-80 flex items-center justify-center shrink-0 overflow-hidden">
+                                            <Image 
+                                              src={aiSticker || defaultIcon} 
+                                              alt="Health" 
+                                              width={30} 
+                                              height={30}
+                                              className="object-contain"
+                                              unoptimized={!!aiSticker}
+                                            />
+                                          </div>
+                                        );
+
+                                      })()}
                                     <div className="flex flex-col items-start gap-0.5 text-left">
                                       <span className="font-bold text-gray-800 text-[1rem] leading-snug">이건 하셨나요?<br/>반려동물 체크리스트!</span>
                                     </div>
                                   </div>
                                   <div className="flex items-center gap-2">
+
                                     {lifeCycleData?.currentStageName && (
                                         <Badge size="small" color="green" variant="fill" className="!bg-[#8FBC8F] !text-white !rounded-full px-2 py-0.5 font-bold shadow-sm">
                                             {lifeCycleData.currentStageName.split(' ')[0]}

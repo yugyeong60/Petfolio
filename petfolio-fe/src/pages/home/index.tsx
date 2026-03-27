@@ -95,8 +95,16 @@ export default function HomePage() {
   const [ledgerTopCategory, setLedgerTopCategory] = useState<string | null>(null);
 
   // Health / Lifecycle Data
-  const { selectedStage, currentPet } = useLifeCycleData();
-  const { stickerImages, getOriginalImage } = usePets();
+  const { selectedStage, currentPet, setSelectedPetIndex } = useLifeCycleData();
+  const { pets, stickerImages, getOriginalImage, mainPetId } = usePets();
+
+  // mainPetId에 따라 홈 화면의 기본 펫 설정
+  useEffect(() => {
+    if (pets.length > 0) {
+      const idx = mainPetId ? pets.findIndex(p => p.id === mainPetId) : 0;
+      setSelectedPetIndex(idx >= 0 ? idx : 0);
+    }
+  }, [pets, mainPetId, setSelectedPetIndex]);
 
 
   // 현재 선택된 펫의 스티커들

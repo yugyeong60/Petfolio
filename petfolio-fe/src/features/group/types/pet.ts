@@ -49,7 +49,7 @@ export interface PetDetailData extends PetRegisterItem {
     imageUrl?: string;     // 프론트 편의용 alias
 }
 
-export type UpdatePetRequest = Partial<PetRegisterItem>;
+export type UpdatePetRequest = Partial<PetRegisterItem> & { image_url?: string };
 
 export interface LifeCycleRequest {
     breed: string;
