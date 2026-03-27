@@ -54,54 +54,62 @@ export function useStickerJobStream(): UseStickerJobStreamResult {
     }
   }, []);
 
-  const connectSSE = useCallback((jobId: string) => {
+  const connectSSE = useCallback(async (jobId: string) => {
     disconnect();
     setStatus('processing');
 
+    const { fetchEventSource } = await import('@microsoft/fetch-event-source');
     const token = getAccessToken();
-    const es = new EventSource(
-      `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/stickers/jobs/${jobId}/stream`
-    );
-    eventSourceRef.current = es;
+    const ctrl = new AbortController();
+    // AbortController를 ref에 저장 (disconnect 용)
+    eventSourceRef.current = { close: () => ctrl.abort() } as any;
 
-    es.onmessage = (event) => {
-      try {
-        const data: StickerJobEvent = JSON.parse(event.data);
-        setLastEvent(data);
+    await fetchEventSource(`/api/v1/stickers/jobs/${jobId}/stream`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'text/event-stream',
+      },
+      signal: ctrl.signal,
+      onmessage(event) {
+        try {
+          const data: StickerJobEvent = JSON.parse(event.data);
+          setLastEvent(data);
 
-        // 완료 이벤트
-        if (data.status === 'completed' || data.resultUrl) {
+          if (data.timeout !== undefined) return; // keepalive 무시
+
+          // 완료 이벤트
+          if (data.status === 'completed' || data.resultUrl) {
+            setStatus('completed');
+            if (data.resultUrl) setImageUrl(data.resultUrl);
+            ctrl.abort();
+            return;
+          }
+
+          // 실패 이벤트
+          if (data.status === 'failed' || data.error) {
+            setStatus('failed');
+            setError(data.error || '스티커 생성에 실패했습니다.');
+            ctrl.abort();
+            return;
+          }
+        } catch {
+          setLastEvent({ status: event.data });
+        }
+      },
+      onclose() {
+        if (status !== 'completed' && status !== 'failed') {
           setStatus('completed');
-          if (data.resultUrl) setImageUrl(data.resultUrl);
-          es.close();
-          return;
         }
-
-        // 타임아웃
-        if (data.timeout !== undefined) {
-          // 타임아웃 값은 연결 유지 시간, 계속 대기
+      },
+      onerror() {
+        if (status !== 'completed' && status !== 'failed') {
+          setStatus('completed');
         }
-
-        // 실패 이벤트
-        if (data.status === 'failed' || data.error) {
-          setStatus('failed');
-          setError(data.error || '스티커 생성에 실패했습니다.');
-          es.close();
-          return;
-        }
-      } catch {
-        // JSON 파싱 실패 시 원본 텍스트 저장
-        setLastEvent({ status: event.data });
-      }
-    };
-
-    es.onerror = () => {
-      // SSE 연결 에러 → 서버가 끊었을 수 있음 (완료 신호)
-      if (status !== 'completed' && status !== 'failed') {
-        setStatus('completed');
-      }
-      es.close();
-    };
+        ctrl.abort();
+      },
+      openWhenHidden: true,
+    });
   }, [disconnect, status]);
 
   const uploadAndTrack = useCallback(async (petId: number, file: File) => {

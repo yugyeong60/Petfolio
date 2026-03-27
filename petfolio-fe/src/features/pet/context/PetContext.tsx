@@ -184,7 +184,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return;
       }
 
-      // SSE 연결
+      // SSE 연결 (직통 - fetch-event-source)
       setStickerStatus(prev => ({ ...prev, [petId]: 'processing' }));
 
       // 기존 연결 해제
@@ -192,62 +192,15 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         eventSourcesRef.current[petId].close();
       }
 
+      const { fetchEventSource } = await import('@microsoft/fetch-event-source');
       const token = getAccessToken();
-      const es = new EventSource(
-        `/front-sse-proxy?token=${encodeURIComponent(token || '')}&streamPath=/api/v1/stickers/jobs/${jobId}/stream`
-      );
-      eventSourcesRef.current[petId] = es;
+      const ctrl = new AbortController();
 
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
+      // AbortController를 eventSourcesRef에 저장 (정리용)
+      eventSourcesRef.current[petId] = { close: () => ctrl.abort() } as any;
 
-          // timeout(keepalive) 메시지는 무시하고 계속 대기
-          if (data.timeout !== undefined) {
-            console.log('[스티커 SSE] keepalive 수신, 계속 대기...');
-            return;
-          }
-
-          // 완료: 스티커 URL 수신
-          if (data.status === 'completed' || data.resultUrl || data.url) {
-            setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
-            es.close();
-            delete eventSourcesRef.current[petId];
-            
-            // 완료 시 팝업 띄우기
-            setPets(currentPets => {
-              const petName = currentPets.find(p => p.id === petId)?.name || '반려동물';
-              setCompletedPet({ id: petId, name: petName });
-              return currentPets;
-            });
-
-            // 완료 시 전체 스티커 목록 다시 로드 (9개 전체)
-            fetchStickers(petId);
-            return;
-          }
-
-          // 실패
-          if (data.status === 'failed' || data.error) {
-            setStickerStatus(prev => ({ ...prev, [petId]: 'failed' }));
-            es.close();
-            delete eventSourcesRef.current[petId];
-            return;
-          }
-        } catch {
-          // 파싱 실패 무시
-        }
-      };
-
-      es.onerror = () => {
-        // 백엔드가 연결을 닫음 = 스티커 생성 완료 신호
-        console.log('[스티커 SSE] 연결 종료 → 스티커 갱신');
-        setStickerStatus(prev => {
-          if (prev[petId] === 'processing') {
-            return { ...prev, [petId]: 'completed' };
-          }
-          return prev;
-        });
-        es.close();
+      const onStickerComplete = () => {
+        setStickerStatus(prev => ({ ...prev, [petId]: 'completed' }));
         delete eventSourcesRef.current[petId];
 
         // 완료 시 팝업 띄우기
@@ -257,15 +210,15 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return currentPets;
         });
 
-        // 스티커 폴링 재시도: 2초마다 최대 10회까지 스티커 로드 시도
+        // 스티커 폴링 재시도: 2초마다 최대 15회까지 스티커 로드 시도
         let retryCount = 0;
         const pollStickers = setInterval(async () => {
           retryCount++;
-          console.log(`[스티커 SSE] 스티커 로드 시도 ${retryCount}/10`);
+          console.log(`[스티커 SSE] 스티커 로드 시도 ${retryCount}/15`);
           try {
-            const token = getAccessToken();
+            const t = getAccessToken();
             const headers: Record<string, string> = {};
-            if (token) headers['Authorization'] = `Bearer ${token}`;
+            if (t) headers['Authorization'] = `Bearer ${t}`;
             const res = await fetch(`/api/v1/stickers/${petId}/image`, {
               method: 'GET', credentials: 'include', headers,
             });
@@ -279,12 +232,50 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               }
             }
           } catch {}
-          if (retryCount >= 10) {
+          if (retryCount >= 15) {
             clearInterval(pollStickers);
-            fetchStickers(petId); // 마지막 시도
+            fetchStickers(petId);
           }
         }, 2000);
       };
+
+      fetchEventSource(`/api/v1/stickers/jobs/${jobId}/stream`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'text/event-stream',
+        },
+        signal: ctrl.signal,
+        onmessage(event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.timeout !== undefined) return; // keepalive 무시
+
+            // 완료: 스티커 URL 수신
+            if (data.status === 'completed' || data.resultUrl || data.url) {
+              ctrl.abort();
+              onStickerComplete();
+              return;
+            }
+            // 실패
+            if (data.status === 'failed' || data.error) {
+              setStickerStatus(prev => ({ ...prev, [petId]: 'failed' }));
+              ctrl.abort();
+              return;
+            }
+          } catch {}
+        },
+        onclose() {
+          console.log('[스티커 SSE] 연결 종료 → 스티커 갱신');
+          onStickerComplete();
+        },
+        onerror() {
+          console.log('[스티커 SSE] 에러 발생 → 스티커 갱신');
+          ctrl.abort();
+          onStickerComplete();
+        },
+        openWhenHidden: true,
+      });
 
     } catch (err) {
       console.error('[스티커 업로드 실패]', err);
