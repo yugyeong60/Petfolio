@@ -162,34 +162,6 @@ export default function AccountPage() {
                 },
                 openWhenHidden: true, // 탭이 백그라운드여도 연결 유지
               });
-
-              // 폴링 안전장치: 3초마다 갱신 시도
-              const pollInterval = setInterval(async () => {
-                if (sseResolved) {
-                  clearInterval(pollInterval);
-                  return;
-                }
-                try {
-                  const freshData = await getTransactions(numericId);
-                  const content = freshData.data?.content || [];
-                  const hasClassified = content.some((tx: any) => tx.isClassified || tx.isPetExpense);
-                  if (hasClassified) {
-                    setTxList(content);
-                    sseResolved = true;
-                    ctrl.abort();
-                    clearInterval(pollInterval);
-                  }
-                } catch {}
-              }, 3000);
-
-              // 최종 안전장치: 30초 후 무조건 갱신
-              setTimeout(async () => {
-                clearInterval(pollInterval);
-                ctrl.abort();
-                if (!sseResolved) {
-                  await refreshTxList();
-                }
-              }, 30000);
             }
           } catch (syncErr) {
 
