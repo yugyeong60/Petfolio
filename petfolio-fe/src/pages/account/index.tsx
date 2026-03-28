@@ -132,13 +132,23 @@ export default function AccountPage() {
                 },
                 signal: ctrl.signal,
                 onmessage(event) {
-                  try {
-                    const data = JSON.parse(event.data);
-                    if (data.timeout !== undefined) return; // keepalive 무시
-                    console.log('[SSE-Sync] 분류 완료 이벤트 수신:', data);
+                  // 백엔드는 event name으로 상태를 구분함
+                  if (event.event === 'connect') return; // 연결 성공 알림 무시
+
+                  // AI 분류 완료 (event name = "AI_SYNC_COMPLETE")
+                  if (event.event === 'AI_SYNC_COMPLETE') {
+                    console.log('[SSE-Sync] AI 분류 완료 이벤트 수신');
                     ctrl.abort();
                     refreshTxList();
-                  } catch {}
+                    return;
+                  }
+                  // AI 분석 실패 (event name = "AI_SYNC_ERROR")
+                  if (event.event === 'AI_SYNC_ERROR') {
+                    console.log('[SSE-Sync] AI 분석 실패 이벤트 수신');
+                    ctrl.abort();
+                    refreshTxList();
+                    return;
+                  }
                 },
                 onclose() {
                   // 백엔드가 연결을 닫음 = 완료 신호

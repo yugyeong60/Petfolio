@@ -72,29 +72,27 @@ export function useStickerJobStream(): UseStickerJobStreamResult {
       },
       signal: ctrl.signal,
       onmessage(event) {
-        try {
-          const data: StickerJobEvent = JSON.parse(event.data);
-          setLastEvent(data);
+        // 백엔드는 event name으로 상태를 구분함
+        if (event.event === 'connect') return; // 연결 성공 알림 무시
 
-          if (data.timeout !== undefined) return; // keepalive 무시
+        // 완료: 스티커 생성 완료 (event name = "complete")
+        if (event.event === 'complete') {
+          setStatus('completed');
+          // data에 이미지 URL 배열이 들어올 수 있음
+          try {
+            const data = JSON.parse(event.data);
+            if (Array.isArray(data) && data.length > 0) setImageUrl(data[0]);
+          } catch {}
+          ctrl.abort();
+          return;
+        }
 
-          // 완료 이벤트
-          if (data.status === 'completed' || data.resultUrl) {
-            setStatus('completed');
-            if (data.resultUrl) setImageUrl(data.resultUrl);
-            ctrl.abort();
-            return;
-          }
-
-          // 실패 이벤트
-          if (data.status === 'failed' || data.error) {
-            setStatus('failed');
-            setError(data.error || '스티커 생성에 실패했습니다.');
-            ctrl.abort();
-            return;
-          }
-        } catch {
-          setLastEvent({ status: event.data });
+        // 실패: GPU 이미지 생성 실패 (event name = "error")
+        if (event.event === 'error') {
+          setStatus('failed');
+          setError(event.data || '스티커 생성에 실패했습니다.');
+          ctrl.abort();
+          return;
         }
       },
       onclose() {

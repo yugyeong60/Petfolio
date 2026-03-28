@@ -247,23 +247,21 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
         signal: ctrl.signal,
         onmessage(event) {
-          try {
-            const data = JSON.parse(event.data);
-            if (data.timeout !== undefined) return; // keepalive 무시
+          // 백엔드는 event name으로 상태를 구분함
+          if (event.event === 'connect') return; // 연결 성공 알림 무시
 
-            // 완료: 스티커 URL 수신
-            if (data.status === 'completed' || data.resultUrl || data.url) {
-              ctrl.abort();
-              onStickerComplete();
-              return;
-            }
-            // 실패
-            if (data.status === 'failed' || data.error) {
-              setStickerStatus(prev => ({ ...prev, [petId]: 'failed' }));
-              ctrl.abort();
-              return;
-            }
-          } catch {}
+          // 완료: 스티커 생성 완료 (event name = "complete")
+          if (event.event === 'complete') {
+            ctrl.abort();
+            onStickerComplete();
+            return;
+          }
+          // 실패: GPU 이미지 생성 실패 (event name = "error")
+          if (event.event === 'error') {
+            setStickerStatus(prev => ({ ...prev, [petId]: 'failed' }));
+            ctrl.abort();
+            return;
+          }
         },
         onclose() {
           console.log('[스티커 SSE] 연결 종료 → 스티커 갱신');
