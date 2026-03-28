@@ -253,7 +253,11 @@ export default function HomePage() {
           <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-[1.5rem]" style={{ background: 'linear-gradient(to bottom, #f59e0b, #fbbf24)' }} />
           <div className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden ml-2"
             style={{ background: 'rgba(251,191,36,0.18)' }}>
-            <Image src={displayHealthcareIcon} alt="health" width={72} height={72} className="object-contain" unoptimized />
+            {loading ? (
+              <Skeleton width={72} height={72} className="rounded-xl opacity-50" />
+            ) : (
+              <Image src={displayHealthcareIcon} alt="health" width={72} height={72} className="object-contain" unoptimized priority />
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[0.65rem] font-bold uppercase tracking-widest mb-1" style={{ color: '#b45309' }}>반려동물 관리</p>
