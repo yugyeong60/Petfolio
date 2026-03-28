@@ -14,6 +14,7 @@ public record AiBatchAnalyzeRequest(
     public record TransactionInfo(
             String transactionId, // transactionUniqueNo 매핑
             String merchantName,
-            Long amount
+            Long amount,
+            String transactionDate
     ) {}
 }

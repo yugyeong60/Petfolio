@@ -10,6 +10,7 @@ public record AiFeedbackRequest(
         String userUuid,
         String merchantName,
         Long amount,
+        String transactionDate,
         Boolean predictedIsPet,
         Boolean actualIsPet,
         List<FinalTag> finalTags

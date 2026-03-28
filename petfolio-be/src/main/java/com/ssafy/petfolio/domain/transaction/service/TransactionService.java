@@ -100,8 +100,12 @@ public class TransactionService {
 
         List<AiBatchAnalyzeRequest.TransactionInfo> aiTxInfos = targetTransactions.stream()
                 .map(tx -> new AiBatchAnalyzeRequest.TransactionInfo(
-                        tx.getTransactionUniqueNo(), tx.getMerchantName(), Long.valueOf(tx.getTransactionBalance())
-                )).toList();
+                        tx.getTransactionUniqueNo(),
+                        tx.getMerchantName(),
+                        Long.valueOf(tx.getTransactionBalance()),
+                        LocalDate.parse(tx.getTransactionDate(), DateTimeFormatter.ofPattern("yyyyMMdd")).toString()
+                ))
+                .toList();
 
         AiBatchAnalyzeRequest aiRequest = new AiBatchAnalyzeRequest(user.getId().toString(), aiTxInfos);
         List<Long> savedIds = newTransactions.stream().map(Transaction::getId).toList();

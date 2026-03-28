@@ -33,8 +33,14 @@ public class AiAsyncService {
     @Async
     public void sendFeedbackAsync(Transaction tx, String userUuid, Boolean predictedIsPet, List<AiFeedbackRequest.FinalTag> finalTags) {
         AiFeedbackRequest request = new AiFeedbackRequest(
-                tx.getTransactionUniqueNo(), userUuid, tx.getMerchantName(),
-                tx.getAmount(), predictedIsPet, true, finalTags
+                tx.getTransactionUniqueNo(),
+                userUuid,
+                tx.getMerchantName(),
+                tx.getAmount(),
+                tx.getTransactionDate().toLocalDate().toString(),
+                predictedIsPet,
+                true,
+                finalTags
         );
         aiAnalysisClient.sendFeedback(request);
     }
