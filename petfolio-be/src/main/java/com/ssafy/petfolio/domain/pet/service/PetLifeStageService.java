@@ -33,18 +33,18 @@ public class PetLifeStageService {
         if (breedStages.isEmpty()) {
             breedStages = petLifeStageRepository.findAllByBreedIsNull();
         }
-        
+
         final List<PetLifeStage> finalStages = breedStages;
 
         return finalStages.stream()
-            .filter(s -> ageInYears >= s.getAgeMin() && ageInYears <= s.getAgeMax())
-            .findFirst()
-            .orElseGet(() -> finalStages.isEmpty() ? null : finalStages.get(finalStages.size() - 1));
+                .filter(s -> ageInYears >= s.getAgeMin() && ageInYears < (s.getAgeMax() + 1))
+                .findFirst()
+                .orElseGet(() -> finalStages.isEmpty() ? null : finalStages.get(finalStages.size() - 1));
     }
 
     @Transactional(readOnly = true)
     public PetLifeCycleResponse getPetLifeCycleInfo(Integer petId, Integer userId) {
-        
+
         UserGroup userGroup = petAccessValidator.getUserGroup(userId);
         Pet pet = petAccessValidator.getAuthorizedPet(petId, userGroup);
         Breed breed = pet.getBreed();
@@ -61,53 +61,59 @@ public class PetLifeStageService {
         // 해당 Pet의 저장된 체크리스트 진행 내역 조회
         List<PetLifeStageChecklist> myChecklists = petLifeStageChecklistRepository.findByPet(pet);
         Map<Integer, Map<String, Boolean>> isCheckedMap = myChecklists.stream()
-            .collect(Collectors.toMap(
-                c -> c.getPetLifeStage().getId(),
-                c -> c.getStatuses().stream()
-                    .collect(Collectors.toMap(
-                        PetLifeStageChecklist.ItemStatus::getCategory,
-                        PetLifeStageChecklist.ItemStatus::getIsChecked,
-                        (v1, v2) -> v2
-                    ))
-            ));
+                .collect(Collectors.toMap(
+                        c -> c.getPetLifeStage().getId(),
+                        c -> c.getStatuses().stream()
+                                .collect(Collectors.toMap(
+                                        PetLifeStageChecklist.ItemStatus::getCategory,
+                                        PetLifeStageChecklist.ItemStatus::getIsChecked,
+                                        (v1, v2) -> v2))));
 
         // 2. 현재 단계명 찾기
         String currentStageName = "알 수 없음";
+
         if (pet.getPetLifeStage() != null) {
             currentStageName = pet.getPetLifeStage().getStageType().getDescription();
+        } else {
+            PetLifeStage dynamicStage = determineLifeStage(breed, pet.getBirthdate());
+            if (dynamicStage != null && dynamicStage.getStageType() != null) {
+                currentStageName = dynamicStage.getStageType().getDescription();
+            }
         }
 
         // 3. DTO 변환 및 반환
         List<PetLifeCycleResponse.LifeStageDto> lifeStageDtos = breedStages.stream()
-            .map(stage -> convertToDto(stage, isCheckedMap))
-            .collect(Collectors.toList());
+                .map(stage -> convertToDto(stage, isCheckedMap))
+                .collect(Collectors.toList());
 
         return PetLifeCycleResponse.builder()
-            .currentStageName(currentStageName)
-            .lifeStages(lifeStageDtos)
-            .build();
+                .currentStageName(currentStageName)
+                .lifeStages(lifeStageDtos)
+                .build();
     }
 
-    private PetLifeCycleResponse.LifeStageDto convertToDto(PetLifeStage stage, Map<Integer, Map<String, Boolean>> isCheckedMap) {
-        Map<String, Boolean> stageCheckedMap = isCheckedMap.getOrDefault(stage.getId(), java.util.Collections.emptyMap());
+    private PetLifeCycleResponse.LifeStageDto convertToDto(PetLifeStage stage,
+            Map<Integer, Map<String, Boolean>> isCheckedMap) {
+        Map<String, Boolean> stageCheckedMap = isCheckedMap.getOrDefault(stage.getId(),
+                java.util.Collections.emptyMap());
 
         return PetLifeCycleResponse.LifeStageDto.builder()
-            .lifeStageId(stage.getId())
-            .stageName(stage.getStageType().getDescription())
-            .ageRange(stage.getAgeRange())
-            .petMessage(PetLifeCycleResponse.PetMessage.builder()
-                .headline(stage.getHeadline())
-                .detail(stage.getDetail())
-                .build())
-            .checklist(stage.getChecklist().stream()
-                .map(item -> PetLifeCycleResponse.ChecklistItemDto.builder()
-                    .category(item.getCategory())
-                    .description(item.getDescription())
-                    .isChecked(stageCheckedMap.getOrDefault(item.getCategory(), false))
-                    .build())
-                .collect(Collectors.toList()))
-            .stageSummary(stage.getStageSummary())
-            .build();
+                .lifeStageId(stage.getId())
+                .stageName(stage.getStageType().getDescription())
+                .ageRange(stage.getAgeRange())
+                .petMessage(PetLifeCycleResponse.PetMessage.builder()
+                        .headline(stage.getHeadline())
+                        .detail(stage.getDetail())
+                        .build())
+                .checklist(stage.getChecklist().stream()
+                        .map(item -> PetLifeCycleResponse.ChecklistItemDto.builder()
+                                .category(item.getCategory())
+                                .description(item.getDescription())
+                                .isChecked(stageCheckedMap.getOrDefault(item.getCategory(), false))
+                                .build())
+                        .collect(Collectors.toList()))
+                .stageSummary(stage.getStageSummary())
+                .build();
     }
 
 }
