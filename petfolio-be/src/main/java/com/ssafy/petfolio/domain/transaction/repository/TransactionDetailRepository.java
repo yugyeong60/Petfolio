@@ -128,11 +128,10 @@ public interface TransactionDetailRepository extends JpaRepository<TransactionDe
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
 
-    @Query("SELECT DAY(t.transactionDate) AS day, SUM(td.amount) AS dailyTotal " +
+    @Query("SELECT t.transactionDate AS txDate, td.amount AS amount " +
             "FROM TransactionDetail td JOIN td.transaction t " +
-            "WHERE td.group.id = :groupId AND t.transactionDate >= :startDate AND t.transactionDate < :endDate " +
-            "GROUP BY DAY(t.transactionDate)")
-    List<DailySumProjection> findDailySums(
+            "WHERE td.group.id = :groupId AND t.transactionDate >= :startDate AND t.transactionDate < :endDate")
+    List<DailyAmountProjection> findMonthlyAmounts(
             @Param("groupId") Integer groupId,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);

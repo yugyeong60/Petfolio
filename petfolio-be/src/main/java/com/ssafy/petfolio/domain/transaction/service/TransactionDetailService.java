@@ -12,6 +12,7 @@ import com.ssafy.petfolio.domain.transaction.dto.response.DailySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.general.DailySumProjection;
+import com.ssafy.petfolio.domain.transaction.general.DailyAmountProjection;
 import com.ssafy.petfolio.domain.transaction.general.TopCategoryProjection;
 import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.pet.entity.Pet;
@@ -331,9 +332,9 @@ public class TransactionDetailService {
         LocalDateTime currentEnd = currentStart.plusMonths(1);
         LocalDateTime lastStart = currentStart.minusMonths(1);
 
-        // 2. DB에서 일별 합계 & 최다 소비 카테고리 꺼내기
-        List<DailySumProjection> currentDailySums = transactionDetailRepository.findDailySums(groupId, currentStart, currentEnd);
-        List<DailySumProjection> lastDailySums = transactionDetailRepository.findDailySums(groupId, lastStart, currentStart);
+        // 2. DB에서 일별 합계 & 최다 소비 카테고리 꺼내기 (Java 단에서 Timezone 적용하여 일별 합계 산출)
+        List<DailyAmountProjection> currentAmounts = transactionDetailRepository.findMonthlyAmounts(groupId, currentStart, currentEnd);
+        List<DailyAmountProjection> lastAmounts = transactionDetailRepository.findMonthlyAmounts(groupId, lastStart, currentStart);
 
         List<TopCategoryProjection> topCategoryList = transactionDetailRepository.findTopCategory(groupId, currentStart, currentEnd, PageRequest.of(0, 1));
 
@@ -349,12 +350,16 @@ public class TransactionDetailService {
         int currentMonthLastDay = currentStart.toLocalDate().lengthOfMonth();
         int lastMonthLastDay = lastStart.toLocalDate().lengthOfMonth();
 
-        List<MonthlySummaryResponse.DailyCumulativeStat> currentTrend = calculateCumulativeTrend(currentDailySums, currentMonthLastDay);
-        List<MonthlySummaryResponse.DailyCumulativeStat> lastTrend = calculateCumulativeTrend(lastDailySums, lastMonthLastDay);
+        Map<Integer, Long> currentSumMap = aggregateDailyAmounts(currentAmounts);
+        Map<Integer, Long> lastSumMap = aggregateDailyAmounts(lastAmounts);
 
-        // 5. 기존 캘린더 렌더링용 일별 리스트 (이것도 DB에서 가져온 걸로 깔끔하게 매핑)
-        List<DailySummaryResponse> dailyResponses = currentDailySums.stream()
-                .map(d -> new DailySummaryResponse(currentStart.withDayOfMonth(d.getDay()).toLocalDate().toString(), d.getDailyTotal()))
+        List<MonthlySummaryResponse.DailyCumulativeStat> currentTrend = calculateCumulativeTrend(currentSumMap, currentMonthLastDay);
+        List<MonthlySummaryResponse.DailyCumulativeStat> lastTrend = calculateCumulativeTrend(lastSumMap, lastMonthLastDay);
+
+        // 5. 기존 캘린더 렌더링용 일별 리스트 (DB에서 꺼낸 후 Java Timezone 기준으로 매핑 및 오름차순 정렬)
+        List<DailySummaryResponse> dailyResponses = currentSumMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> new DailySummaryResponse(currentStart.withDayOfMonth(entry.getKey()).toLocalDate().toString(), entry.getValue()))
                 .toList();
 
         long monthlyTotal = dailyResponses.stream().mapToLong(DailySummaryResponse::dailyTotal).sum();
@@ -363,11 +368,16 @@ public class TransactionDetailService {
         return new MonthlySummaryResponse(yearMonthStr, monthlyTotal, topCategoryStat, lastTrend, currentTrend, dailyResponses);
     }
 
-    // 일별 지출을 받아서 1일부터 말일까지 '누적합' 배열로 만들어주는 유틸 로직
-    private List<MonthlySummaryResponse.DailyCumulativeStat> calculateCumulativeTrend(List<DailySumProjection> dailySums, int lastDayOfMonth) {
-        Map<Integer, Long> sumMap = dailySums.stream()
-                .collect(Collectors.toMap(DailySumProjection::getDay, DailySumProjection::getDailyTotal));
+    private Map<Integer, Long> aggregateDailyAmounts(List<DailyAmountProjection> amounts) {
+        return amounts.stream()
+                .collect(Collectors.groupingBy(
+                        p -> p.getTxDate().getDayOfMonth(),
+                        Collectors.summingLong(DailyAmountProjection::getAmount)
+                ));
+    }
 
+    // Map을 받아서 1일부터 말일까지 '누적합' 배열로 만들어주는 유틸 로직
+    private List<MonthlySummaryResponse.DailyCumulativeStat> calculateCumulativeTrend(Map<Integer, Long> sumMap, int lastDayOfMonth) {
         List<MonthlySummaryResponse.DailyCumulativeStat> trend = new ArrayList<>();
         long cumulativeSum = 0L;
 

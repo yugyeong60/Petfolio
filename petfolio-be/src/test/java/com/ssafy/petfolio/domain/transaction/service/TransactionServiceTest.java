@@ -7,7 +7,7 @@ import com.ssafy.petfolio.domain.transaction.entity.Category;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
-import com.ssafy.petfolio.domain.transaction.general.DailySumProjection;
+import com.ssafy.petfolio.domain.transaction.general.DailyAmountProjection;
 import com.ssafy.petfolio.domain.transaction.general.TopCategoryProjection;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
@@ -289,19 +289,19 @@ class TransactionServiceTest {
         LocalDateTime lastStart = currentStart.minusMonths(1);
 
         // 2. 이번 달 일별 지출 모킹 (1일에 1만원, 5일에 2만원 썼다고 가정!)
-        DailySumProjection currentDay1 = mock(DailySumProjection.class);
-        when(currentDay1.getDay()).thenReturn(1);
-        when(currentDay1.getDailyTotal()).thenReturn(10000L);
+        DailyAmountProjection currentDay1 = mock(DailyAmountProjection.class);
+        when(currentDay1.getTxDate()).thenReturn(currentStart.withDayOfMonth(1));
+        when(currentDay1.getAmount()).thenReturn(10000L);
 
-        DailySumProjection currentDay5 = mock(DailySumProjection.class);
-        when(currentDay5.getDay()).thenReturn(5);
-        when(currentDay5.getDailyTotal()).thenReturn(20000L);
+        DailyAmountProjection currentDay5 = mock(DailyAmountProjection.class);
+        when(currentDay5.getTxDate()).thenReturn(currentStart.withDayOfMonth(5));
+        when(currentDay5.getAmount()).thenReturn(20000L);
 
-        when(transactionDetailRepository.findDailySums(eq(groupId), eq(currentStart), eq(currentEnd)))
+        when(transactionDetailRepository.findMonthlyAmounts(eq(groupId), eq(currentStart), eq(currentEnd)))
                 .thenReturn(List.of(currentDay1, currentDay5));
 
         // 3. 저번 달 일별 지출 모킹 (데이터가 없다고 가정해도 됨, 빈 리스트 리턴)
-        when(transactionDetailRepository.findDailySums(eq(groupId), eq(lastStart), eq(currentStart)))
+        when(transactionDetailRepository.findMonthlyAmounts(eq(groupId), eq(lastStart), eq(currentStart)))
                 .thenReturn(List.of());
 
         // 4. 최다 소비 카테고리 모킹
