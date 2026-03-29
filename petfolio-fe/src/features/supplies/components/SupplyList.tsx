@@ -147,8 +147,26 @@ export const SupplyList = ({
                           <div className="text-right font-semibold text-[var(--color-pet-text-dark)]">{item.nextPurchaseDate}</div>
                         </div>
                         {item.purchaseUrl && (
-                          <a href={item.purchaseUrl} target="_blank" rel="noreferrer"
-                            className="text-[12px] text-[#3182f6] underline mb-3 block">🔗 구매 링크</a>
+                          <a
+                            href={item.purchaseUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center justify-center gap-2 w-full mb-3 py-2.5 px-4 rounded-xl text-[13px] font-bold transition-all active:scale-95"
+                            style={{
+                              background: 'linear-gradient(135deg, #3182f6 0%, #1b6de8 100%)',
+                              color: '#fff',
+                              boxShadow: '0 3px 10px rgba(49,130,246,0.3)',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                            구매하러 가기
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                          </a>
                         )}
                         <div className="flex gap-2 mt-1">
                           <Button display="block" size="small" color="light" onClick={() => handleEdit(item)}>수정</Button>

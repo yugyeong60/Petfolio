@@ -30,9 +30,16 @@ import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
 import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
 
 
+<<<<<<< HEAD
 import { useRanking, useMonthlyCompare } from '@/features/home/api/queries';
 import { useConsumables } from '@/features/supplies/api/queries';
 import { useMonthlyLedgerSummary } from '@/features/calendar/api/queries';
+=======
+import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
+import { getPetDetail } from '@/features/group/api/pet';
+import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
+import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
+>>>>>>> d4be861404096f47545a4677da2e6647a3f7278f
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 import { usePets } from '@/features/pet/context/PetContext';
@@ -60,6 +67,7 @@ export default function HomePage() {
 
   // 1. Data States
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
+<<<<<<< HEAD
 
   // React Query 캐싱 — 페이지 재방문 시 staleTime 내 즉시 렌더 (네트워크 요청 없음)
   const now = new Date();
@@ -69,6 +77,12 @@ export default function HomePage() {
   const { data: suppliesData = [], isLoading: suppliesLoading } = useConsumables();
   const supplies = suppliesData as Array<{ name: string; nextPurchaseDate: string; [key: string]: any }>;
   const { data: ledgerData, isLoading: ledgerLoading } = useMonthlyLedgerSummary(year, month);
+=======
+  const [loading, setLoading] = useState(true);
+  const [petAge, setPetAge] = useState<number | null>(null);
+  const [ledgerTotal, setLedgerTotal] = useState(0);
+  const [ledgerTopCategory, setLedgerTopCategory] = useState<string | null>(null);
+>>>>>>> d4be861404096f47545a4677da2e6647a3f7278f
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet, setSelectedPetIndex } = useLifeCycleData();
@@ -82,10 +96,25 @@ export default function HomePage() {
     }
   }, [pets, mainPetId, setSelectedPetIndex]);
 
+  // 현재 펫의 나이 계산
+  useEffect(() => {
+    if (!currentPet?.id) { setPetAge(null); return; }
+    getPetDetail(currentPet.id).then(res => {
+      const birthdate = res.data?.birthdate;
+      if (!birthdate) { setPetAge(null); return; }
+      const birth = new Date(birthdate);
+      const now = new Date();
+      let age = now.getFullYear() - birth.getFullYear();
+      const m = now.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age -= 1;
+      setPetAge(Math.max(0, age));
+    }).catch(() => setPetAge(null));
+  }, [currentPet?.id]);
+
 
   // 현재 선택된 펫의 스티커들
   const currentStickers = currentPet?.id ? stickerImages[currentPet.id] : undefined;
-  
+
   // 카테고리별 스티커 찾기 헬퍼
   // CATEGORY_META 참조: 1:사료, 2:간식, 3:병원, 4:미용, 5:장난감, 6:용품, 7:펫시터, 8:기타
   // 홈 화면 아이콘 매핑: 거래(기타-8), 가계부/소모품(용품-6), 건강(병원-3), 리포트(펫시터-7 또는 기타-8로 매핑, 여기선 기본 아이콘 유지)
@@ -127,7 +156,7 @@ export default function HomePage() {
   const cardCount = registeredCards.length;
   const totalCardSpending = registeredCards.reduce((sum, c) => sum + (c.getMonthlyTotalCount || 0), 0);
   const totalCardTxCount = registeredCards.reduce((sum, c) => sum + (c.getMonthlyTotalAmount || 0), 0);
-  
+
   const topCategory = monthlySummary?.categoryExpenses?.sort((a, b) => b.amount - a.amount)[0];
   const topCategoryName = topCategory ? topCategory.name : '-';
 
@@ -164,7 +193,7 @@ export default function HomePage() {
       ? `이번 달 가계부 총 지출은 ${ledgerTotal.toLocaleString()}원이에요!\n주요 지출: ${ledgerTopCategory || topCategoryName}\n지출 관리에 참고해 보세요! 🐾`
       : `이번 달은 아직 지출 기록이 없어요!\n가계부를 작성해 보세요! 🐾`,
     // 3. 뽀삐 관리 카드와 매칭
-    unfinishedHealthTasks > 0 
+    unfinishedHealthTasks > 0
       ? `현재 ${petName}의 건강 지도에 ${unfinishedHealthTasks}건의 체크리스트가 남아있어요!\n함께 챙겨볼까요? 🐾`
       : `${petName}의 이번 단계 건강 관리를 모두 완료하셨네요! 최고예요! 🐾`,
     // 4. 재고 및 소모품 카드와 매칭
@@ -212,47 +241,108 @@ export default function HomePage() {
           transform-origin: bottom right;
         }
       `}</style>
-      
+
       <div className="h-2 shrink-0"></div>
 
       <Box paddingHorizontal="medium" direction="column" className="flex-1 overflow-y-auto pb-24 flex flex-col pt-2 gap-3">
 
-        {/* ─── ROW 1: Hero Card (반려동물 관리) — Full Width ─── */}
+        {/* ─── ROW 1: Hero Card (반려동물 프로필) — Full Width ─── */}
         <div
           onClick={() => router.push('/health')}
-          className="dashboard-card relative flex items-center gap-5 p-6 rounded-[1.5rem] cursor-pointer overflow-hidden shrink-0"
+          className="dashboard-card relative cursor-pointer overflow-hidden shrink-0"
           style={{
             animationDelay: '0.0s',
-            background: 'linear-gradient(135deg, #fff7ed 0%, #fef3c7 50%, #fde68a 100%)',
+            background: 'linear-gradient(135deg, #fff7ed 0%, #fef3c7 60%, #fde68a 100%)',
             border: '1px solid #fde68a',
-            boxShadow: '0 4px 24px rgba(251, 191, 36, 0.15)',
-            minHeight: '160px',
+            boxShadow: '0 8px 32px rgba(251, 191, 36, 0.2)',
+            borderRadius: '1.75rem',
           }}
         >
-          <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-[1.5rem]" style={{ background: 'linear-gradient(to bottom, #f59e0b, #fbbf24)' }} />
-          <div className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden ml-2"
-            style={{ background: 'rgba(251,191,36,0.18)' }}>
-            <Image src={displayHealthcareIcon} alt="health" width={72} height={72} className="object-contain" unoptimized />
+          {/* 배경 장식 원 */}
+          <div className="absolute -top-8 -right-8 w-36 h-36 rounded-full opacity-30" style={{ background: '#fbbf24', filter: 'blur(24px)' }} />
+          <div className="absolute -bottom-6 left-8 w-24 h-24 rounded-full opacity-20" style={{ background: '#f59e0b', filter: 'blur(16px)' }} />
+
+          <div className="relative flex flex-col p-5 gap-4">
+            {/* 상단: 레이블 + 화살표 */}
+            <div className="flex items-center justify-between">
+              <span className="text-[0.62rem] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+                style={{ background: 'rgba(251,191,36,0.25)', color: '#92400e' }}>
+                🐾 반려동물 관리
+              </span>
+              <span className="text-lg font-bold" style={{ color: '#f59e0b' }}>›</span>
+            </div>
+
+            {/* 프로필 영역 */}
+            <div className="flex items-center gap-4">
+              {/* 원형 프로필 이미지 */}
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 rounded-full overflow-hidden flex items-center justify-center"
+                  style={{
+                    background: 'rgba(251,191,36,0.2)',
+                    border: '3px solid rgba(251,191,36,0.5)',
+                    boxShadow: '0 4px 12px rgba(251,191,36,0.3)',
+                  }}>
+                  {loading ? (
+                    <Skeleton width={64} height={64} className="rounded-full opacity-50" />
+                  ) : (
+                    <Image src={displayHealthcareIcon} alt="pet profile" width={64} height={64} className="object-cover scale-110" unoptimized priority />
+                  )}
+                </div>
+
+              </div>
+
+              {/* 이름 + 정보 */}
+              <div className="flex-1 min-w-0">
+                <h3 className="text-[1.5rem] font-extrabold text-gray-800 leading-tight truncate">{petName}</h3>
+                {loading ? (
+                  <Skeleton width="70%" height={12} style={{ marginTop: 6 }} />
+                ) : (
+                  <p className="text-[0.82rem] font-semibold mt-0.5" style={{ color: '#d97706' }}>
+                    {currentPet ? `${currentPet.breed}` : '반려동물 등록'}
+                  </p>
+                )}
+
+                {/* 체중 · 나이 배지 */}
+                {!loading && currentPet && (
+                  <div className="flex items-center gap-1.5 mt-2">
+                    <span className="text-[0.7rem] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: 'rgba(251,191,36,0.3)', color: '#92400e' }}>
+                      {currentPet.weight}kg
+                    </span>
+                    {petAge !== null && (
+                      <span className="text-[0.7rem] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: 'rgba(245,158,11,0.18)', color: '#92400e' }}>
+                        {petAge}살
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 구분선 */}
+            <div style={{ height: '1px', background: 'rgba(251,191,36,0.3)' }} />
+
+            {/* 헬스케어 상태 */}
+            <div className="flex items-center justify-between">
+              {loading ? (
+                <Skeleton width="60%" height={14} />
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full animate-pulse"
+                      style={{ background: unfinishedHealthTasks > 0 ? '#f59e0b' : '#10b981' }} />
+                    <p className="text-[0.78rem] font-semibold text-gray-600">
+                      {unfinishedHealthTasks > 0
+                        ? `건강 체크리스트 ${unfinishedHealthTasks}건 남음`
+                        : `${selectedStage?.stageSummary || '모든 헬스케어 완료! 🐾'}`}
+                    </p>
+                  </div>
+
+                </>
+              )}
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[0.65rem] font-bold uppercase tracking-widest mb-1" style={{ color: '#b45309' }}>반려동물 관리</p>
-            <h3 className="text-[1.45rem] font-extrabold text-gray-800 leading-tight truncate">{petName}</h3>
-            {loading ? (
-              <Skeleton width="60%" height={12} style={{ marginTop: 6 }} />
-            ) : (
-              <>
-                <p className="text-[0.9rem] font-semibold mt-1.5" style={{ color: '#d97706' }}>
-                  {currentPet ? `${currentPet.breed} · ${currentPet.weight}kg` : '반려동물 프로필'}
-                </p>
-                <p className="text-[0.78rem] text-gray-500 mt-1 line-clamp-2">
-                  {unfinishedHealthTasks > 0
-                    ? `건강 체크리스트 ${unfinishedHealthTasks}건 남음`
-                    : `${selectedStage?.stageSummary || '모든 헬스케어 완료! 🐾'}`}
-                </p>
-              </>
-            )}
-          </div>
-          <span className="text-2xl shrink-0 mr-1" style={{ color: '#f59e0b' }}>›</span>
         </div>
 
         {/* ─── ROW 2: Medium Cards (거래내역 + 가계부) — 2 Col ─── */}
@@ -329,26 +419,22 @@ export default function HomePage() {
             background: overdueSupplies.length > 0
               ? 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)'
               : imminentSupplies.length > 0
-              ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)'
-              : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
+                ? 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)'
+                : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
             border: overdueSupplies.length > 0 ? '1px solid #fecdd3'
               : imminentSupplies.length > 0 ? '1px solid #fde68a'
-              : '1px solid #bae6fd',
+                : '1px solid #bae6fd',
             boxShadow: overdueSupplies.length > 0
               ? '0 2px 12px rgba(239,68,68,0.12)'
               : '0 2px 12px rgba(14,165,233,0.1)',
           }}
         >
-          <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-[1.25rem]" style={{
-            background: overdueSupplies.length > 0 ? 'linear-gradient(to bottom, #f87171, #ef4444)'
-              : imminentSupplies.length > 0 ? 'linear-gradient(to bottom, #fbbf24, #f59e0b)'
-              : 'linear-gradient(to bottom, #38bdf8, #0ea5e9)'
-          }} />
+
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ml-2 overflow-hidden"
             style={{
               background: overdueSupplies.length > 0 ? 'rgba(239,68,68,0.12)'
                 : imminentSupplies.length > 0 ? 'rgba(245,158,11,0.15)'
-                : 'rgba(14,165,233,0.12)'
+                  : 'rgba(14,165,233,0.12)'
             }}>
             <Image src={displaySuppliesIcon} alt="supplies" width={44} height={44} className="object-contain" unoptimized />
           </div>
@@ -423,8 +509,8 @@ export default function HomePage() {
               </p>
               <div className="flex gap-1 mt-2 justify-end opacity-60">
                 {messages.map((_, i) => (
-                  <div 
-                    key={i} 
+                  <div
+                    key={i}
                     className={`h-1 rounded-full transition-all ${i === currentMessageIndex ? 'w-3 bg-white' : 'w-1 bg-white/50'}`}
                   />
                 ))}
@@ -433,7 +519,7 @@ export default function HomePage() {
           </div>
         )}
 
-        <button 
+        <button
           onClick={handleCatClick}
           className="relative w-20 h-20 flex items-center justify-center transition-transform hover:scale-110 active:scale-90 z-10"
           aria-label="Toggle AI Summary"
@@ -441,7 +527,7 @@ export default function HomePage() {
           <div className="w-32 h-32 absolute -top-6 -left-6 pointer-events-none">
             <Lottie animationData={catAnimation} loop autoplay />
           </div>
-          
+
           {!isAiSummaryOpen && (
             <span className="absolute top-3 right-3 flex h-4 w-4">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
