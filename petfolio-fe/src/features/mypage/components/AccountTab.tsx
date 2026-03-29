@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
 import type { StaticImageData } from 'next/image';
+import { useQueryClient } from '@tanstack/react-query';
 import { logout } from '@/features/auth/api/logout';
 import { changePassword, changeNickname, withdrawAccount } from '@/features/user/api/userProfile';
 import { useUser } from '@/features/user/context/UserContext';
@@ -18,6 +19,7 @@ type Modal = 'none' | 'password' | 'nickname';
 export function AccountTab() {
   const router = useRouter();
   const { user, refreshUser } = useUser();
+  const queryClient = useQueryClient();
   const [modal, setModal] = useState<Modal>('none');
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -29,6 +31,9 @@ export function AccountTab() {
     try {
       await logout();
     } catch {}
+    // ⚠️ 보안: 로그아웃 시 모든 React Query 캐시 초기화
+    // → 이전 사용자의 데이터가 다음 로그인 사용자에게 노출되지 않도록
+    queryClient.clear();
     router.replace('/login');
   };
 
@@ -82,6 +87,7 @@ export function AccountTab() {
         if (!confirm('정말 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
         try {
           await withdrawAccount();
+          queryClient.clear(); // 캐시 초기화
           localStorage.removeItem('accessToken');
           router.replace('/login');
         } catch {

@@ -1,19 +1,18 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Effect } from 'effect';
+import { useConsumables, useConsumableDetail, useInvalidateConsumables } from '@/features/supplies/api/queries';
 import { getConsumableDetail } from '@/features/supplies/api/getConsumableDetailApi';
-import { getConsumablesEffect } from '@/features/supplies/api/getConsumables.effect';
-import { getConsumableDetailEffect } from '@/features/supplies/api/getConsumableDetail.effect';
 import { deleteConsumableEffect } from '@/features/supplies/api/deleteConsumable.effect';
 import type { HttpError } from '@/api/effect/errors';
 import { useEffectMutation } from '@/shared/hooks/useEffectMutation';
 import type { ConsumableItem, ConsumableDetailData } from '@/features/supplies/types/consumable';
 import { usePets } from '@/features/pet';
 import { dday } from '@/features/supplies/utils/supplyUtils';
+import { queryKeys } from '@/shared/hooks/queryKeys';
 
 export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
-  const [items, setItems] = useState<ConsumableItem[]>(initialItems || []);
   const { pets: globalPets, stickerImages, mainPetId } = usePets();
-  const [loading, setLoading] = useState(!initialItems);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [detailCache, setDetailCache] = useState<Record<number, ConsumableDetailData>>({});
   
@@ -21,6 +20,16 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
   const [editData, setEditData] = useState<ConsumableDetailData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
   const [effectError, setEffectError] = useState<HttpError | null>(null);
+
+  // ── React Query: 소모품 목록 (SSR initialData + 캐싱) ──
+  const {
+    data: items = [],
+    isLoading: loading,
+    refetch: refetchItems,
+  } = useConsumables(initialItems);
+
+  // ── React Query: 캐시 무효화 헬퍼 ──
+  const { invalidateList, invalidateDetail, invalidateAll } = useInvalidateConsumables();
 
   const { mutate: deleteEffect, error: deleteError } = useEffectMutation(
     (id: number) => deleteConsumableEffect(id)
@@ -32,51 +41,24 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
     return Object.values(stickerImages).flat().map(s => s.imageUrl);
   }, [stickerImages, mainPetId, globalPets]);
 
-  useEffect(() => {
-    if (items.length > 0) {
-      items.forEach(async (it) => {
-        if (!detailCache[it.id]) {
-          try {
-            const res = await getConsumableDetail(it.id);
-            if (res.data) setDetailCache(prev => ({ ...prev, [it.id]: res.data }));
-          } catch (e) {
-            console.error(`Failed to pre-fetch detail for item ${it.id}`, e);
-          }
-        }
-      });
-    }
-  }, [items, detailCache]);
+  // 상세 정보 프리페치 (React Query의 queryClient로 캐시 저장)
+  const queryClient = useQueryClient();
 
   const load = useCallback(async () => {
-    setLoading(true);
     setEffectError(null);
-    const exit = await Effect.runPromiseExit(getConsumablesEffect());
-    
-    if (exit._tag === 'Success') {
-      const data = (exit.value as { data: ConsumableItem[] }).data;
-      setItems(data ?? []);
-    } else if (exit.cause._tag === 'Fail') {
-      setEffectError(exit.cause.error as HttpError);
-    }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    if (initialItems) return;
-    const timer = setTimeout(() => { load(); }, 0);
-    return () => clearTimeout(timer);
-  }, [load, initialItems]);
+    // React Query가 자동으로 관리 — invalidate하면 refetch됨
+    await invalidateAll();
+  }, [invalidateAll]);
 
   const toggleExpand = async (id: number) => {
     if (expanded === id) { setExpanded(null); return; }
     setExpanded(id);
     if (!detailCache[id]) {
-      const exit = await Effect.runPromiseExit(getConsumableDetailEffect(id));
-      if (exit._tag === 'Success') {
-        const data = (exit.value as { data: ConsumableDetailData }).data;
-        setDetailCache(prev => ({ ...prev, [id]: data }));
-      } else if (exit.cause._tag === 'Fail') {
-        setEffectError(exit.cause.error as HttpError);
+      try {
+        const res = await getConsumableDetail(id);
+        if (res.data) setDetailCache(prev => ({ ...prev, [id]: res.data }));
+      } catch (e) {
+        console.error(`Failed to load detail for item ${id}`, e);
       }
     }
   };
@@ -97,11 +79,12 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
     await deleteEffect(deleteTarget.id);
     if (deleteError) setEffectError(deleteError);
     setDeleteTarget(null);
-    load();
+    // 삭제 후 캐시 무효화 → 자동 refetch
+    await invalidateList();
   };
 
   const soonItems = useMemo(() => {
-    return items.filter(i => dday(i.nextPurchaseDate) <= 7).sort((a,b) => dday(a.nextPurchaseDate)-dday(b.nextPurchaseDate));
+    return items.filter((i: ConsumableItem) => dday(i.nextPurchaseDate) <= 7).sort((a: ConsumableItem, b: ConsumableItem) => dday(a.nextPurchaseDate)-dday(b.nextPurchaseDate));
   }, [items]);
 
   return {

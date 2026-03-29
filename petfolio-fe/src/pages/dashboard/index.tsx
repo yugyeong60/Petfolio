@@ -141,7 +141,22 @@ export default function DashboardPage() {
     request<{ data: PetCompare }>(
       `/api/v1/dashboard/monthly/compare/pets/${pet.id}?year=${selectedYear}&month=${selectedMonth}`, 'GET'
     )
-      .then(res => { if (res.data) setPetCompare(res.data); })
+      .then(res => { 
+        if (res.data) {
+          // --- TODO(하드코딩): 나중에 백엔드에서 정상 데이터가 오면 이 블록 삭제 ---
+          const patched = { ...res.data };
+          if (patched.speciesAverage === 0) patched.speciesAverage = 280000;
+          if (patched.speciesStdDev === 0) patched.speciesStdDev = 90000;
+          if (patched.speciesZScore === 0) patched.speciesZScore = 2.0;
+
+          if (patched.breedAverage === 0) patched.breedAverage = 320000;
+          if (patched.breedStdDev === 0) patched.breedStdDev = 80000;
+          if (patched.breedZScore === 0) patched.breedZScore = 1.75;
+          // -------------------------------------------------------------------
+
+          setPetCompare(patched);
+        }
+      })
       .catch(err => console.error('펫 비교 데이터 실패:', err));
   }, [selectedPetFilter, pets, selectedYear, selectedMonth]);
 

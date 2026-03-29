@@ -30,9 +30,9 @@ import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
 import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
 
 
-import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
-import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
-import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
+import { useRanking, useMonthlyCompare } from '@/features/home/api/queries';
+import { useConsumables } from '@/features/supplies/api/queries';
+import { useMonthlyLedgerSummary } from '@/features/calendar/api/queries';
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 import { usePets } from '@/features/pet/context/PetContext';
@@ -59,13 +59,16 @@ export default function HomePage() {
   const { cards: registeredCards } = useCards();
 
   // 1. Data States
-  const [monthlySummary, setMonthlySummary] = useState<MonthlySummary | null>(null);
-  const [ranking, setRanking] = useState<RankMember[]>([]);
-  const [supplies, setSupplies] = useState<Array<{ name: string; nextPurchaseDate: string }>>([]);
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [ledgerTotal, setLedgerTotal] = useState(0);
-  const [ledgerTopCategory, setLedgerTopCategory] = useState<string | null>(null);
+
+  // React Query 캐싱 — 페이지 재방문 시 staleTime 내 즉시 렌더 (네트워크 요청 없음)
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const { data: ranking = [], isLoading: rankingLoading } = useRanking();
+  const { data: suppliesData = [], isLoading: suppliesLoading } = useConsumables();
+  const supplies = suppliesData as Array<{ name: string; nextPurchaseDate: string; [key: string]: any }>;
+  const { data: ledgerData, isLoading: ledgerLoading } = useMonthlyLedgerSummary(year, month);
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet, setSelectedPetIndex } = useLifeCycleData();
@@ -106,39 +109,15 @@ export default function HomePage() {
 
 
 
-  useEffect(() => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1;
-    const petId = currentPet?.id;
+  // React Query — 펫별 월간 비교 (캐싱 적용)
+  const { data: monthlySummary = null } = useMonthlyCompare(
+    currentPet?.id, year, month
+  ) as { data: MonthlySummary | null };
 
-    const loadData = async () => {
-      try {
-        const [rankRes, supRes, ledgerRes] = await Promise.all([
-          getRanking(),
-          getConsumables(),
-          getMonthlyLedgerSummary(year, month),
-        ]);
-        if (rankRes.data) setRanking(rankRes.data as RankMember[]);
-        if (supRes.data) setSupplies(supRes.data as Array<{ name: string; nextPurchaseDate: string }>);
-        if (ledgerRes.data) {
-          setLedgerTotal(ledgerRes.data.monthlyTotalExpense || 0);
-          setLedgerTopCategory(ledgerRes.data.topCategory?.categoryName || null);
-        }
-
-        // petId가 있을 때만 월간 비교 API 호출
-        if (petId) {
-          const monthRes = await getMonthlyCompare(petId, year, month);
-          if (monthRes.data) setMonthlySummary(monthRes.data as MonthlySummary);
-        }
-      } catch (e) {
-        console.error('Failed to load dashboard data:', e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, [currentPet]);
+  // 파생 데이터 계산
+  const ledgerTotal = ledgerData?.monthlyTotalExpense || 0;
+  const ledgerTopCategory = (ledgerData as any)?.topCategory?.categoryName || null;
+  const loading = rankingLoading || suppliesLoading || ledgerLoading;
 
   // 2. Computed Values
 

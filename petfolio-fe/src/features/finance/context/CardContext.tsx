@@ -1,8 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 import { request } from '@/api/request';
 import type { CardItem } from '../types/card';
 import type { ApiResponse } from '@/types/api';
+import { queryKeys } from '@/shared/hooks/queryKeys';
+import { staticQueryOptions } from '@/shared/hooks/queryConfig';
 
 const NO_FETCH_PAGES = ['/', '/login', '/register', '/onboarding', '/onboarding/step1', '/onboarding/step2'];
 
@@ -22,37 +25,29 @@ export const useCards = () => useContext(CardContext);
 
 export const CardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
-  const [cards, setCards] = useState<CardItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const hasFetched = useRef(false);
+  const queryClient = useQueryClient();
+  const isNoFetchPage = NO_FETCH_PAGES.includes(router.pathname);
 
-  const fetchCards = useCallback(async () => {
-    try {
+  // React Query — 카드 목록 (5분 캐시, 페이지 이동 시 즉시 렌더)
+  const { data: cards = [], isLoading } = useQuery({
+    queryKey: queryKeys.cards.list(),
+    queryFn: async () => {
       const res = await request<ApiResponse<CardItem[]>>('/api/v1/cards', 'GET');
-      setCards(res.data || []);
-    } catch (err) {
-      console.error('[카드 목록 fetch 실패]', err);
-      setCards([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return res.data || [];
+    },
+    ...staticQueryOptions,
+    enabled: !isNoFetchPage,
+  });
 
-  // 유효 페이지 진입 시 1회만 호출 (NO_FETCH_PAGES에서는 스킵)
-  useEffect(() => {
-    if (NO_FETCH_PAGES.includes(router.pathname)) {
-      setLoading(false);
-      return;
-    }
-    if (!hasFetched.current) {
-      hasFetched.current = true;
-      fetchCards();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.pathname]);
+  const loading = isNoFetchPage ? false : isLoading;
+
+  // 명시적 갱신 (카드 등록/삭제 후 호출)
+  const refresh = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.cards.list() });
+  }, [queryClient]);
 
   return (
-    <CardContext.Provider value={{ cards, loading, refresh: fetchCards }}>
+    <CardContext.Provider value={{ cards, loading, refresh }}>
       {children}
     </CardContext.Provider>
   );
