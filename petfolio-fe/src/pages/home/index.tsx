@@ -30,16 +30,10 @@ import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
 import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
 
 
-<<<<<<< HEAD
 import { useRanking, useMonthlyCompare } from '@/features/home/api/queries';
 import { useConsumables } from '@/features/supplies/api/queries';
 import { useMonthlyLedgerSummary } from '@/features/calendar/api/queries';
-=======
-import { getMonthlyCompare, getRanking } from '@/features/home/api/dashboardApi';
 import { getPetDetail } from '@/features/group/api/pet';
-import { getConsumables } from '@/features/supplies/api/getConsumablesApi';
-import { getMonthlyLedgerSummary } from '@/features/calendar/api/getMonthlyLedgerSummaryApi';
->>>>>>> d4be861404096f47545a4677da2e6647a3f7278f
 import { useLifeCycleData } from '@/features/savings/components/lifecycle/useLifeCycleData';
 import { Skeleton } from '@/shared/components/skeleton/Skeleton';
 import { usePets } from '@/features/pet/context/PetContext';
@@ -67,8 +61,6 @@ export default function HomePage() {
 
   // 1. Data States
   const [isAiSummaryOpen, setIsAiSummaryOpen] = useState(false);
-<<<<<<< HEAD
-
   // React Query 캐싱 — 페이지 재방문 시 staleTime 내 즉시 렌더 (네트워크 요청 없음)
   const now = new Date();
   const year = now.getFullYear();
@@ -77,12 +69,7 @@ export default function HomePage() {
   const { data: suppliesData = [], isLoading: suppliesLoading } = useConsumables();
   const supplies = suppliesData as Array<{ name: string; nextPurchaseDate: string; [key: string]: any }>;
   const { data: ledgerData, isLoading: ledgerLoading } = useMonthlyLedgerSummary(year, month);
-=======
-  const [loading, setLoading] = useState(true);
   const [petAge, setPetAge] = useState<number | null>(null);
-  const [ledgerTotal, setLedgerTotal] = useState(0);
-  const [ledgerTopCategory, setLedgerTopCategory] = useState<string | null>(null);
->>>>>>> d4be861404096f47545a4677da2e6647a3f7278f
 
   // Health / Lifecycle Data
   const { selectedStage, currentPet, setSelectedPetIndex } = useLifeCycleData();
