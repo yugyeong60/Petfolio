@@ -8,12 +8,17 @@ export interface CalendarProps {
   selectedDate?: string;
   onSelectDate?: (date: string) => void;
   events?: CalendarEvent[];
-
+  initialYear?: number;
+  initialMonth?: number;
   daySummaries?: Record<string, DaySummary>;
+  onMonthChange?: (year: number, month: number) => void;
   className?: string;
 }
 
-export interface DaySummary
+export interface DaySummary {
+  totalAmount: number;
+  stickerSrc?: string;
+}
 
 export interface CalendarDayCellProps {
   day: number;
@@ -31,7 +36,10 @@ export interface CalendarDayCellProps {
   className?: string;
 }
 
-export interface CalendarDetailCellProps
+export interface CalendarDetailCellProps {
+  children?: React.ReactNode;
+  className?: string;
+}
 
 export interface CalendarGridProps {
   year: number;

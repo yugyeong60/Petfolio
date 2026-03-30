@@ -51,6 +51,7 @@ public enum GlobalSuccessCode implements SuccessCode {
 
     // image
     IMAGE_SUCCESS(200, "이미지 업로드에 성공하였습니다."),
+    IMAGE_READ_SUCCESS(200, "이미지 조회에 성공하였습니다."),
     IMAGE_DELETE_SUCCESS(200,"이미지 삭제에 성공하였습니다."),
 
     // consumable
@@ -65,7 +66,21 @@ public enum GlobalSuccessCode implements SuccessCode {
     USER_IMAGE_DELETE_SUCCESS(200, "프로필 이미지 삭제에 성공했습니다."),
     USER_NICKNAME_UPDATE_SUCCESS(200, "닉네임 변경에 성공했습니다."),
     USER_PASSWORD_UPDATE_SUCCESS(200, "비밀번호 변경에 성공했습니다."),
-    USER_WITHDRAW_SUCCESS(200, "회원 탈퇴에 성공했습니다.");
+    USER_WITHDRAW_SUCCESS(200, "회원 탈퇴에 성공했습니다."),
+
+    // email
+    EMAIL_SEND_SUCCESS(200, "인증 코드가 발송되었습니다."),
+    EMAIL_VERIFY_SUCCESS(200, "이메일 인증이 완료되었습니다."),
+
+    // dashboard
+    DASHBOARD_READ_SUCCESS(200, "대시보드 정보 조회에 성공하였습니다."),
+
+    // img
+    JOB_PENDING_SUCCESS(202, "성공적으로 이미지 생성 요청이 접수되었습니다."),
+    JOB_NO_CONTENT(204, "요청 업무가 존재하지 않습니다."),
+    JOB_SUCCESS(200, "요청 업무가 존재합니다."),
+    JOB_COMPLETED(201, "이미지 8개가 성공적으로 생성되었습니다.");
+
     // ..
 
     private final int status;

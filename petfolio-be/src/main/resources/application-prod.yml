@@ -49,11 +49,30 @@ spring:
       port: 6379
       password: ${REDIS_PASSWORD}
 
+  mail:
+    host: smtp.gmail.com
+    port: 465
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+
 
 logging:
   level:
     root: info
 
 jwt:
-  access-token-expiration: 31536000000
-  refresh-token-expiration: 31536000000
+  access-token-expiration: 1209600000
+  refresh-token-expiration: 1209600000
+
+oauth2:
+  redirect-uri:
+    onboarding: https://j14a608.p.ssafy.io/onboarding
+    home: https://j14a608.p.ssafy.io/home

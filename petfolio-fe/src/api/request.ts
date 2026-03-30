@@ -30,6 +30,7 @@ export const request = async <T, B = unknown>(
         method,
         headers,
         credentials: 'include',
+        redirect: 'manual',  // 302 자동 추적 방지 (OAuth 리다이렉트 대응)
     };
 
     if (body && method !== 'GET') {
@@ -40,7 +41,15 @@ export const request = async <T, B = unknown>(
     try {
         const response = await fetch(url, config);
 
-        if (response.status === 401) {
+        // 인증 관련 API는 401을 토큰 갱신이 아닌 일반 에러로 처리
+        const isAuthEndpoint = path.includes('/auth/login') || path.includes('/auth/register');
+
+        // 302 리다이렉트 → 인증 만료로 처리 (인증 API 제외)
+        if (!isAuthEndpoint && (response.type === 'opaqueredirect' || response.status === 302)) {
+            return handle401<T, B>(path, method, options, headers, _isRetry);
+        }
+
+        if (!isAuthEndpoint && response.status === 401) {
             return handle401<T, B>(path, method, options, headers, _isRetry);
         }
 
@@ -63,7 +72,9 @@ const handle401 = async <T, B = unknown>(
 
     if (_isRetry) {
         clearAccessToken();
-        window.location.href = '/login';
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+            window.location.href = '/login';
+        }
         throw new ApiError(401, '인증이 만료되었습니다.');
     }
 

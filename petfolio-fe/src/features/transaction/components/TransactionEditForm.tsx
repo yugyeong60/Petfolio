@@ -3,7 +3,7 @@ import { Button } from '@/shared/components/common';
 import type { TransactionItem, TransactionEditFormProps, SubItem } from '../types';
 
 let nextId = 1;
-const genId = () => `sub-${nextId++}`;
+const genId = () => `edit-sub-${nextId++}-${Math.random().toString(36).substr(2, 5)}`;
 
 const InlineDropdown: React.FC<{
   options: string[];
@@ -45,9 +45,7 @@ const InlineDropdown: React.FC<{
         >
           <span>{opt}</span>
           {isSelected(opt) && (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
-              <path d="M5 13L9 17L19 7" />
-            </svg>
+            <span className="text-blue-500 font-bold">✓</span>
           )}
         </button>
       ))}
@@ -62,9 +60,11 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
   onSave,
   onCancel,
 }) => {
-  const [subItems, setSubItems] = useState<SubItem[]>([
-    { id: genId(), what: transaction.category, whom: [...transaction.pets], amount: transaction.amount },
-  ]);
+  const [subItems, setSubItems] = useState<SubItem[]>(
+    transaction.subItems && transaction.subItems.length > 0
+      ? transaction.subItems
+      : [{ id: genId(), what: transaction.category, whom: transaction.pets.map(pName => petList.find(p => p.name === pName)?.id).filter(id => id != null) as number[], amount: transaction.amount }],
+  );
   const [openDropdown, setOpenDropdown] = useState<{ kind: 'category' | 'pet'; itemId: string } | null>(null);
   const [editingAmountId, setEditingAmountId] = useState<string | null>(null);
 
@@ -79,13 +79,13 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
     );
   };
 
-  const togglePet = (itemId: string, pet: string) => {
+  const togglePet = (itemId: string, petId: number) => {
     setSubItems((prev) =>
       prev.map((s) => {
         if (s.id !== itemId) return s;
-        const pets = s.whom.includes(pet)
-          ? s.whom.filter((p) => p !== pet)
-          : [...s.whom, pet];
+        const pets = s.whom.includes(petId)
+          ? s.whom.filter((p) => p !== petId)
+          : [...s.whom, petId];
         return { ...s, whom: pets };
       })
     );
@@ -101,11 +101,13 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
   };
 
   const handleSave = () => {
+    const saveItems = subItems.filter(s => s.what && s.amount > 0);
     onSave({
       ...transaction,
-      pets: [...new Set(subItems.flatMap((s) => s.whom))],
-      amount: totalAmount,
-    });
+      pets: [...new Set(saveItems.flatMap((s) => s.whom.map(id => petList.find(p => p.id === id)?.name || '')))].filter(Boolean) as string[],
+      amount: saveItems.reduce((sum, s) => sum + s.amount, 0),
+      subItems: saveItems,
+    } as any);
   };
 
   return (
@@ -179,10 +181,6 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                     className="flex items-center gap-1 text-xs font-medium text-pet-red/80 hover:text-pet-red border-none bg-transparent cursor-pointer transition-colors"
                     onClick={() => removeSubItem(item.id)}
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
                     삭제
                   </button>
                 )}
@@ -204,9 +202,7 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                   <span className="text-sm text-pet-text-muted">어떤 것을 사줬나요?</span>
                   <span className="flex items-center gap-1 text-sm font-medium text-blue-500">
                     {item.what || '선택'}
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-40">
-                      <path d="M6 9L12 15L18 9" />
-                    </svg>
+                    <span className="text-[12px] opacity-40">▾</span>
                   </span>
                 </button>
                 {openDropdown?.kind === 'category' && openDropdown.itemId === item.id && (
@@ -227,19 +223,19 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 <span className="text-sm text-pet-text-muted shrink-0">누구에게 사줬나요?</span>
                 <div className="flex flex-wrap gap-1.5 justify-end">
                   {petList.map((pet) => {
-                    const isSelected = item.whom.includes(pet);
+                    const isSelected = item.whom.includes(pet.id);
                     return (
                       <button
-                        key={pet}
+                        key={pet.id}
                         type="button"
                         className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-all duration-150 ${
                           isSelected
                             ? 'bg-blue-500 text-white border-blue-500 shadow-sm'
                             : 'bg-pet-surface text-pet-text-muted border-pet-border hover:border-blue-300'
                         }`}
-                        onClick={() => togglePet(item.id, pet)}
+                        onClick={() => togglePet(item.id, pet.id)}
                       >
-                        {pet}
+                        {pet.name}
                       </button>
                     );
                   })}
@@ -255,8 +251,12 @@ const TransactionEditForm: React.FC<TransactionEditFormProps> = ({
                 {editingAmountId === item.id ? (
                   <input
                     type="number"
+                    max={100000000}
                     value={item.amount || ''}
-                    onChange={(e) => updateField(item.id, 'amount', Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      updateField(item.id, 'amount', val > 100000000 ? 100000000 : Math.max(0, val));
+                    }}
                     onBlur={() => setEditingAmountId(null)}
                     onKeyDown={(e) => e.key === 'Enter' && setEditingAmountId(null)}
                     autoFocus

@@ -88,6 +88,45 @@
   --color-cat-sitter: #D4845A;
   --color-cat-etc: #888888;
 
+  /* 상태 색상 (소모품/공통) */
+  --color-status-success: #66BB6A;
+  --color-status-success-bg: #E8F5E9;
+  --color-status-warning: #FFA726;
+  --color-status-warning-bg: #FFF3E0;
+  --color-status-danger: #E57373;
+  --color-status-danger-bg: #FFEBEE;
+
+  /* 트랜잭션 분류 */
+  --color-tx-include: #4CD964;
+  --color-tx-exclude: #FF3B30;
+  --color-tx-confirmed-bg: #f5f5f5;
+  --color-tx-ai-bg: #E8F5E9;
+  --color-tx-ai-text: #2E7D32;
+
+  /* 건강/라이프사이클 */
+  --color-health-primary: #8FBC8F;
+  --color-health-primary-dark: #3cb371;
+  --color-health-guide-bg: #ecfdf5;
+  --color-health-guide-text: #10b981;
+
+  /* 소모품 타임라인 */
+  --color-supply-today: #E57373;
+  --color-supply-sunday: #FF8A8A;
+  --color-supply-saturday: #7BA7E6;
+  --color-supply-border: #EAEAEA;
+  --color-supply-row-bg: #FAFAFA;
+  --color-supply-divider: #F0F0F0;
+
+  /* 일반 UI 보조 색상 */
+  --color-ui-blue: #007AFF;
+  --color-ui-blue-primary: #3182f6;
+  --color-ui-muted: #999;
+  --color-ui-dim: #BBB;
+  --color-ui-faint: #AAA;
+  --color-ui-surface: #f9f9f9;
+  --color-ui-light-border: #e0e0e0;
+  --color-ui-error: #dc2626;
+
   /* 스플래시 애니메이션 */
   --animate-fadeIn: fadeIn 0.8s ease-out forwards;
   --animate-scaleUp: scaleUp 0.6s ease-out forwards;
@@ -168,10 +207,27 @@
   50%      { transform: scale(1.15); opacity: 1; }
 }
 
+
 html, body {
   margin: 0;
   background-color: var(--color-pet-layout-bg);
   overflow-x: hidden;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 전역 스크롤바 숨김 (스크롤 기능은 유지) */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE, Edge */
+}
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+input, button, select, textarea {
+  font-family: inherit;
 }
 
 /* ============================
@@ -403,4 +459,85 @@ html, body {
   --color-cat-supply: #9575cd;
   --color-cat-sitter: #8e44ad;
   --color-cat-etc: #8a7ea0;
+}
+
+/* ============================
+   컴포넌트 공통 키프레임 (인라인에서 추출)
+   ============================ */
+
+/* ListRow 컴포넌트 */
+@keyframes listRowBlink {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: rgba(0, 100, 255, 0.1); }
+}
+
+@keyframes listRowShine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.list-row-touchable:active {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.list-row-blink {
+  animation: listRowBlink 1.5s ease-in-out;
+}
+
+.list-row-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255,255,255,0.6),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: listRowShine 1s ease-in-out;
+}
+
+/* ListRow.Skeleton 컴포넌트 */
+@keyframes listRowPulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* ConfirmModal 컴포넌트 (fadeIn, scaleIn 은 상단에 이미 정의됨) */
+
+/* BottomSheet 컴포넌트 */
+@keyframes bottomSheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: bottomSheetSlideUp 0.25s ease-out;
+}
+
+/* TransactionHistoryList 컴포넌트 */
+@keyframes txFadeSlide {
+  from { opacity: 0; transform: translateY(0.75em); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* CardSwiper 컴포넌트 */
+@keyframes cardShake {
+  0%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-1.5deg); }
+  30% { transform: rotate(1.5deg); }
+  50% { transform: rotate(-1deg); }
+  70% { transform: rotate(1deg); }
+  90% { transform: rotate(-0.5deg); }
+}
+
+/* Skeleton 컴포넌트 */
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }

@@ -7,7 +7,7 @@ export const handlers = [
 
     if (!email || !password) {
       return HttpResponse.json(
-        { status: 400, message: '이메일과 비밀번호를 입력해주세요.' },
+        { status: 400, message: '이메일과 비밀번호를 입력해주세요.', data: {} },
         { status: 400 }
       );
     }
@@ -17,11 +17,19 @@ export const handlers = [
         status: 200,
         message: '로그인에 성공했습니다.',
         data: {
-          accessToken: 'mock-access-token-abc123',
-          refreshToken: 'mock-refresh-token-xyz456',
+          accessToken: 'eyJhbGci... (생략)',
+          userId: 1,
+          email: email,
+          nickname: '꼬러비',
+          imageUrl: 'https://example.com/image.jpg',
         },
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          'Set-Cookie': 'refresh_token=mock-refresh-token; HttpOnly; Path=/; SameSite=Lax',
+        },
+      }
     );
   }),
 ];

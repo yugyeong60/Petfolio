@@ -4,6 +4,10 @@ import com.ssafy.petfolio.domain.card.dto.request.CardLinkRequest;
 import com.ssafy.petfolio.domain.card.dto.response.CardSimpleResponse;
 import com.ssafy.petfolio.domain.card.dto.response.SsafyCardListResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
+import com.ssafy.petfolio.domain.card.projection.CardSummaryProjection;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailPetRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
@@ -14,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,6 +28,9 @@ public class CardService {
     private final CardRepository cardRepository;
     private final UserRepository userRepository;
     private final SsafyApiClient ssafyApiClient;
+    private final TransactionRepository transactionRepository;
+    private final TransactionDetailRepository transactionDetailRepository;
+    private final TransactionDetailPetRepository transactionDetailPetRepository;
 
     @Transactional
     public void linkCard(Integer userId, CardLinkRequest request) {
@@ -43,29 +51,64 @@ public class CardService {
                 .findFirst()
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.INVALID_CARD_INFO));
 
-        String maskedCardNo = matchedCard.getCardNo().substring(0, 12) + "****";
+        String cardNo = matchedCard.getCardNo();
 
         Card newCard = Card.builder()
                 .user(user)
-                .cardNo(maskedCardNo)
+                .cardNo(cardNo)
                 .cardName(matchedCard.getCardName())
                 .cvc(matchedCard.getCvc())
                 .cardIssuerName(matchedCard.getCardIssuerName())
                 .cardUniqueNo(matchedCard.getCardUniqueNo())
+                .cardNickname(request.getCardNickname())
+                .cardValidityPeriod(request.getCardValidityPeriod())
                 .build();
 
         cardRepository.save(newCard);
     }
 
-    public List<CardSimpleResponse> getMyCards(Integer userId) {
-        return cardRepository.findByUserId(userId).stream()
-                .map(card -> new CardSimpleResponse(
-                        card.getId(),
-                        card.getCardIssuerName(),
-                        card.getCardName(),
-                        maskCardNumber(card.getCardNo())
+    @Transactional(readOnly = true)
+    public List<CardSimpleResponse> getCardListSummary(Integer userId) {
+        // 1. 현재 연도와 월 구하기
+        LocalDateTime now = LocalDateTime.now();
+        int currentYear = now.getYear();
+        int currentMonth = now.getMonthValue();
+
+        // 2. DB에서 카드 정보 + 이번 달 집계 데이터 한 방에 가져오기
+        List<CardSummaryProjection> projections =
+                cardRepository.findCardListWithMonthlySummary(userId, currentYear, currentMonth);
+
+        // 3. 프론트엔드가 좋아하는 DTO로 말아서 리턴 (record 사용 추천)
+        return projections.stream()
+                .map(p -> new CardSimpleResponse(
+                        p.getCardId(),
+                        p.getCardIssuerName(),
+                        p.getCardName(),
+                        maskCardNumber(p.getCardNo()),
+                        p.getMonthlyTotalAmount(),
+                        p.getMonthlyTransactionCount(),
+                        p.getIsManual(),
+                        p.getCardNickname(),
+                        p.getCardValidityPeriod()
                 ))
                 .toList();
+    }
+
+    @Transactional
+    public void deleteCard(Integer userId, Integer cardId) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+
+        if (!card.getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        transactionDetailPetRepository.deleteByCardId(cardId);
+        transactionDetailRepository.deleteByCardId(cardId);
+        transactionRepository.deleteByCardId(cardId);
+
+        // 마지막으로 카드 본체 삭제
+        cardRepository.delete(card);
     }
 
     // 카드 번호 마스킹 (예: 1234-****-****-5678)

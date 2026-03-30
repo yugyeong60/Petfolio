@@ -57,17 +57,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
           </button>
         </div>
       </div>
-
-      {}
-      <style>{`
-        @keyframes slideUp {
-          from { transform: translateY(100%); }
-          to { transform: translateY(0); }
-        }
-        .animate-slide-up {
-          animation: slideUp 0.25s ease-out;
-        }
-      `}</style>
+      {/* 스타일은 globals.css에서 제공됨 (bottomSheetSlideUp, animate-slide-up) */}
     </>
   );
 };

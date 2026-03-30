@@ -24,13 +24,25 @@ const TransactionRatioBar: React.FC<TransactionRatioBarProps> = ({
     }))
     .sort((a, b) => b.amount - a.amount);
 
+  // 상위 topN개만 개별 표시, 나머지는 "그 외"로 묶기
+  const topItems = sorted.slice(0, topN);
+  const restItems = sorted.slice(topN);
+  const restAmount = restItems.reduce((sum, item) => sum + item.amount, 0);
+  const restPercent = restItems.reduce((sum, item) => sum + item.percent, 0);
+
+  const displayItems = [
+    ...topItems,
+    ...(restItems.length > 0
+      ? [{ label: '그 외', amount: restAmount, percent: restPercent, color: '#AAAAAA' }]
+      : []),
+  ];
+
   return (
     <div className={`flex flex-col gap-0 ${className}`}>
       {}
       <div className="flex w-full h-10 rounded-xl overflow-hidden bg-pet-grid">
-        {sorted.map((item, index) => {
+        {displayItems.map((item, index) => {
           if (item.percent <= 0) return null;
-          const isTop = index < topN;
 
           return (
             <div
@@ -38,22 +50,20 @@ const TransactionRatioBar: React.FC<TransactionRatioBarProps> = ({
               className="h-full flex items-center justify-center overflow-hidden transition-all duration-600 ease-out cursor-default"
               style={{
                 width: mounted ? `${item.percent}%` : '0%',
-                backgroundColor: `${item.color}${isTop ? '30' : '18'}`,
-                borderRight: index < sorted.length - 1 ? `1px solid ${item.color}40` : 'none',
+                backgroundColor: `${item.color}66`,
+                borderRight: index < displayItems.length - 1 ? `1px solid ${item.color}40` : 'none',
                 transitionDelay: `${index * 60}ms`,
               }}
               title={`${item.label}: ${new Intl.NumberFormat('ko-KR').format(item.amount)}원 (${item.percent.toFixed(1)}%)`}
             >
-              {isTop && (
-                <span
-                  className="text-xs font-bold whitespace-nowrap px-0.5 truncate"
-                  style={{ color: item.color }}
-                >
-                  {item.percent >= 15
-                    ? `${item.label} ${item.percent.toFixed(0)}%`
-                    : item.label}
-                </span>
-              )}
+              <span
+                className="text-xs font-bold whitespace-nowrap px-0.5 truncate"
+                style={{ color: item.color }}
+              >
+                {item.percent >= 15
+                  ? `${item.label} ${item.percent.toFixed(0)}%`
+                  : item.label}
+              </span>
             </div>
           );
         })}

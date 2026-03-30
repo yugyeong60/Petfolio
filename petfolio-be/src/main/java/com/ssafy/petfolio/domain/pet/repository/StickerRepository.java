@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface StickerRepository extends JpaRepository<Sticker, Integer> {
     List<Sticker> findByPetIdInAndCategoryIdIn(Collection<Integer> petIds, Collection<Integer> categoryIds);
+    List<Sticker> findByPetId(Integer petId);
+    void deleteByPetId(Integer petId);
 }
