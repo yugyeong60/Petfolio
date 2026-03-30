@@ -10,6 +10,11 @@ app:
   cookie:
     secure: false  # 로컬 HTTP 환경에서도 Cookie 동작 허용 (프로덕션에서는 true)
 
+oauth2:
+  redirect-uri:
+    onboarding: http://localhost:5173/onboarding
+    home: http://localhost:5173/home
+
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -55,16 +60,17 @@ spring:
 
   mail:
     host: smtp.gmail.com
-    port: 587
+    port: 465
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
     properties:
       mail:
-        debug: true
         smtp:
           auth: true
-          starttls:
+          ssl:
             enable: true
+          starttls:
+            enable: false
 
 jwt:
   access-token-expiration: 31536000000

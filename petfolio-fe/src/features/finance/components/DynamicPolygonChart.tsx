@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+
 interface DynamicPolygonChartProps {
     data?: number[];
     labels?: string[];
@@ -5,7 +7,15 @@ interface DynamicPolygonChartProps {
 }
 
 const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: DynamicPolygonChartProps) => {
+    const [animated, setAnimated] = useState(false);
     const totalPoints = data.length;
+
+    useEffect(() => {
+        if (totalPoints >= 3) {
+            const timer = setTimeout(() => setAnimated(true), 50);
+            return () => clearTimeout(timer);
+        }
+    }, [totalPoints, data]);
 
     if (totalPoints < 3) {
         return (
@@ -42,12 +52,19 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
 
     const gridLevels = [1 / 3, 2 / 3, 1];
 
+    // 애니메이션: 중앙에서 시작 → 실제 데이터 좌표로 확장
+    const centerPoints = Array.from({ length: totalPoints })
+        .map(() => `${cx},${cy}`)
+        .join(' ');
+
     const dataPoints = percentData
         .map((val, i) => {
             const { x, y } = calculateCoordinate(val, i);
             return `${x},${y}`;
         })
         .join(' ');
+
+    const displayPoints = animated ? dataPoints : centerPoints;
 
     return (
         <div className="inline-block p-6 font-sans">
@@ -84,7 +101,7 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
 
                 { }
                 <polygon
-                    points={dataPoints}
+                    points={displayPoints}
                     className="fill-pet-data [fill-opacity:0.85] stroke-pet-brown [stroke-width:2.5] [stroke-linejoin:round] transition-all duration-700 ease-out"
                 />
 
@@ -94,7 +111,7 @@ const DynamicPolygonChart = ({ data = [], labels = [], centerChild = null }: Dyn
                     return (
                         <circle
                             key={`point-${i}`}
-                            cx={x} cy={y} r="5.5"
+                            cx={animated ? x : cx} cy={animated ? y : cy} r="5.5"
                             className="fill-pet-brown-soft stroke-white [stroke-width:2] transition-all duration-700 ease-out"
                         />
                     );

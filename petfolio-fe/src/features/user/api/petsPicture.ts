@@ -4,7 +4,7 @@ import { ApiResponse } from '@/types/api';
 
 export const postPetsPicture = async (petId: number, imageFile: File) => {
   const formData = new FormData();
-  formData.append('image', imageFile);
+  formData.append('file', imageFile);
 
   return await request<ApiResponse<PetsPicture>>(
     `/api/v1/pets/${petId}/image`,

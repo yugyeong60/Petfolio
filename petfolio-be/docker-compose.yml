@@ -9,6 +9,7 @@ services:
     env_file:
       - .env
     environment:
+      - TZ=Asia/Seoul
       - DB_URL=${DB_URL}
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -21,6 +22,10 @@ services:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
 
       - JWT_SECRET=${JWT_SECRET}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - SPRING_PROFILES_ACTIVE=prod
       - JAVA_TOOL_OPTIONS=-Dspring.jpa.hibernate.ddl-auto=update -Djava.security.egd=file:/dev/./urandom
 

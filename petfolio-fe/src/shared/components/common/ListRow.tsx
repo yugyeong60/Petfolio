@@ -98,46 +98,7 @@ const ListRowComponent = forwardRef<ListRowRef, ListRowProps>((props, ref) => {
 
   return (
     <>
-      {}
-      <style>{`
-        @keyframes listRowBlink {
-          0%, 100% { background-color: transparent; }
-          50% { background-color: rgba(0, 100, 255, 0.1); }
-        }
-
-        @keyframes listRowShine {
-          0% { left: -100%; }
-          100% { left: 100%; }
-        }
-
-        .list-row-touchable:active {
-          background-color: rgba(0, 0, 0, 0.05) !important;
-        }
-
-        .list-row-blink {
-          animation: listRowBlink 1.5s ease-in-out;
-        }
-
-        .list-row-shine::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: -100%;
-          width: 50%;
-          height: 100%;
-
-          background: linear-gradient(
-            to right,
-            transparent,
-            rgba(255,255,255,0.6),
-            transparent
-          );
-
-          transform: skewX(-20deg);
-
-          animation: listRowShine 1s ease-in-out;
-        }
-      `}</style>
+      {/* 스타일은 globals.css로 이동됨 */}
 
       {}
       <div
@@ -275,14 +236,7 @@ const Loader = ({
 
   return (
     <>
-      {}
-      <style>{`
-        @keyframes pulse {
-          0% { opacity: 1; }
-          50% { opacity: 0.5; }
-          100% { opacity: 1; }
-        }
-      `}</style>
+      {/* 스타일은 globals.css로 이동됨 (listRowPulse) */}
 
       <div style={containerStyle}>
 
@@ -304,7 +258,7 @@ const Loader = ({
               height: '1.25em',
               width: '60%',
               borderRadius: '0.25em',
-              animation: 'pulse 1.5s infinite ease-in-out',
+              animation: 'listRowPulse 1.5s infinite ease-in-out',
             }}
           />
 
@@ -314,7 +268,7 @@ const Loader = ({
               height: '1em',
               width: '40%',
               borderRadius: '0.25em',
-              animation: 'pulse 1.5s infinite ease-in-out',
+              animation: 'listRowPulse 1.5s infinite ease-in-out',
             }}
           />
         </div>

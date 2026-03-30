@@ -128,75 +128,9 @@ export interface HorizontalScrollProps {
   className?: string;
 }
 
-export type ImageSize = 'small' | 'medium' | 'large' | 'xlarge';
-export type ImageShape = 'square' | 'rounded' | 'circle';
-export type ImageTextAlign = 'left' | 'center' | 'right';
 
-export interface ImageTitleProps {
-  src: string;
-  alt?: string;
-  imageSize?: ImageSize;
-  imageShape?: ImageShape;
-  title: ReactNode;
-  description?: ReactNode;
-  textAlign?: ImageTextAlign;
-  gap?: string;
-  htmlStyle?: CSSProperties;
-  className?: string;
-}
 
-export type ListHeaderTypography = 't4' | 't5' | 't6' | 't7';
-export type ListHeaderFontWeight = 'bold' | 'medium' | 'regular';
-export type ListHeaderButtonSize = 'xsmall' | 'medium' | 'large';
-export type ListHeaderTextButtonVariant = 'arrow' | 'underline' | 'clear';
 
-export interface ListHeaderProps {
-  title: ReactNode;
-  description?: ReactNode;
-  descriptionPosition?: 'top' | 'bottom';
-  right?: ReactNode;
-  rightAlignment?: 'center' | 'bottom';
-}
-
-export interface ListHeaderTitleParagraphProps {
-  typography?: ListHeaderTypography;
-  fontWeight?: ListHeaderFontWeight;
-  color?: string;
-  children: ReactNode;
-}
-
-export interface ListHeaderTitleTextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  size?: ListHeaderButtonSize;
-  fontWeight?: ListHeaderFontWeight;
-  color?: string;
-  variant?: ListHeaderTextButtonVariant;
-  children: ReactNode;
-}
-
-export interface ListHeaderTitleSelectorProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  typography?: ListHeaderTypography;
-  color?: string;
-  fontWeight?: ListHeaderFontWeight;
-  children: ReactNode;
-}
-
-export interface ListHeaderDescriptionParagraphProps {
-  children: ReactNode;
-}
-
-export interface ListHeaderRightTextProps {
-  typography?: ListHeaderTypography;
-  color?: string;
-  children: ReactNode;
-}
-
-export interface ListHeaderRightArrowProps {
-  typography?: ListHeaderTypography;
-  color?: string;
-  arrowColor?: string;
-  onClick?: () => void;
-  children: ReactNode;
-}
 
 export interface ListRowProps {
   border?: 'indented' | 'none';
@@ -231,19 +165,7 @@ export interface InitialAccessoryButton {
   icon: { name: string };
 }
 
-export interface NavigationBarOptions {
-  withBackButton?: boolean;
-  withHomeButton?: boolean;
-  initialAccessoryButton?: InitialAccessoryButton;
-  title?: string;
-  onBackClick?: () => void;
-  onHomeClick?: () => void;
-  onAccessoryClick?: (id: string) => void;
-  backIcon?: ReactNode;
-  homeIcon?: ReactNode;
-  moreIcon?: ReactNode;
-  closeIcon?: ReactNode;
-}
+
 
 export type TypographyType =
   | "t1" | "st1" | "st2" | "st3" | "t2" | "st4" | "st5" | "st6"

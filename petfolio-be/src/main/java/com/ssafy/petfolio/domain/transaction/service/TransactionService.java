@@ -1,8 +1,11 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
-import com.ssafy.petfolio.domain.transaction.dto.UpdatePetExpenseRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.AiBatchAnalyzeRequest;
+import com.ssafy.petfolio.domain.transaction.dto.request.UpdatePetExpenseRequest;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionSimpleResponse;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailPetRepository;
+import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
@@ -11,6 +14,8 @@ import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
 import com.ssafy.petfolio.global.common.dto.SliceResponse;
+import com.ssafy.petfolio.global.common.dto.SyncTransactionResponse;
+import com.ssafy.petfolio.global.common.service.AiAsyncService;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -19,13 +24,13 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.util.StopWatch;
 import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -36,54 +41,83 @@ public class TransactionService {
     private final CardRepository cardRepository;
     private final TransactionRepository transactionRepository;
     private final SsafyApiClient ssafyApiClient;
+    private final AiAsyncService aiBatchAsyncService;
+    private final TransactionDetailPetRepository transactionDetailPetRepository;
+    private final TransactionDetailRepository transactionDetailRepository;
 
     @Transactional
-    public int syncTransactions(Integer userId, Integer cardId) {
+    public SyncTransactionResponse syncTransactions(Integer userId, Integer cardId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(GlobalErrorCode.USER_NOT_FOUND));
         Card card = cardRepository.findById(cardId)
-                .orElseThrow(() -> new BusinessException(GlobalErrorCode.NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.CARD_NOT_FOUND));
 
-        String userKey = user.getUserTokens();
-
-        String startDate = LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String endDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-
+        // 1. SSAFY 외부 API 호출
         SsafyTransactionHistoryResponse response = ssafyApiClient.getTransactionHistory(
-            userKey, card.getCardNo(), card.getCvc(), startDate, endDate
+                user.getUserTokens(), card.getCardNo(), card.getCvc(),
+                LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),
+                LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))
         );
         List<SsafyTransactionHistoryResponse.TransactionDto> ssafyTransactions = response.getRec().getTransactionList();
 
-        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) {
-            log.info("[Sync] 새로 동기화할 결제 내역이 없습니다.");
-            return 0;
-        }
+        if (ssafyTransactions == null || ssafyTransactions.isEmpty()) return new SyncTransactionResponse(0, null);
 
-        Set<String> existingUniqueNos = new HashSet<>(transactionRepository.findTransactionUniqueNosByCardId(cardId));
-
-        List<Transaction> newTransactions = ssafyTransactions.stream()
-                 .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
-                .map(tx -> {
-                    return Transaction.builder()
-                            .card(card)
-                             .amount(Long.valueOf(tx.getTransactionBalance()))
-                             .transactionUniqueNo(tx.getTransactionUniqueNo())
-                             .isPetExpense(true) //TODO : 추후 AI 연동 시 추가
-                             .merchantName(tx.getMerchantName())
-                             .transactionDate(LocalDateTime.parse(
-                                     tx.getTransactionDate() + tx.getTransactionTime(),
-                                             DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
-                             .build();
-                })
+        // 최근 1달치 고유번호만 뽑아서 리스트로 만듦`
+        List<String> ssafyUniqueNos = ssafyTransactions.stream()
+                .map(SsafyTransactionHistoryResponse.TransactionDto::getTransactionUniqueNo)
                 .toList();
 
-        if (!newTransactions.isEmpty()) {
-            transactionRepository.saveAll(newTransactions);
-            log.info("[Sync] 총 {}건의 새로운 결제 내역이 동기화되었습니다.", newTransactions.size());
+        // 2. 뽑은 1달치 번호 중에 DB에 이미 있는 놈만 찾아오라고 시킴!
+        Set<String> existingUniqueNos = new HashSet<>(
+                transactionRepository.findExistingUniqueNos(cardId, ssafyUniqueNos)
+        );
+
+        // 3. 중복을 거르고 진짜 내역만 추림
+        List<SsafyTransactionHistoryResponse.TransactionDto> targetTransactions = ssafyTransactions.stream()
+                .filter(tx -> !existingUniqueNos.contains(tx.getTransactionUniqueNo()))
+                .toList();
+
+        if (targetTransactions.isEmpty()) {
+            return new SyncTransactionResponse(0, null);
         }
 
-        return newTransactions.size();
+        String jobId = UUID.randomUUID().toString();
+
+        List<Transaction> newTransactions = targetTransactions.stream()
+                .map(tx -> Transaction.builder()
+                        .card(card)
+                        .amount(Long.valueOf(tx.getTransactionBalance()))
+                        .transactionUniqueNo(tx.getTransactionUniqueNo())
+                        .isPetExpense(false)
+                        .isClassified(false)
+                        .isAiClassified(false)
+                        .merchantName(tx.getMerchantName())
+                        .transactionDate(LocalDateTime.parse(tx.getTransactionDate() + tx.getTransactionTime(), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")))
+                        .build()
+                ).toList();
+
+        transactionRepository.saveAll(newTransactions);
+
+        List<AiBatchAnalyzeRequest.TransactionInfo> aiTxInfos = targetTransactions.stream()
+                .map(tx -> new AiBatchAnalyzeRequest.TransactionInfo(
+                        tx.getTransactionUniqueNo(),
+                        tx.getMerchantName(),
+                        Long.valueOf(tx.getTransactionBalance()),
+                        LocalDate.parse(tx.getTransactionDate(), DateTimeFormatter.ofPattern("yyyyMMdd")).toString()
+                ))
+                .toList();
+
+        AiBatchAnalyzeRequest aiRequest = new AiBatchAnalyzeRequest(user.getId().toString(), aiTxInfos);
+        List<Long> savedIds = newTransactions.stream().map(Transaction::getId).toList();
+
+        aiBatchAsyncService.processAiBatchAnalysis(aiRequest, savedIds, jobId);
+
+        log.info("[Sync] 총 {}건 DB 1차 저장 완료. JobId: {}", newTransactions.size(), jobId);
+
+        // 🚀 3. 프론트에 개수랑 jobId 던져줌
+        return new SyncTransactionResponse(newTransactions.size(), jobId);
     }
+
     @Transactional(readOnly = true)
     public SliceResponse<TransactionSimpleResponse> getTransactionsByCard(Integer cardId, Integer userId, Pageable pageable) {
 
@@ -106,7 +140,8 @@ public class TransactionService {
                         t.getCategory() != null ? t.getCategory().getId() : null,
                         t.getCategory() != null ? t.getCategory().getName() : null,
                         t.getIsPetExpense(),
-                        t.getIsClassified()
+                        t.getIsClassified(),
+                        t.getIsAiClassified()
                 ))
                 .toList();
 
@@ -123,7 +158,27 @@ public class TransactionService {
             throw new BusinessException(GlobalErrorCode.FORBIDDEN);
         }
 
+        transaction.updateCategory(null);
+        transaction.updateClassification(true);
         transaction.updatePetExpense(request.isPetExpense());
     }
+
+    @Transactional
+    public void resetTransactionClassification(Integer userId, Long transactionId) {
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException(GlobalErrorCode.TRANSACTION_NOT_FOUND));
+
+        // 권한 체크
+        if (!transaction.getCard().getUser().getId().equals(userId)) {
+            throw new BusinessException(GlobalErrorCode.FORBIDDEN);
+        }
+
+        // 1. 하위 데이터 벌크 삭제 (순서 중요: Pet -> Detail)
+        transactionDetailPetRepository.deleteByTransactionId(transactionId);
+        transactionDetailRepository.deleteByTransactionId(transactionId);
+
+        transaction.resetClassification();
+    }
+
 
 }

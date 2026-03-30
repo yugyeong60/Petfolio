@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence } from 'framer-motion';
-import Lottie from 'lottie-react';
+import Image from 'next/image';
 import { Button } from '@/shared/components/common/Button';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { Card } from '@/shared/components/common/Card';
@@ -10,9 +10,8 @@ import { joinGroup } from '@/features/group/api/group';
 import { registerPet } from '@/features/group/api/pet';
 import { ApiError } from '@/api/request';
 import type { PetRegisterItem } from '@/features/group/types/pet';
-
-import happyDogAnimation from '@/shared/components/lottle/Happy Dog.json';
-import blinkingKittyAnimation from '@/shared/components/lottle/Blinking Kitty.json';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 type Step = 'choice' | 'create' | 'join' | 'registerPet';
 
@@ -143,8 +142,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center justify-center px-6 py-10"
           >
-            <Lottie animationData={happyDogAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 280, height: 280, marginBottom: '16px' }} />
+            <Image
+              src={dogDefaultImg}
+              alt="Default Pet Profile"
+              width={280}
+              height={280}
+              className="mb-4 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>반려동물 가계부를 시작해볼까요?</Paragraph.Text>
@@ -171,8 +175,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={happyDogAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={dogDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>그룹 이름을 정해주세요</Paragraph.Text>
@@ -181,20 +190,20 @@ const OnboardingFlow: React.FC = () => {
               <Paragraph.Text>가계부를 함께 관리할 그룹이에요</Paragraph.Text>
             </Paragraph>
 
-            <div className="w-full max-w-[400px] flex flex-col gap-3">
+            <form onSubmit={(e) => { e.preventDefault(); handleCreateGroup(); }} className="w-full max-w-[400px] flex flex-col gap-3">
               <input type="text" value={groupName}
                 onChange={(e) => { setGroupName(e.target.value); setGroupError(''); }}
                 placeholder="그룹 이름 (예: 우리 가족)"
                 className={`${inputCls(!!groupError)} text-center font-semibold tracking-[0.1em]`}
               />
               {groupError && <Paragraph typography="t7" color="#dc2626" textAlign="center"><Paragraph.Text>{groupError}</Paragraph.Text></Paragraph>}
-              <Button display="block" size="xlarge" color="primary" loading={groupLoading} onClick={handleCreateGroup}>
+              <Button display="block" size="xlarge" color="primary" loading={groupLoading} type="submit" onClick={() => {}}>
                 그룹 만들기
               </Button>
               <div className="text-center mt-2">
                 <span onClick={() => setStep('choice')} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">← 돌아가기</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
 
@@ -205,8 +214,13 @@ const OnboardingFlow: React.FC = () => {
             transition={{ duration: 0.4 }}
             className="min-h-screen flex flex-col items-center px-6 pt-12 pb-8"
           >
-            <Lottie animationData={blinkingKittyAnimation} loop autoplay renderer={"canvas" as any}
-              style={{ width: 260, height: 260, marginBottom: '8px' }} />
+            <Image
+              src={catDefaultImg}
+              alt="Default Pet Profile"
+              width={260}
+              height={260}
+              className="mb-2 object-contain"
+            />
 
             <Paragraph typography="t2" fontWeight="bold" textAlign="center" style={{ marginBottom: 8 }}>
               <Paragraph.Text>초대 코드를 입력해주세요</Paragraph.Text>
@@ -215,20 +229,20 @@ const OnboardingFlow: React.FC = () => {
               <Paragraph.Text>가족이 공유한 코드를 입력하세요</Paragraph.Text>
             </Paragraph>
 
-            <div className="w-full max-w-[400px] flex flex-col gap-3">
+            <form onSubmit={(e) => { e.preventDefault(); handleJoinGroup(); }} className="w-full max-w-[400px] flex flex-col gap-3">
               <input type="text" value={joinCode}
                 onChange={(e) => { setJoinCode(e.target.value.toUpperCase()); setJoinError(''); }}
                 placeholder="초대 코드 (예: A1B2C3D4)" maxLength={8}
                 className={`${inputCls(!!joinError)} text-center tracking-[0.1em] font-semibold`}
               />
               {joinError && <Paragraph typography="t7" color="#dc2626" textAlign="center"><Paragraph.Text>{joinError}</Paragraph.Text></Paragraph>}
-              <Button display="block" size="xlarge" color="primary" loading={joinLoading} onClick={handleJoinGroup}>
+              <Button display="block" size="xlarge" color="primary" loading={joinLoading} type="submit" onClick={() => {}}>
                 참여하기
               </Button>
               <div className="text-center mt-2">
                 <span onClick={() => setStep('choice')} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">← 돌아가기</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
 
@@ -241,10 +255,12 @@ const OnboardingFlow: React.FC = () => {
           >
             {}
             <div className="flex items-end mb-3">
-              <Lottie
-                animationData={currentSpecies === 'DOG' ? happyDogAnimation : blinkingKittyAnimation}
-                loop autoplay renderer={"canvas" as any}
-                style={{ width: 180, height: 180 }}
+              <Image
+                src={currentSpecies === 'DOG' ? dogDefaultImg : catDefaultImg}
+                alt="Default Pet Profile"
+                width={180}
+                height={180}
+                className="object-contain"
               />
             </div>
 
@@ -265,7 +281,7 @@ const OnboardingFlow: React.FC = () => {
               </motion.div>
             )}
 
-            <div className="w-full max-w-[400px] flex flex-col gap-4">
+            <form onSubmit={(e) => { e.preventDefault(); handleRegisterPet(); }} className="w-full max-w-[400px] flex flex-col gap-4">
               {}
               {petForms.map((pet, idx) => (
                 <motion.div
@@ -363,14 +379,14 @@ const OnboardingFlow: React.FC = () => {
               )}
 
               {}
-              <Button display="block" size="xlarge" color="primary" loading={petLoading} onClick={handleRegisterPet}>
+              <Button display="block" size="xlarge" color="primary" loading={petLoading} type="submit" onClick={() => {}}>
                 {petForms.length > 1 ? `${petForms.length}마리 등록하기` : '등록하기'}
               </Button>
 
               <div className="text-center mt-1 mb-6">
                 <span onClick={goHome} className="text-sm text-[var(--color-pet-text-secondary)] cursor-pointer">나중에 할게요 →</span>
               </div>
-            </div>
+            </form>
           </motion.div>
         )}
       </AnimatePresence>

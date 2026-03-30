@@ -33,6 +33,7 @@ export const handlers = [
         message: "GET - 상세 정보 불러오기를 성공했습니다.",
         data: [
           {
+            id: 1,
             name: "초코",
             species: "DOG",
             breed: "Poodle",
@@ -40,9 +41,18 @@ export const handlers = [
             weight: 5.5
           },
           {
+            id: 2,
+            name: "쿠키",
+            species: "DOG",
+            breed: "Maltese",
+            gender: "FEMALE",
+            weight: 3.8
+          },
+          {
+            id: 3,
             name: "치즈",
             species: "CAT",
-            breed: "Korean Short Hair",
+            breed: "코리안 숏헤어",
             gender: "FEMALE",
             weight: 4.2
           }
