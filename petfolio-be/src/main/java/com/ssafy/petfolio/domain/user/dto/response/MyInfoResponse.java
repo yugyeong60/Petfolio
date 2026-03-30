@@ -21,6 +21,8 @@ public class MyInfoResponse {
     private Role role;
     @Schema(description = "소속 그룹 ID", example = "1")
     private Integer groupId;
+    @Schema(description = "소속 그룹 이름", example = "펫러버 가족")
+    private String groupName;
     @Schema(description = "프로필 이미지 URL", example = "https://example.com/image.jpg")
     private String imageUrl;
 }

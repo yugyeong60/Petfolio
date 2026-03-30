@@ -1,12 +1,14 @@
 package com.ssafy.petfolio.domain.auth.controller;
 
+import com.ssafy.petfolio.domain.auth.dto.request.EmailSendRequest;
+import com.ssafy.petfolio.domain.auth.dto.request.EmailVerifyRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.LoginRequest;
 import com.ssafy.petfolio.domain.auth.dto.request.RegisterRequest;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.LoginResult;
-import com.ssafy.petfolio.domain.auth.dto.response.RegisterResponse;
 import com.ssafy.petfolio.domain.auth.dto.response.TokenResponse;
 import com.ssafy.petfolio.domain.auth.service.AuthService;
+import com.ssafy.petfolio.domain.auth.service.EmailService;
 import com.ssafy.petfolio.global.common.response.ApiResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.common.response.code.GlobalSuccessCode;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final EmailService emailService;
     private final CookieUtil cookieUtil;
 
     @Value("${jwt.refresh-token-expiration}")
@@ -91,9 +94,42 @@ public class AuthController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "회원가입 성공")
     })
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<RegisterResponse>> signup(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<ApiResponse<LoginResponse>> signup(
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletResponse response) {
+        LoginResult result = authService.signup(request);
+        addRefreshTokenCookie(response, result.getRefreshToken());
         return ResponseEntity.status(GlobalSuccessCode.SIGNUP_SUCCESS.getStatus())
-                .body(ApiResponse.success(GlobalSuccessCode.SIGNUP_SUCCESS, authService.signup(request)));
+                .body(ApiResponse.success(GlobalSuccessCode.SIGNUP_SUCCESS, result.getBody()));
+    }
+
+    // ─── 이메일 인증 ──────────────────────────────────────────────────────────
+
+    @Operation(summary = "이메일 인증 코드 발송", description = "입력한 이메일로 6자리 인증 코드를 발송합니다. 코드는 5분간 유효합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "발송 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "이미 가입된 이메일"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "발송 횟수 초과 (10분 내 5회 제한)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "이메일 발송 실패")
+    })
+    @PostMapping("/email/send")
+    public ResponseEntity<ApiResponse<Void>> sendEmailCode(
+            @Valid @RequestBody EmailSendRequest request) {
+        emailService.sendVerificationCode(request.getEmail());
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.EMAIL_SEND_SUCCESS));
+    }
+
+    @Operation(summary = "이메일 인증 코드 검증", description = "발송된 인증 코드를 검증합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "인증 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "인증 코드 불일치 또는 만료"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "검증 시도 횟수 초과 (10분 내 5회 제한)")
+    })
+    @PostMapping("/email/verify")
+    public ResponseEntity<ApiResponse<Void>> verifyEmailCode(
+            @Valid @RequestBody EmailVerifyRequest request) {
+        emailService.verifyCode(request.getEmail(), request.getCode());
+        return ResponseEntity.ok(ApiResponse.success(GlobalSuccessCode.EMAIL_VERIFY_SUCCESS));
     }
 
     // ─── private helpers ────────────────────────────────────────────────────

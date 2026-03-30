@@ -11,5 +11,6 @@ export interface SignUpResponse {
     data: {
         userId: number;
         email: string;
+        accessToken: string;
     };
 }

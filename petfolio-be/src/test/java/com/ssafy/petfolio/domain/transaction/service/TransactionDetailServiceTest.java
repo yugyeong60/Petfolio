@@ -1,5 +1,7 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
+import com.ssafy.petfolio.domain.auth.dto.request.ManualLedgerCreateRequest;
+import com.ssafy.petfolio.domain.card.repository.CardRepository;
 import com.ssafy.petfolio.domain.pet.entity.Sticker;
 import com.ssafy.petfolio.domain.pet.repository.StickerRepository;
 import com.ssafy.petfolio.domain.transaction.dto.response.DailyLedgerDetailResponse;
@@ -53,6 +55,7 @@ class TransactionDetailServiceTest {
     @Mock private PetRepository petRepository;
     @Mock private TransactionDetailPetRepository transactionDetailPetRepository;
     @Mock private StickerRepository stickerRepository;
+    @Mock private CardRepository cardRepository;
 
     @Test
     @DisplayName("벌크 결제 분류 성공 (최초) - 10만원 결제를 펫 용품 6만원, 미분류(내 간식) 4만원으로 쪼개기")
@@ -477,4 +480,68 @@ class TransactionDetailServiceTest {
         verify(userRepository, times(1)).findById(userId);
         verify(stickerRepository, never()).findByPetIdInAndCategoryIdIn(any(), any());
     }
+
+    @Test
+    @DisplayName("수동 등록 - 현금 지갑을 찾아 새로운 Transaction과 Detail을 성공적으로 저장한다")
+    void createManualLedger_Success() {
+        // given
+        Integer userId = 100;
+        Integer groupId = 1;
+
+        // 1. 유저 및 그룹 조립
+        UserGroup mockGroup = UserGroup.builder().build();
+        ReflectionTestUtils.setField(mockGroup, "id", groupId);
+
+        User mockUser = User.builder().build();
+        ReflectionTestUtils.setField(mockUser, "id", userId);
+        ReflectionTestUtils.setField(mockUser, "userGroup", mockGroup);
+
+        // 2. 현금 지갑 카드 조립 (isManual = true)
+        Card cashWallet = Card.builder().build();
+        ReflectionTestUtils.setField(cashWallet, "id", 2);
+        ReflectionTestUtils.setField(cashWallet, "isManual", true);
+        ReflectionTestUtils.setField(cashWallet, "cardName", "현금 지갑");
+
+        // 3. 카테고리 & 펫 조립 (공통 로직 내부에서 쓰일 녀석들)
+        Category mockCategory = Category.builder().build();
+        ReflectionTestUtils.setField(mockCategory, "id", 10);
+
+        Pet mockPet = Pet.builder().build();
+        ReflectionTestUtils.setField(mockPet, "id", 100);
+        ReflectionTestUtils.setField(mockPet, "userGroup", mockGroup); // 💡 권한 검증 통과용
+
+        // 4. Request DTO 조립 (어댑터 패턴으로 감쌀 데이터)
+        TransactionBulkClassifyRequest.PetAllocation allocation =
+                new TransactionBulkClassifyRequest.PetAllocation(100, 50000L);
+
+        ManualLedgerCreateRequest request = new ManualLedgerCreateRequest(
+                LocalDateTime.of(2026, 3, 23, 21, 0),
+                "동물병원",
+                50000L,
+                10,
+                "예방접종 현금결제",
+                List.of(allocation)
+        );
+
+        // 5. Mocking (createManualLedger ~ saveClassificationDetails 흐름 전체 커버)
+        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(cardRepository.findByUserIdAndIsManualTrue(userId)).thenReturn(Optional.of(cashWallet));
+        when(categoryRepository.findAllById(Set.of(10))).thenReturn(List.of(mockCategory));
+        when(petRepository.findAllById(Set.of(100))).thenReturn(List.of(mockPet));
+
+        // when
+        transactionDetailService.createManualLedger(userId, request);
+
+        // then
+        verify(userRepository, times(1)).findById(userId);
+        verify(cardRepository, times(1)).findByUserIdAndIsManualTrue(userId);
+
+        // 1. 가짜 원본 영수증이 새로 발급되어 저장되었는가?
+        verify(transactionRepository, times(1)).save(any(Transaction.class));
+
+        // 2. 공통 로직을 타고 상세 내역과 펫 태깅 내역이 저장되었는가?
+        verify(transactionDetailRepository, times(1)).saveAll(anyList());
+        verify(transactionDetailPetRepository, times(1)).saveAll(anyList());
+    }
+
 }

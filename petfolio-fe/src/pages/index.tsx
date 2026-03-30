@@ -20,3 +20,5 @@ export default function SplashPage() {
     </AuthLayout>
   );
 }
+
+export const getServerSideProps = async () => ({ props: {} });

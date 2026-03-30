@@ -33,8 +33,8 @@ public class SwaggerConfig {
                                         .bearerFormat("JWT")))
                 .addSecurityItem(securityRequirement)
                 .servers(List.of(
-                        new Server().url("http://localhost:8080").description("Local 환경"),
-                        new Server().url("https://j14a608.p.ssafy.io").description("Prod 환경")
+                        new Server().url("https://j14a608.p.ssafy.io").description("Prod 환경"),
+                        new Server().url("http://localhost:8080").description("Local 환경")
                 ));
     }
 }
