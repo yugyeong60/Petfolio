@@ -60,65 +60,136 @@ Petfolio는 이러한 문제를 해결하기 위해,
 - AI가 반려동물 관련 지출 여부를 판별
 - 병원, 사료, 간식, 용품, 미용 등 세부 소비 태그 추천
 
-[화면]
-- 카드 생성 및 태깅
 
-![카드_생성_및_태깅](/uploads/71d4be83ad8fd64d00171f0070e751d9/카드_생성_및_태깅.gif){width=274 height=600}
+<table>
+  <tr>
+    <th align="center">
+      <h4>카드 생성 및 태깅</h4>
+    </th>
+    <th align="center">
+      <h4>지출 등록</h4>
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-right: 20px;">
+      <img src="/uploads/71d4be83ad8fd64d00171f0070e751d9/카드_생성_및_태깅.gif" width="260" height="560">
+    </td>
+    <td style="padding-left: 20px;">
+      <img src="/uploads/3ba8a4c2a81a7a9ee3787d2bb1e6173b/지출등록.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-- 지출 등록
 
-![지출등록](/uploads/3ba8a4c2a81a7a9ee3787d2bb1e6173b/지출등록.gif){width=279 height=600}
 
 ### 👥 2) 공동 가계부 관리
 - 여러 보호자가 하나의 반려동물 프로필에 참여
 - 공동 지출을 함께 확인하고 기록
 - 개인 지출 / 공동 지출을 구분하여 관리 가능
 
-[화면]
+<table style="width: 300px; margin: auto;">
+  <tr>
+    <th align="center">
+        그룹 가입
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-right: 20px;">
+        <img src="/uploads/172799bddd46789892103b753edbe95d/그룹_가입.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-![그룹_가입](/uploads/172799bddd46789892103b753edbe95d/그룹_가입.gif){width=274 height=600}
 
 ### 🐶 3) 반려동물별 지출 분리
 - 다견·다묘 가정에서도 반려동물별 소비 내역 분리 가능
 - 아이별 양육비 통계 확인 가능
 
-[화면]
-- 대시보드
 
-![반려견비교](/uploads/7c4dbbb43ef98420c18b8d42b4772d3b/반려견비교.gif){width=274 height=600}
+<table>
+  <tr>
+    <th align="center">
+        <h4> 대시보드</h4>
+    </th>
+    <th align="center">
+        <h4>가계부 태그</h4>
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-right: 20px;">
+        <img src="/uploads/7c4dbbb43ef98420c18b8d42b4772d3b/반려견비교.gif" width="260" height="560">
+    </td>
+    <td style="padding-left: 20px;">
+        <img src="/uploads/e282c956a6841da6c57473534b457d5b/반려견비교2.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-- 가계부 태그
 
-![반려견비교2](/uploads/e282c956a6841da6c57473534b457d5b/반려견비교2.gif){width=274 height=600}
+
 
 ### 🔔 4) 소모품 구매 주기 알림
 - 사료, 간식, 배변패드 등 반복 구매 품목의 주기 분석
 - 예상 소진 시점 및 재구매 시점 안내
 
-[화면]
+<table>
+  <tr>
+    <th align="center">
+      <h4>정기 소모품</h4>
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-left: 20px;">
+        <img src="/uploads/bd7477d04ce6630db9ee3451687d6b65/정기소모품.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-![정기소모품](/uploads/bd7477d04ce6630db9ee3451687d6b65/정기소모품.gif){width=274 height=600}
 
 ### 🌱 5) 생애주기 기반 가이드
 - 나이와 기본 프로필 정보를 바탕으로
 - 예방접종, 정기검진, 생활 관리 팁 제공
 
-[화면]
+<table>
+  <tr>
+    <th align="center">
+      <h4>생애주기</h4>
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-left: 20px;">
+        <img src="/uploads/fd99337ce9444f9d4552d73607bf6f76/생애주기.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-![생애주기](/uploads/fd99337ce9444f9d4552d73607bf6f76/생애주기.gif){width=274 height=600}
 
 ### 🎨 6) AI 페르소나 스티커 생성
 - 반려동물 이미지와 특성 정보를 반영한 캐릭터형 스티커 생성
 - 지출 기록에 연결하여 어떤 아이를 위한 소비인지 직관적으로 표현
 
 [화면]
-- 펫 등록
 
-![반려동물_등록](/uploads/485e0781d5e10f4fbd8616a802c744bf/반려동물_등록.gif){width=274 height=600}
+<table>
+  <tr>
+    <th align="center">
+      <h4>반려동물 등록</h4>
+    </th>
+    <th align="center">
+      <h4>스티커 생성</h4>
+    </th>
+  </tr>
+  <tr>
+    <td style="padding-right: 20px;">
+        <img src="/uploads/485e0781d5e10f4fbd8616a802c744bf/반려동물_등록.gif" width="260" height="560">
+    </td>
+    <td style="padding-left: 20px;">
+        <img src="/uploads/a53165267e0ff88578cc0abd7f6d69c5/스티커생성.gif" width="260" height="560">
+    </td>
+  </tr>
+</table>
 
-- 스티커 생성
 
-![스티커생성](/uploads/a53165267e0ff88578cc0abd7f6d69c5/스티커생성.gif){width=274 height=600}
 
 --- 
 
@@ -176,3 +247,5 @@ Sticker Generation Pipeline (GPU Server)
 - **특화 프로젝트**: 2026.02.19 ~ 2026.03.30
 - **중간 발표**: 2026.03.13
 - **최종 발표** 2026.03.30
+
+
