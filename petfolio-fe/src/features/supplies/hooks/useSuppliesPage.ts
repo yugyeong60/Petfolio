@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Effect } from 'effect';
 import { useConsumables, useConsumableDetail, useInvalidateConsumables } from '@/features/supplies/api/queries';
@@ -44,8 +44,25 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
   // 상세 정보 프리페치 (React Query의 queryClient로 캐시 저장)
   const queryClient = useQueryClient();
 
+  // ── 아이템 목록 로드 후 모든 상세 정보 자동 프리페치 ──
+  const prefetchedRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (items.length === 0) return;
+    items.forEach(async (item: ConsumableItem) => {
+      if (detailCache[item.id] || prefetchedRef.current.has(item.id)) return;
+      prefetchedRef.current.add(item.id);
+      try {
+        const res = await getConsumableDetail(item.id);
+        if (res.data) setDetailCache(prev => ({ ...prev, [item.id]: res.data }));
+      } catch {
+        // 상세 정보 로드 실패 시 무시
+      }
+    });
+  }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const load = useCallback(async () => {
     setEffectError(null);
+    prefetchedRef.current.clear(); // 새로고침 시 프리페치 캐시 초기화
     // React Query가 자동으로 관리 — invalidate하면 refetch됨
     await invalidateAll();
   }, [invalidateAll]);
