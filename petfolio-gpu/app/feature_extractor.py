@@ -168,7 +168,6 @@ Your job:
         }
     ]
 
-    print("🧠 2단계: 외형 특징 추출 중...")
     result = image_to_text(
         text=messages,
         max_new_tokens=64,
@@ -192,8 +191,5 @@ Your job:
         breed_text=breed_text,
         max_features=MAX_FEATURES,
     )
-
-    print("✅ 추출된 특징:")
-    print(feature_result)
 
     return feature_result

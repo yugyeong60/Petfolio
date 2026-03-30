@@ -29,8 +29,6 @@ class ModelRegistry:
         if self.vlm_pipeline is not None:
             return
 
-        print("[model_registry] loading Qwen2.5-VL pipeline...")
-
         vlm_dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
 
         self.vlm_pipeline = hf_pipeline(
@@ -40,13 +38,9 @@ class ModelRegistry:
             torch_dtype=vlm_dtype,
         )
 
-        print("[model_registry] Qwen2.5-VL pipeline loaded")
-
     def _load_base_generator_pipeline(self) -> None:
         if self.base_generator_pipeline is not None:
             return
-
-        print("[model_registry] loading base generator pipeline...")
 
         pipe = AutoPipelineForText2Image.from_pretrained(
             BASE_GENERATOR_MODEL_ID,
@@ -62,12 +56,10 @@ class ModelRegistry:
 
         try:
             pipe.enable_xformers_memory_efficient_attention()
-            print("[model_registry] xFormers enabled")
         except Exception:
-            print("[model_registry] xFormers not available - skipped")
+            pass
 
         if BASE_GENERATOR_LORA_ID:
-            print(f"[model_registry] loading LoRA weights: {BASE_GENERATOR_LORA_ID}")
             pipe.load_lora_weights(BASE_GENERATOR_LORA_ID)
 
         if self.device == "cuda":
@@ -91,22 +83,16 @@ class ModelRegistry:
 
         self.base_generator_pipeline = pipe
 
-        print("[model_registry] base generator pipeline loaded")
-
     def _load_background_remover(self) -> None:
         if self.background_remover_session is not None:
             return
-
-        print("[model_registry] loading background remover...")
 
         try:
             from rembg import new_session
 
             self.background_remover_session = new_session("u2netp")
-            print("[model_registry] background remover loaded")
-        except Exception as e:
+        except Exception:
             self.background_remover_session = None
-            print(f"[model_registry] background remover unavailable: {e}")
 
     def unload_all(self) -> None:
         self.vlm_pipeline = None
@@ -116,5 +102,3 @@ class ModelRegistry:
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-
-        print("[model_registry] all models unloaded")

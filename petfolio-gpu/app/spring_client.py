@@ -42,11 +42,15 @@ def poll_job():
 # 결과 전송 (성공/실패 공용)
 def send_complete_callback(payload: JobCompleteRequest) -> None:
     url = COMPLETE_URL_TEMPLATE.format(jobId=payload.job_id)
+    request_body = payload.model_dump()
+
+    print(f"[complete] url={url}")
+    print(f"[complete] request={request_body}")
 
     response = requests.post(
         url,
         headers=HEADERS,
-        json=payload.model_dump(),
+        json=request_body,
         timeout=REQUEST_TIMEOUT_SECONDS,
     )
     print(f"[complete] http_status={response.status_code}")

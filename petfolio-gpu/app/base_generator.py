@@ -109,8 +109,6 @@ def generate_image(
     else:
         generator = torch.Generator().manual_seed(seed)
 
-    print("✨ 5단계: 기본 캐릭터 생성 중...")
-
     with torch.inference_mode():
         image = pipe(
             prompt=prompt,
@@ -123,7 +121,6 @@ def generate_image(
         ).images[0]
 
     image.save(output_path)
-    print(f"🎉 생성 완료! '{output_path}' 저장됨.")
 
     del image
     gc.collect()
@@ -141,12 +138,6 @@ def generate_base_character(
 ) -> Path:
     prompt = build_base_prompt(feature_result=feature_result)
     negative_prompt = build_negative_prompt()
-
-    print("\n[Base Prompt]")
-    print(prompt)
-    print("\n[Negative Prompt]")
-    print(negative_prompt)
-    print(f"\n[Seed]\n{seed}")
 
     return generate_image(
         prompt=prompt,

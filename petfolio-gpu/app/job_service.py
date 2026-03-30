@@ -17,31 +17,20 @@ from app.spring_client import send_complete_callback
 
 
 def process_job(job: PendingJobData, model_registry: ModelRegistry) -> None:
-    print(f"[job] start jobId={job.jobId}, petId={job.petId}")
-
     try:
         _validate_job_input(job)
 
         breed_en = map_breed_to_english(job.breed)
-        print(f"[job] breed_ko={job.breed}, breed_en={breed_en}")
-
         local_image_path = _prepare_input_image(job)
-        print(f"[job] local_image_path={local_image_path}")
-
-        # 이후 YOLO / SAM2 결과로 교체 예정
-        # 현재는 fallback anchor를 사용하기 위해 빈 dict 전달
-        detections = {}
 
         generation_result = run_full_pipeline(
             image_path=local_image_path,
             breed_text=breed_en,
-            detections=detections,
+            detections={},
             output_dir=OUTPUT_DIR / job.jobId,
             file_prefix=job.jobId,
             model_registry=model_registry,
         )
-
-        print(f"[job] generation_result={generation_result}")
 
         outputs = _upload_variant_results_to_s3(
             job_id=job.jobId,
@@ -49,32 +38,30 @@ def process_job(job: PendingJobData, model_registry: ModelRegistry) -> None:
             variants=generation_result["variants"],
         )
 
-        complete_payload = JobCompleteRequest(
+        payload = JobCompleteRequest(
             job_id=job.jobId,
             pet_id=job.petId,
             status="SUCCESS",
             outputs=outputs,
         )
+        send_complete_callback(payload)
 
-        send_complete_callback(complete_payload)
-        print(f"[job] success jobId={job.jobId}")
-
-    except Exception as e:
-        print(f"[job] fail jobId={job.jobId}, error={e}")
-
+    except Exception:
         fail_payload = JobCompleteRequest(
             job_id=job.jobId,
             pet_id=job.petId,
             status="FAIL",
             outputs=[],
+            # 가능하면 schema에 추가
+            # error_message=str(e),
         )
 
         try:
             send_complete_callback(fail_payload)
-        except Exception as callback_error:
-            print(f"[job] fail callback error: {callback_error}")
+        except Exception:
+            pass
 
-        raise
+        return
 
 
 def _validate_job_input(job: PendingJobData) -> None:

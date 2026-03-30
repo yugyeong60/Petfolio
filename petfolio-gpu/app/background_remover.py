@@ -30,7 +30,6 @@ def remove_background(
 
         if max(img.size) > max_size:
             img.thumbnail((max_size, max_size), Image.LANCZOS)
-            print(f"🪄 배경 제거용 이미지 축소: {img.size}")
 
         buffer = BytesIO()
         img.save(buffer, format="PNG")
@@ -41,5 +40,4 @@ def remove_background(
     result_img = Image.open(BytesIO(output_bytes)).convert("RGBA")
     result_img.save(output_path, format="PNG")
 
-    print(f"✅ 배경 제거 완료: {output_path}")
     return output_path
