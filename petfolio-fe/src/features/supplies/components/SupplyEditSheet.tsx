@@ -31,7 +31,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
   const [loading, setLoading] = useState(false);
   const [fetchingDetail, setFetchingDetail] = useState(false);
 
-  // 펫 목록 및 상세 정보 로드
   useEffect(() => {
     if (isOpen) {
       (async () => {
@@ -116,14 +115,12 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
             .hide-scrollbar::-webkit-scrollbar { display: none; }
             .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
           `}</style>
-          {/* 오버레이 */}
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
             style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 999, backdropFilter: 'blur(4px)' }}
           />
 
-          {/* 시트 */}
           <motion.div
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 35 }}
@@ -134,7 +131,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
             }}
             className="hide-scrollbar"
           >
-            {/* 핸들 */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
               <div style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#d8d8dc' }} />
             </div>
@@ -148,7 +144,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 
-                {/* 이름 */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>품목 이름</label>
                   <input
@@ -159,7 +154,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                   />
                 </div>
 
-                {/* 카테고리 선택 */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>카테고리</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
@@ -181,7 +175,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                   </div>
                 </div>
 
-                {/* 펫 선택 */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>관련 반려동물</label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -205,7 +198,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                   </div>
                 </div>
 
-                {/* 구매 주기 및 최근 구매일 */}
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>구매 주기(일)</label>
@@ -227,7 +219,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                   </div>
                 </div>
 
-                {/* 구매 URL */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>구매 링크 (선택)</label>
                   <input
@@ -238,7 +229,6 @@ export function SupplyEditSheet({ isOpen, consumableId, onClose, onSave }: Suppl
                   />
                 </div>
 
-                {/* 하단 버튼 */}
                 <div style={{ marginTop: '10px', paddingBottom: '20px' }}>
                   <Button
                     display="block" size="large" color="primary"

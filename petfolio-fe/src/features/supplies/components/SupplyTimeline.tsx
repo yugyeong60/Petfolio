@@ -25,7 +25,7 @@ interface SupplyTimelineProps {
 }
 
 const WEEK_DAYS = 7;
-const COL_WIDTH_PX = 48; // 하루 한 칸의 픽셀 너비
+const COL_WIDTH_PX = 48;
 
 export function SupplyTimeline({
   today,

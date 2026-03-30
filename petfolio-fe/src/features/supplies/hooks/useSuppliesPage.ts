@@ -21,14 +21,12 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
   const [deleteTarget, setDeleteTarget] = useState<ConsumableItem | null>(null);
   const [effectError, setEffectError] = useState<HttpError | null>(null);
 
-  // ── React Query: 소모품 목록 (SSR initialData + 캐싱) ──
   const {
     data: items = [],
     isLoading: loading,
     refetch: refetchItems,
   } = useConsumables(initialItems);
 
-  // ── React Query: 캐시 무효화 헬퍼 ──
   const { invalidateList, invalidateDetail, invalidateAll } = useInvalidateConsumables();
 
   const { mutate: deleteEffect, error: deleteError } = useEffectMutation(
@@ -41,10 +39,8 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
     return Object.values(stickerImages).flat().map(s => s.imageUrl);
   }, [stickerImages, mainPetId, globalPets]);
 
-  // 상세 정보 프리페치 (React Query의 queryClient로 캐시 저장)
   const queryClient = useQueryClient();
 
-  // ── 아이템 목록 로드 후 모든 상세 정보 자동 프리페치 ──
   const prefetchedRef = useRef<Set<number>>(new Set());
   useEffect(() => {
     if (items.length === 0) return;
@@ -55,15 +51,13 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
         const res = await getConsumableDetail(item.id);
         if (res.data) setDetailCache(prev => ({ ...prev, [item.id]: res.data }));
       } catch {
-        // 상세 정보 로드 실패 시 무시
       }
     });
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = useCallback(async () => {
     setEffectError(null);
-    prefetchedRef.current.clear(); // 새로고침 시 프리페치 캐시 초기화
-    // React Query가 자동으로 관리 — invalidate하면 refetch됨
+    prefetchedRef.current.clear();
     await invalidateAll();
   }, [invalidateAll]);
 
@@ -96,7 +90,6 @@ export function useSuppliesPage(initialItems: ConsumableItem[] | null) {
     await deleteEffect(deleteTarget.id);
     if (deleteError) setEffectError(deleteError);
     setDeleteTarget(null);
-    // 삭제 후 캐시 무효화 → 자동 refetch
     await invalidateList();
   };
 

@@ -28,13 +28,11 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
   const [pets, setPets] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // 펫 목록 로드
   useEffect(() => {
     if (isOpen) {
       (async () => {
         try {
           const res = await getMyPets();
-          // Pet 타입에 id가 없으면 map에서 index나 다른 값을 써야할 수도 있으나 
           const petData = (res.data as Array<{id?: number, name: string}>)?.map((p, idx) => ({
             id: p.id || idx + 1, 
             name: p.name
@@ -48,7 +46,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
     }
   }, [isOpen]);
 
-  // 다음 구매일 자동 계산 (간단 로직: 마지막 구매일 + 주기)
   const calculateNextDate = (lastDate: string, cycle: number) => {
     const date = new Date(lastDate);
     date.setDate(date.getDate() + (cycle || 0));
@@ -74,7 +71,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
       await createConsumable(payload);
       onSave();
       onClose();
-      // 필드 초기화
       setName('');
       setPurchaseUrl('');
     } catch (e) {
@@ -99,7 +95,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
             .hide-scrollbar::-webkit-scrollbar { display: none; }
             .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
           `}</style>
-          {/* 오버레이 */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -114,7 +109,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
             }}
           />
 
-          {/* 시트 */}
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -137,7 +131,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
             }}
             className="hide-scrollbar"
           >
-            {/* 핸들 */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
               <div style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#d8d8dc' }} />
             </div>
@@ -148,7 +141,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               
-              {/* 이름 */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>품목 이름</label>
                 <input
@@ -168,7 +160,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                 />
               </div>
 
-              {/* 카테고리 선택 */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>카테고리</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
@@ -197,7 +188,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                 </div>
               </div>
 
-              {/* 펫 선택 */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>관련 반려동물</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -212,7 +202,7 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                         size="medium"
                         color={selectedPetIds.includes(pet.id) ? 'blue' : 'grey'}
                         variant={selectedPetIds.includes(pet.id) ? 'fill' : 'outline'}
-                        className="px-4 py-2" // Badge doesn't support custom padding easily but we can try className
+                        className="px-4 py-2"
                       >
                         {pet.name}
                       </Badge>
@@ -221,7 +211,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                 </div>
               </div>
 
-              {/* 구매 주기 및 최근 구매일 */}
               <div style={{ display: 'flex', gap: '12px' }}>
                 <div style={{ flex: 1 }}>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>구매 주기(일)</label>
@@ -255,7 +244,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                 </div>
               </div>
 
-              {/* 구매 URL */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#666', marginBottom: '8px' }}>구매 링크 (선택)</label>
                 <input
@@ -273,7 +261,6 @@ export function SupplyAddSheet({ isOpen, onClose, onSave }: SupplyAddSheetProps)
                 />
               </div>
 
-              {/* 하단 버튼 */}
               <div style={{ marginTop: '10px', paddingBottom: '20px' }}>
                 <Button
                   display="block"

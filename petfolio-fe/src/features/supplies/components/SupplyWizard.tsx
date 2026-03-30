@@ -12,7 +12,6 @@ import { MiniCal } from './MiniCal';
 import { usePets, type Pet } from '@/features/pet';
 
 
-/* 유틸 */
 const strip = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const fmt = (d: Date) =>
   [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
@@ -61,7 +60,6 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // info1 검증
   const handleNextInfo1 = () => {
     if (!name.trim()) { setError('이름을 입력해주세요'); return; }
     if (numCycle <= 0) { setError('교체 주기를 입력해주세요'); return; }
@@ -98,7 +96,6 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
 
   return (
     <div className="fixed inset-0 z-[100] bg-[var(--color-pet-bg)] flex flex-col overflow-y-auto pb-4">
-      {/* 프로그레스 + 닫기 */}
       <div className="sticky top-0 z-10 bg-[var(--color-pet-bg)]">
         <div className="h-1 bg-[var(--color-pet-border)]">
           <motion.div className="h-full bg-[#3182f6] rounded-r-full" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
@@ -113,7 +110,6 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
       </div>
 
       <AnimatePresence mode="wait">
-        {/* Step 1: 반려동물 선택 */}
         {step === 'pet' && (
           <motion.div key="pet" variants={pageVariants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.35 }}
@@ -151,7 +147,6 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
           </motion.div>
         )}
 
-        {/* Step 2: 카테고리 선택 */}
         {step === 'category' && (
           <motion.div key="cat" variants={pageVariants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.35 }}
@@ -194,14 +189,12 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
               ))}
             </div>
 
-            {/* 하단 고정 다음 버튼 */}
             <div className="w-full max-w-[400px] sticky bottom-0 mt-auto pt-4 pb-4 bg-[var(--color-pet-bg)] z-10">
               <Button display="block" size="xlarge" color="primary" onClick={() => setStep('info1')}>다음</Button>
             </div>
           </motion.div>
         )}
 
-        {/* Step 3: 소모품 정보 (기본) */}
         {step === 'info1' && (
           <motion.div key="info1" variants={pageVariants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.35 }}
@@ -241,7 +234,6 @@ export const SupplyWizard: React.FC<SupplyWizardProps> = ({ mode, initial, pets,
           </motion.div>
         )}
 
-        {/* Step 4: 소모품 정보 (상세) */}
         {step === 'info2' && (
           <motion.div key="info2" variants={pageVariants} initial="enter" animate="center" exit="exit"
             transition={{ duration: 0.35 }}

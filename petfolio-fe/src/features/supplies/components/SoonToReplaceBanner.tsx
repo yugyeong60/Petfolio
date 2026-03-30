@@ -29,7 +29,6 @@ export const SoonToReplaceBanner = ({ soonItems, totalItemsCount }: SoonToReplac
           overflow: 'hidden',
         }}
       >
-        {/* Decorative Background Icon */}
         <div style={{ position: 'absolute', right: '-12px', top: '-12px', opacity: 0.05 }}>
           <Package size="large" color={colors.blue500} style={{ width: '100px', height: '100px' }} />
         </div>

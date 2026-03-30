@@ -1,6 +1,3 @@
-/**
- * Effect 버전: 소모품 삭제 API
- */
 import { effectRequest } from '@/api/effect/request';
 import type { HttpError } from '@/api/effect/errors';
 import type { Effect } from 'effect';

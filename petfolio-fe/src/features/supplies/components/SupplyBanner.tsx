@@ -38,11 +38,11 @@ export const SupplyBanner = ({
           background: 'rgba(255, 255, 255, 0.6)',
         }}
       >
-        {/* Background Layer (Clipped to Card) */}
+
         <div className="absolute inset-0 z-0 rounded-[1em] overflow-hidden pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-br from-[#E8F5E9] via-[#F1F8E9] to-[#E0F2F1] opacity-90" />
           
-          {/* Decorative Floating Blobs - Clipped */}
+
           <motion.div
             animate={{ x: [0, 20, 0], y: [0, -20, 0] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
@@ -55,7 +55,7 @@ export const SupplyBanner = ({
           />
         </div>
 
-        {/* Content Overlay */}
+
         <div className="relative z-10">
           <Box direction="row" alignItems="center" gap="xsmall" htmlStyle={{ marginBottom: '0.4rem' }}>
             <Paragraph typography="t1" fontWeight="bold" style={{ letterSpacing: '-0.5px' }} className="font-extrabold">
@@ -75,7 +75,7 @@ export const SupplyBanner = ({
             </Badge>
           </Box>
 
-          {/* Urgent items as a clean vertical list */}
+
           <div className="flex flex-col gap-2.5">
             {soonItems.slice(0, 2).map((s) => {
               const d = dday(s.nextPurchaseDate);
@@ -101,7 +101,7 @@ export const SupplyBanner = ({
                     }
                   }}
                 >
-                  {/* Pet avatar */}
+
                   {miniIcon ? (
                     <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-md bg-white relative">
                       <Image src={miniIcon} alt="pet icon" fill sizes="36px" className="object-cover" unoptimized={!!sticker} />
@@ -112,12 +112,12 @@ export const SupplyBanner = ({
                     </div>
                   )}
 
-                  {/* Item name */}
+
                   <span className="flex-1 text-[0.9rem] font-extrabold text-gray-800 truncate">
                     {s.name}
                   </span>
 
-                  {/* D-day badge */}
+
                   <span
                     className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-black"
                     style={{
@@ -134,9 +134,9 @@ export const SupplyBanner = ({
           </div>
         </div>
 
-        {/* Sticker Layer (On top of everything for 100% clarity) */}
+
         <div className="absolute inset-x-0 -top-10 -bottom-10 z-[20] overflow-hidden pointer-events-none">
-          {/* Floating Pet Stickers */}
+
           {allStickers.slice(0, 3).map((url, idx) => (
             <motion.div
               key={idx}

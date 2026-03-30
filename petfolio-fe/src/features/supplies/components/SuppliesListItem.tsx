@@ -44,7 +44,6 @@ export const SuppliesListItem = ({ item, isOpen, detail, onToggle, onEdit, onDel
                 style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
             </div>
           </div>
-          {/* 주기 프로그레스 바 */}
           <div className="flex items-center gap-2 mt-0.5">
             <div style={{ flex: 1, height: '5px', borderRadius: '3px', background: urgencyObj.bg, overflow: 'hidden' }}>
               <div style={{ width: `${pct}%`, height: '100%', borderRadius: '3px', background: barColor, transition: 'width 0.3s ease' }} />

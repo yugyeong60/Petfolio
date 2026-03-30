@@ -87,7 +87,6 @@ export const SupplyList = ({
                           style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
                       </div>
                     </div>
-                    {/* 주기 프로그레스 바 */}
                     {(() => {
                       const elapsed = Math.max(0, Math.ceil((strip(new Date()).getTime() - parse(item.lastPurchaseDate).getTime()) / 86400000));
                       const pct = item.purchaseCycleDays > 0 ? Math.min(100, Math.round((elapsed / item.purchaseCycleDays) * 100)) : 100;
