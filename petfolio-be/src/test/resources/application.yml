@@ -6,7 +6,19 @@ spring:
   jpa:
     hibernate:
     ddl-auto: create-drop # 테스트용이니까 맘대로 껐다 켜도 되게
-
+  mail:
+    host: smtp.gmail.com
+    port: 000
+    username: test
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
 
   cloud:
     aws:

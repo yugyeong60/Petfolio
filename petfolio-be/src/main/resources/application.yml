@@ -3,6 +3,27 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:local}
   application:
     name: petfolio-be
+  mail:
+    host: smtp.gmail.com
+    port: 465
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: email, profile
+            redirect-uri: "{baseUrl}/api/login/oauth2/code/{registrationId}"
 
 app:
   cookie:
@@ -20,3 +41,7 @@ mock:
   merchants:
     pet: 17232, 17233, 17234, 17237, 17238, 17240
     general: 17244, 17245, 17246, 17247, 17248, 17249, 17250, 17261, 17259
+
+ai:
+  server:
+    url: https://j14a608.p.ssafy.io/ai

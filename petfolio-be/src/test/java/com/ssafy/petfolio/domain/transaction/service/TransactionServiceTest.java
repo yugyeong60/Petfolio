@@ -1,19 +1,24 @@
 package com.ssafy.petfolio.domain.transaction.service;
 
 import com.ssafy.petfolio.domain.pet.entity.Pet;
+import com.ssafy.petfolio.domain.transaction.dto.response.MonthlySummaryResponse;
 import com.ssafy.petfolio.domain.transaction.dto.response.TransactionClassifyResponse;
 import com.ssafy.petfolio.domain.transaction.entity.Category;
 import com.ssafy.petfolio.domain.transaction.entity.Transaction;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetail;
 import com.ssafy.petfolio.domain.transaction.entity.TransactionDetailPet;
+import com.ssafy.petfolio.domain.transaction.general.DailyAmountProjection;
+import com.ssafy.petfolio.domain.transaction.general.TopCategoryProjection;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionDetailRepository;
 import com.ssafy.petfolio.domain.transaction.repository.TransactionRepository;
 import com.ssafy.petfolio.domain.user.dto.response.SsafyTransactionHistoryResponse;
 import com.ssafy.petfolio.domain.card.entity.Card;
 import com.ssafy.petfolio.domain.user.entity.User;
 import com.ssafy.petfolio.domain.card.repository.CardRepository;
+import com.ssafy.petfolio.domain.user.entity.UserGroup;
 import com.ssafy.petfolio.domain.user.repository.UserRepository;
 import com.ssafy.petfolio.global.common.SsafyApiClient;
+import com.ssafy.petfolio.global.common.dto.SyncTransactionResponse;
 import com.ssafy.petfolio.global.common.response.code.GlobalErrorCode;
 import com.ssafy.petfolio.global.exception.BusinessException;
 import org.junit.jupiter.api.DisplayName;
@@ -22,8 +27,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,11 +103,11 @@ class TransactionServiceTest {
                 .thenReturn(List.of("TX-1001"));
 
         // when
-        int syncedCount = transactionService.syncTransactions(userId, cardId);
+        SyncTransactionResponse response = transactionService.syncTransactions(userId, cardId);
 
         // then
         // 총 2건 중 TX-1001은 걸러지고, TX-1002 1건만 저장되어야 함
-        assertThat(syncedCount).isEqualTo(1);
+        assertThat(response.syncCount()).isEqualTo(1);
 
         // saveAll이 1개의 데이터를 가진 리스트로 딱 한 번 호출되었는지 검증
         verify(transactionRepository, times(1))
@@ -139,10 +146,10 @@ class TransactionServiceTest {
                 .thenReturn(mockResponse);
 
         // when
-        int syncedCount = transactionService.syncTransactions(userId, cardId);
+        SyncTransactionResponse response = transactionService.syncTransactions(userId, cardId);
 
         // then
-        assertThat(syncedCount).isEqualTo(0);
+        assertThat(response.syncCount()).isEqualTo(0);
         verify(transactionRepository, never()).saveAll(any());
     }
 
@@ -255,8 +262,81 @@ class TransactionServiceTest {
         assertThat(response.transactionId()).isEqualTo(transactionId);
         assertThat(response.classifications()).isEmpty();
 
-        // 검증(verify)도 findById로 수정!
         verify(transactionRepository, times(1)).findById(transactionId);
         verify(transactionDetailRepository, times(1)).findByTransactionIdWithAllRelations(transactionId);
+    }
+    @Test
+    @DisplayName("이번 달과 저번 달의 지출 내역을 바탕으로 누적합 그래프 데이터와 최다 소비 카테고리를 정확히 계산한다.")
+    void getMonthlySummary_Success() {
+        // given
+        Integer userId = 1;
+        Integer groupId = 100;
+        int year = 2026;
+        int month = 3;
+
+        // 1. 유저 및 그룹 세팅
+        UserGroup group = UserGroup.builder().build();
+        ReflectionTestUtils.setField(group, "id", groupId);
+
+        User user = User.builder().build();
+        ReflectionTestUtils.setField(user, "id", userId);
+        ReflectionTestUtils.setField(user, "userGroup", group);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        LocalDateTime currentStart = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime currentEnd = currentStart.plusMonths(1);
+        LocalDateTime lastStart = currentStart.minusMonths(1);
+
+        // 2. 이번 달 일별 지출 모킹 (1일에 1만원, 5일에 2만원 썼다고 가정!)
+        DailyAmountProjection currentDay1 = mock(DailyAmountProjection.class);
+        when(currentDay1.getTxDate()).thenReturn(currentStart.withDayOfMonth(1));
+        when(currentDay1.getAmount()).thenReturn(10000L);
+
+        DailyAmountProjection currentDay5 = mock(DailyAmountProjection.class);
+        when(currentDay5.getTxDate()).thenReturn(currentStart.withDayOfMonth(5));
+        when(currentDay5.getAmount()).thenReturn(20000L);
+
+        when(transactionDetailRepository.findMonthlyAmounts(eq(groupId), eq(currentStart), eq(currentEnd)))
+                .thenReturn(List.of(currentDay1, currentDay5));
+
+        // 3. 저번 달 일별 지출 모킹 (데이터가 없다고 가정해도 됨, 빈 리스트 리턴)
+        when(transactionDetailRepository.findMonthlyAmounts(eq(groupId), eq(lastStart), eq(currentStart)))
+                .thenReturn(List.of());
+
+        // 4. 최다 소비 카테고리 모킹
+        TopCategoryProjection topCategory = mock(TopCategoryProjection.class);
+        when(topCategory.getCategoryId()).thenReturn(5);
+        when(topCategory.getCategoryName()).thenReturn("여행·숙박");
+        when(topCategory.getTotalAmount()).thenReturn(30000L);
+
+        when(transactionDetailRepository.findTopCategory(eq(groupId), eq(currentStart), eq(currentEnd), any(Pageable.class)))
+                .thenReturn(List.of(topCategory));
+
+        // when
+        MonthlySummaryResponse response = transactionDetailService.getMonthlySummary(userId, year, month);
+
+        // then
+        // 기본 정보 검증
+        assertThat(response.yearMonth()).isEqualTo("2026-03");
+        assertThat(response.topCategory().categoryName()).isEqualTo("여행·숙박");
+
+        // 누적합 로직 검증 (배열 인덱스는 0부터 시작하므로 인덱스 0 = 1일)
+        List<MonthlySummaryResponse.DailyCumulativeStat> currentTrend = response.currentMonthTrend();
+
+        // 3월은 31일까지 있으므로 배열 크기는 31이어야 함
+        assertThat(currentTrend).hasSize(31);
+
+        // 1일: 10,000원 썼으니 누적 10,000원
+        assertThat(currentTrend.get(0).cumulativeAmount()).isEqualTo(10000L);
+
+        // 4일: 지출이 없었으니 이전 값 그대로 누적 10,000원 유지!
+        assertThat(currentTrend.get(3).cumulativeAmount()).isEqualTo(10000L);
+
+        // 5일: 20,000원을 추가로 썼으니 누적 30,000원!
+        assertThat(currentTrend.get(4).cumulativeAmount()).isEqualTo(30000L);
+
+        // 31일(마지막 날): 끝까지 30,000원 유지
+        assertThat(currentTrend.get(30).cumulativeAmount()).isEqualTo(30000L);
     }
 }

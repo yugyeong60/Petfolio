@@ -19,5 +19,7 @@ public record TransactionSimpleResponse(
         @Schema(description = "펫 관련 지출 여부", example = "true")
         boolean isPetExpense,
         @Schema(description = "펫폴리오 상세 분류 완료 여부", example = "false")
-        boolean isClassified
+        boolean isClassified,
+        @Schema(description = "AI 분석 완료 여부", example = "true")
+        boolean isAiClassified
 ) {}

@@ -10,6 +10,12 @@ public record MonthlySummaryResponse(
         String yearMonth,
         @Schema(description = "월간 총 지출 금액", example = "150000")
         Long monthlyTotalExpense,
+        TopCategoryStat topCategory,
+        List<DailyCumulativeStat> lastMonthTrend,
+        List<DailyCumulativeStat> currentMonthTrend,
         @Schema(description = "일별 지출 요약 목록")
         List<DailySummaryResponse> days
-) {}
+) {
+        public record TopCategoryStat(Integer categoryId, String categoryName, Long totalAmount) {}
+        public record DailyCumulativeStat(int day, Long cumulativeAmount) {}
+}

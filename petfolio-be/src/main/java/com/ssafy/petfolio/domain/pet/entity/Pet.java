@@ -26,6 +26,10 @@ public class Pet extends BaseEntity {
     private Breed breed;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pet_life_stage_id")
+    private PetLifeStage petLifeStage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = false)
     private UserGroup userGroup;
 
@@ -55,9 +59,10 @@ public class Pet extends BaseEntity {
     private String memo;
 
     @Builder
-    public Pet(Breed breed, UserGroup userGroup, String name, LocalDate birthdate,
+    public Pet(Breed breed, PetLifeStage petLifeStage, UserGroup userGroup, String name, LocalDate birthdate,
                Gender gender, BigDecimal weight, String imageUrl, Boolean isNeutered, String memo) {
         this.breed = breed;
+        this.petLifeStage = petLifeStage;
         this.userGroup = userGroup;
         this.name = name;
         this.birthdate = birthdate;
@@ -108,5 +113,7 @@ public class Pet extends BaseEntity {
         this.imageUrl = imageUrl;
     }
 
-
+    public void updateLifeStage(PetLifeStage targetLifeStage) {
+        this.petLifeStage = targetLifeStage;
+    }
 }
