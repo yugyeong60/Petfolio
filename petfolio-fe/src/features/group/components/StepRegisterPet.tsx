@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { registerPet } from '@/features/group/api/pet';
 import { Card } from '@/shared/components/common/Card';
 import { Box } from '@/shared/components/common/Box';
@@ -6,6 +7,8 @@ import { Button } from '@/shared/components/common/Button';
 import { Select } from '@/shared/components/common/Select';
 import { Paragraph } from '@/shared/components/common/Paragraph';
 import { ApiError } from '@/api/request';
+import dogDefaultImg from '@/shared/components/ui/default/dog_default.png';
+import catDefaultImg from '@/shared/components/ui/default/cat_default.png';
 
 interface Props {
   onRegistered: () => void;
@@ -51,7 +54,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
 
     setIsLoading(true);
     try {
-      await registerPet({
+      await registerPet([{
         name: form.name.trim(),
         species: form.species,
         breed: form.breed.trim(),
@@ -60,7 +63,7 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
         weight: parseFloat(form.weight) || 0,
         memo: form.memo,
         is_neutered: form.is_neutered,
-      });
+      }]);
       onRegistered();
     } catch (err) {
       if (err instanceof ApiError) {
@@ -78,10 +81,12 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
       <Box direction="column" gap="large" alignItems="center">
         {}
         <Box direction="column" gap="xsmall" alignItems="center">
-          <img
-            src="/images/onboarding-pet.png"
-            alt="반려동물 등록"
-            className="w-[120px] h-[120px] object-contain mb-1"
+          <Image
+            src={form.species === 'DOG' ? dogDefaultImg : catDefaultImg}
+            alt="Default Pet Profile"
+            width={120}
+            height={120}
+            className="object-contain"
           />
           <Paragraph typography="t3" fontWeight="bold" textAlign="center">
             <Paragraph.Text>반려동물 등록</Paragraph.Text>
@@ -128,9 +133,16 @@ const StepRegisterPet: React.FC<Props> = ({ onRegistered, onSkip }) => {
                 onChange={(e) => update('birthdate', e.target.value)}
                 className={`${inputCls()} flex-1`}
               />
-              <input type="number" value={form.weight}
-                onChange={(e) => update('weight', e.target.value)}
-                placeholder="몸무게 (kg)" step="0.1" min="0"
+              <input type="text" inputMode="decimal" value={form.weight}
+                onChange={(e) => {
+                  let val = e.target.value.replace(/[^0-9.]/g, '');
+                  const dots = val.match(/\./g);
+                  if (dots && dots.length > 1) val = val.substring(0, val.lastIndexOf('.'));
+                  if (/^\d{0,2}(\.\d{0,2})?$/.test(val)) {
+                    update('weight', val);
+                  }
+                }}
+                placeholder="몸무게 (kg)"
                 className={`${inputCls()} flex-1`}
               />
             </Box>

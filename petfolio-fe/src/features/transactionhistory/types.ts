@@ -1,13 +1,48 @@
-export interface Transaction
+import React from 'react';
 
-export interface TransactionGroup
+export interface Transaction {
+  id: string;
+  date: string;
+  store: string;
+  amount: number;
+  category: string;
+  time: string;
+  isPet: boolean;
+  pets: string[];
+}
 
-export interface TransactionHistoryListProps
+export interface TransactionGroup {
+  dateLabel: string;
+  transactions: Transaction[];
+}
 
-export interface DateHeaderProps
+export interface TransactionHistoryListProps {
+  data: Transaction[] | TransactionGroup[];
+  emptyMessage?: string;
+  animated?: boolean;
+  headerRight?: React.ReactNode;
+  onRowClick?: (tx: Transaction) => void;
+  className?: string;
+}
 
-export interface TransactionRowProps
+export interface DateHeaderProps {
+  label: string;
+}
 
-export interface HistoryHeaderProps
+export interface TransactionRowProps {
+  transaction: Transaction;
+  index: number;
+  animated?: boolean;
+  onClick?: (tx: Transaction) => void;
+}
 
-export interface MiniDatePickerProps
+export interface HistoryHeaderProps {
+  title?: string;
+  right?: React.ReactNode;
+}
+
+export interface MiniDatePickerProps {
+  value: string;
+  onChange: (date: string) => void;
+  placeholder?: string;
+}

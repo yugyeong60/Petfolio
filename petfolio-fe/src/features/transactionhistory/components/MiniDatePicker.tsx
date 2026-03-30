@@ -130,10 +130,7 @@ const MiniDatePicker: React.FC<MiniDatePickerProps> = ({
             : 'bg-white text-[var(--color-pet-text-subtle)]'
         }`}
       >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="opacity-50">
-          <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M16 2V6M8 2V6M3 10H21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
+        <span className="opacity-50 text-[12px]">📅</span>
         <span>{value ? formatDisplay(value) : placeholder}</span>
         {value && (
           <span

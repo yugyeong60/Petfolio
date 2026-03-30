@@ -2,13 +2,14 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
 
-import homeIcon from '@/shared/components/ui/menu/home.png';
-import payIcon from '@/shared/components/ui/menu/pay.png';
-import accountbookIcon from '@/shared/components/ui/menu/accountbook.png';
-import healthcareIcon from '@/shared/components/ui/menu/healthcare.png';
-import reportIcon from '@/shared/components/ui/menu/report.png';
-import foodIcon from '@/shared/components/ui/menu/food.png';
-import accountIcon from '@/shared/components/ui/menu/account.png';
+import homeIcon from '@/shared/components/ui/menu/dog_home.png';
+import payIcon from '@/shared/components/ui/menu/dog_pay.png';
+import accountbookIcon from '@/shared/components/ui/menu/dog_account_expendables.png';
+import healthcareIcon from '@/shared/components/ui/menu/dog_healty.png';
+import reportIcon from '@/shared/components/ui/menu/dog_account_report.png';
+import suppliesIcon from '@/shared/components/ui/menu/dog_account_supplies.png';
+import accountIcon from '@/shared/components/ui/account/account_boy.png';
+import logoImg from '@/shared/components/ui/category/logo_dog_cat.png';
 
 interface LayoutProps {
     children: React.ReactNode;
@@ -18,8 +19,8 @@ const navItems = [
     { label: '홈', href: '/home', pngIcon: homeIcon },
     { label: '거래관리', href: '/account', pngIcon: payIcon },
     { label: '가계부', href: '/ledger', pngIcon: accountbookIcon },
-    { label: '건강관리', href: '/health', pngIcon: healthcareIcon },
-    { label: '식사', href: '/supplies', pngIcon: foodIcon },
+    { label: '반려동물', href: '/health', pngIcon: healthcareIcon },
+    { label: '소모품', href: '/supplies', pngIcon: suppliesIcon },
     { label: '리포트', href: '/report', pngIcon: reportIcon },
 ];
 
@@ -27,11 +28,12 @@ export default function Layout({ children }: LayoutProps) {
     const router = useRouter();
 
     return (
-        <div className="min-h-screen bg-[var(--color-pet-layout-bg)] pb-[68px] font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
+        <div className="min-h-screen bg-[var(--color-pet-layout-bg)] pb-[80px] font-[Pretendard,'Noto_Sans_KR',-apple-system,sans-serif]">
+
 
             <header className="sticky top-0 z-50 bg-[var(--color-pet-header-bg)] border-b border-[var(--color-pet-header-border)] px-5 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <span className="text-[1.2em]">🐾</span>
+                    <Image src={logoImg} alt="logo" width={28} height={28} className="object-contain" priority />
                     <span className="text-[1.05em] font-extrabold text-[var(--color-pet-header-text)] tracking-tight">
                         Petfolio
                     </span>
@@ -54,26 +56,26 @@ export default function Layout({ children }: LayoutProps) {
                 </div>
             </header>
 
-            <main className="px-4 pt-3 pb-4">
+            <main className="relative px-4 pt-3 pb-4">
                 {children}
             </main>
 
-            <nav className="fixed bottom-0 left-0 right-0 bg-[var(--color-pet-header-bg)] border-t border-[var(--color-pet-header-border)] flex justify-around items-center h-[62px] z-50">
+            <nav className="fixed bottom-0 left-0 right-0 bg-[var(--color-pet-header-bg)] border-t border-[var(--color-pet-header-border)] flex justify-around items-center h-[74px] z-50 px-2">
                 {navItems.map((item) => {
                     const isActive = router.pathname === item.href;
                     return (
                         <Link key={item.href} href={item.href}
-                            className="flex flex-col items-center gap-0.5 no-underline py-1 min-w-[48px]">
+                            className="flex flex-col items-center gap-1 no-underline py-1.5 min-w-[54px]">
                             <Image
                                 src={item.pngIcon}
                                 alt={item.label}
-                                width={24}
-                                height={24}
+                                width={30}
+                                height={30}
                                 className="object-contain transition-opacity duration-150"
                                 style={{ opacity: isActive ? 1 : 0.4 }}
                             />
                             <span
-                                className="text-[0.58em] mt-px"
+                                className="text-[0.72em] mt-0.5"
                                 style={{
                                     fontWeight: isActive ? 700 : 500,
                                     color: isActive ? 'var(--color-pet-header-text)' : 'var(--color-pet-text-muted)',

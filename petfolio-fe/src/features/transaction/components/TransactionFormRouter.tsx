@@ -28,13 +28,14 @@ const TransactionForm: React.FC<TransactionFormProps> = (props) => {
         onSave({
           id: `new-${Date.now()}`,
           store: '',
-          category: data.category,
-          amount: data.amount,
+          category: data.category || '기타',
+          amount: data.amount || 0,
           time: new Date().toTimeString().slice(0, 5),
           isPet: true,
-          pets: data.pets,
+          pets: data.pets || [],
           recordedBy: '',
-        });
+          items: (data as any).items,
+        } as any);
       }}
       onCancel={onCancel}
     />
