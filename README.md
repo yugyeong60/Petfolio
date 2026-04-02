@@ -72,10 +72,10 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-right: 20px;">
-      <img src="/uploads/71d4be83ad8fd64d00171f0070e751d9/카드_생성_및_태깅.gif" width="260" height="560">
+      <img src="https://github.com/user-attachments/assets/57123070-3957-4ca0-b7b2-f32d38f89706" width="260" height="560">
     </td>
     <td style="padding-left: 20px;">
-      <img src="/uploads/3ba8a4c2a81a7a9ee3787d2bb1e6173b/지출등록.gif" width="260" height="560">
+      <img src="https://github.com/user-attachments/assets/e4650ed7-291e-4c28-bcde-328a8bb8cdd8" width="260" height="560">
     </td>
   </tr>
 </table>
@@ -95,7 +95,7 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-right: 20px;">
-        <img src="/uploads/172799bddd46789892103b753edbe95d/그룹_가입.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/04c737c0-9b5c-433f-862b-e91fe1166a35" width="260" height="560">
     </td>
   </tr>
 </table>
@@ -117,10 +117,10 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-right: 20px;">
-        <img src="/uploads/7c4dbbb43ef98420c18b8d42b4772d3b/반려견비교.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/19b9f705-bc11-4e6f-8f39-fadb73ea50f0" width="260" height="560">
     </td>
     <td style="padding-left: 20px;">
-        <img src="/uploads/e282c956a6841da6c57473534b457d5b/반려견비교2.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/645c6787-c0f5-4479-934e-ee740b79b485" width="260" height="560">
     </td>
   </tr>
 </table>
@@ -140,7 +140,7 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-left: 20px;">
-        <img src="/uploads/bd7477d04ce6630db9ee3451687d6b65/정기소모품.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/f977a1f7-a085-4c69-bf07-14bfbf68f04f" width="260" height="560">
     </td>
   </tr>
 </table>
@@ -158,7 +158,7 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-left: 20px;">
-        <img src="/uploads/fd99337ce9444f9d4552d73607bf6f76/생애주기.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/69455a9c-bb35-4fea-863c-12c956392cb0" width="260" height="560">
     </td>
   </tr>
 </table>
@@ -181,10 +181,10 @@ Petfolio는 이러한 문제를 해결하기 위해,
   </tr>
   <tr>
     <td style="padding-right: 20px;">
-        <img src="/uploads/485e0781d5e10f4fbd8616a802c744bf/반려동물_등록.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/8154803b-a322-41bb-a084-503392ab96b7" width="260" height="560">
     </td>
     <td style="padding-left: 20px;">
-        <img src="/uploads/a53165267e0ff88578cc0abd7f6d69c5/스티커생성.gif" width="260" height="560">
+        <img src="https://github.com/user-attachments/assets/2630c33f-faa8-4a65-bf75-f181fd352f28" width="260" height="560">
     </td>
   </tr>
 </table>
